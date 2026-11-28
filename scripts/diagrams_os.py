@@ -57,7 +57,7 @@ def hierarchy():
     d.note(230, 372, "slower, bigger, cheaper per byte", cls="dg-n")
     d.arrow("r5", "r0", pts=[(30, 340), (30, 42)], both=True)
     return d, OS + "os-cpu-caches-memory-hierarchy.html", "hierarchy", ("pre-has", "Registers"), \
-        "Each step down is about 3 to 10 times slower but holds far more. Caches hide that gap most of the time."
+        "Each step down is slower, often by a lot, but holds far more. Caches hide that gap most of the time."
 
 
 def numa():
