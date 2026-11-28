@@ -1768,6 +1768,9 @@ figure.diagram figcaption {
 .dg-head-hl { fill: var(--dg-accent); }
 .dg-l { fill: var(--dg-muted); font-size: 11.5px; font-weight: 600; }
 .dg-lbg { fill: var(--dg-bg); }
+.dg-dash { stroke-dasharray: 6 4; }
+.dg-n { fill: var(--dg-text); font-size: 12px; font-weight: 700; }
+.dg-lane { fill: var(--dg-box-2); stroke: none; }
 
 /* ── Labs hub teaser on articles ── */
 
