@@ -79,14 +79,56 @@
   <section id="why">
     <h2>1. Why These Tools Exist</h2>
     <p>Normal software has one moving part: code. Git tracks it. An ML system has three moving parts: <strong>code</strong>, <strong>data</strong>, and the <strong>model</strong> (the file that training produces). Git alone tracks only the first.</p>
-    <pre><code>   code (git)  ─┐
-   data         ─┼─► training run ─► model file ─► registry ─► serving
-   settings     ─┘        │                           │            │
-                          ▼                           ▼            ▼
-                 experiment tracking:        "version 7 is      features at request
-                 params, metrics, files      champion"          time must match the
-                                                                features used in training
-                                                                (feature store)</code></pre>
+    <!-- diagram:mlops-pieces:start -->
+<figure class="diagram" id="fig-mlops-pieces">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 300" width="800" height="300" role="img" aria-labelledby="dg-mlops-pieces-t dg-mlops-pieces-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-mlops-pieces-t">Where tracking, the registry and the feature store fit</title>
+<desc id="dg-mlops-pieces-d">Code, data and settings feed a training run, which makes a model file. The model goes to the registry and then to serving. Experiment tracking records the params, metrics and files of each run. The registry records which version is the champion. The feature store makes sure serving computes the same features that training used.</desc>
+<defs>
+<marker id="dg-mlops-pieces-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-mlops-pieces-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="16" width="120" height="44" rx="10"/>
+<text class="dg-t" x="76" y="43" text-anchor="middle">Code (git)</text>
+<rect class="dg-box" x="16" y="72" width="120" height="44" rx="10"/>
+<text class="dg-t" x="76" y="99" text-anchor="middle">Data</text>
+<rect class="dg-box" x="16" y="128" width="120" height="44" rx="10"/>
+<text class="dg-t" x="76" y="155" text-anchor="middle">Settings</text>
+<rect class="dg-hl" x="176" y="56" width="130" height="64" rx="10"/>
+<text class="dg-t" x="241" y="93" text-anchor="middle">Training run</text>
+<rect class="dg-box" x="346" y="56" width="120" height="64" rx="10"/>
+<text class="dg-t" x="406" y="93" text-anchor="middle">Model file</text>
+<rect class="dg-hl" x="506" y="56" width="120" height="64" rx="10"/>
+<text class="dg-t" x="566" y="93" text-anchor="middle">Registry</text>
+<rect class="dg-hl" x="658" y="56" width="118" height="64" rx="10"/>
+<text class="dg-t" x="717" y="93" text-anchor="middle">Serving</text>
+<rect class="dg-hl-2" x="148" y="200" width="186" height="72" rx="10"/>
+<text class="dg-t" x="241" y="225" text-anchor="middle">Experiment tracking</text>
+<text class="dg-s" x="241" y="243" text-anchor="middle">params, metrics,</text>
+<text class="dg-s" x="241" y="259" text-anchor="middle">files per run</text>
+<rect class="dg-hl-2" x="462" y="200" width="164" height="72" rx="10"/>
+<text class="dg-t" x="544" y="225" text-anchor="middle">Aliases</text>
+<text class="dg-s" x="544" y="243" text-anchor="middle">@champion = v7</text>
+<text class="dg-s" x="544" y="259" text-anchor="middle">says what to serve</text>
+<rect class="dg-hl-2" x="642" y="200" width="150" height="72" rx="10"/>
+<text class="dg-t" x="717" y="225" text-anchor="middle">Feature store</text>
+<text class="dg-s" x="717" y="243" text-anchor="middle">same features in</text>
+<text class="dg-s" x="717" y="259" text-anchor="middle">train and serve</text>
+<path class="dg-a" d="M136,38 L156,38 L156,68 L176,68" marker-end="url(#dg-mlops-pieces-h)"/>
+<path class="dg-a" d="M136,94 L156,94 L156,88 L176,88" marker-end="url(#dg-mlops-pieces-h)"/>
+<path class="dg-a" d="M136,150 L156,150 L156,108 L176,108" marker-end="url(#dg-mlops-pieces-h)"/>
+<path class="dg-a" d="M306,88 L346,88" marker-end="url(#dg-mlops-pieces-h)"/>
+<path class="dg-a" d="M466,88 L506,88" marker-end="url(#dg-mlops-pieces-h)"/>
+<path class="dg-a" d="M626,88 L658,88" marker-end="url(#dg-mlops-pieces-h)"/>
+<path class="dg-a" d="M241,120 L241,200" marker-end="url(#dg-mlops-pieces-h)"/>
+<path class="dg-a" d="M544,120 L544,200" marker-end="url(#dg-mlops-pieces-h)"/>
+<path class="dg-a" d="M717,200 L717,120" marker-end="url(#dg-mlops-pieces-h)"/>
+</svg>
+</div>
+<figcaption>Tracking remembers how a model was made. The registry says which one to serve. The feature store keeps inputs the same.</figcaption>
+</figure>
+<!-- diagram:mlops-pieces:end -->
     <div class="callout callout-intuition">
       <p><strong>Intuition.</strong> A lab scientist keeps a notebook: what they mixed, how much, at what temperature, and what happened. Without it, a great result cannot be repeated. Experiment tracking is that notebook. The model registry is the shelf of labelled, approved samples. The feature store makes sure the kitchen uses the same recipe as the lab.</p>
     </div>
@@ -191,10 +233,48 @@ loaded by alias; first 5 predictions: [1 0 0 1 0]</code></pre>
   <section id="registry">
     <h2>5. The Model Registry: Versions and Aliases</h2>
     <p>The tracker records <em>every</em> run, including failures. The registry holds only the models you might ship, with a clear history:</p>
-    <pre><code>registered model: fraud-detector
-  version 5   from run a81c...   (retired)
-  version 6   from run 3d07...   &lt;── @champion    (production serves this)
-  version 7   from run 5fc0...   &lt;── @challenger  (shadow / canary)</code></pre>
+    <!-- diagram:model-registry:start -->
+<figure class="diagram" id="fig-model-registry">
+<div class="dg-scroll">
+<svg viewBox="0 0 780 250" width="780" height="250" role="img" aria-labelledby="dg-model-registry-t dg-model-registry-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-model-registry-t">A registered model with versions and aliases</title>
+<desc id="dg-model-registry-d">The registered model fraud-detector has three versions. Version 5 is retired. Version 6 has the alias @champion and production serves it. Version 7 has the alias @challenger and runs in shadow or canary mode. Each version links back to the training run that made it.</desc>
+<defs>
+<marker id="dg-model-registry-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-model-registry-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="96" width="190" height="64" rx="10"/>
+<text class="dg-t" x="111" y="125" text-anchor="middle">Registered model</text>
+<text class="dg-s" x="111" y="143" text-anchor="middle">fraud-detector</text>
+<rect class="dg-box-2" x="280" y="16" width="210" height="56" rx="10"/>
+<text class="dg-t" x="385" y="41" text-anchor="middle">Version 5</text>
+<text class="dg-s" x="385" y="59" text-anchor="middle">from run a81c..., retired</text>
+<rect class="dg-hl-2" x="280" y="100" width="210" height="56" rx="10"/>
+<text class="dg-t" x="385" y="125" text-anchor="middle">Version 6</text>
+<text class="dg-s" x="385" y="143" text-anchor="middle">from run 3d07...</text>
+<rect class="dg-hl-2" x="280" y="184" width="210" height="56" rx="10"/>
+<text class="dg-t" x="385" y="209" text-anchor="middle">Version 7</text>
+<text class="dg-s" x="385" y="227" text-anchor="middle">from run 5fc0...</text>
+<rect class="dg-hl-3" x="580" y="100" width="182" height="56" rx="10"/>
+<text class="dg-t" x="671" y="125" text-anchor="middle">@champion</text>
+<text class="dg-s" x="671" y="143" text-anchor="middle">production serves this</text>
+<rect class="dg-box" x="580" y="184" width="182" height="56" rx="10"/>
+<text class="dg-t" x="671" y="209" text-anchor="middle">@challenger</text>
+<text class="dg-s" x="671" y="227" text-anchor="middle">shadow or canary</text>
+<path class="dg-a" d="M206,114 L243,114 L243,44 L280,44" marker-end="url(#dg-model-registry-h)"/>
+<path class="dg-a" d="M206,128 L280,128" marker-end="url(#dg-model-registry-h)"/>
+<path class="dg-a" d="M206,142 L243,142 L243,212 L280,212" marker-end="url(#dg-model-registry-h)"/>
+<path class="dg-a" d="M580,128 L490,128" marker-end="url(#dg-model-registry-h)"/>
+<rect class="dg-lbg" x="504.7" y="119" width="60.5" height="18" rx="5"/>
+<text class="dg-l" x="535" y="132" text-anchor="middle">points to</text>
+<path class="dg-a" d="M580,212 L490,212" marker-end="url(#dg-model-registry-h)"/>
+<rect class="dg-lbg" x="504.7" y="203" width="60.5" height="18" rx="5"/>
+<text class="dg-l" x="535" y="216" text-anchor="middle">points to</text>
+</svg>
+</div>
+<figcaption>To promote or roll back, move the alias. Serving loads models:/fraud-detector@champion.</figcaption>
+</figure>
+<!-- diagram:model-registry:end -->
     <p>Serving code never asks for "the latest version". It asks for an <strong>alias</strong>: <code>models:/fraud-detector@champion</code>. To ship version 7, you move the alias. To roll back, you move it back. No code change and no new image.</p>
     <p>Older MLflow versions used fixed "stages" (Staging, Production, Archived). These are deprecated in favour of aliases, which are more flexible (you can have <code>champion</code>, <code>challenger</code>, <code>eu-champion</code>...). You will still see stages in older tutorials.</p>
     <p>Each version should carry, as tags or a description: the run it came from (lineage), the data snapshot, evaluation results on the fixed test set, who approved it, and any known limits ("not tested on users under 18").</p>
@@ -222,12 +302,16 @@ client.get_model_version_by_alias("fraud-detector", "champion").version</code></
     <h2>7. Training-Serving Skew</h2>
     <p>A model learns the link between <em>features as computed in training</em> and the label. If production computes a feature even slightly differently, the model receives numbers that mean something else, and it has no way to know.</p>
     <p>The usual cause is <strong>two pipelines</strong>: a data scientist computes features in SQL or pandas over history for training, and an engineer rewrites the same features in the serving service (Java, Go, or a different Python code path) for live requests.</p>
-    <pre><code>  TRAINING (batch, over history)                SERVING (live, one request)
-  SQL: AVG(amount) over last 30 days            service code: avg(last N days from cache)
-  missing value -&gt; filled with median           missing value -&gt; filled with 0
-  amounts in rupees                             amounts in paise (from the payments API)
-  timezone: UTC                                 timezone: server local time
-              └──────────── any difference = skew ────────────┘</code></pre>
+    <table>
+      <thead><tr><th>What</th><th>Training (batch, over history)</th><th>Serving (live, one request)</th></tr></thead>
+      <tbody>
+        <tr><td>Feature code</td><td>SQL: <code>AVG(amount)</code> over the last 30 days</td><td>Service code: average of the last N days from a cache</td></tr>
+        <tr><td>Missing value</td><td>Filled with the median</td><td>Filled with 0</td></tr>
+        <tr><td>Units</td><td>Amounts in rupees</td><td>Amounts in paise (from the payments API)</td></tr>
+        <tr><td>Time zone</td><td>UTC</td><td>Server local time</td></tr>
+      </tbody>
+    </table>
+    <p>Every row is a real bug. Any difference between the two columns is skew.</p>
     <p>Common kinds:</p>
     <ul>
       <li><strong>Logic skew</strong>: different windows, filters, rounding, units, default values, or time zones.</li>
@@ -283,19 +367,48 @@ print(train)   # avg_amount_30d: 840 and 845, never 2950</code></pre>
   <section id="feature-store">
     <h2>9. Feature Stores: Offline and Online</h2>
     <p>A <strong>feature store</strong> is a system that lets you define a feature once and then get it in two ways: as history for training, and as the latest value for serving.</p>
-    <pre><code>                    feature definitions (code, in git)
-                                 │
-               ┌─────────────────┴──────────────────┐
-               ▼                                    ▼
-     OFFLINE STORE                         ONLINE STORE
-     (data warehouse / files)              (Redis, DynamoDB, ...)
-     full history with timestamps          only the latest value per entity
-     point-in-time joins for training      millisecond lookups for serving
-               │        "materialize": copy latest     ▲
-               └────────── values offline ─► online ────┘
-               ▼                                    ▼
-        training job                         model server: get features
-                                             for user_id=7 in ~5 ms</code></pre>
+    <!-- diagram:feature-store:start -->
+<figure class="diagram" id="fig-feature-store">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 392" width="760" height="392" role="img" aria-labelledby="dg-feature-store-t dg-feature-store-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-feature-store-t">Offline and online feature stores</title>
+<desc id="dg-feature-store-d">Feature definitions live as code in git. They fill an offline store, a warehouse or files with the full history and timestamps, used with point-in-time joins for training. Materialization copies the latest values into an online store such as Redis or DynamoDB, which the model server reads in milliseconds, for example in about 5 ms for user_id 7.</desc>
+<defs>
+<marker id="dg-feature-store-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-feature-store-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="230" y="16" width="300" height="56" rx="10"/>
+<text class="dg-t" x="380" y="41" text-anchor="middle">Feature definitions</text>
+<text class="dg-s" x="380" y="59" text-anchor="middle">code, in git</text>
+<rect class="dg-hl-2" x="16" y="130" width="300" height="104" rx="10"/>
+<text class="dg-t" x="166" y="163" text-anchor="middle">Offline store</text>
+<text class="dg-s" x="166" y="181" text-anchor="middle">warehouse or files</text>
+<text class="dg-s" x="166" y="197" text-anchor="middle">full history with timestamps</text>
+<text class="dg-s" x="166" y="213" text-anchor="middle">point-in-time joins</text>
+<rect class="dg-hl-2" x="444" y="130" width="300" height="104" rx="10"/>
+<text class="dg-t" x="594" y="163" text-anchor="middle">Online store</text>
+<text class="dg-s" x="594" y="181" text-anchor="middle">Redis, DynamoDB, ...</text>
+<text class="dg-s" x="594" y="197" text-anchor="middle">only the latest value per key</text>
+<text class="dg-s" x="594" y="213" text-anchor="middle">millisecond lookups</text>
+<rect class="dg-box" x="16" y="300" width="300" height="56" rx="10"/>
+<text class="dg-t" x="166" y="325" text-anchor="middle">Training job</text>
+<text class="dg-s" x="166" y="343" text-anchor="middle">reads history</text>
+<rect class="dg-box" x="444" y="300" width="300" height="72" rx="10"/>
+<text class="dg-t" x="594" y="325" text-anchor="middle">Model server</text>
+<text class="dg-s" x="594" y="343" text-anchor="middle">get features for user_id=7</text>
+<text class="dg-s" x="594" y="359" text-anchor="middle">in about 5 ms</text>
+<path class="dg-a" d="M320,72 L320,101 L166,101 L166,130" marker-end="url(#dg-feature-store-h)"/>
+<path class="dg-a" d="M440,72 L440,101 L594,101 L594,130" marker-end="url(#dg-feature-store-h)"/>
+<path class="dg-a" d="M316,182 L444,182" marker-end="url(#dg-feature-store-h)"/>
+<rect class="dg-lbg" x="342.8" y="173" width="74.3" height="18" rx="5"/>
+<text class="dg-l" x="380" y="186" text-anchor="middle">materialize</text>
+<path class="dg-a" d="M166,234 L166,300" marker-end="url(#dg-feature-store-h)"/>
+<path class="dg-a" d="M594,234 L594,300" marker-end="url(#dg-feature-store-h)"/>
+</svg>
+</div>
+<figcaption>One definition, two stores: full history for training, the latest value for serving.</figcaption>
+</figure>
+<!-- diagram:feature-store:end -->
     <p>The key promise: both stores are filled from the <strong>same definition</strong>, so training and serving cannot drift apart through two hand-written versions of the logic. Popular options include Feast (open source), Tecton, Hopsworks, and the feature stores built into cloud ML platforms.</p>
     <h3>What it looks like in Feast</h3>
     <p>A sketch of a definition and the two ways to read it (Feast's Python API):</p>
@@ -417,23 +530,75 @@ print(f"row-level skew: {np.mean(np.abs(on - off) &gt; 0.01):.1%} of rows differ
 
   <section id="kubernetes">
     <h2>11. How It Fits on Kubernetes</h2>
-    <pre><code>  ┌───────────── Kubernetes cluster ─────────────────────────────────────────┐
-  │                                                                          │
-  │  CronJob: build-features ─► offline store (warehouse / object storage)   │
-  │  CronJob: materialize    ─► online store (Redis StatefulSet or managed)  │
-  │                                                                          │
-  │  Job: train (GPU or CPU) ─► MLflow tracking server (Deployment)          │
-  │                               ├─ metadata: PostgreSQL                    │
-  │                               └─ artifacts: object storage (S3, GCS)     │
-  │                                                                          │
-  │  CI gate ─► set alias @champion = N                                      │
-  │                                                                          │
-  │  Deployment: model-server  (loads models:/fraud-detector@champion        │
-  │                             at start; reads features from online store;  │
-  │                             logs features + model version per request)   │
-  │                                                                          │
-  │  CronJob: skew-check (recompute features offline, compare, alert)        │
-  └──────────────────────────────────────────────────────────────────────────┘</code></pre>
+    <!-- diagram:mlops-on-k8s:start -->
+<figure class="diagram" id="fig-mlops-on-k8s">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 412" width="800" height="412" role="img" aria-labelledby="dg-mlops-on-k8s-t dg-mlops-on-k8s-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-mlops-on-k8s-t">An MLOps setup on Kubernetes</title>
+<desc id="dg-mlops-on-k8s-d">Inside one cluster: a build-features CronJob writes the offline store. A materialize CronJob copies the latest values into the online store. A train Job logs to the MLflow tracking server, which keeps metadata in PostgreSQL and files in object storage. A CI gate sets the @champion alias. The model-server Deployment loads the champion model and reads features from the online store. A skew-check CronJob recomputes features offline and alerts on differences.</desc>
+<defs>
+<marker id="dg-mlops-on-k8s-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-mlops-on-k8s-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="768" height="380" rx="14"/>
+<text class="dg-g" x="30" y="36">KUBERNETES CLUSTER</text>
+<rect class="dg-box" x="36" y="56" width="168" height="56" rx="10"/>
+<text class="dg-t" x="120" y="81" text-anchor="middle">build-features</text>
+<text class="dg-s" x="120" y="99" text-anchor="middle">CronJob</text>
+<rect class="dg-box" x="226" y="56" width="168" height="56" rx="10"/>
+<text class="dg-t" x="310" y="81" text-anchor="middle">materialize</text>
+<text class="dg-s" x="310" y="99" text-anchor="middle">CronJob</text>
+<rect class="dg-box" x="416" y="56" width="168" height="56" rx="10"/>
+<text class="dg-t" x="500" y="81" text-anchor="middle">train</text>
+<text class="dg-s" x="500" y="99" text-anchor="middle">Job, GPU or CPU</text>
+<rect class="dg-hl-3" x="606" y="170" width="168" height="72" rx="10"/>
+<text class="dg-t" x="690" y="195" text-anchor="middle">CI gate</text>
+<text class="dg-s" x="690" y="213" text-anchor="middle">sets @champion</text>
+<text class="dg-s" x="690" y="229" text-anchor="middle">= version N</text>
+<rect class="dg-hl-2" x="36" y="170" width="168" height="72" rx="10"/>
+<text class="dg-t" x="120" y="195" text-anchor="middle">Offline store</text>
+<text class="dg-s" x="120" y="213" text-anchor="middle">warehouse or</text>
+<text class="dg-s" x="120" y="229" text-anchor="middle">object storage</text>
+<rect class="dg-hl-2" x="226" y="170" width="168" height="72" rx="10"/>
+<text class="dg-t" x="310" y="195" text-anchor="middle">Online store</text>
+<text class="dg-s" x="310" y="213" text-anchor="middle">Redis or</text>
+<text class="dg-s" x="310" y="229" text-anchor="middle">managed</text>
+<rect class="dg-hl" x="416" y="170" width="168" height="72" rx="10"/>
+<text class="dg-t" x="500" y="195" text-anchor="middle">MLflow server</text>
+<text class="dg-s" x="500" y="213" text-anchor="middle">tracking +</text>
+<text class="dg-s" x="500" y="229" text-anchor="middle">registry</text>
+<rect class="dg-box" x="36" y="304" width="168" height="72" rx="10"/>
+<text class="dg-t" x="120" y="329" text-anchor="middle">skew-check</text>
+<text class="dg-s" x="120" y="347" text-anchor="middle">CronJob: compare,</text>
+<text class="dg-s" x="120" y="363" text-anchor="middle">then alert</text>
+<rect class="dg-hl" x="226" y="304" width="168" height="72" rx="10"/>
+<text class="dg-t" x="310" y="329" text-anchor="middle">model-server</text>
+<text class="dg-s" x="310" y="347" text-anchor="middle">Deployment,</text>
+<text class="dg-s" x="310" y="363" text-anchor="middle">loads @champion</text>
+<rect class="dg-box" x="606" y="304" width="168" height="72" rx="10"/>
+<text class="dg-t" x="690" y="329" text-anchor="middle">MLflow storage</text>
+<text class="dg-s" x="690" y="347" text-anchor="middle">PostgreSQL +</text>
+<text class="dg-s" x="690" y="363" text-anchor="middle">S3 or GCS</text>
+<path class="dg-a" d="M120,112 L120,170" marker-end="url(#dg-mlops-on-k8s-h)"/>
+<path class="dg-a" d="M310,112 L310,170" marker-end="url(#dg-mlops-on-k8s-h)"/>
+<path class="dg-a" d="M204,206 L226,206" marker-end="url(#dg-mlops-on-k8s-h)"/>
+<path class="dg-a" d="M500,112 L500,170" marker-end="url(#dg-mlops-on-k8s-h)"/>
+<path class="dg-a" d="M606,206 L584,206" marker-end="url(#dg-mlops-on-k8s-h)"/>
+<path class="dg-a" d="M310,242 L310,304" marker-end="url(#dg-mlops-on-k8s-h)"/>
+<rect class="dg-lbg" x="281.1" y="264" width="57.8" height="18" rx="5"/>
+<text class="dg-l" x="310" y="277" text-anchor="middle">features</text>
+<path class="dg-a" d="M460,242 L460,340 L394,340" marker-end="url(#dg-mlops-on-k8s-h)"/>
+<rect class="dg-lbg" x="437.1" y="282" width="45.8" height="18" rx="5"/>
+<text class="dg-l" x="460" y="295" text-anchor="middle">model</text>
+<path class="dg-a" d="M540,242 L540,273 L690,273 L690,304" marker-end="url(#dg-mlops-on-k8s-h)"/>
+<path class="dg-a" d="M120,242 L120,304" marker-end="url(#dg-mlops-on-k8s-h)"/>
+<rect class="dg-lbg" x="83.7" y="264" width="72.5" height="18" rx="5"/>
+<text class="dg-l" x="120" y="277" text-anchor="middle">recompute</text>
+</svg>
+</div>
+<figcaption>Batch work runs as Jobs and CronJobs. Only the model server must be up all the time.</figcaption>
+</figure>
+<!-- diagram:mlops-on-k8s:end -->
     <ul>
       <li>Run the tracking server as a normal Deployment with a database and object storage behind it; never keep its data on a pod's local disk.</li>
       <li>Give training Jobs credentials to <em>write</em> to the tracker, and serving pods only to <em>read</em> the registry (see <a href="../Kubernetes/kubernetes-config-security.html">Config, Secrets &amp; Security</a>).</li>

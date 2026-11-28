@@ -67,13 +67,23 @@ class Diagram:
         self.name, self.W, self.H, self.title, self.desc = name, w, h, title, desc
         self.boxes, self.groups, self.arrows, self.texts, self.lines = {}, [], [], [], []
         self.note_cls = []
+        self.group_align = {}
         self.errors = []
 
     def box(self, bid, x, y, w, h, title, sub=(), cls="dg-box"):
         self.boxes[bid] = Box(bid, x, y, w, h, title, sub, cls)
 
-    def group(self, x, y, w, h, label):
+    def group(self, x, y, w, h, label, align="left"):
+        """A dashed frame with a small caps label in its top-left (or top-right) corner."""
         self.groups.append((x, y, w, h, label))
+        self.group_align[(x, y, w, h, label)] = align
+
+    def _glabel(self, g):
+        x, y, w, h, label = g
+        lw = text_w(label, True, SUB_PX) * 1.15 + 6
+        if self.group_align.get(g) == "right":
+            return (x + w - 10 - lw, y + 6, x + w - 10, y + 24)
+        return (x + 10, y + 6, x + 10 + lw, y + 24)
 
     def line(self, x1, y1, x2, y2):
         self.lines.append((x1, y1, x2, y2))
@@ -151,16 +161,16 @@ class Diagram:
             for b2 in bl[i + 1:]:
                 if overlap(b1.rect(), b2.rect(), 6):
                     E.append(f"boxes {b1.id} and {b2.id} overlap or touch")
-        for (x, y, w, h, label) in self.groups:
+        for g in self.groups:
+            x, y, w, h, label = g
             inside_canvas((x, y, x + w, y + h), f"group {label}")
-            lr = (x + 10, y + 6, x + 10 + text_w(label, True, SUB_PX) * 1.15 + 6, y + 24)
-            if lr[2] > x + w:
+            lr = self._glabel(g)
+            if lr[2] > x + w or lr[0] < x:
                 E.append(f"group {label}: label wider than group")
             for b in bl:
                 if overlap(lr, b.rect()):
                     E.append(f"group {label}: label overlaps box {b.id}")
-        group_labels = [((x + 10, y + 6, x + 10 + text_w(label, True, SUB_PX) * 1.15 + 6, y + 24), label)
-                        for (x, y, w, h, label) in self.groups]
+        group_labels = [(self._glabel(g), g[4]) for g in self.groups]
         def seg_hits(p, q, r, pad=0):
             sx0, sx1 = sorted((p[0], q[0])); sy0, sy1 = sorted((p[1], q[1]))
             return sx0 < r[2] + pad and sx1 > r[0] - pad and sy0 < r[3] + pad and sy1 > r[1] - pad
@@ -264,9 +274,13 @@ class Diagram:
              f'<marker id="dg-{n}-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>',
              '</defs>']
         f = lambda v: (f"{v:.1f}").rstrip("0").rstrip(".")
-        for (x, y, w, h, label) in self.groups:
+        for g in self.groups:
+            x, y, w, h, label = g
             o.append(f'<rect class="dg-group" x="{f(x)}" y="{f(y)}" width="{f(w)}" height="{f(h)}" rx="14"/>')
-            o.append(f'<text class="dg-g" x="{f(x + 14)}" y="{f(y + 20)}">{html.escape(label)}</text>')
+            if self.group_align.get(g) == "right":
+                o.append(f'<text class="dg-g" x="{f(x + w - 14)}" y="{f(y + 20)}" text-anchor="end">{html.escape(label)}</text>')
+            else:
+                o.append(f'<text class="dg-g" x="{f(x + 14)}" y="{f(y + 20)}">{html.escape(label)}</text>')
         for (x1, y1, x2, y2) in self.lines:
             o.append(f'<line class="dg-group" x1="{f(x1)}" y1="{f(y1)}" x2="{f(x2)}" y2="{f(y2)}"/>')
         for b in self.boxes.values():
