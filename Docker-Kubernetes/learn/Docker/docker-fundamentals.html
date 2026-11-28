@@ -82,25 +82,69 @@
       <li><strong>Capabilities</strong> and <strong>seccomp</strong> restrict which privileged syscalls a container may invoke.</li>
     </ul>
     <p>Want to see these pieces with your own eyes? <a href="containers-under-the-hood.html">How Containers Really Work</a> builds each one by hand with <code>unshare</code>, cgroup files, and overlayfs, then assembles a container without Docker.</p>
-    <pre><code>┌─────────────────────────────────────────────────────────────────┐
-│  VM model                                                       │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐                       │
-│  │ Guest OS │  │ Guest OS │  │ Guest OS │   each with own kernel │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘                       │
-│       └─────────────┴─────────────┘                             │
-│                    Hypervisor (KVM, Hyper-V)                    │
-│                    Host OS + hardware                           │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│  Container model                                                │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐                       │
-│  │ App proc │  │ App proc │  │ App proc │   share host kernel   │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘                       │
-│       └─────────────┴─────────────┘                             │
-│         containerd + runc (namespaces + cgroups)              │
-│                    Host OS + hardware                           │
-└─────────────────────────────────────────────────────────────────┘</code></pre>
+    <!-- diagram:vm-vs-container:start -->
+<figure class="diagram" id="fig-vm-vs-container">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-vm-vs-container-t dg-vm-vs-container-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-vm-vs-container-t">Virtual machines compared with containers</title>
+<desc id="dg-vm-vs-container-d">Left: each virtual machine runs its own guest OS and kernel on top of a hypervisor, which runs on the host. Right: containers are ordinary processes. containerd and runc isolate them with namespaces and cgroups, and they all share the one host kernel.</desc>
+<defs>
+<marker id="dg-vm-vs-container-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-vm-vs-container-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="356" height="300" rx="14"/>
+<text class="dg-g" x="30" y="36">VIRTUAL MACHINES</text>
+<rect class="dg-group" x="388" y="16" width="356" height="300" rx="14"/>
+<text class="dg-g" x="402" y="36">CONTAINERS</text>
+<rect class="dg-hl-3" x="32" y="52" width="104" height="76" rx="10"/>
+<text class="dg-t" x="84" y="79" text-anchor="middle">VM 1</text>
+<text class="dg-s" x="84" y="97" text-anchor="middle">app + libs</text>
+<text class="dg-s" x="84" y="113" text-anchor="middle">guest kernel</text>
+<rect class="dg-hl" x="404" y="52" width="104" height="76" rx="10"/>
+<text class="dg-t" x="456" y="79" text-anchor="middle">App 1</text>
+<text class="dg-s" x="456" y="97" text-anchor="middle">app + libs</text>
+<text class="dg-s" x="456" y="113" text-anchor="middle">no kernel</text>
+<rect class="dg-hl-3" x="142" y="52" width="104" height="76" rx="10"/>
+<text class="dg-t" x="194" y="79" text-anchor="middle">VM 2</text>
+<text class="dg-s" x="194" y="97" text-anchor="middle">app + libs</text>
+<text class="dg-s" x="194" y="113" text-anchor="middle">guest kernel</text>
+<rect class="dg-hl" x="514" y="52" width="104" height="76" rx="10"/>
+<text class="dg-t" x="566" y="79" text-anchor="middle">App 2</text>
+<text class="dg-s" x="566" y="97" text-anchor="middle">app + libs</text>
+<text class="dg-s" x="566" y="113" text-anchor="middle">no kernel</text>
+<rect class="dg-hl-3" x="252" y="52" width="104" height="76" rx="10"/>
+<text class="dg-t" x="304" y="79" text-anchor="middle">VM 3</text>
+<text class="dg-s" x="304" y="97" text-anchor="middle">app + libs</text>
+<text class="dg-s" x="304" y="113" text-anchor="middle">guest kernel</text>
+<rect class="dg-hl" x="624" y="52" width="104" height="76" rx="10"/>
+<text class="dg-t" x="676" y="79" text-anchor="middle">App 3</text>
+<text class="dg-s" x="676" y="97" text-anchor="middle">app + libs</text>
+<text class="dg-s" x="676" y="113" text-anchor="middle">no kernel</text>
+<rect class="dg-box" x="32" y="156" width="324" height="56" rx="10"/>
+<text class="dg-t" x="194" y="181" text-anchor="middle">Hypervisor</text>
+<text class="dg-s" x="194" y="199" text-anchor="middle">KVM, Hyper-V, ESXi</text>
+<rect class="dg-box" x="404" y="156" width="324" height="56" rx="10"/>
+<text class="dg-t" x="566" y="181" text-anchor="middle">containerd + runc</text>
+<text class="dg-s" x="566" y="199" text-anchor="middle">namespaces + cgroups</text>
+<rect class="dg-box" x="32" y="228" width="324" height="56" rx="10"/>
+<text class="dg-t" x="194" y="253" text-anchor="middle">Host OS + hardware</text>
+<text class="dg-s" x="194" y="271" text-anchor="middle">CPU, RAM, disk, network</text>
+<rect class="dg-hl-2" x="404" y="228" width="324" height="56" rx="10"/>
+<text class="dg-t" x="566" y="253" text-anchor="middle">Host OS: one shared kernel</text>
+<text class="dg-s" x="566" y="271" text-anchor="middle">+ the same hardware</text>
+<path class="dg-a" d="M84,128 L84,156" marker-end="url(#dg-vm-vs-container-h)"/>
+<path class="dg-a" d="M456,128 L456,156" marker-end="url(#dg-vm-vs-container-h)"/>
+<path class="dg-a" d="M194,128 L194,156" marker-end="url(#dg-vm-vs-container-h)"/>
+<path class="dg-a" d="M566,128 L566,156" marker-end="url(#dg-vm-vs-container-h)"/>
+<path class="dg-a" d="M304,128 L304,156" marker-end="url(#dg-vm-vs-container-h)"/>
+<path class="dg-a" d="M676,128 L676,156" marker-end="url(#dg-vm-vs-container-h)"/>
+<text class="dg-s" x="194" y="304" text-anchor="middle">each VM boots a full OS: GBs, seconds to minutes</text>
+<text class="dg-s" x="566" y="304" text-anchor="middle">each container is a process: MBs, milliseconds</text>
+</svg>
+</div>
+<figcaption>A VM fakes a whole computer, so it needs its own kernel. A container is just isolated processes on the host kernel.</figcaption>
+</figure>
+<!-- diagram:vm-vs-container:end -->
     <table>
       <thead><tr><th>Aspect</th><th>VM</th><th>Container</th></tr></thead>
       <tbody>
@@ -119,15 +163,54 @@
   <section id="architecture">
     <h2>2. Docker Architecture</h2>
     <p>Docker follows a client-server model. The CLI sends API requests; the daemon manages resources; the runtime actually starts processes.</p>
-    <pre><code>  docker CLI                dockerd (daemon)              container runtime
-  ──────────                ────────────────              ─────────────────
-  docker build  ──REST──▶   manages images,               containerd
-  docker run                containers,                   └── runc (OCI runtime)
-  docker ps                 networks, volumes                   │
-                            │                                   ▼
-                            └── talks to registry          Linux namespaces
-                                (Docker Hub, ECR,            + cgroups
-                                 GHCR, private)</code></pre>
+    <!-- diagram:docker-arch:start -->
+<figure class="diagram" id="fig-docker-arch">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dg-docker-arch-t dg-docker-arch-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-docker-arch-t">Docker architecture</title>
+<desc id="dg-docker-arch-d">The docker CLI sends REST calls to dockerd. dockerd manages images, networks and volumes, pulls and pushes images from a registry, and asks containerd to run containers. containerd starts runc, and runc creates the container with Linux namespaces and cgroups.</desc>
+<defs>
+<marker id="dg-docker-arch-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-docker-arch-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="12" y="40" width="150" height="72" rx="10"/>
+<text class="dg-t" x="87" y="65" text-anchor="middle">docker CLI</text>
+<text class="dg-s" x="87" y="83" text-anchor="middle">docker build</text>
+<text class="dg-s" x="87" y="99" text-anchor="middle">docker run, ps</text>
+<rect class="dg-hl" x="250" y="40" width="180" height="72" rx="10"/>
+<text class="dg-t" x="340" y="65" text-anchor="middle">dockerd</text>
+<text class="dg-s" x="340" y="83" text-anchor="middle">images, networks,</text>
+<text class="dg-s" x="340" y="99" text-anchor="middle">volumes</text>
+<rect class="dg-box" x="520" y="40" width="200" height="72" rx="10"/>
+<text class="dg-t" x="620" y="65" text-anchor="middle">containerd</text>
+<text class="dg-s" x="620" y="83" text-anchor="middle">runs and watches</text>
+<text class="dg-s" x="620" y="99" text-anchor="middle">containers</text>
+<rect class="dg-hl-2" x="250" y="200" width="180" height="72" rx="10"/>
+<text class="dg-t" x="340" y="225" text-anchor="middle">Registry</text>
+<text class="dg-s" x="340" y="243" text-anchor="middle">Docker Hub, ECR,</text>
+<text class="dg-s" x="340" y="259" text-anchor="middle">GHCR, private</text>
+<rect class="dg-box" x="520" y="152" width="200" height="56" rx="10"/>
+<text class="dg-t" x="620" y="177" text-anchor="middle">runc</text>
+<text class="dg-s" x="620" y="195" text-anchor="middle">OCI runtime</text>
+<rect class="dg-box" x="520" y="232" width="200" height="56" rx="10"/>
+<text class="dg-t" x="620" y="257" text-anchor="middle">Linux kernel</text>
+<text class="dg-s" x="620" y="275" text-anchor="middle">namespaces + cgroups</text>
+<path class="dg-a" d="M162,76 L250,76" marker-end="url(#dg-docker-arch-h)"/>
+<rect class="dg-lbg" x="175.3" y="67" width="61.4" height="18" rx="5"/>
+<text class="dg-l" x="206" y="80" text-anchor="middle">REST API</text>
+<path class="dg-a" d="M430,76 L520,76" marker-end="url(#dg-docker-arch-h)"/>
+<rect class="dg-lbg" x="454.9" y="67" width="40.3" height="18" rx="5"/>
+<text class="dg-l" x="475" y="80" text-anchor="middle">gRPC</text>
+<path class="dg-a" d="M340,112 L340,200" marker-start="url(#dg-docker-arch-h)" marker-end="url(#dg-docker-arch-h)"/>
+<rect class="dg-lbg" x="305" y="147" width="70.1" height="18" rx="5"/>
+<text class="dg-l" x="340" y="160" text-anchor="middle">pull / push</text>
+<path class="dg-a" d="M620,112 L620,152" marker-end="url(#dg-docker-arch-h)"/>
+<path class="dg-a" d="M620,208 L620,232" marker-end="url(#dg-docker-arch-h)"/>
+</svg>
+</div>
+<figcaption>The CLI is only a client. The real work happens in dockerd, containerd and runc.</figcaption>
+</figure>
+<!-- diagram:docker-arch:end -->
     <h3>Key components</h3>
     <ul>
       <li><strong>docker</strong>  -  the client CLI. Sends commands to the daemon via Unix socket (<code>/var/run/docker.sock</code> on Linux) or TCP.</li>
@@ -149,20 +232,38 @@ docker run      # create + start in one step</code></pre>
     <h2>3. Images &amp; Layers</h2>
     <p>A Docker <strong>image</strong> is a read-only stack of filesystem layers. Each Dockerfile instruction that modifies the filesystem creates a new layer. Layers are content-addressable and shared across images  -  if two images share a base, it is stored once on disk.</p>
     <p>When you run a container, Docker adds a thin <strong>writable container layer</strong> on top using a copy-on-write (CoW) filesystem (overlay2 on modern Linux).</p>
-    <pre><code># Image layers (read-only)          Container (read-write top layer)
-┌─────────────────────┐
-│  Layer 4: CMD       │  ◀── Dockerfile instruction
-├─────────────────────┤
-│  Layer 3: COPY app  │
-├─────────────────────┤
-│  Layer 2: RUN npm ci│
-├─────────────────────┤
-│  Layer 1: FROM node │  ◀── base image
-└─────────────────────┘
-         +
-┌─────────────────────┐
-│  Writable layer     │  ◀── deleted when container is removed
-└─────────────────────┘</code></pre>
+    <!-- diagram:image-layers:start -->
+<figure class="diagram" id="fig-image-layers">
+<div class="dg-scroll">
+<svg viewBox="0 0 700 330" width="700" height="330" role="img" aria-labelledby="dg-image-layers-t dg-image-layers-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-image-layers-t">Image layers and the container layer</title>
+<desc id="dg-image-layers-d">A container is the read-only image layers plus one thin writable layer on top. Layer 1 is the base image from FROM, layer 2 comes from RUN npm ci, layer 3 from COPY. The writable layer is deleted when the container is removed. CMD and ENV only change image settings and add no files.</desc>
+<defs>
+<marker id="dg-image-layers-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-image-layers-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="12" y="96" width="316" height="206" rx="14"/>
+<text class="dg-g" x="26" y="116">IMAGE (READ-ONLY)</text>
+<rect class="dg-hl" x="20" y="20" width="300" height="56" rx="10"/>
+<text class="dg-t" x="170" y="45" text-anchor="middle">Writable container layer</text>
+<text class="dg-s" x="170" y="63" text-anchor="middle">your changes at run time</text>
+<rect class="dg-box" x="28" y="128" width="284" height="46" rx="10"/>
+<text class="dg-t" x="170" y="156" text-anchor="middle">Layer 3: COPY . /app</text>
+<rect class="dg-box" x="28" y="186" width="284" height="46" rx="10"/>
+<text class="dg-t" x="170" y="214" text-anchor="middle">Layer 2: RUN npm ci</text>
+<rect class="dg-hl-2" x="28" y="244" width="284" height="46" rx="10"/>
+<text class="dg-t" x="170" y="272" text-anchor="middle">Layer 1: FROM node:22</text>
+<text class="dg-s" x="344" y="44" text-anchor="start">deleted when the container is removed</text>
+<text class="dg-s" x="344" y="64" text-anchor="start">(use a volume for data you keep)</text>
+<text class="dg-s" x="344" y="156" text-anchor="start">changes most often, so it goes last</text>
+<text class="dg-s" x="344" y="214" text-anchor="start">cached until package-lock.json changes</text>
+<text class="dg-s" x="344" y="272" text-anchor="start">base image, shared by many images</text>
+<text class="dg-s" x="20" y="322" text-anchor="start">overlayfs merges all layers into one view. CMD and ENV add no layer, only settings.</text>
+</svg>
+</div>
+<figcaption>Read-only layers are shared and cached. Each container gets only its own thin writable layer.</figcaption>
+</figure>
+<!-- diagram:image-layers:end -->
     <h3>Inspecting images</h3>
     <pre><code>docker images
 docker image history myapp:1.0 --no-trunc

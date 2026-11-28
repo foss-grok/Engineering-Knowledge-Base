@@ -133,17 +133,17 @@
 </defs>
 <rect class="dg-group" x="616" y="16" width="134" height="284" rx="14"/>
 <text class="dg-g" x="630" y="36">APP POOL</text>
-<rect class="dg-box" x="20" y="122" width="120" height="70" rx="10"/>
-<text class="dg-t" x="80" y="154" text-anchor="middle">Clients</text>
-<text class="dg-s" x="80" y="172" text-anchor="middle">browsers, apps</text>
-<rect class="dg-box" x="200" y="122" width="170" height="70" rx="10"/>
-<text class="dg-t" x="285" y="146" text-anchor="middle">L4 load balancer</text>
-<text class="dg-s" x="285" y="164" text-anchor="middle">TCP connections</text>
-<text class="dg-s" x="285" y="180" text-anchor="middle">very fast</text>
-<rect class="dg-hl" x="420" y="122" width="170" height="70" rx="10"/>
-<text class="dg-t" x="505" y="146" text-anchor="middle">L7 reverse proxy</text>
-<text class="dg-s" x="505" y="164" text-anchor="middle">TLS, HTTP routing</text>
-<text class="dg-s" x="505" y="180" text-anchor="middle">health checks</text>
+<rect class="dg-box" x="12" y="122" width="116" height="70" rx="10"/>
+<text class="dg-t" x="70" y="154" text-anchor="middle">Clients</text>
+<text class="dg-s" x="70" y="172" text-anchor="middle">browsers, apps</text>
+<rect class="dg-box" x="196" y="122" width="170" height="70" rx="10"/>
+<text class="dg-t" x="281" y="146" text-anchor="middle">L4 load balancer</text>
+<text class="dg-s" x="281" y="164" text-anchor="middle">TCP connections</text>
+<text class="dg-s" x="281" y="180" text-anchor="middle">very fast</text>
+<rect class="dg-hl" x="426" y="122" width="170" height="70" rx="10"/>
+<text class="dg-t" x="511" y="146" text-anchor="middle">L7 reverse proxy</text>
+<text class="dg-s" x="511" y="164" text-anchor="middle">TLS, HTTP routing</text>
+<text class="dg-s" x="511" y="180" text-anchor="middle">health checks</text>
 <rect class="dg-box" x="632" y="52" width="104" height="56" rx="10"/>
 <text class="dg-t" x="684" y="77" text-anchor="middle">app-1</text>
 <text class="dg-s" x="684" y="95" text-anchor="middle">healthy</text>
@@ -153,15 +153,15 @@
 <rect class="dg-hl-3" x="632" y="206" width="104" height="56" rx="10"/>
 <text class="dg-t" x="684" y="231" text-anchor="middle">app-3</text>
 <text class="dg-s" x="684" y="249" text-anchor="middle">slow</text>
-<path class="dg-a" d="M140,157 L200,157" marker-end="url(#dg-lb-topology-h)"/>
-<rect class="dg-lbg" x="146.5" y="148" width="46.9" height="18" rx="5"/>
-<text class="dg-l" x="170" y="161" text-anchor="middle">HTTPS</text>
-<path class="dg-a" d="M370,157 L420,157" marker-end="url(#dg-lb-topology-h)"/>
-<rect class="dg-lbg" x="379" y="148" width="32" height="18" rx="5"/>
-<text class="dg-l" x="395" y="161" text-anchor="middle">TCP</text>
-<path class="dg-a" d="M590,135 L611,135 L611,80 L632,80" marker-end="url(#dg-lb-topology-h)"/>
-<path class="dg-a" d="M590,157 L632,157" marker-end="url(#dg-lb-topology-h)"/>
-<path class="dg-a" d="M590,179 L611,179 L611,234 L632,234" marker-end="url(#dg-lb-topology-h)"/>
+<path class="dg-a" d="M128,157 L196,157" marker-end="url(#dg-lb-topology-h)"/>
+<rect class="dg-lbg" x="138.5" y="148" width="46.9" height="18" rx="5"/>
+<text class="dg-l" x="162" y="161" text-anchor="middle">HTTPS</text>
+<path class="dg-a" d="M366,157 L426,157" marker-end="url(#dg-lb-topology-h)"/>
+<rect class="dg-lbg" x="380" y="148" width="32" height="18" rx="5"/>
+<text class="dg-l" x="396" y="161" text-anchor="middle">TCP</text>
+<path class="dg-a" d="M596,135 L614,135 L614,80 L632,80" marker-end="url(#dg-lb-topology-h)"/>
+<path class="dg-a" d="M596,157 L632,157" marker-end="url(#dg-lb-topology-h)"/>
+<path class="dg-a" d="M596,179 L614,179 L614,234 L632,234" marker-end="url(#dg-lb-topology-h)"/>
 </svg>
 </div>
 <figcaption>A layer 4 balancer only sees connections. The layer 7 proxy sees each request, so it can route by path and skip a slow server.</figcaption>

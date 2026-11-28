@@ -227,6 +227,13 @@ class Diagram:
             if ar["label"]:
                 r, _ = self.label_rect(ar, pts)
                 _, (lcx, lcy) = self.label_rect(ar, pts)
+                for (p, q) in zip(pts, pts[1:]):
+                    if min(p[0], q[0]) - 0.5 <= lcx <= max(p[0], q[0]) + 0.5 and min(p[1], q[1]) - 0.5 <= lcy <= max(p[1], q[1]) + 0.5:
+                        vertical = abs(p[0] - q[0]) < 0.5
+                        seg_len = abs(p[1] - q[1]) if vertical else abs(p[0] - q[0])
+                        extent = (r[3] - r[1]) if vertical else (r[2] - r[0])
+                        if seg_len < extent + 20:
+                            E.append(f"{name}: label '{ar['label']}' hides too much of its line ({seg_len:.0f}px line, {extent:.0f}px label)")
                 for j, (p, q) in all_segs:
                     on_this = j == idx and min(p[0], q[0]) - 0.5 <= lcx <= max(p[0], q[0]) + 0.5 \
                         and min(p[1], q[1]) - 0.5 <= lcy <= max(p[1], q[1]) + 0.5

@@ -99,21 +99,47 @@
       <strong>Compose v2:</strong> Use <code>docker compose</code> (space, not hyphen). The legacy standalone <code>docker-compose</code> Python tool is deprecated. Compose v2 is a Go-based Docker CLI plugin integrated with Buildx and Docker contexts.
     </div>
     <h3>Quick start</h3>
-    <pre><code># Project layout
-myapp/
-├── compose.yaml
-├── api/
-│   └── Dockerfile
-└── .env
-
-# Start everything in the foreground
-docker compose up
-
-# Start detached, rebuild images
-docker compose up -d --build
-
-# Tear down containers, networks, and named volumes
-docker compose down -v</code></pre>
+    <!-- diagram:compose-up:start -->
+<figure class="diagram" id="fig-compose-up">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 330" width="800" height="330" role="img" aria-labelledby="dg-compose-up-t dg-compose-up-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-compose-up-t">What docker compose up creates</title>
+<desc id="dg-compose-up-d">docker compose up creates the network myapp_default and the volume myapp_postgres_data, then starts postgres, redis and api. api starts last because it depends on the other two. On the network, each service name is a DNS name, so api reaches postgres and redis by name.</desc>
+<defs>
+<marker id="dg-compose-up-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-compose-up-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="214" y="16" width="424" height="268" rx="14"/>
+<text class="dg-g" x="228" y="36">NETWORK: myapp_default</text>
+<rect class="dg-box" x="16" y="122" width="182" height="56" rx="10"/>
+<text class="dg-t" x="107" y="147" text-anchor="middle">docker compose up</text>
+<text class="dg-s" x="107" y="165" text-anchor="middle">reads compose.yaml</text>
+<rect class="dg-hl" x="234" y="122" width="130" height="56" rx="10"/>
+<text class="dg-t" x="299" y="147" text-anchor="middle">api</text>
+<text class="dg-s" x="299" y="165" text-anchor="middle">myapp-api-1</text>
+<rect class="dg-box" x="474" y="52" width="150" height="56" rx="10"/>
+<text class="dg-t" x="549" y="77" text-anchor="middle">postgres</text>
+<text class="dg-s" x="549" y="95" text-anchor="middle">myapp-postgres-1</text>
+<rect class="dg-box" x="474" y="192" width="150" height="56" rx="10"/>
+<text class="dg-t" x="549" y="217" text-anchor="middle">redis</text>
+<text class="dg-s" x="549" y="235" text-anchor="middle">myapp-redis-1</text>
+<rect class="dg-hl-2" x="656" y="52" width="136" height="56" rx="10"/>
+<text class="dg-t" x="724" y="77" text-anchor="middle">Volume</text>
+<text class="dg-s" x="724" y="95" text-anchor="middle">postgres_data</text>
+<path class="dg-a" d="M198,150 L234,150" marker-end="url(#dg-compose-up-h)"/>
+<path class="dg-a" d="M364,138 L419,138 L419,80 L474,80" marker-end="url(#dg-compose-up-h)"/>
+<rect class="dg-lbg" x="372.9" y="100" width="92.2" height="18" rx="5"/>
+<text class="dg-l" x="419" y="113" text-anchor="middle">DNS: postgres</text>
+<path class="dg-a" d="M364,162 L419,162 L419,220 L474,220" marker-end="url(#dg-compose-up-h)"/>
+<rect class="dg-lbg" x="383.7" y="182" width="70.6" height="18" rx="5"/>
+<text class="dg-l" x="419" y="195" text-anchor="middle">DNS: redis</text>
+<path class="dg-a" d="M624,80 L656,80" marker-end="url(#dg-compose-up-h)"/>
+<text class="dg-s" x="400" y="314" text-anchor="middle">api has depends_on: postgres, redis. So it starts last.</text>
+</svg>
+</div>
+<figcaption>One command creates the network, the volume and every container. Services find each other by name.</figcaption>
+</figure>
+<!-- diagram:compose-up:end -->
   </section>
 
   <section id="compose-file">

@@ -123,9 +123,9 @@ def lb():
     d = Diagram("lb-topology", 760, 316, "Load balancer topology",
                 "Clients connect over HTTPS to a layer 4 load balancer, which spreads TCP connections across layer 7 reverse proxies. "
                 "The proxy terminates TLS, reads each HTTP request, runs health checks, and sends each request to one of three app servers.")
-    d.box("clients", 20, 122, 120, 70, "Clients", "browsers, apps")
-    d.box("l4", 200, 122, 170, 70, "L4 load balancer", ["TCP connections", "very fast"])
-    d.box("l7", 420, 122, 170, 70, "L7 reverse proxy", ["TLS, HTTP routing", "health checks"], cls="dg-hl")
+    d.box("clients", 12, 122, 116, 70, "Clients", "browsers, apps")
+    d.box("l4", 196, 122, 170, 70, "L4 load balancer", ["TCP connections", "very fast"])
+    d.box("l7", 426, 122, 170, 70, "L7 reverse proxy", ["TLS, HTTP routing", "health checks"], cls="dg-hl")
     d.group(616, 16, 134, 284, "APP POOL")
     d.box("a1", 632, 52, 104, 56, "app-1", "healthy")
     d.box("a2", 632, 129, 104, 56, "app-2", "healthy")
@@ -148,12 +148,12 @@ def llm():
     d.box("sched", 200, 40, 170, 60, "Scheduler", "continuous batching")
     d.box("prefill", 420, 40, 160, 60, "Prefill", "whole prompt, 1 pass", cls="dg-hl")
     d.box("decode", 420, 190, 160, 60, "Decode", "1 token per step", cls="dg-hl")
-    d.box("kv", 626, 110, 120, 70, "KV cache", "paged blocks", cls="dg-hl-2")
+    d.box("kv", 636, 110, 116, 70, "KV cache", "paged blocks", cls="dg-hl-2")
     d.box("out", 200, 190, 170, 60, "Token stream", "sent to the user")
     d.arrow("req", "sched"); d.arrow("sched", "prefill")
     d.arrow("prefill", "decode", "b", "t", label="first token")
     d.arrow("prefill", "kv", "r", "t", label="write K, V")
-    d.arrow("decode", "kv", "r", "b", both=True, label="read + append")
+    d.arrow("decode", "kv", "r", "b", both=True, label="read, append")
     d.arrow("decode", "out", "l", "r", hl=True)
     return d, "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html", "how-generation-works", ("after-pre", 0), \
         "Prefill is compute-bound. Decode is memory-bound: every step reads the weights and the whole KV cache."
