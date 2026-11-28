@@ -290,7 +290,7 @@
         <tr><td>TTFT</td><td>Request accepted → first token streamed</td><td>&lt; 500 ms (small model) to 2 s (large)</td></tr>
         <tr><td>TPOT</td><td>Time per output token after first</td><td>20-80 ms/token depending on hardware</td></tr>
         <tr><td>E2E latency</td><td>Full response ready (non-streaming)</td><td>Task-dependent</td></tr>
-        <tr><td>Prefill latency</td><td>Process prompt tokens (often ∝ input length)</td><td>Monitor separately from decode</td></tr>
+        <tr><td>Prefill latency</td><td>Process prompt tokens (often \(\propto\) input length)</td><td>Monitor separately from decode</td></tr>
         <tr><td>Queue wait</td><td>Time in scheduler before GPU work starts</td><td>Should be &lt; 5% of E2E at normal load</td></tr>
       </tbody>
     </table>
@@ -804,8 +804,8 @@ sum(rate(llm_tokens_total{direction="output"}[5m])) by (model)</code></pre>
       <li><strong>High error rate:</strong> &gt; 1% 5xx for 10m (adjust to traffic volume).</li>
       <li><strong>Latency burn:</strong> p95 &gt; SLO threshold for 30m with multi-window confirm.</li>
       <li><strong>Provider degradation:</strong> upstream timeout rate &gt; 5%.</li>
-      <li><strong>Eval regression:</strong> nightly job score &lt; baseline − δ.</li>
-      <li><strong>Feedback anomaly:</strong> thumbs-down rate &gt; 3σ above 7-day mean.</li>
+      <li><strong>Eval regression:</strong> nightly job score \(&lt; \text{baseline} - \delta\).</li>
+      <li><strong>Feedback anomaly:</strong> thumbs-down rate more than \(3\sigma\) above the 7-day mean.</li>
       <li><strong>Cost runaway:</strong> hourly spend &gt; 2x trailing average (agent loops).</li>
       <li><strong>Queue saturation:</strong> wait time p95 &gt; 10s for 15m.</li>
       <li><strong>Safety:</strong> confirmed PII leakage &gt; 0 in any 1h window.</li>

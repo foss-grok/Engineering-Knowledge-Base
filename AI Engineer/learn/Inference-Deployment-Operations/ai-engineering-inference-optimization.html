@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -181,8 +185,10 @@ GPU "ridge point":               989e12 / 3.35e12  = ~295 FLOP/byte</code></pre>
     <h3>Why it exists</h3>
     <p>In attention, each new token computes a <strong>query</strong> and compares it with the <strong>keys</strong> of all previous tokens, then takes a weighted mix of their <strong>values</strong>. The keys and values of old tokens never change. Recomputing them at every step would make generation quadratic. So we compute each token's K and V once and <strong>cache</strong> them. That cache is the <strong>KV cache</strong>.</p>
     <h3>The formula</h3>
-    <pre><code>KV bytes per token = 2 (K and V) * num_layers * num_kv_heads * head_dim * bytes_per_element
-KV bytes per sequence = KV bytes per token * sequence_length</code></pre>
+    <div class="equation">\[ \begin{aligned}
+\text{KV bytes per token} &amp;= 2\;(K \text{ and } V) \times n_{\text{layers}} \times n_{\text{kv heads}} \times d_{\text{head}} \times \text{bytes per element} \\
+\text{KV bytes per sequence} &amp;= \text{KV bytes per token} \times \text{sequence length}
+\end{aligned} \]</div>
     <h3>Worked examples</h3>
     <table>
       <thead><tr><th>Model</th><th>Layers</th><th>KV heads</th><th>Head dim</th><th>Per token (BF16)</th><th>8K-token sequence</th></tr></thead>
@@ -247,8 +253,9 @@ slot 3:   C    C    C    C    C    F    F       (C done at 5, F joins at 6)</cod
     </ol>
     <p>With the rejection-sampling acceptance rule from the original papers, the output distribution is <strong>exactly the same</strong> as the target model alone. It is a pure speed trick, not an approximation.</p>
     <h4>Worked example</h4>
-    <p>If each draft token is accepted with probability <code>a</code> (independently) and the draft proposes <code>k</code> tokens, the expected tokens produced per target pass are <code>(1 - a<sup>k+1</sup>) / (1 - a)</code>.</p>
-    <pre><code>a = 0.8, k = 4:  (1 - 0.8^5) / (1 - 0.8) = (1 - 0.328) / 0.2 = ~3.36 tokens per pass</code></pre>
+    <p>If each draft token is accepted with probability \(a\) (independently) and the draft proposes \(k\) tokens, the expected tokens produced per target pass are:</p>
+    <div class="equation">\[ \mathbb{E}[\text{tokens per pass}] = \frac{1 - a^{k+1}}{1 - a} \]</div>
+    <div class="equation">\[ a = 0.8,\; k = 4: \qquad \frac{1 - 0.8^{5}}{1 - 0.8} = \frac{1 - 0.328}{0.2} \approx 3.36 \text{ tokens per pass} \]</div>
     <p>Minus the draft's own cost, real speedups are typically 2 to 3 times on predictable text (code, structured output) and less on creative text. It helps most at <strong>small batch sizes</strong>; at large batches the GPU is already busy, so the extra verification work competes with other users.</p>
   </section>
 

@@ -103,7 +103,7 @@
     <h2>2. Number Formats in Plain Words</h2>
     <p>There are two families:</p>
     <ul>
-      <li><strong>Floating point</strong> (FP): stores a number like scientific notation, 1.23 &times; 10<sup>-4</sup>. Some bits store the digits (the <strong>mantissa</strong>), some store the power (the <strong>exponent</strong>). More exponent bits means a wider range of sizes. More mantissa bits means finer detail.</li>
+      <li><strong>Floating point</strong> (FP): stores a number like scientific notation, \(1.23 \times 10^{-4}\). Some bits store the digits (the <strong>mantissa</strong>), some store the power (the <strong>exponent</strong>). More exponent bits means a wider range of sizes. More mantissa bits means finer detail.</li>
       <li><strong>Integer</strong> (INT): only whole numbers in a fixed range. To store 0.37 you need a separate <strong>scale</strong> (section 3).</li>
     </ul>
     <table>
@@ -360,7 +360,7 @@ python convert_hf_to_gguf.py ./your-model --outfile model-f16.gguf
     <p>You have one GPU with 24 GB of memory. Can a 13B-parameter model fit in 16-bit? In 4-bit with groups of 128? Ignore the KV cache for now.</p>
     <details>
       <summary>Solution</summary>
-      <p>16-bit: 13 &times; 10<sup>9</sup> &times; 2 bytes = 26 GB. Does not fit. 4-bit, group 128: 4.125 bits = 0.515625 bytes per weight, so 13 &times; 10<sup>9</sup> &times; 0.515625 = 6.7 GB. Fits, leaving room for the KV cache.</p>
+      <p>16-bit: \(13 \times 10^{9} \times 2 \text{ bytes} = 26 \text{ GB}\). Does not fit. 4-bit, group 128: 4.125 bits = 0.515625 bytes per weight, so \(13 \times 10^{9} \times 0.515625 \approx 6.7 \text{ GB}\). Fits, leaving room for the KV cache.</p>
     </details>
     <h3>Problem 3: pick the granularity</h3>
     <p>Your INT8 per-tensor model gives garbage output, and you find one row of a weight matrix has values 50 times larger than the others. What is the cheapest fix to try first?</p>
