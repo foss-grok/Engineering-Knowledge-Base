@@ -8,7 +8,8 @@ assets/math.js). Authors write inline math as \\( ... \\) and display math as
   1. a formula is inside a <blockquote>, <pre> or <code> (math must be typeset,
      not shown as a quote or as code). Inside <pre>/<code> it looks for LaTeX
      commands, math delimiters, and math symbols such as Greek letters, sums,
-     roots and superscript digits. A <pre> or <code> that is genuine code with
+     roots and superscript digits. Text diagrams drawn with box-drawing
+     characters are left to scripts/diagrams.py. A <pre> or <code> that is genuine code with
      such a symbol in it (for example a Python comment) can opt out with
      data-math="code".
   2. a delimiter is left unbalanced, or a "$$" is left in the text, so it would
@@ -38,8 +39,12 @@ LATEX_CMD = re.compile(r"\\(frac|sum|prod|sqrt|mathbb|mathcal|mathrm|operatornam
 DELIMS = re.compile(r"\\\(|\\\)|\\\[|\\\]")
 GREEK = "αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΦΨΩ"
 MATH_SYMBOLS = re.compile("[" + GREEK + "∑∏√∫∂∇∈∉≤≥≠≈∝∞‖⊗⊙²³⁴⁻ⁿᵀᵢⱼ₀₁₂₃]")
-# pseudo-math in code or prose: x^2, 2^(n-1), K^T, sqrt(, x_{t}
-PSEUDO = re.compile(r"[\w)\]]\^[\w({]|\bsqrt\(|\w_\{")
+# pseudo-math in code or prose: x^2, 2^(n-1), K^T, sqrt(, x_{t}. Inside a <pre> the
+# "x_{" form is skipped because Python f-strings such as f"user_{id}" use it.
+PSEUDO = re.compile(r"[\w)\]]\^[\w({]|(?<![.\w])sqrt\(|\w_\{")
+PSEUDO_PRE = re.compile(r"[\w)\]]\^[\w({]|(?<![.\w])sqrt\(")
+# text diagrams (box-drawing characters) are checked by scripts/diagrams.py, not here
+BOX_DRAWING = re.compile("[\u2500-\u257f\u25b2-\u25c4]")
 # in prose only symbols that never belong outside a formula
 PROSE_SYMBOLS = re.compile("[∑∏√∫∂∇∝²³⁴ⁿᵀ]")
 ASSET = re.compile(r'<script defer src="[^"]*assets/math\.js"></script>')
@@ -69,7 +74,7 @@ class Page(HTMLParser):
         tags = [t for t, _ in self.stack]
         if "script" in tags or "style" in tags or "svg" in tags or "textarea" in tags or "head" in tags:
             return
-        ctx = "code" if ("pre" in tags or "code" in tags) else "quote" if "blockquote" in tags else "text"
+        ctx = "pre" if "pre" in tags else "code" if "code" in tags else "quote" if "blockquote" in tags else "text"
         optout = any(a.get("data-math") == "code" for t, a in self.stack if t in ("pre", "code"))
         self.texts.append((data, ctx, self.getpos()[0], optout))
 
@@ -92,6 +97,10 @@ def split_math(text):
     return formulas, "".join(rest)
 
 
+def around(s, m, n=40):
+    return short(s[max(0, m.start() - n):m.end() + n], 2 * n + 10)
+
+
 def short(s, n=90):
     s = re.sub(r"\s+", " ", s).strip()
     return s if len(s) <= n else s[:n] + "..."
@@ -110,13 +119,19 @@ def main() -> int:
         page_has_math = False
         for text, ctx, line, optout in parser.texts:
             where = f"{rel}:{line}"
-            if ctx == "code":
+            if ctx in ("pre", "code"):
                 if optout:
                     continue
-                if DELIMS.search(text) or LATEX_CMD.search(text):
-                    problems.append(f"{where}: LaTeX inside <pre>/<code>; write it as \\( \\) or \\[ \\] math: {short(text)}")
-                elif MATH_SYMBOLS.search(text) or PSEUDO.search(text):
-                    problems.append(f"{where}: formula written as code; typeset it with KaTeX (or mark real code data-math=\"code\"): {short(text)}")
+                if ctx == "pre" and BOX_DRAWING.search(text):
+                    continue
+                m = LATEX_CMD.search(text) if ctx == "pre" else (DELIMS.search(text) or LATEX_CMD.search(text))
+                if m:
+                    problems.append(f"{where}: LaTeX inside <{ctx}> near {around(text, m)!r}; write it as \\( \\) or \\[ \\] math")
+                    continue
+                m = MATH_SYMBOLS.search(text) or (PSEUDO_PRE if ctx == "pre" else PSEUDO).search(text)
+                if m:
+                    problems.append(f"{where}: formula written as <{ctx}> near {around(text, m)!r}; typeset it with KaTeX "
+                                    f"(or mark genuine code data-math=\"code\")")
                 continue
             found, rest = split_math(text)
             if ctx == "quote" and (found or MATH_SYMBOLS.search(text) or PSEUDO.search(text)):
@@ -133,8 +148,9 @@ def main() -> int:
                 problems.append(f"{where}: unbalanced math delimiter, it would show up raw: {short(rest)}")
             if "$$" in rest:
                 problems.append(f"{where}: '$$' math is not rendered here; use \\[ ... \\]: {short(rest)}")
-            if PSEUDO.search(rest) or PROSE_SYMBOLS.search(rest):
-                problems.append(f"{where}: plain-text math in a sentence; write it as \\( ... \\): {short(rest)}")
+            m = PSEUDO.search(rest) or PROSE_SYMBOLS.search(rest)
+            if m:
+                problems.append(f"{where}: plain-text math near {around(rest, m)!r}; write it as \\( ... \\)")
         if page_has_math:
             pages += 1
             if not ASSET.search(src):

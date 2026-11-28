@@ -89,7 +89,7 @@
       <li><strong>Softmax:</strong> convert each row of scores into a probability distribution that sums to 1: \(\text{softmax}(s)_j = \dfrac{e^{s_j}}{\sum_{l} e^{s_l}}\). Each token now has a weight for every other token, representing "how much attention to pay."</li>
       <li><strong>Weighted sum:</strong> multiply these attention weights by \(V\), producing, for every token, a new representation that is a weighted blend of all tokens' value vectors - dominated by whichever tokens had high relevance.</li>
     </ol>
-    <pre><code>Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) * V</code></pre>
+    <div class="equation">\[ \operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^{\top}}{\sqrt{d_k}}\right) V \]</div>
 
     <p class="refer-link"><small>Refer: <a href="https://jalammar.github.io/illustrated-transformer/" rel="noopener noreferrer">The Illustrated Transformer</a> &middot; <a href="https://arxiv.org/abs/1706.03762" rel="noopener noreferrer">Attention Is All You Need</a></small></p>
     <pre><code>import torch

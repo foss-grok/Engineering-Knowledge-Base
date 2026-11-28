@@ -206,10 +206,9 @@
   <section id="scaling">
     <h2>6. Scale Your Features First</h2>
     <p>K-means uses distance, and distance is ruled by the column with the biggest numbers. We made 400 people: half aged about 25, half aged about 55. Income is random noise around 60,000 (spread 15,000) and has nothing to do with the groups.</p>
-    <pre><code>person   age   income       distance between two people is about
-  1       24   71,200       sqrt( (age diff)^2 + (income diff)^2 )
-  2       57   58,900       sqrt( 33^2 + 12,300^2 )  =  about 12,300
-                            the age difference barely counts</code></pre>
+    <p>Take person 1 (age 24, income 71,200) and person 2 (age 57, income 58,900). The distance between them is:</p>
+    <div class="equation">\[ d = \sqrt{(\Delta\,\text{age})^2 + (\Delta\,\text{income})^2} = \sqrt{33^2 + 12{,}300^2} \approx 12{,}300 \]</div>
+    <p>The age difference barely counts.</p>
     <table>
       <thead><tr><th>Input to k-means (k = 2)</th><th>ARI against the true age groups</th></tr></thead>
       <tbody>
@@ -387,7 +386,7 @@ for c in range(5):
     <p>Compute the final inertia from Problem 1.</p>
     <details>
       <summary>Solution</summary>
-      <p>Cluster 1 (centroid 2): 1 + 0 + 1 = 2. Cluster 2 (centroid 13.67): 3.67^2 + 2.67^2 + 6.33^2 = 13.44 + 7.11 + 40.11 = 60.67. Total about <strong>62.7</strong>.</p>
+      <p>Cluster 1 (centroid 2): \(1 + 0 + 1 = 2\). Cluster 2 (centroid 13.67): \(3.67^2 + 2.67^2 + 6.33^2 = 13.44 + 7.11 + 40.11 = 60.67\). Total about <strong>62.7</strong>.</p>
     </details>
     <h3>Problem 3: silhouette for one point</h3>
     <p>A point's average distance to its own cluster is 2. Its average distance to the nearest other cluster is 8. What is its silhouette? What if the numbers were swapped?</p>

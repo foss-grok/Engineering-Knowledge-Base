@@ -115,10 +115,10 @@
   <section id="gini">
     <h2>3. Picking a Split: Gini Impurity by Hand</h2>
     <p>We need a number that says "how mixed is this group?". The most common one is <strong>Gini impurity</strong>:</p>
-    <pre><code>Gini = 1 - (p_pass)^2 - (p_fail)^2</code></pre>
-    <p>Here <code>p_pass</code> is the share of rows in the group that passed. Some values:</p>
+    <div class="equation">\[ \text{Gini} = 1 - p_{\text{pass}}^2 - p_{\text{fail}}^2 \qquad \Big(\text{with } k \text{ classes: } \text{Gini} = 1 - \sum_{k} p_k^2\Big) \]</div>
+    <p>Here \(p_{\text{pass}}\) is the share of rows in the group that passed. Some values:</p>
     <table>
-      <thead><tr><th>Group</th><th>p_pass</th><th>Gini</th><th>Meaning</th></tr></thead>
+      <thead><tr><th>Group</th><th>\(p_{\text{pass}}\)</th><th>Gini</th><th>Meaning</th></tr></thead>
       <tbody>
         <tr><td>4 pass, 0 fail</td><td>1.0</td><td>1 - 1 - 0 = <strong>0</strong></td><td>Pure. Nothing left to learn.</td></tr>
         <tr><td>3 pass, 1 fail</td><td>0.75</td><td>1 - 0.5625 - 0.0625 = <strong>0.375</strong></td><td>Mostly one class</td></tr>
@@ -149,7 +149,7 @@
     <p>Take "hours &lt;= 3.5?":</p>
     <ul>
       <li>Left (yes): A, B, C, I. All 4 failed. Gini = <strong>0</strong>.</li>
-      <li>Right (no): D, E, F, G, H, J. 5 passed, 1 failed. p = 5/6, Gini = 1 - (5/6)^2 - (1/6)^2 = 1 - 0.694 - 0.028 = <strong>0.278</strong>.</li>
+      <li>Right (no): D, E, F, G, H, J. 5 passed, 1 failed. \(p = 5/6\), \(\text{Gini} = 1 - (5/6)^2 - (1/6)^2 = 1 - 0.694 - 0.028 = \mathbf{0.278}\).</li>
       <li>Weighted: (4/10) &times; 0 + (6/10) &times; 0.278 = <strong>0.167</strong>.</li>
     </ul>
     <p>Doing this for every candidate gives (computed by the script in <a href="#code">section 12</a>):</p>
@@ -231,7 +231,7 @@
     </div>
     <p>So the trees must be different. A random forest makes them different in two ways:</p>
     <ol>
-      <li><strong>Bootstrap rows (bagging).</strong> Each tree trains on a sample of N rows drawn <em>with replacement</em> from the N training rows. Some rows appear twice, some not at all. On average a tree sees about 63% of the distinct rows, because the chance a row is never picked is (1 - 1/N)^N, which is about 1/e = 0.37.</li>
+      <li><strong>Bootstrap rows (bagging).</strong> Each tree trains on a sample of N rows drawn <em>with replacement</em> from the N training rows. Some rows appear twice, some not at all. On average a tree sees about 63% of the distinct rows, because the chance a row is never picked is \((1 - 1/N)^N\), which is about \(1/e \approx 0.37\).</li>
       <li><strong>Random features at each split.</strong> At every node, the tree may only look at a random subset of features. For classification the default is the square root of the feature count: with 30 features, each split picks the best of about 5 random ones. This stops every tree from using the same strong feature at the root.</li>
     </ol>
     <pre><code>  training rows ──► sample 1 ──► tree 1 ──┐
@@ -277,7 +277,7 @@
       <li>Residuals: 100 - 170 = -70, 150 - 170 = -20, 170 - 170 = 0, 260 - 170 = 90.</li>
       <li>Best stump on x (it tries cuts at 60, 80, 100): "x &lt;= 100?". Left leaf = mean(-70, -20, 0) = -30. Right leaf = 90.</li>
       <li>Update with rate 0.5: houses 1 to 3 get 170 + 0.5 &times; (-30) = 155. House 4 gets 170 + 0.5 &times; 90 = 215.</li>
-      <li>F = [155, 155, 155, 215]. Mean squared error (MSE) = ((-55)^2 + (-5)^2 + 15^2 + 45^2) / 4 = <strong>1325</strong>.</li>
+      <li>F = [155, 155, 155, 215]. Mean squared error \(\text{MSE} = \dfrac{(-55)^2 + (-5)^2 + 15^2 + 45^2}{4} = \mathbf{1325}\).</li>
     </ul>
     <p><strong>Round 2.</strong></p>
     <ul>
@@ -293,7 +293,7 @@
     </ul>
     <p>The error falls every round: 1325, then 568.8, then 243.2. No single stump could fit four prices, but the <em>sum</em> of small stumps can. That is boosting.</p>
     <div class="callout callout-derivation">
-      <p><strong>Why "gradient"?</strong> For squared error, loss = (y - F)^2 / 2. Its slope (gradient) with respect to F is -(y - F). So the residual y - F is exactly the <em>negative gradient</em>. Fitting a tree to residuals means taking a step downhill on the loss, like <a href="ai-engineering-classical-ml.html#linear-regression">gradient descent</a>, but each step is a tree instead of a change to a weight. For other losses (log loss for classification, absolute error, ranking losses), you fit the tree to that loss's negative gradient instead. The rest of the recipe is the same.</p>
+      <p><strong>Why "gradient"?</strong> For squared error, \(\text{loss} = \tfrac{1}{2}(y - F)^2\). Its slope (gradient) with respect to \(F\) is \(\partial\,\text{loss} / \partial F = -(y - F)\). So the residual \(y - F\) is exactly the <em>negative gradient</em>. Fitting a tree to residuals means taking a step downhill on the loss, like <a href="ai-engineering-classical-ml.html#linear-regression">gradient descent</a>, but each step is a tree instead of a change to a weight. For other losses (log loss for classification, absolute error, ranking losses), you fit the tree to that loss's negative gradient instead. The rest of the recipe is the same.</p>
     </div>
     <p>For classification, F is a <em>score</em> (log-odds). The predicted probability is sigmoid(F), just as in <a href="ai-engineering-classical-ml.html#logistic-regression">logistic regression</a>.</p>
   </section>
@@ -462,7 +462,7 @@ for name, model in models.items():
     <p>A leaf has 8 rows: 6 "spam" and 2 "not spam". What is its Gini impurity?</p>
     <details>
       <summary>Solution</summary>
-      <p>p = 6/8 = 0.75. Gini = 1 - 0.75^2 - 0.25^2 = 1 - 0.5625 - 0.0625 = <strong>0.375</strong>.</p>
+      <p>\(p = 6/8 = 0.75\). \(\text{Gini} = 1 - 0.75^2 - 0.25^2 = 1 - 0.5625 - 0.0625 = \mathbf{0.375}\).</p>
     </details>
     <h3>Problem 2: compare two splits</h3>
     <p>A node has 10 rows (5 yes, 5 no). Split A gives left (4 yes, 0 no) and right (1 yes, 5 no). Split B gives left (3 yes, 2 no) and right (2 yes, 3 no). Which split does the tree choose?</p>
@@ -494,7 +494,7 @@ for name, model in models.items():
     <p>With 1,000 training rows, about how many distinct rows does one tree in a random forest see? How many are out-of-bag for that tree?</p>
     <details>
       <summary>Solution</summary>
-      <p>The chance a row is never picked is (1 - 1/1000)^1000, about 0.368. So about 368 rows are out-of-bag and about <strong>632</strong> distinct rows are used (some more than once, to make 1,000 picks in total).</p>
+      <p>The chance a row is never picked is \((1 - 1/1000)^{1000} \approx 0.368\). So about 368 rows are out-of-bag and about <strong>632</strong> distinct rows are used (some more than once, to make 1,000 picks in total).</p>
     </details>
     <p class="refer-link"><small>Refer: <a href="https://scikit-learn.org/stable/modules/tree.html" rel="noopener noreferrer">scikit-learn: Decision Trees</a> &middot; <a href="https://scikit-learn.org/stable/modules/ensemble.html" rel="noopener noreferrer">scikit-learn: Ensembles (forests and boosting)</a> &middot; <a href="https://scikit-learn.org/stable/modules/permutation_importance.html" rel="noopener noreferrer">scikit-learn: Permutation importance</a> &middot; <a href="https://link.springer.com/article/10.1023/A:1010933404324" rel="noopener noreferrer">Breiman (2001): Random Forests</a> &middot; <a href="https://projecteuclid.org/journals/annals-of-statistics/volume-29/issue-5/Greedy-function-approximation-A-gradient-boosting-machine/10.1214/aos/1013203451.full" rel="noopener noreferrer">Friedman (2001): Greedy Function Approximation (gradient boosting)</a> &middot; <a href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html" rel="noopener noreferrer">XGBoost: Introduction to boosted trees</a></small></p>
   </section>

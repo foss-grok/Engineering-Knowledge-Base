@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -139,9 +143,9 @@
       <li>Raise e (about 2.718) to the power of each logit. This makes every value positive, and makes bigger logits <em>much</em> bigger.</li>
       <li>Divide each by the total, so they add to 1.</li>
     </ol>
-    <pre><code>probability(token) = e^z(token) / (sum of e^z over all tokens)</code></pre>
+    <div class="equation">\[ P(\text{token}_i) = \frac{e^{z_i}}{\sum_{j} e^{z_j}} \qquad \text{(sum over every token } j \text{ in the vocabulary)} \]</div>
     <table>
-      <thead><tr><th>Token</th><th>z</th><th>e^z</th><th>Probability = e^z / 306.66</th></tr></thead>
+      <thead><tr><th>Token</th><th>\(z\)</th><th>\(e^{z}\)</th><th>Probability \(= e^{z} / 306.66\)</th></tr></thead>
       <tbody>
         <tr><td>mat</td><td>5.0</td><td>148.41</td><td><strong>0.484</strong></td></tr>
         <tr><td>floor</td><td>4.2</td><td>66.69</td><td>0.217</td></tr>
@@ -153,9 +157,9 @@
       </tbody>
     </table>
     <div class="callout callout-intuition">
-      <p><strong>Intuition.</strong> Softmax only cares about <em>differences</em> between logits. Add 100 to every logit and the probabilities do not change. A gap of 1 in logits means a factor of e (about 2.7) in probability. "mat" (5.0) vs "floor" (4.2): gap 0.8, so mat is e^0.8 = 2.2 times as likely (0.484 / 0.217 = 2.2).</p>
+      <p><strong>Intuition.</strong> Softmax only cares about <em>differences</em> between logits. Add 100 to every logit and the probabilities do not change. A gap of 1 in logits means a factor of \(e\) (about 2.7) in probability. "mat" (5.0) vs "floor" (4.2): gap 0.8, so mat is \(e^{0.8} \approx 2.2\) times as likely (\(0.484 / 0.217 \approx 2.2\)).</p>
     </div>
-    <p>In code, real systems subtract the largest logit before taking e^z. The answer is the same (only differences matter), but it avoids huge numbers that overflow.</p>
+    <p>In code, real systems subtract the largest logit before taking \(e^{z}\). The answer is the same (only differences matter), but it avoids huge numbers that overflow.</p>
   </section>
 
   <section id="greedy">
@@ -171,11 +175,11 @@
 
   <section id="temperature">
     <h2>5. Temperature</h2>
-    <p>Temperature T divides every logit before softmax:</p>
-    <pre><code>probability = softmax(z / T)</code></pre>
+    <p>Temperature \(T\) divides every logit before softmax:</p>
+    <div class="equation">\[ P(\text{token}_i) = \operatorname{softmax}\!\left(\frac{z}{T}\right)_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}} \]</div>
     <ul>
-      <li><strong>T &lt; 1</strong> makes the gaps between logits bigger, so the top token gets even more likely. The distribution gets <em>sharper</em>.</li>
-      <li><strong>T &gt; 1</strong> makes the gaps smaller, so rare tokens get more chances. The distribution gets <em>flatter</em>.</li>
+      <li><strong>\(T &lt; 1\)</strong> makes the gaps between logits bigger, so the top token gets even more likely. The distribution gets <em>sharper</em>.</li>
+      <li><strong>\(T &gt; 1\)</strong> makes the gaps smaller, so rare tokens get more chances. The distribution gets <em>flatter</em>.</li>
       <li><strong>T close to 0</strong> becomes greedy.</li>
     </ul>
     <p>Our example at four temperatures:</p>
@@ -188,7 +192,7 @@
         <tr><td>2.0</td><td>0.328</td><td>0.220</td><td>0.189</td><td>0.155</td><td>0.073</td><td>0.035</td><td>2.32</td></tr>
       </tbody>
     </table>
-    <p>Worked check for T = 0.5: the logits become 10, 8.4, 7.8, 7, 4, 1. The gap between mat and floor is now 1.6 instead of 0.8, so mat is e^1.6 = 5 times as likely as floor (0.733 / 0.148 = 5.0).</p>
+    <p>Worked check for \(T = 0.5\): the logits become 10, 8.4, 7.8, 7, 4, 1. The gap between mat and floor is now 1.6 instead of 0.8, so mat is \(e^{1.6} \approx 5\) times as likely as floor (\(0.733 / 0.148 \approx 5.0\)).</p>
     <h3>Real run: 10,000 draws</h3>
     <p>We drew 10,000 tokens at each temperature with NumPy (seed 0):</p>
     <table>
@@ -224,7 +228,7 @@
     <p>Kept total = 0.971. Renormalised: mat 0.499, floor 0.224, sofa 0.166, bed 0.111. The "moon" answer is now impossible.</p>
     <p>Top-p <em>adapts</em>: when the model is sure, the set is tiny (maybe one token); when it is unsure, the set grows.</p>
     <h3>Min-p: keep tokens at least a fraction of the best one</h3>
-    <p>Keep any token whose probability is at least <code>min_p &times; (top probability)</code>. With min_p = 0.1, the bar is 0.1 &times; 0.484 = 0.0484. mat, floor, sofa and bed pass; roof (0.024) and moon (0.005) do not. Same result as top-p here: mat 0.499, floor 0.224, sofa 0.166, bed 0.111.</p>
+    <p>Keep any token whose probability is at least \(\text{min\_p} \times (\text{top probability})\). With min_p = 0.1, the bar is 0.1 &times; 0.484 = 0.0484. mat, floor, sofa and bed pass; roof (0.024) and moon (0.005) do not. Same result as top-p here: mat 0.499, floor 0.224, sofa 0.166, bed 0.111.</p>
     <p>Why min-p exists: at high temperature the distribution is flat, and top-p = 0.9 then lets in a long tail of junk tokens (because 90% of a flat distribution is a lot of tokens). Min-p scales with the top token's confidence, so it keeps the tail out even at high temperature. It is popular for creative writing with T above 1.</p>
     <table>
       <thead><tr><th>Method</th><th>Keeps</th><th>Adapts to confidence?</th><th>Typical value</th></tr></thead>
@@ -246,9 +250,8 @@
     <p>One setting moved "mat" from first place (0.484) to second (0.228). Penalties are strong. Values above about 1.2 often damage normal text, because words like "the" and "is" <em>should</em> repeat.</p>
     <h3>Frequency and presence penalties (subtractive)</h3>
     <p>Used by OpenAI-style APIs:</p>
-    <pre><code>new logit = logit - (count of the token so far) &times; frequency_penalty
-                  - (1 if the token appeared at all, else 0) &times; presence_penalty</code></pre>
-    <p>Example: "mat" appeared 3 times, frequency_penalty = 0.5, presence_penalty = 0.4. New logit = 5.0 - 3 &times; 0.5 - 0.4 = <strong>3.1</strong>. The frequency penalty grows with each repeat; the presence penalty is a flat "you have used this before" push toward new topics.</p>
+    <div class="equation">\[ z'_i = z_i - c_i \cdot \alpha_{\text{frequency}} - \mathbb{1}[c_i &gt; 0] \cdot \alpha_{\text{presence}} \]</div>
+    <p>Here \(c_i\) is how many times token \(i\) has appeared so far, and \(\mathbb{1}[c_i &gt; 0]\) is 1 if it has appeared at all, else 0. Example: \"mat\" appeared 3 times, frequency_penalty \(= 0.5\), presence_penalty \(= 0.4\). New logit \(= 5.0 - 3 \times 0.5 - 0.4 = \mathbf{3.1}\). The frequency penalty grows with each repeat; the presence penalty is a flat "you have used this before" push toward new topics.</p>
   </section>
 
   <section id="beam">
@@ -304,7 +307,7 @@
     <h2>11. Structured Outputs and Constrained Decoding</h2>
     <p>Programs often need the model to return valid JSON, like <code>{"approved": true}</code>. Asking nicely in the prompt works most of the time. "Most of the time" breaks programs. <strong>Constrained decoding</strong> makes invalid output <em>impossible</em>.</p>
     <h3>The trick: a mask on the logits</h3>
-    <p>At each step, a small checker knows which tokens are allowed next under the rules (the JSON schema or a grammar). Before sampling, every <em>forbidden</em> token's logit is set to minus infinity. e^(-infinity) = 0, so it can never be picked.</p>
+    <p>At each step, a small checker knows which tokens are allowed next under the rules (the JSON schema or a grammar). Before sampling, every <em>forbidden</em> token's logit is set to minus infinity. \(e^{-\infty} = 0\), so it can never be picked.</p>
     <p><strong>Worked example.</strong> The model has written <code>{"approved":</code> and the schema says the value must be a boolean. Without a mask, the model's top choices are:</p>
     <table>
       <thead><tr><th>Next token</th><th>Probability before mask</th><th>Allowed by schema?</th><th>After mask and renormalise</th></tr></thead>
@@ -416,16 +419,17 @@ print({t: draws.count(i) for i, t in enumerate(tokens)})   # roof and moon: 0</c
   <section id="practice">
     <h2>16. Practice Problems (with Solutions)</h2>
     <h3>Problem 1: softmax by hand</h3>
-    <p>Three tokens have logits 2, 1, 0. What are their probabilities? (e = 2.718, e^2 = 7.389.)</p>
+    <p>Three tokens have logits 2, 1, 0. What are their probabilities? (\(e \approx 2.718\), \(e^2 \approx 7.389\).)</p>
     <details>
       <summary>Solution</summary>
-      <p>e^2 = 7.389, e^1 = 2.718, e^0 = 1. Total = 11.107. Probabilities: 7.389 / 11.107 = <strong>0.665</strong>, 2.718 / 11.107 = <strong>0.245</strong>, 1 / 11.107 = <strong>0.090</strong>.</p>
+      <p>\(e^2 = 7.389\), \(e^1 = 2.718\), \(e^0 = 1\). Total \(= 11.107\). Probabilities:</p>
+      <div class=\"equation\">\[ \frac{7.389}{11.107} = \mathbf{0.665}, \qquad \frac{2.718}{11.107} = \mathbf{0.245}, \qquad \frac{1}{11.107} = \mathbf{0.090} \]</div>
     </details>
     <h3>Problem 2: temperature</h3>
     <p>Same logits (2, 1, 0), temperature 0.5. What is the new probability of the first token?</p>
     <details>
       <summary>Solution</summary>
-      <p>Divide by 0.5: logits become 4, 2, 0. e^4 = 54.6, e^2 = 7.39, e^0 = 1. Total = 62.99. First token: 54.6 / 62.99 = <strong>0.867</strong> (up from 0.665). Lower temperature made the top token more certain.</p>
+      <p>Divide by 0.5: logits become 4, 2, 0. \(e^4 = 54.6\), \(e^2 = 7.39\), \(e^0 = 1\). Total \(= 62.99\). First token: \(54.6 / 62.99 = \mathbf{0.867}\) (up from 0.665). Lower temperature made the top token more certain.</p>
     </details>
     <h3>Problem 3: top-p</h3>
     <p>Sorted probabilities are 0.40, 0.30, 0.15, 0.10, 0.05. With top-p = 0.8, which tokens are kept, and what is the renormalised probability of the first one?</p>
