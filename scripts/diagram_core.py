@@ -422,6 +422,13 @@ def place(text, name, section, how, block):
     else:
         body, base = text, 0
     kind, idx = how
+    if kind == "after-diagram":
+        # right after another diagram's end marker (for a pair of figures that replace one drawing)
+        end_other = f"<!-- diagram:{idx}:end -->"
+        if end_other not in text:
+            raise SystemExit(f"diagram {idx} not found before {name}")
+        i = text.index(end_other) + len(end_other)
+        return text[:i] + "\n    " + block + text[i:]
     if kind == "pre-has":
         # the <pre> block whose text contains idx (a unique piece of the old drawing)
         for p in re.finditer(r"<pre[^>]*>([\s\S]*?)</pre>", body):

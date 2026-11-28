@@ -129,15 +129,52 @@
   <section id="leader">
     <h2>3. Leader and Followers: How Copies Are Made</h2>
     <p>The most common setup is <strong>single-leader replication</strong>. One node is the leader. All writes go to it. The leader sends every change to the followers, and they apply the changes in the same order.</p>
-    <pre><code>                 writes                      reads
-   app  ───────────────────►  LEADER  ◄──────────── app
-                                │
-              change log (WAL)  │  sent in order
-                ┌───────────────┼────────────────┐
-                ▼               ▼                ▼
-           FOLLOWER 1      FOLLOWER 2       FOLLOWER 3
-               ▲               ▲                ▲
-               └──── reads ────┴──── reads ─────┘</code></pre>
+    <!-- diagram:leader-followers:start -->
+<figure class="diagram" id="fig-leader-followers">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="dg-leader-followers-t dg-leader-followers-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-leader-followers-t">Leader and follower replication</title>
+<desc id="dg-leader-followers-d">The app sends all writes to the leader. The leader sends its change log, the WAL, in order to three followers. Reads can go to the leader or to any follower.</desc>
+<defs>
+<marker id="dg-leader-followers-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-leader-followers-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="40" width="130" height="56" rx="10"/>
+<text class="dg-t" x="81" y="65" text-anchor="middle">App</text>
+<text class="dg-s" x="81" y="83" text-anchor="middle">writes</text>
+<rect class="dg-hl" x="300" y="40" width="160" height="56" rx="10"/>
+<text class="dg-t" x="380" y="73" text-anchor="middle">LEADER</text>
+<rect class="dg-box" x="614" y="40" width="130" height="56" rx="10"/>
+<text class="dg-t" x="679" y="65" text-anchor="middle">App</text>
+<text class="dg-s" x="679" y="83" text-anchor="middle">reads</text>
+<rect class="dg-hl-2" x="40" y="190" width="160" height="56" rx="10"/>
+<text class="dg-t" x="120" y="223" text-anchor="middle">FOLLOWER 1</text>
+<rect class="dg-hl-2" x="300" y="190" width="160" height="56" rx="10"/>
+<text class="dg-t" x="380" y="223" text-anchor="middle">FOLLOWER 2</text>
+<rect class="dg-hl-2" x="560" y="190" width="160" height="56" rx="10"/>
+<text class="dg-t" x="640" y="223" text-anchor="middle">FOLLOWER 3</text>
+<rect class="dg-box" x="300" y="320" width="160" height="56" rx="10"/>
+<text class="dg-t" x="380" y="345" text-anchor="middle">App</text>
+<text class="dg-s" x="380" y="363" text-anchor="middle">reads</text>
+<path class="dg-a" d="M340,96 L340,143 L120,143 L120,190" marker-end="url(#dg-leader-followers-h)"/>
+<path class="dg-a" d="M380,96 L380,190" marker-end="url(#dg-leader-followers-h)"/>
+<rect class="dg-lbg" x="336" y="161" width="88" height="18" rx="5"/>
+<text class="dg-l" x="380" y="174" text-anchor="middle">WAL, in order</text>
+<path class="dg-a" d="M420,96 L420,143 L640,143 L640,190" marker-end="url(#dg-leader-followers-h)"/>
+<path class="dg-a-hl" d="M146,68 L300,68" marker-end="url(#dg-leader-followers-hh)"/>
+<rect class="dg-lbg" x="200.5" y="59" width="44.9" height="18" rx="5"/>
+<text class="dg-l" x="223" y="72" text-anchor="middle">writes</text>
+<path class="dg-a" d="M614,68 L460,68" marker-end="url(#dg-leader-followers-h)"/>
+<rect class="dg-lbg" x="515.9" y="59" width="42.1" height="18" rx="5"/>
+<text class="dg-l" x="537" y="72" text-anchor="middle">reads</text>
+<path class="dg-a dg-dash" d="M340,320 L340,283 L120,283 L120,246" marker-end="url(#dg-leader-followers-h)"/>
+<path class="dg-a dg-dash" d="M380,320 L380,246" marker-end="url(#dg-leader-followers-h)"/>
+<path class="dg-a dg-dash" d="M420,320 L420,283 L640,283 L640,246" marker-end="url(#dg-leader-followers-h)"/>
+</svg>
+</div>
+<figcaption>One writer, many readers. Followers can fall behind, so a read there may be a little old.</figcaption>
+</figure>
+<!-- diagram:leader-followers:end -->
     <h3>What exactly is sent?</h3>
     <p>In PostgreSQL, the leader already writes every change to its <strong>write-ahead log</strong> (WAL) before changing the data files (see <a href="dbms-transactions-isolation-mvcc.html">Transactions</a>). The WAL is a list of low-level changes, like "in page 812 of the orders table, put these bytes at this spot". <strong>Streaming replication</strong> simply sends this WAL to followers over a network connection. Each follower replays it, so its files become byte-for-byte the same as the leader's.</p>
     <p>MySQL usually sends a different log, the <strong>binlog</strong>, which can hold the changed rows ("row 42 of orders now has status = 'shipped'"). This is called <strong>logical</strong> replication: it describes rows, not bytes on disk. PostgreSQL also has logical replication for special cases, like copying one table into another kind of system.</p>
@@ -162,13 +199,79 @@
   <section id="sync">
     <h2>4. Synchronous vs Asynchronous: When Is a Write "Done"?</h2>
     <p>When the app sends <code>COMMIT</code>, when should the leader say "OK"? There are two choices.</p>
-    <pre><code>ASYNCHRONOUS                              SYNCHRONOUS
-app      leader      follower             app      leader      follower
- │ COMMIT  │            │                  │ COMMIT  │            │
- │────────►│ write WAL  │                  │────────►│ write WAL  │
- │◄────────│ "OK"       │                  │         │──── WAL ──►│ write WAL
- │         │──── WAL ──►│ (later)          │         │◄─── ack ───│
- │         │            │                  │◄────────│ "OK"       │</code></pre>
+    <!-- diagram:repl-async:start -->
+<figure class="diagram" id="fig-repl-async">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 304" width="760" height="304" role="img" aria-labelledby="dg-repl-async-t dg-repl-async-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-repl-async-t">Asynchronous replication</title>
+<desc id="dg-repl-async-d">The app sends COMMIT. The leader writes its WAL and answers OK at once. It sends the WAL to the follower later.</desc>
+<defs>
+<marker id="dg-repl-async-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-repl-async-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="90" y1="62" x2="90" y2="296"/>
+<line class="dg-group" x1="380" y1="62" x2="380" y2="296"/>
+<line class="dg-group" x1="670" y1="62" x2="670" y2="296"/>
+<rect class="dg-box" x="59" y="16" width="62" height="46" rx="10"/>
+<text class="dg-t" x="90" y="44" text-anchor="middle">App</text>
+<rect class="dg-box" x="337" y="16" width="86" height="46" rx="10"/>
+<text class="dg-t" x="380" y="44" text-anchor="middle">Leader</text>
+<rect class="dg-box" x="620" y="16" width="100" height="46" rx="10"/>
+<text class="dg-t" x="670" y="44" text-anchor="middle">Follower</text>
+<path class="dg-a" d="M90,102 L380,102" marker-end="url(#dg-repl-async-h)"/>
+<rect class="dg-lbg" x="206.3" y="80" width="57.3" height="18" rx="5"/>
+<text class="dg-l" x="235" y="93" text-anchor="middle">COMMIT</text>
+<path class="dg-a-hl" d="M380,178 L90,178" marker-end="url(#dg-repl-async-hh)"/>
+<rect class="dg-lbg" x="221.7" y="156" width="26.6" height="18" rx="5"/>
+<text class="dg-l" x="235" y="169" text-anchor="middle">OK</text>
+<path class="dg-a dg-dash" d="M380,224 L670,224" marker-end="url(#dg-repl-async-h)"/>
+<rect class="dg-lbg" x="487.6" y="202" width="74.8" height="18" rx="5"/>
+<text class="dg-l" x="525" y="215" text-anchor="middle">WAL (later)</text>
+<text class="dg-s" x="390" y="140" text-anchor="start">writes WAL</text>
+<text class="dg-s" x="660" y="262" text-anchor="end">writes WAL</text>
+</svg>
+</div>
+<figcaption>Asynchronous: fast, but if the leader dies right after OK, the follower may not have the write.</figcaption>
+</figure>
+<!-- diagram:repl-async:end -->
+    <!-- diagram:repl-sync:start -->
+<figure class="diagram" id="fig-repl-sync">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-repl-sync-t dg-repl-sync-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-repl-sync-t">Synchronous replication</title>
+<desc id="dg-repl-sync-d">The app sends COMMIT. The leader writes its WAL, sends it to the follower and waits. The follower writes its WAL and acknowledges. Only then does the leader answer OK.</desc>
+<defs>
+<marker id="dg-repl-sync-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-repl-sync-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="90" y1="62" x2="90" y2="322"/>
+<line class="dg-group" x1="380" y1="62" x2="380" y2="322"/>
+<line class="dg-group" x1="670" y1="62" x2="670" y2="322"/>
+<rect class="dg-box" x="59" y="16" width="62" height="46" rx="10"/>
+<text class="dg-t" x="90" y="44" text-anchor="middle">App</text>
+<rect class="dg-box" x="337" y="16" width="86" height="46" rx="10"/>
+<text class="dg-t" x="380" y="44" text-anchor="middle">Leader</text>
+<rect class="dg-box" x="620" y="16" width="100" height="46" rx="10"/>
+<text class="dg-t" x="670" y="44" text-anchor="middle">Follower</text>
+<path class="dg-a" d="M90,102 L380,102" marker-end="url(#dg-repl-sync-h)"/>
+<rect class="dg-lbg" x="206.3" y="80" width="57.3" height="18" rx="5"/>
+<text class="dg-l" x="235" y="93" text-anchor="middle">COMMIT</text>
+<path class="dg-a" d="M380,178 L670,178" marker-end="url(#dg-repl-sync-h)"/>
+<rect class="dg-lbg" x="507.2" y="156" width="35.6" height="18" rx="5"/>
+<text class="dg-l" x="525" y="169" text-anchor="middle">WAL</text>
+<path class="dg-a" d="M670,254 L380,254" marker-end="url(#dg-repl-sync-h)"/>
+<rect class="dg-lbg" x="510" y="232" width="30" height="18" rx="5"/>
+<text class="dg-l" x="525" y="245" text-anchor="middle">ack</text>
+<path class="dg-a-hl" d="M380,300 L90,300" marker-end="url(#dg-repl-sync-hh)"/>
+<rect class="dg-lbg" x="221.7" y="278" width="26.6" height="18" rx="5"/>
+<text class="dg-l" x="235" y="291" text-anchor="middle">OK</text>
+<text class="dg-s" x="390" y="140" text-anchor="start">writes WAL</text>
+<text class="dg-s" x="660" y="216" text-anchor="end">writes WAL</text>
+</svg>
+</div>
+<figcaption>Synchronous: no write is lost if the leader dies, but every commit waits for the follower.</figcaption>
+</figure>
+<!-- diagram:repl-sync:end -->
     <ul>
       <li><strong>Asynchronous</strong>: the leader says OK as soon as its own disk has the change. It sends the change to followers afterwards. Fast. But if the leader dies right after saying OK, and before the change left the machine, that committed write is <strong>lost</strong> when a follower takes over.</li>
       <li><strong>Synchronous</strong>: the leader waits until at least one follower confirms it has the change. No committed write is lost if the leader dies. But every commit now waits one network round trip, and if that follower is down or slow, writes stop or slow down.</li>
@@ -189,11 +292,45 @@ app      leader      follower             app      leader      follower
     <h2>5. Replication Lag and Stale Reads</h2>
     <p>With async followers, a follower is always a little behind. Usually it is milliseconds. Under heavy load, or while a follower runs a long query, it can be seconds or minutes. Reading old data from a follower is called a <strong>stale read</strong>.</p>
     <h3>The classic bug: "my comment disappeared"</h3>
-    <pre><code>time  user                          leader           follower (lag 2 s)
- 0.0  posts a comment  ──write──►   comment saved
- 0.3  page reloads     ──read───────────────────────► no comment yet!
- 2.0                                                  comment arrives
- 2.5  reloads again    ──read───────────────────────► comment shows</code></pre>
+    <!-- diagram:replica-lag:start -->
+<figure class="diagram" id="fig-replica-lag">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="dg-replica-lag-t dg-replica-lag-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-replica-lag-t">Reading your own write from a lagging follower</title>
+<desc id="dg-replica-lag-d">At 0.0 seconds the user posts a comment, which is saved on the leader. At 0.3 seconds the page reloads and reads from a follower that is 2 seconds behind, so the comment is missing. At 2.0 seconds the comment reaches the follower. At 2.5 seconds a reload shows it.</desc>
+<defs>
+<marker id="dg-replica-lag-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-replica-lag-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="90" y1="62" x2="90" y2="352"/>
+<line class="dg-group" x1="380" y1="62" x2="380" y2="352"/>
+<line class="dg-group" x1="670" y1="72" x2="670" y2="352"/>
+<rect class="dg-box" x="56" y="16" width="68" height="46" rx="10"/>
+<text class="dg-t" x="90" y="44" text-anchor="middle">User</text>
+<rect class="dg-box" x="337" y="16" width="86" height="46" rx="10"/>
+<text class="dg-t" x="380" y="44" text-anchor="middle">Leader</text>
+<rect class="dg-box" x="620" y="16" width="100" height="56" rx="10"/>
+<text class="dg-t" x="670" y="41" text-anchor="middle">Follower</text>
+<text class="dg-s" x="670" y="59" text-anchor="middle">lag 2 s</text>
+<path class="dg-a" d="M90,112 L380,112" marker-end="url(#dg-replica-lag-h)"/>
+<rect class="dg-lbg" x="165.3" y="90" width="139.3" height="18" rx="5"/>
+<text class="dg-l" x="235" y="103" text-anchor="middle">0.0 s: post a comment</text>
+<path class="dg-a" d="M90,158 L670,158" marker-end="url(#dg-replica-lag-h)"/>
+<rect class="dg-lbg" x="177.3" y="136" width="115.3" height="18" rx="5"/>
+<text class="dg-l" x="235" y="149" text-anchor="middle">0.3 s: reload, read</text>
+<path class="dg-a dg-dash" d="M380,234 L670,234" marker-end="url(#dg-replica-lag-h)"/>
+<rect class="dg-lbg" x="453.3" y="212" width="143.3" height="18" rx="5"/>
+<text class="dg-l" x="525" y="225" text-anchor="middle">2.0 s: comment arrives</text>
+<path class="dg-a" d="M90,280 L670,280" marker-end="url(#dg-replica-lag-h)"/>
+<rect class="dg-lbg" x="176.3" y="258" width="117.4" height="18" rx="5"/>
+<text class="dg-l" x="235" y="271" text-anchor="middle">2.5 s: reload again</text>
+<text class="dg-s" x="660" y="196" text-anchor="end">no comment yet!</text>
+<text class="dg-s" x="660" y="318" text-anchor="end">comment shows</text>
+</svg>
+</div>
+<figcaption>Fix: read your own recent writes from the leader, or wait until the follower has caught up.</figcaption>
+</figure>
+<!-- diagram:replica-lag:end -->
     <p>The user thinks the site lost their comment. The data was fine; the read just went to a copy that had not caught up. Different users need different promises:</p>
     <table>
       <thead><tr><th>Promise</th><th>What it means</th><th>A common way to get it</th></tr></thead>
@@ -222,13 +359,38 @@ app      leader      follower             app      leader      follower
     </ol>
     <h3>Why step 4 matters: split brain</h3>
     <p>"No heartbeat" does not always mean "dead". Maybe the old leader is fine, and only the network between it and the others broke. If a new leader is promoted while the old one still accepts writes, you now have <strong>two leaders</strong>. Some apps write to one, some to the other. Their data goes in two directions and cannot be simply merged. This is called <strong>split brain</strong>.</p>
-    <pre><code>   network partition
-          ┊
- app A ──►┊   OLD LEADER  (still thinks it leads, takes order #9001)
-          ┊
- app B ───┊──►NEW LEADER  (promoted, also takes an order #9001)
-          ┊
- Two different orders with the same ID. Which one is real?</code></pre>
+    <!-- diagram:split-brain:start -->
+<figure class="diagram" id="fig-split-brain">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="dg-split-brain-t dg-split-brain-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-split-brain-t">Split brain after a failover</title>
+<desc id="dg-split-brain-d">A network partition splits the cluster. App A still talks to the old leader, which thinks it still leads and takes order 9001. App B talks to the new, promoted leader, which also takes an order 9001. Now there are two different orders with the same ID.</desc>
+<defs>
+<marker id="dg-split-brain-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-split-brain-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="16" y1="122" x2="744" y2="122"/>
+<rect class="dg-box" x="16" y="30" width="140" height="56" rx="10"/>
+<text class="dg-t" x="86" y="63" text-anchor="middle">App A</text>
+<rect class="dg-hl-3" x="300" y="22" width="270" height="72" rx="10"/>
+<text class="dg-t" x="435" y="47" text-anchor="middle">Old leader</text>
+<text class="dg-s" x="435" y="65" text-anchor="middle">still thinks it leads,</text>
+<text class="dg-s" x="435" y="81" text-anchor="middle">takes order #9001</text>
+<rect class="dg-box" x="16" y="150" width="140" height="56" rx="10"/>
+<text class="dg-t" x="86" y="183" text-anchor="middle">App B</text>
+<rect class="dg-hl-3" x="300" y="142" width="270" height="72" rx="10"/>
+<text class="dg-t" x="435" y="167" text-anchor="middle">New leader</text>
+<text class="dg-s" x="435" y="185" text-anchor="middle">promoted, also takes</text>
+<text class="dg-s" x="435" y="201" text-anchor="middle">an order #9001</text>
+<path class="dg-a" d="M156,58 L300,58" marker-end="url(#dg-split-brain-h)"/>
+<path class="dg-a" d="M156,178 L300,178" marker-end="url(#dg-split-brain-h)"/>
+<text class="dg-n" x="744" y="114" text-anchor="end">network partition: the sides cannot talk</text>
+<text class="dg-n" x="380" y="256" text-anchor="middle">Two different orders with the same ID. Which one is real?</text>
+</svg>
+</div>
+<figcaption>Fencing stops this: the old leader must lose its right to write before a new one is promoted.</figcaption>
+</figure>
+<!-- diagram:split-brain:end -->
     <p>The fixes:</p>
     <ul>
       <li><strong>Majority vote.</strong> A node may only be leader if a <em>majority</em> of nodes agree. With 3 nodes, a majority is 2. In a split, only one side can have 2 of the 3, so only one side can have a leader. This is the idea behind consensus protocols like <strong>Raft</strong>, used by etcd (the Kubernetes database, see <a href="../../../Docker-Kubernetes/learn/Kubernetes/kubernetes-architecture.html">Kubernetes Architecture</a>). PostgreSQL tools such as Patroni use etcd to hold the "who is leader" lock.</li>
@@ -285,13 +447,39 @@ W + R = 2 + 2 = 4 &gt; 3, so any 2 readers include at least 1 writer.</code></pr
   <section id="sharding">
     <h2>8. Sharding: Splitting the Data</h2>
     <p>Replication copies <em>all</em> the data to every node. That does not help when the data is too big for one node, or when writes are too many for one leader. Then you <strong>shard</strong>: each shard holds some of the rows, and each shard has its own leader (and usually its own followers).</p>
-    <pre><code>                    router (knows which shard has which keys)
-                     ┌──────────────┼──────────────┐
-                     ▼              ▼              ▼
-                 SHARD 1         SHARD 2        SHARD 3
-              customers 1..    customers ..    customers ..
-              leader + 2       leader + 2      leader + 2
-              followers        followers       followers</code></pre>
+    <!-- diagram:sharding:start -->
+<figure class="diagram" id="fig-sharding">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 236" width="760" height="236" role="img" aria-labelledby="dg-sharding-t dg-sharding-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-sharding-t">A router in front of three shards</title>
+<desc id="dg-sharding-d">A router knows which shard holds which keys. Each of the three shards holds one range of customers and is itself a leader with two followers.</desc>
+<defs>
+<marker id="dg-sharding-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-sharding-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="230" y="16" width="300" height="56" rx="10"/>
+<text class="dg-t" x="380" y="41" text-anchor="middle">Router</text>
+<text class="dg-s" x="380" y="59" text-anchor="middle">knows which shard has which keys</text>
+<rect class="dg-hl-2" x="16" y="130" width="228" height="90" rx="10"/>
+<text class="dg-t" x="130" y="164" text-anchor="middle">SHARD 1</text>
+<text class="dg-s" x="130" y="182" text-anchor="middle">customers 1 - 1M</text>
+<text class="dg-s" x="130" y="198" text-anchor="middle">leader + 2 followers</text>
+<rect class="dg-hl-2" x="266" y="130" width="228" height="90" rx="10"/>
+<text class="dg-t" x="380" y="164" text-anchor="middle">SHARD 2</text>
+<text class="dg-s" x="380" y="182" text-anchor="middle">customers 1M - 2M</text>
+<text class="dg-s" x="380" y="198" text-anchor="middle">leader + 2 followers</text>
+<rect class="dg-hl-2" x="516" y="130" width="228" height="90" rx="10"/>
+<text class="dg-t" x="630" y="164" text-anchor="middle">SHARD 3</text>
+<text class="dg-s" x="630" y="182" text-anchor="middle">customers 2M - 3M</text>
+<text class="dg-s" x="630" y="198" text-anchor="middle">leader + 2 followers</text>
+<path class="dg-a" d="M280,72 L280,101 L130,101 L130,130" marker-end="url(#dg-sharding-h)"/>
+<path class="dg-a" d="M380,72 L380,130" marker-end="url(#dg-sharding-h)"/>
+<path class="dg-a" d="M480,72 L480,101 L630,101 L630,130" marker-end="url(#dg-sharding-h)"/>
+</svg>
+</div>
+<figcaption>Sharding splits the data. Replication copies it. Real systems use both.</figcaption>
+</figure>
+<!-- diagram:sharding:end -->
     <p>The big question: <strong>which shard does a row go to?</strong> That is decided by the <strong>shard key</strong>. There are three common methods.</p>
     <h3>Range sharding</h3>
     <p>Each shard gets a range of key values: customers A-H on shard 1, I-P on shard 2, Q-Z on shard 3. Range queries ("all orders from 1 to 7 November") are easy, because neighbours are stored together. The danger: if the key is a time or an increasing ID, all <em>new</em> rows go to the last shard, and that one shard does all the work. Systems like CockroachDB and HBase use ranges and split a range in two when it gets too big.</p>
@@ -390,13 +578,47 @@ SELECT COUNT(*) FROM orders WHERE day = '2026-11-21';  -- every shard, add the c
   <section id="cap">
     <h2>11. The CAP Theorem and PACELC</h2>
     <p>Now the big trade-off. Take two replicas, A and B, of the same data. The network between them breaks (a partition). A client sends a write to A. Another client then reads from B. What should B do?</p>
-    <pre><code>  client 1                         client 2
-     │ write x = 7                     │ read x
-     ▼                                 ▼
-     A  ────────── ✂ network cut ✂ ──── B   (B still has x = 3)
-
-  Option 1: B answers "x = 3"          → available, but not consistent
-  Option 2: B answers "error, try later" → consistent, but not available</code></pre>
+    <!-- diagram:cap:start -->
+<figure class="diagram" id="fig-cap">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 316" width="760" height="316" role="img" aria-labelledby="dg-cap-t dg-cap-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-cap-t">CAP during a network partition</title>
+<desc id="dg-cap-d">Client 1 writes x = 7 to node A. Client 2 reads x from node B. The network between A and B is cut, so B still has x = 3. B must choose: answer x = 3, which is available but not consistent, or answer error, try later, which is consistent but not available.</desc>
+<defs>
+<marker id="dg-cap-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-cap-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="40" y="16" width="150" height="46" rx="10"/>
+<text class="dg-t" x="115" y="44" text-anchor="middle">Client 1</text>
+<rect class="dg-box" x="570" y="16" width="150" height="46" rx="10"/>
+<text class="dg-t" x="645" y="44" text-anchor="middle">Client 2</text>
+<rect class="dg-hl" x="40" y="124" width="150" height="56" rx="10"/>
+<text class="dg-t" x="115" y="149" text-anchor="middle">Node A</text>
+<text class="dg-s" x="115" y="167" text-anchor="middle">has x = 7</text>
+<rect class="dg-hl-3" x="570" y="124" width="150" height="56" rx="10"/>
+<text class="dg-t" x="645" y="149" text-anchor="middle">Node B</text>
+<text class="dg-s" x="645" y="167" text-anchor="middle">still has x = 3</text>
+<rect class="dg-hl-2" x="40" y="236" width="330" height="56" rx="10"/>
+<text class="dg-t" x="205" y="261" text-anchor="middle">Option 1: answer x = 3</text>
+<text class="dg-s" x="205" y="279" text-anchor="middle">available, but not consistent</text>
+<rect class="dg-hl-2" x="390" y="236" width="330" height="56" rx="10"/>
+<text class="dg-t" x="555" y="261" text-anchor="middle">Option 2: answer an error</text>
+<text class="dg-s" x="555" y="279" text-anchor="middle">consistent, but not available</text>
+<path class="dg-a" d="M115,62 L115,124" marker-end="url(#dg-cap-h)"/>
+<rect class="dg-lbg" x="78.2" y="84" width="73.6" height="18" rx="5"/>
+<text class="dg-l" x="115" y="97" text-anchor="middle">write x = 7</text>
+<path class="dg-a" d="M645,62 L645,124" marker-end="url(#dg-cap-h)"/>
+<rect class="dg-lbg" x="621.7" y="84" width="46.6" height="18" rx="5"/>
+<text class="dg-l" x="645" y="97" text-anchor="middle">read x</text>
+<path class="dg-a dg-dash" d="M190,152 L570,152" marker-start="url(#dg-cap-h)" marker-end="url(#dg-cap-h)"/>
+<rect class="dg-lbg" x="314.8" y="143" width="130.4" height="18" rx="5"/>
+<text class="dg-l" x="380" y="156" text-anchor="middle">network cut: no sync</text>
+<text class="dg-n" x="380" y="222" text-anchor="middle">During the cut, B must choose:</text>
+</svg>
+</div>
+<figcaption>Partitions happen, so the real choice is between consistency and availability while one lasts.</figcaption>
+</figure>
+<!-- diagram:cap:end -->
     <p>There is no third option. B cannot know about the write, because the message cannot get through. This is the <strong>CAP theorem</strong>: when a network <strong>P</strong>artition happens, a replicated system must choose between <strong>C</strong>onsistency and <strong>A</strong>vailability.</p>
     <ul>
       <li><strong>CP systems</strong> refuse some requests during a partition, so they never return stale data. Example: etcd and ZooKeeper (the minority side of a split stops accepting writes), a PostgreSQL cluster with a synchronous follower (writes stop if the follower is unreachable).</li>
