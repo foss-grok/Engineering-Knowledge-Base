@@ -122,16 +122,46 @@
   <section id="function-calling">
     <h2>3. How Function Calling Really Works</h2>
     <p>The most important fact about tools: <strong>the model never runs anything</strong>. It only writes a message that says which tool it wants and with which arguments. Your runtime reads that message, decides whether to allow it, runs the function, and sends the result back.</p>
-    <pre><code>  your runtime                                  model
-  ────────────                                  ─────
-  1. send: system prompt + tool list + user ──►
-                                               reads everything, decides it needs data
-  2.                                       ◄── "call get_order({"order_id": "A17"})"
-  3. check the call, run get_order("A17")
-     result: {"status": "delivered", "amount": 499}
-  4. send: everything so far + the result  ──►
-                                               reads the result
-  5.                                       ◄── "Your order A17 was delivered."   (plain answer: stop)</code></pre>
+    <!-- diagram:function-calling:start -->
+<figure class="diagram" id="fig-function-calling">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 450" width="760" height="450" role="img" aria-labelledby="dg-function-calling-t dg-function-calling-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-function-calling-t">One round of function calling</title>
+<desc id="dg-function-calling-d">1. Your runtime sends the system prompt, the tool list and the user message to the model. The model reads it and decides it needs data. 2. The model answers with a tool call: get_order with order_id A17. 3. Your runtime checks the call and runs get_order. The result says delivered, amount 499. 4. The runtime sends everything so far plus the result. The model reads the result. 5. The model sends a plain answer: Your order A17 was delivered. A plain answer means the loop stops.</desc>
+<defs>
+<marker id="dg-function-calling-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-function-calling-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="150" y1="72" x2="150" y2="442"/>
+<line class="dg-group" x1="610" y1="72" x2="610" y2="442"/>
+<rect class="dg-box" x="82" y="16" width="136" height="56" rx="10"/>
+<text class="dg-t" x="150" y="41" text-anchor="middle">Your runtime</text>
+<text class="dg-s" x="150" y="59" text-anchor="middle">your code</text>
+<rect class="dg-box" x="570" y="16" width="80" height="56" rx="10"/>
+<text class="dg-t" x="610" y="41" text-anchor="middle">Model</text>
+<text class="dg-s" x="610" y="59" text-anchor="middle">the LLM</text>
+<path class="dg-a" d="M150,112 L610,112" marker-end="url(#dg-function-calling-h)"/>
+<rect class="dg-lbg" x="245.7" y="90" width="268.6" height="18" rx="5"/>
+<text class="dg-l" x="380" y="103" text-anchor="middle">1. system prompt + tool list + user message</text>
+<path class="dg-a" d="M610,188 L150,188" marker-end="url(#dg-function-calling-h)"/>
+<rect class="dg-lbg" x="267.3" y="166" width="225.5" height="18" rx="5"/>
+<text class="dg-l" x="380" y="179" text-anchor="middle">2. call get_order({&quot;order_id&quot;: &quot;A17&quot;})</text>
+<path class="dg-a" d="M150,294 L610,294" marker-end="url(#dg-function-calling-h)"/>
+<rect class="dg-lbg" x="282.4" y="272" width="195.1" height="18" rx="5"/>
+<text class="dg-l" x="380" y="285" text-anchor="middle">4. everything so far + the result</text>
+<path class="dg-a-hl" d="M610,370 L150,370" marker-end="url(#dg-function-calling-hh)"/>
+<rect class="dg-lbg" x="275.4" y="348" width="209.1" height="18" rx="5"/>
+<text class="dg-l" x="380" y="361" text-anchor="middle">5. &quot;Your order A17 was delivered.&quot;</text>
+<text class="dg-s" x="600" y="150" text-anchor="end">reads it, decides it needs data</text>
+<text class="dg-s" x="160" y="226" text-anchor="start">3. check the call, run get_order(&quot;A17&quot;)</text>
+<text class="dg-s" x="160" y="256" text-anchor="start">result: {&quot;status&quot;: &quot;delivered&quot;, &quot;amount&quot;: 499}</text>
+<text class="dg-s" x="600" y="332" text-anchor="end">reads the result</text>
+<text class="dg-s" x="160" y="408" text-anchor="start">a plain answer, so the loop stops</text>
+</svg>
+</div>
+<figcaption>The model never runs the tool. It only asks. Your code runs it and sends the result back.</figcaption>
+</figure>
+<!-- diagram:function-calling:end -->
     <h3>The messages, in one common format</h3>
     <p>Step 1: you describe each tool. This is the OpenAI-style format; Anthropic, Google and open-source servers use the same idea with different field names.</p>
     <pre><code>tools = [{

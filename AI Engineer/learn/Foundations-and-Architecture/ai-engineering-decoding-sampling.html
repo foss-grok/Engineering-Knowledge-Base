@@ -91,21 +91,62 @@
   <section id="loop">
     <h2>1. The Generation Loop</h2>
     <p>Generation is a loop. Each turn of the loop adds exactly one token.</p>
-    <pre><code>  prompt tokens ─► model ─► one score (logit) per vocabulary token   e.g. 128,000 numbers
-                              │
-                              ▼
-                   decoder: penalties ─► temperature ─► filter (top-k / top-p / min-p)
-                              │                         ─► (optional) grammar mask
-                              ▼
-                   pick ONE token (the most likely, or a random draw)
-                              │
-             ┌────────────────┴────────────────┐
-             ▼                                 ▼
-   is it a stop token / stop string     append it to the input
-   or did we hit max_tokens?            and run the model again
-             │ yes
-             ▼
-           done</code></pre>
+    <!-- diagram:decode-loop:start -->
+<figure class="diagram" id="fig-decode-loop">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 410" width="800" height="410" role="img" aria-labelledby="dg-decode-loop-t dg-decode-loop-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-decode-loop-t">How a model generates text, one token at a time</title>
+<desc id="dg-decode-loop-d">The prompt tokens go into the model. The model gives one score, a logit, for every token in the vocabulary, for example 128,000 numbers. The decoder applies penalties, then temperature, then a filter such as top-k, top-p or min-p, then an optional grammar mask. It picks one token, the most likely or a random draw. If it is a stop token or max_tokens is reached, generation is done. If not, the token is appended to the input and the model runs again.</desc>
+<defs>
+<marker id="dg-decode-loop-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-decode-loop-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="24" width="150" height="56" rx="10"/>
+<text class="dg-t" x="91" y="57" text-anchor="middle">Prompt tokens</text>
+<rect class="dg-hl" x="236" y="24" width="130" height="56" rx="10"/>
+<text class="dg-t" x="301" y="57" text-anchor="middle">Model</text>
+<rect class="dg-box" x="586" y="16" width="200" height="72" rx="10"/>
+<text class="dg-t" x="686" y="41" text-anchor="middle">Logits</text>
+<text class="dg-s" x="686" y="59" text-anchor="middle">one score per token,</text>
+<text class="dg-s" x="686" y="75" text-anchor="middle">e.g. 128,000 numbers</text>
+<rect class="dg-box-2" x="16" y="140" width="180" height="56" rx="10"/>
+<text class="dg-t" x="106" y="165" text-anchor="middle">Grammar mask</text>
+<text class="dg-s" x="106" y="183" text-anchor="middle">optional</text>
+<rect class="dg-box" x="226" y="140" width="160" height="56" rx="10"/>
+<text class="dg-t" x="306" y="165" text-anchor="middle">Filter</text>
+<text class="dg-s" x="306" y="183" text-anchor="middle">top-k, top-p, min-p</text>
+<rect class="dg-box" x="416" y="140" width="160" height="56" rx="10"/>
+<text class="dg-t" x="496" y="165" text-anchor="middle">Temperature</text>
+<text class="dg-s" x="496" y="183" text-anchor="middle">divide by T</text>
+<rect class="dg-box" x="606" y="140" width="160" height="56" rx="10"/>
+<text class="dg-t" x="686" y="165" text-anchor="middle">Penalties</text>
+<text class="dg-s" x="686" y="183" text-anchor="middle">repeats, frequency</text>
+<rect class="dg-hl-2" x="16" y="264" width="180" height="56" rx="10"/>
+<text class="dg-t" x="106" y="289" text-anchor="middle">Pick ONE token</text>
+<text class="dg-s" x="106" y="307" text-anchor="middle">most likely, or a draw</text>
+<rect class="dg-box" x="270" y="264" width="260" height="56" rx="10"/>
+<text class="dg-t" x="400" y="297" text-anchor="middle">Stop token or max_tokens?</text>
+<rect class="dg-hl" x="330" y="360" width="140" height="40" rx="10"/>
+<text class="dg-t" x="400" y="385" text-anchor="middle">Done</text>
+<path class="dg-a" d="M166,52 L236,52" marker-end="url(#dg-decode-loop-h)"/>
+<path class="dg-a" d="M366,52 L586,52" marker-end="url(#dg-decode-loop-h)"/>
+<path class="dg-a" d="M686,88 L686,140" marker-end="url(#dg-decode-loop-h)"/>
+<path class="dg-a" d="M606,168 L576,168" marker-end="url(#dg-decode-loop-h)"/>
+<path class="dg-a" d="M416,168 L386,168" marker-end="url(#dg-decode-loop-h)"/>
+<path class="dg-a" d="M226,168 L196,168" marker-end="url(#dg-decode-loop-h)"/>
+<path class="dg-a" d="M106,196 L106,264" marker-end="url(#dg-decode-loop-h)"/>
+<path class="dg-a" d="M196,292 L270,292" marker-end="url(#dg-decode-loop-h)"/>
+<path class="dg-a" d="M400,320 L400,360" marker-end="url(#dg-decode-loop-h)"/>
+<rect class="dg-lbg" x="385.1" y="331" width="29.9" height="18" rx="5"/>
+<text class="dg-l" x="400" y="344" text-anchor="middle">yes</text>
+<path class="dg-a" d="M530,292 L790,292 L790,6 L301,6 L301,24" marker-end="url(#dg-decode-loop-h)"/>
+<rect class="dg-lbg" x="585.6" y="283" width="148.7" height="18" rx="5"/>
+<text class="dg-l" x="660" y="296" text-anchor="middle">no: append it, run again</text>
+</svg>
+</div>
+<figcaption>Every setting in this guide changes the decoder step. The model itself is the same for all of them.</figcaption>
+</figure>
+<!-- diagram:decode-loop:end -->
     <p>The model part is expensive and the same for every setting. The decoder part is cheap, but it decides <em>which</em> of the many possible answers you get. The model's speed side (prefill, decode, KV cache, speculative decoding) is covered in <a href="../Inference-Deployment-Operations/ai-engineering-inference-optimization.html">Inference Optimization</a>. This page is about the choice.</p>
   </section>
 
@@ -277,12 +318,52 @@
   <section id="order">
     <h2>9. The Order a Real Sampler Uses</h2>
     <p>When you set several options at once, they run in a fixed order. A common order (Hugging Face Transformers uses this one) is:</p>
-    <pre><code>logits
-  ─► 1. penalties (repetition / frequency / presence)
-  ─► 2. grammar mask, if you asked for structured output (section 11)
-  ─► 3. temperature (divide by T)
-  ─► 4. top-k  ─► 5. top-p  ─► 6. min-p   (each removes tokens)
-  ─► 7. softmax over what is left, then one random draw (or argmax if greedy)</code></pre>
+    <!-- diagram:decode-order:start -->
+<figure class="diagram" id="fig-decode-order">
+<div class="dg-scroll">
+<svg viewBox="0 0 880 208" width="880" height="208" role="img" aria-labelledby="dg-decode-order-t dg-decode-order-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-decode-order-t">The order of the decoding steps</title>
+<desc id="dg-decode-order-d">Logits, then 1 penalties for repetition, frequency and presence, then 2 the grammar mask if you asked for structured output, then 3 temperature, divide by T, then 4 top-k, 5 top-p and 6 min-p, each removing tokens, then 7 softmax over what is left and one random draw, or argmax if greedy.</desc>
+<defs>
+<marker id="dg-decode-order-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-decode-order-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="16" width="200" height="56" rx="10"/>
+<text class="dg-t" x="116" y="41" text-anchor="middle">Logits</text>
+<text class="dg-s" x="116" y="59" text-anchor="middle">raw scores</text>
+<rect class="dg-box" x="232" y="16" width="200" height="56" rx="10"/>
+<text class="dg-t" x="332" y="41" text-anchor="middle">1. Penalties</text>
+<text class="dg-s" x="332" y="59" text-anchor="middle">repeat, frequency, presence</text>
+<rect class="dg-box-2" x="448" y="16" width="200" height="56" rx="10"/>
+<text class="dg-t" x="548" y="41" text-anchor="middle">2. Grammar mask</text>
+<text class="dg-s" x="548" y="59" text-anchor="middle">only for structured output</text>
+<rect class="dg-box" x="664" y="16" width="200" height="56" rx="10"/>
+<text class="dg-t" x="764" y="41" text-anchor="middle">3. Temperature</text>
+<text class="dg-s" x="764" y="59" text-anchor="middle">divide by T</text>
+<rect class="dg-hl" x="16" y="136" width="200" height="56" rx="10"/>
+<text class="dg-t" x="116" y="161" text-anchor="middle">7. Softmax + draw</text>
+<text class="dg-s" x="116" y="179" text-anchor="middle">or argmax if greedy</text>
+<rect class="dg-box" x="232" y="136" width="200" height="56" rx="10"/>
+<text class="dg-t" x="332" y="161" text-anchor="middle">6. min-p</text>
+<text class="dg-s" x="332" y="179" text-anchor="middle">removes tokens</text>
+<rect class="dg-box" x="448" y="136" width="200" height="56" rx="10"/>
+<text class="dg-t" x="548" y="161" text-anchor="middle">5. top-p</text>
+<text class="dg-s" x="548" y="179" text-anchor="middle">removes tokens</text>
+<rect class="dg-box" x="664" y="136" width="200" height="56" rx="10"/>
+<text class="dg-t" x="764" y="161" text-anchor="middle">4. top-k</text>
+<text class="dg-s" x="764" y="179" text-anchor="middle">removes tokens</text>
+<path class="dg-a" d="M216,44 L232,44" marker-end="url(#dg-decode-order-h)"/>
+<path class="dg-a" d="M432,44 L448,44" marker-end="url(#dg-decode-order-h)"/>
+<path class="dg-a" d="M648,44 L664,44" marker-end="url(#dg-decode-order-h)"/>
+<path class="dg-a" d="M764,72 L764,136" marker-end="url(#dg-decode-order-h)"/>
+<path class="dg-a" d="M664,164 L648,164" marker-end="url(#dg-decode-order-h)"/>
+<path class="dg-a" d="M448,164 L432,164" marker-end="url(#dg-decode-order-h)"/>
+<path class="dg-a" d="M232,164 L216,164" marker-end="url(#dg-decode-order-h)"/>
+</svg>
+</div>
+<figcaption>Order matters: temperature changes the scores before top-p decides which tokens to keep.</figcaption>
+</figure>
+<!-- diagram:decode-order:end -->
     <p>Order matters. Temperature runs <em>before</em> top-p, so a higher temperature lets <em>more</em> tokens through the same top-p. With our example and p = 0.9:</p>
     <ul>
       <li>T = 1.0: running totals 0.484, 0.701, 0.863, 0.971. <strong>4 tokens</strong> kept.</li>

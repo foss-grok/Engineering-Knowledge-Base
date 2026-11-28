@@ -238,11 +238,58 @@
       <li><strong>Bootstrap rows (bagging).</strong> Each tree trains on a sample of N rows drawn <em>with replacement</em> from the N training rows. Some rows appear twice, some not at all. On average a tree sees about 63% of the distinct rows, because the chance a row is never picked is \((1 - 1/N)^N\), which is about \(1/e \approx 0.37\).</li>
       <li><strong>Random features at each split.</strong> At every node, the tree may only look at a random subset of features. For classification the default is the square root of the feature count: with 30 features, each split picks the best of about 5 random ones. This stops every tree from using the same strong feature at the root.</li>
     </ol>
-    <pre><code>  training rows ──► sample 1 ──► tree 1 ──┐
-                ──► sample 2 ──► tree 2 ──┤
-                ──►   ...    ──►  ...   ──┼──► vote (or average) ──► prediction
-                ──► sample T ──► tree T ──┘
-  (each tree: deep, no pruning, random feature subset at every split)</code></pre>
+    <!-- diagram:random-forest:start -->
+<figure class="diagram" id="fig-random-forest">
+<div class="dg-scroll">
+<svg viewBox="0 0 850 316" width="850" height="316" role="img" aria-labelledby="dg-random-forest-t dg-random-forest-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-random-forest-t">How a random forest makes a prediction</title>
+<desc id="dg-random-forest-d">The training rows are sampled T times, with replacement. Each sample trains its own tree: deep, not pruned, and using a random subset of features at every split. The trees vote, or their outputs are averaged, to give the prediction.</desc>
+<defs>
+<marker id="dg-random-forest-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-random-forest-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="120" width="140" height="56" rx="10"/>
+<text class="dg-t" x="86" y="153" text-anchor="middle">Training rows</text>
+<rect class="dg-box" x="210" y="16" width="120" height="50" rx="10"/>
+<text class="dg-t" x="270" y="46" text-anchor="middle">Sample 1</text>
+<rect class="dg-hl-2" x="390" y="16" width="110" height="50" rx="10"/>
+<text class="dg-t" x="445" y="46" text-anchor="middle">Tree 1</text>
+<rect class="dg-box" x="210" y="84" width="120" height="50" rx="10"/>
+<text class="dg-t" x="270" y="114" text-anchor="middle">Sample 2</text>
+<rect class="dg-hl-2" x="390" y="84" width="110" height="50" rx="10"/>
+<text class="dg-t" x="445" y="114" text-anchor="middle">Tree 2</text>
+<rect class="dg-box-2" x="210" y="152" width="120" height="50" rx="10"/>
+<text class="dg-t" x="270" y="182" text-anchor="middle">...</text>
+<rect class="dg-box-2" x="390" y="152" width="110" height="50" rx="10"/>
+<text class="dg-t" x="445" y="182" text-anchor="middle">...</text>
+<rect class="dg-box" x="210" y="220" width="120" height="50" rx="10"/>
+<text class="dg-t" x="270" y="250" text-anchor="middle">Sample T</text>
+<rect class="dg-hl-2" x="390" y="220" width="110" height="50" rx="10"/>
+<text class="dg-t" x="445" y="250" text-anchor="middle">Tree T</text>
+<rect class="dg-hl" x="570" y="120" width="120" height="56" rx="10"/>
+<text class="dg-t" x="630" y="145" text-anchor="middle">Vote</text>
+<text class="dg-s" x="630" y="163" text-anchor="middle">or average</text>
+<rect class="dg-box" x="724" y="120" width="110" height="56" rx="10"/>
+<text class="dg-t" x="779" y="153" text-anchor="middle">Prediction</text>
+<path class="dg-a" d="M156,148 L183,148 L183,41 L210,41" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M330,41 L390,41" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M500,41 L535,41 L535,148 L570,148" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M156,148 L183,148 L183,109 L210,109" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M330,109 L390,109" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M500,109 L535,109 L535,148 L570,148" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M156,148 L183,148 L183,177 L210,177" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M330,177 L390,177" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M500,177 L535,177 L535,148 L570,148" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M156,148 L183,148 L183,245 L210,245" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M330,245 L390,245" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M500,245 L535,245 L535,148 L570,148" marker-end="url(#dg-random-forest-h)"/>
+<path class="dg-a" d="M690,148 L724,148" marker-end="url(#dg-random-forest-h)"/>
+<text class="dg-s" x="420" y="300" text-anchor="middle">Each tree: deep, no pruning, a random subset of features at every split.</text>
+</svg>
+</div>
+<figcaption>Each tree sees different rows and features, so their mistakes differ, and the vote cancels many of them out.</figcaption>
+</figure>
+<!-- diagram:random-forest:end -->
     <p>Each tree is grown deep (it overfits on purpose). The vote removes the variance.</p>
     <h3>A free validation score: out-of-bag (OOB)</h3>
     <p>Each tree never saw about 37% of the rows. For each row, we can let only the trees that <em>did not</em> train on it vote. That gives an honest score without a separate validation set. It is called the <strong>out-of-bag score</strong>.</p>
