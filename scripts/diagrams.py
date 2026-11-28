@@ -34,6 +34,7 @@ import diagrams_db
 import diagrams_docker
 import diagrams_k8s
 import diagrams_ai
+import diagrams_scen
 import diagrams_ops
 
 
@@ -186,7 +187,7 @@ def tls():
 
 
 DIAGRAMS = [k8s, rag, vm, lb, llm, tls]
-for _mod in (diagrams_os, diagrams_net, diagrams_db, diagrams_docker, diagrams_k8s, diagrams_ai, diagrams_ops):
+for _mod in (diagrams_os, diagrams_net, diagrams_db, diagrams_docker, diagrams_k8s, diagrams_ai, diagrams_ops, diagrams_scen):
     DIAGRAMS += _mod.DIAGRAMS
 
 

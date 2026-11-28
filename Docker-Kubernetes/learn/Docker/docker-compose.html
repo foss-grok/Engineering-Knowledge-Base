@@ -84,21 +84,6 @@
       <li><strong>Small deployments</strong>  -  single-host production stacks (with caveats; see Production Patterns).</li>
       <li><strong>Demos and onboarding</strong>  -  one command to run the entire application.</li>
     </ul>
-    <pre><code>┌─────────────────────────────────────────────────────────────────┐
-│  docker compose up                                              │
-│       │                                                         │
-│       ├── creates network: myapp_default                        │
-│       ├── creates volume: myapp_postgres_data                   │
-│       ├── starts container: myapp-postgres-1                    │
-│       ├── starts container: myapp-redis-1                       │
-│       └── starts container: myapp-api-1  (depends on above)     │
-│              │                                                  │
-│              └── DNS: api, postgres, redis resolve on network   │
-└─────────────────────────────────────────────────────────────────┘</code></pre>
-    <div class="callout">
-      <strong>Compose v2:</strong> Use <code>docker compose</code> (space, not hyphen). The legacy standalone <code>docker-compose</code> Python tool is deprecated. Compose v2 is a Go-based Docker CLI plugin integrated with Buildx and Docker contexts.
-    </div>
-    <h3>Quick start</h3>
     <!-- diagram:compose-up:start -->
 <figure class="diagram" id="fig-compose-up">
 <div class="dg-scroll">
@@ -140,6 +125,25 @@
 <figcaption>One command creates the network, the volume and every container. Services find each other by name.</figcaption>
 </figure>
 <!-- diagram:compose-up:end -->
+    <div class="callout">
+      <strong>Compose v2:</strong> Use <code>docker compose</code> (space, not hyphen). The legacy standalone <code>docker-compose</code> Python tool is deprecated. Compose v2 is a Go-based Docker CLI plugin integrated with Buildx and Docker contexts.
+    </div>
+    <h3>Quick start</h3>
+    <pre><code># Project layout
+myapp/
+├── compose.yaml
+├── api/
+│   └── Dockerfile
+└── .env
+
+# Start everything in the foreground
+docker compose up
+
+# Start detached, rebuild images
+docker compose up -d --build
+
+# Tear down containers, networks, and named volumes
+docker compose down -v</code></pre>
   </section>
 
   <section id="compose-file">

@@ -443,6 +443,29 @@ consumed 1  buffer=[2, 3]
     <h2>9. Deadlock: The Four Conditions</h2>
     <p>A <strong>deadlock</strong> is a state where a group of threads each wait for something that another thread in the same group holds. Nobody can move, and nothing outside will help.</p>
     <p>Here is a real deadlock in Python. Two transfers lock two accounts, but in opposite orders:</p>
+    <pre><code>import threading, time
+
+lock_a = threading.Lock()   # protects account A
+lock_b = threading.Lock()   # protects account B
+
+def transfer(first, second, name):
+    with first:
+        print(name, "holds its first lock")
+        time.sleep(0.1)          # widen the window so the bug shows every time
+        with second:
+            print(name, "holds both locks, moving money")
+
+t1 = threading.Thread(target=transfer, args=(lock_a, lock_b, "T1"), daemon=True)
+t2 = threading.Thread(target=transfer, args=(lock_b, lock_a, "T2"), daemon=True)
+t1.start(); t2.start()
+t1.join(timeout=2); t2.join(timeout=2)
+print("deadlocked!" if t1.is_alive() and t2.is_alive() else "finished")</code></pre>
+    <p>Output:</p>
+    <pre><code>T1 holds its first lock
+T2 holds its first lock
+deadlocked!</code></pre>
+    <h3>The resource allocation graph</h3>
+    <p>We can draw who holds what. Circles are threads, boxes are resources. An arrow from a resource to a thread means "held by". An arrow from a thread to a resource means "waiting for".</p>
     <!-- diagram:deadlock-cycle:start -->
 <figure class="diagram" id="fig-deadlock-cycle">
 <div class="dg-scroll">
@@ -479,20 +502,6 @@ consumed 1  buffer=[2, 3]
 <figcaption>Each thread holds what the other one needs. Break any one arrow and the deadlock is gone.</figcaption>
 </figure>
 <!-- diagram:deadlock-cycle:end -->
-    <p>Output:</p>
-    <pre><code>T1 holds its first lock
-T2 holds its first lock
-deadlocked!</code></pre>
-    <h3>The resource allocation graph</h3>
-    <p>We can draw who holds what. Circles are threads, boxes are resources. An arrow from a resource to a thread means "held by". An arrow from a thread to a resource means "waiting for".</p>
-    <pre><code>        holds                waits for
-  [lock_a] -----&gt; (T1) ---------------+
-     ^                                |
-     |                                v
-     +-------- (T2) &lt;----------- [lock_b]
-     waits for          holds
-
-  Follow the arrows: T1 -&gt; lock_b -&gt; T2 -&gt; lock_a -&gt; T1.  A cycle.</code></pre>
     <p>When every resource has only one instance (like a lock), <strong>a cycle in this graph means deadlock</strong>. When resources have several instances (like 3 printers), a cycle means deadlock is <em>possible</em>, but not certain.</p>
     <h3>The four Coffman conditions</h3>
     <p>A deadlock can only happen when all four of these are true at the same time (Coffman and others, 1971):</p>

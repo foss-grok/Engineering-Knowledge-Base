@@ -410,6 +410,14 @@ def figure(name, svg, caption):
             f'<!-- diagram:{name}:end -->')
 
 
+_DRAWN = re.compile(r"[\u2500-\u257F\u25B2-\u25C4]|-->|<--|-+>|\+-{2,}|-{2,}\+|^\s*\|\s*$|^\s*v\s*$|^\s*\^\s*$|\[ .* \]|[/\\]\|", re.M)
+
+
+def _looks_drawn(t):
+    """True when a <pre> looks like a drawing (box characters or ASCII arrows), not code or output."""
+    return bool(_DRAWN.search(t))
+
+
 def place(text, name, section, how, block):
     start, end = f"<!-- diagram:{name}:start -->", f"<!-- diagram:{name}:end -->"
     if start in text:
@@ -431,10 +439,14 @@ def place(text, name, section, how, block):
         return text[:i] + "\n    " + block + text[i:]
     if kind == "pre-has":
         # the <pre> block whose text contains idx (a unique piece of the old drawing)
-        for p in re.finditer(r"<pre[^>]*>([\s\S]*?)</pre>", body):
-            if idx in html.unescape(re.sub(r"<[^>]+>", "", p.group(1))):
-                return text[:base + p.start()] + block + text[base + p.end():]
-        raise SystemExit(f"no <pre> containing {idx!r} for diagram {name}")
+        # Only drawings qualify: real code or command output that happens to share the text is never replaced.
+        hits = [p for p in re.finditer(r"<pre[^>]*>([\s\S]*?)</pre>", body)
+                if idx in html.unescape(re.sub(r"<[^>]+>", "", p.group(1)))
+                and _looks_drawn(html.unescape(re.sub(r"<[^>]+>", "", p.group(1))))]
+        if len(hits) != 1:
+            raise SystemExit(f"{len(hits)} drawn <pre> blocks contain {idx!r} for diagram {name}; need exactly 1")
+        p = hits[0]
+        return text[:base + p.start()] + block + text[base + p.end():]
     if kind == "replace-pre":
         pres = list(re.finditer(r"<pre>[\s\S]*?</pre>", body))
         p = pres[idx]

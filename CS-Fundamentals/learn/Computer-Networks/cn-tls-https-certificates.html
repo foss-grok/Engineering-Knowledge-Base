@@ -190,6 +190,28 @@ print(A, B, pow(B, a, p), pow(A, b, p))   # prints: 8 19 2 2</code></pre>
     <h2>5. Certificates and the Chain of Trust</h2>
     <p>A <strong>certificate</strong> is a small signed document that says: "the public key <em>K</em> belongs to the name <em>shop.test</em>, valid from date X to date Y". It is signed by a <strong>certificate authority</strong> (CA): an organization that checks you really control the name before signing.</p>
     <p>Here are the main fields of the certificate from our lab, printed with <code>openssl x509 -noout -subject -issuer -dates -ext subjectAltName,extendedKeyUsage</code> (real output; the dates are in GMT):</p>
+    <pre><code>subject=CN=shop.test
+issuer=CN=Demo Intermediate CA
+notBefore=Nov 21 08:53:06 2026 GMT
+notAfter=Feb 19 08:53:06 2027 GMT
+X509v3 Subject Alternative Name:
+    DNS:shop.test, DNS:www.shop.test
+X509v3 Extended Key Usage:
+    TLS Web Server Authentication</code></pre>
+    <table>
+      <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Subject / CN</td><td>Who the certificate is for. CN means "common name". Clients today <em>ignore</em> CN for checking the name.</td></tr>
+        <tr><td>Subject Alternative Name (SAN)</td><td>The list of names the certificate is valid for. <strong>This is what clients check.</strong> <code>*.shop.test</code> would match <code>www.shop.test</code> but not <code>shop.test</code> or <code>a.b.shop.test</code>.</td></tr>
+        <tr><td>Issuer</td><td>Which CA signed it.</td></tr>
+        <tr><td>notBefore / notAfter</td><td>The dates it is valid. Outside them, clients reject it.</td></tr>
+        <tr><td>Public key</td><td>The server's public key.</td></tr>
+        <tr><td>Key usage, extended key usage</td><td>What the key may be used for (for example, "TLS server", or "may sign other certificates").</td></tr>
+        <tr><td>Signature</td><td>The issuer's signature over all of the above.</td></tr>
+      </tbody>
+    </table>
+    <h3>The chain of trust</h3>
+    <p>Your computer and browser come with a list of about 150 trusted <strong>root CAs</strong>, the <strong>trust store</strong>. Root CA private keys are kept offline in safes, so roots rarely sign servers directly. Instead, a root signs an <strong>intermediate CA</strong>, and the intermediate signs servers (the <strong>leaf</strong> certificates).</p>
     <!-- diagram:cert-chain:start -->
 <figure class="diagram" id="fig-cert-chain">
 <div class="dg-scroll">
@@ -222,27 +244,6 @@ print(A, B, pow(B, a, p), pow(A, b, p))   # prints: 8 19 2 2</code></pre>
 <figcaption>The client checks each signature up the chain until it reaches a root it already trusts.</figcaption>
 </figure>
 <!-- diagram:cert-chain:end -->
-    <table>
-      <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
-      <tbody>
-        <tr><td>Subject / CN</td><td>Who the certificate is for. CN means "common name". Clients today <em>ignore</em> CN for checking the name.</td></tr>
-        <tr><td>Subject Alternative Name (SAN)</td><td>The list of names the certificate is valid for. <strong>This is what clients check.</strong> <code>*.shop.test</code> would match <code>www.shop.test</code> but not <code>shop.test</code> or <code>a.b.shop.test</code>.</td></tr>
-        <tr><td>Issuer</td><td>Which CA signed it.</td></tr>
-        <tr><td>notBefore / notAfter</td><td>The dates it is valid. Outside them, clients reject it.</td></tr>
-        <tr><td>Public key</td><td>The server's public key.</td></tr>
-        <tr><td>Key usage, extended key usage</td><td>What the key may be used for (for example, "TLS server", or "may sign other certificates").</td></tr>
-        <tr><td>Signature</td><td>The issuer's signature over all of the above.</td></tr>
-      </tbody>
-    </table>
-    <h3>The chain of trust</h3>
-    <p>Your computer and browser come with a list of about 150 trusted <strong>root CAs</strong>, the <strong>trust store</strong>. Root CA private keys are kept offline in safes, so roots rarely sign servers directly. Instead, a root signs an <strong>intermediate CA</strong>, and the intermediate signs servers (the <strong>leaf</strong> certificates).</p>
-    <pre><code>  Demo Root CA              (in the client's trust store; signs itself)
-       │ signs
-       ▼
-  Demo Intermediate CA      (sent by the server)
-       │ signs
-       ▼
-  shop.test                 (the leaf, sent by the server)</code></pre>
     <p>To check a leaf, the client walks up: is the leaf signed by the intermediate? Is the intermediate signed by a root I trust? Are all of them within their dates? Does the leaf's SAN list contain the name I typed? If every answer is yes, the certificate is trusted.</p>
     <div class="callout callout-intuition">
       <p><strong>The server must send the intermediate.</strong> The client has the roots but usually not the intermediates. If the server sends only its leaf, the client cannot connect the leaf to a root, and fails with "unable to get local issuer certificate". Some browsers hide this mistake by fetching or caching intermediates, so the site "works in Chrome" but fails in curl, Python, or Java. Always serve the <strong>full chain</strong>: leaf first, then intermediates. Do not send the root.</p>

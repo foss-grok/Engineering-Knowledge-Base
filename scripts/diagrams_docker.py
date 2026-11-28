@@ -125,7 +125,7 @@ def compose():
     d.arrow("api", "redis", "r", "l", offa=12, label="DNS: redis")
     d.arrow("pg", "vol")
     d.note(400, 314, "api has depends_on: postgres, redis. So it starts last.")
-    return d, COMPOSE, "what-is-compose", ("pre-has", "docker compose up\n"), \
+    return d, COMPOSE, "what-is-compose", ("pre-has", "creates network: myapp_default"), \
         "One command creates the network, the volume and every container. Services find each other by name."
 
 

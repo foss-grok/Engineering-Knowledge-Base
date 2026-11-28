@@ -122,18 +122,55 @@ port 5432 failed: Connection timed out
   <section id="map">
     <h2>3. Draw the Path</h2>
     <p>Before running commands, write down every hop the connection should take. Each arrow is a place it can fail.</p>
-    <pre><code>  checkout pod          node (VM)           Network B           peering          Network A
-  10.0.3.17 (?)   -&gt;   10.1.20.15     -&gt;   route table   -&gt;   connection  -&gt;   route table
-                                                                                    |
-                                                                                    v
-                                                        security group  -&gt;  PostgreSQL 10.0.12.34:5432
-
-  Layers to check, in order:
-    name   -&gt;  DNS gives 10.0.12.34?
-    route  -&gt;  does each hop send the packet the right way, and can the reply come back?
-    filter -&gt;  do firewalls allow it both ways?
-    port   -&gt;  is PostgreSQL listening?
-    TLS, login, limits  -&gt;  only after TCP works</code></pre>
+    <!-- diagram:db-path-map:start -->
+<figure class="diagram" id="fig-db-path-map">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 210" width="800" height="210" role="img" aria-labelledby="dg-db-path-map-t dg-db-path-map-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-db-path-map-t">Every hop from the pod to the database</title>
+<desc id="dg-db-path-map-d">The checkout pod, 10.0.3.17, sends to its node, a VM at 10.1.20.15, then the route table of network B, the peering connection, the route table of network A, the security group, and finally PostgreSQL at 10.0.12.34 port 5432.</desc>
+<defs>
+<marker id="dg-db-path-map-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-db-path-map-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="16" width="160" height="56" rx="10"/>
+<text class="dg-t" x="96" y="41" text-anchor="middle">Checkout pod</text>
+<text class="dg-s" x="96" y="59" text-anchor="middle">10.0.3.17 (?)</text>
+<rect class="dg-box" x="212" y="16" width="160" height="56" rx="10"/>
+<text class="dg-t" x="292" y="41" text-anchor="middle">Node (VM)</text>
+<text class="dg-s" x="292" y="59" text-anchor="middle">10.1.20.15</text>
+<rect class="dg-box" x="408" y="16" width="160" height="56" rx="10"/>
+<text class="dg-t" x="488" y="41" text-anchor="middle">Network B</text>
+<text class="dg-s" x="488" y="59" text-anchor="middle">route table</text>
+<rect class="dg-box" x="604" y="16" width="160" height="56" rx="10"/>
+<text class="dg-t" x="684" y="41" text-anchor="middle">Peering</text>
+<text class="dg-s" x="684" y="59" text-anchor="middle">connection</text>
+<rect class="dg-box" x="604" y="136" width="160" height="56" rx="10"/>
+<text class="dg-t" x="684" y="161" text-anchor="middle">Network A</text>
+<text class="dg-s" x="684" y="179" text-anchor="middle">route table</text>
+<rect class="dg-box-2" x="408" y="136" width="160" height="56" rx="10"/>
+<text class="dg-t" x="488" y="169" text-anchor="middle">Security group</text>
+<rect class="dg-hl-2" x="172" y="136" width="200" height="56" rx="10"/>
+<text class="dg-t" x="272" y="161" text-anchor="middle">PostgreSQL</text>
+<text class="dg-s" x="272" y="179" text-anchor="middle">10.0.12.34:5432</text>
+<path class="dg-a" d="M176,44 L212,44" marker-end="url(#dg-db-path-map-h)"/>
+<path class="dg-a" d="M372,44 L408,44" marker-end="url(#dg-db-path-map-h)"/>
+<path class="dg-a" d="M568,44 L604,44" marker-end="url(#dg-db-path-map-h)"/>
+<path class="dg-a" d="M684,72 L684,136" marker-end="url(#dg-db-path-map-h)"/>
+<path class="dg-a" d="M604,164 L568,164" marker-end="url(#dg-db-path-map-h)"/>
+<path class="dg-a" d="M408,164 L372,164" marker-end="url(#dg-db-path-map-h)"/>
+</svg>
+</div>
+<figcaption>A packet must pass every hop, and the reply must find its way back the same way.</figcaption>
+</figure>
+<!-- diagram:db-path-map:end -->
+    <p>Layers to check, in order:</p>
+    <ol>
+      <li><strong>Name:</strong> does DNS give 10.0.12.34?</li>
+      <li><strong>Route:</strong> does each hop send the packet the right way, and can the reply come back?</li>
+      <li><strong>Filter:</strong> do firewalls allow it both ways?</li>
+      <li><strong>Port:</strong> is PostgreSQL listening?</li>
+      <li><strong>TLS, login, limits:</strong> only after TCP works.</li>
+    </ol>
     <p>Notice the question mark on the pod's address. The pod's IP looks like <code>10.0.3.17</code>. That is odd: Network A uses 10.0.0.0/16, and this pod lives in Network B. Keep that in mind; it will matter.</p>
   </section>
 
@@ -248,8 +285,33 @@ default via 10.1.0.1 dev eth0
     <p>On-call work has two separate goals. <strong>Mitigation</strong> stops the harm quickly, even if it is ugly. The <strong>fix</strong> removes the cause.</p>
     <h3>Mitigation (same day)</h3>
     <p>The plain VM at 10.1.5.10 can reach the database, and its address is not in the pod range. So the team runs <strong>PgBouncer</strong> (a small connection proxy for PostgreSQL) on that VM, and points the checkout pods at it:</p>
-    <pre><code>  pod 10.0.3.17  --&gt;  PgBouncer 10.1.5.10:6432  --&gt;  PostgreSQL 10.0.12.34:5432
-       (10.1.5.10 is in 10.1.0.0/16: normal route via eth0, and masqueraded to the node IP)</code></pre>
+    <!-- diagram:db-fix-path:start -->
+<figure class="diagram" id="fig-db-fix-path">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 140" width="800" height="140" role="img" aria-labelledby="dg-db-fix-path-t dg-db-fix-path-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-db-fix-path-t">The fixed path through PgBouncer</title>
+<desc id="dg-db-fix-path-d">The pod 10.0.3.17 connects to PgBouncer at 10.1.5.10 port 6432, which connects to PostgreSQL at 10.0.12.34 port 5432. 10.1.5.10 is in 10.1.0.0/16, so the pod&#x27;s traffic takes the normal route via eth0 and is masqueraded to the node IP.</desc>
+<defs>
+<marker id="dg-db-fix-path-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-db-fix-path-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="20" width="180" height="56" rx="10"/>
+<text class="dg-t" x="106" y="45" text-anchor="middle">Pod</text>
+<text class="dg-s" x="106" y="63" text-anchor="middle">10.0.3.17</text>
+<rect class="dg-hl" x="296" y="20" width="200" height="56" rx="10"/>
+<text class="dg-t" x="396" y="45" text-anchor="middle">PgBouncer</text>
+<text class="dg-s" x="396" y="63" text-anchor="middle">10.1.5.10:6432</text>
+<rect class="dg-hl-2" x="596" y="20" width="188" height="56" rx="10"/>
+<text class="dg-t" x="690" y="45" text-anchor="middle">PostgreSQL</text>
+<text class="dg-s" x="690" y="63" text-anchor="middle">10.0.12.34:5432</text>
+<path class="dg-a" d="M196,48 L296,48" marker-end="url(#dg-db-fix-path-h)"/>
+<path class="dg-a" d="M496,48 L596,48" marker-end="url(#dg-db-fix-path-h)"/>
+<text class="dg-s" x="400" y="112" text-anchor="middle">10.1.5.10 is in 10.1.0.0/16: the normal route via eth0, masqueraded to the node IP.</text>
+</svg>
+</div>
+<figcaption>The pod now talks to an address in its own network, which already routes fine.</figcaption>
+</figure>
+<!-- diagram:db-fix-path:end -->
     <pre><code>node$ ip route get 10.1.5.10
 10.1.5.10 dev eth0 src 10.1.20.15 uid 1000
 netdebug$ nc -vz -w 3 10.1.5.10 6432

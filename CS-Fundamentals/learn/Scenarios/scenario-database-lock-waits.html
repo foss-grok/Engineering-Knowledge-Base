@@ -121,13 +121,40 @@ COMMIT;                                                     -- ...to here</code>
     <p>The <code>UPDATE</code> took 0.1 ms. The lock lasted 9 seconds. Anyone else who wants to change row 1 waits those 9 seconds.</p>
     <h3>Fact 2: waiters form a line, and the line is fair</h3>
     <p>PostgreSQL serves lock requests roughly in arrival order. A new request will not jump ahead of an earlier waiter it conflicts with, even if the current holder would allow it. This stops strong locks from starving forever, but it has a nasty side effect:</p>
-    <pre><code>time ──────────────────────────────────────────────────────►
-long report:   holds ACCESS SHARE on accounts (a slow SELECT inside a transaction)
-ALTER TABLE:        wants ACCESS EXCLUSIVE ── waits for the report
-SELECT #1:               wants ACCESS SHARE ── would fit with the report,
-                                               but must wait BEHIND the ALTER
-SELECT #2:                   wants ACCESS SHARE ── also waits
-login page:                       ...everything that touches accounts waits</code></pre>
+    <!-- diagram:lock-queue:start -->
+<figure class="diagram" id="fig-lock-queue">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 300" width="800" height="300" role="img" aria-labelledby="dg-lock-queue-t dg-lock-queue-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-lock-queue-t">How one ALTER TABLE makes everyone wait</title>
+<desc id="dg-lock-queue-d">Time runs left to right. A long report holds an ACCESS SHARE lock on accounts, a slow SELECT inside a transaction. Then ALTER TABLE wants ACCESS EXCLUSIVE and waits for the report. Then SELECT 1 wants ACCESS SHARE. It would fit with the report, but it must wait behind the ALTER. SELECT 2 also waits. Then everything that touches accounts, like the login page, waits.</desc>
+<defs>
+<marker id="dg-lock-queue-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-lock-queue-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl-2" x="150" y="48" width="634" height="36" rx="10"/>
+<text class="dg-t" x="467" y="71" text-anchor="middle">holds ACCESS SHARE (slow SELECT in a transaction)</text>
+<rect class="dg-hl-3" x="200" y="94" width="584" height="36" rx="10"/>
+<text class="dg-t" x="492" y="117" text-anchor="middle">wants ACCESS EXCLUSIVE: waits for the report</text>
+<rect class="dg-box" x="250" y="140" width="534" height="36" rx="10"/>
+<text class="dg-t" x="517" y="163" text-anchor="middle">wants ACCESS SHARE: waits BEHIND the ALTER</text>
+<rect class="dg-box" x="300" y="186" width="484" height="36" rx="10"/>
+<text class="dg-t" x="542" y="209" text-anchor="middle">wants ACCESS SHARE: also waits</text>
+<rect class="dg-box-2" x="350" y="232" width="434" height="36" rx="10"/>
+<text class="dg-t" x="567" y="255" text-anchor="middle">everything on accounts waits</text>
+<path class="dg-a" d="M150,24 L784,24" marker-end="url(#dg-lock-queue-h)"/>
+<rect class="dg-lbg" x="449" y="15" width="36" height="18" rx="5"/>
+<text class="dg-l" x="467" y="28" text-anchor="middle">time</text>
+<text class="dg-n" x="16" y="71" text-anchor="start">Long report</text>
+<text class="dg-n" x="16" y="117" text-anchor="start">ALTER TABLE</text>
+<text class="dg-n" x="16" y="163" text-anchor="start">SELECT #1</text>
+<text class="dg-n" x="16" y="209" text-anchor="start">SELECT #2</text>
+<text class="dg-n" x="16" y="255" text-anchor="start">Login page</text>
+<text class="dg-s" x="400" y="290" text-anchor="middle">SELECT #1 would fit with the report, but the lock queue is first come, first served.</text>
+</svg>
+</div>
+<figcaption>The ALTER waits for the report, and every new query waits for the ALTER.</figcaption>
+</figure>
+<!-- diagram:lock-queue:end -->
     <p>The <code>ALTER TABLE</code> itself takes a millisecond once it gets the lock. The damage comes from <em>waiting</em> for the lock while holding a place in line. Plain reads, which never block each other, now queue behind it.</p>
     <h3>Which table locks conflict?</h3>
     <table>
