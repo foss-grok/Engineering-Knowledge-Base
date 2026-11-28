@@ -615,10 +615,36 @@ deadlocked!</code></pre>
     <p>Threads are not blocked. They keep running, but they keep undoing each other's work. Picture two people in a corridor who both step left, then both step right, again and again. In code, this happens when two threads use "trylock, release on failure, retry" with the exact same timing. Fix: wait a <em>random</em> amount of time before retrying (random backoff). Ethernet and Wi-Fi use the same trick when two machines talk at once.</p>
     <h3>Priority inversion</h3>
     <p>A high-priority task waits for a lock held by a low-priority task. A medium-priority task, which needs no lock, keeps the CPU busy, so the low task never runs and never releases the lock. In effect, the high task is now stuck behind the medium one.</p>
-    <pre><code>time  ---&gt;
-High   :  ......... wants lock L .... blocked ..............................
-Medium :                 runs runs runs runs runs runs (no lock needed)
-Low    :  holds L .. (never gets CPU, never releases L) ....................</code></pre>
+    <!-- diagram:priority-inversion:start -->
+<figure class="diagram" id="fig-priority-inversion">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 214" width="800" height="214" role="img" aria-labelledby="dg-priority-inversion-t dg-priority-inversion-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-priority-inversion-t">Priority inversion</title>
+<desc id="dg-priority-inversion-d">Time runs left to right. Low priority holds lock L. High priority starts, wants lock L and is blocked. Medium priority, which needs no lock, runs and runs. Low never gets the CPU, so it never releases L, and High stays blocked.</desc>
+<defs>
+<marker id="dg-priority-inversion-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-priority-inversion-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl-3" x="260" y="48" width="524" height="36" rx="10"/>
+<text class="dg-t" x="522" y="71" text-anchor="middle">wants lock L: blocked</text>
+<rect class="dg-hl" x="340" y="94" width="444" height="36" rx="10"/>
+<text class="dg-t" x="562" y="117" text-anchor="middle">runs, runs, runs (needs no lock)</text>
+<rect class="dg-hl-2" x="150" y="140" width="190" height="36" rx="0"/>
+<text class="dg-t" x="245" y="163" text-anchor="middle">holds L</text>
+<rect class="dg-box-2" x="340" y="140" width="444" height="36" rx="0"/>
+<text class="dg-t" x="562" y="163" text-anchor="middle">holds L, never gets the CPU, never releases L</text>
+<path class="dg-a" d="M150,24 L784,24" marker-end="url(#dg-priority-inversion-h)"/>
+<rect class="dg-lbg" x="449" y="15" width="36" height="18" rx="5"/>
+<text class="dg-l" x="467" y="28" text-anchor="middle">time</text>
+<text class="dg-n" x="16" y="71" text-anchor="start">High</text>
+<text class="dg-n" x="16" y="117" text-anchor="start">Medium</text>
+<text class="dg-n" x="16" y="163" text-anchor="start">Low</text>
+<text class="dg-s" x="400" y="204" text-anchor="middle">Medium never touches the lock, yet it keeps High waiting.</text>
+</svg>
+</div>
+<figcaption>Priority inheritance fixes this: while High waits for L, Low runs at High&#x27;s priority.</figcaption>
+</figure>
+<!-- diagram:priority-inversion:end -->
     <p>This really happened on NASA's Mars Pathfinder lander in 1997. A watchdog timer kept resetting the computer. Engineers fixed it from Earth by turning on <strong>priority inheritance</strong>: while a low task holds a lock that a high task wants, the low task temporarily gets the high priority, so it finishes and releases the lock quickly. Linux offers this for pthread mutexes with the <code>PTHREAD_PRIO_INHERIT</code> setting.</p>
   </section>
 

@@ -546,8 +546,8 @@ stopped: hit max_steps=6</code></pre>
     <pre><code>agent = model + tools + loop + limits
 
 loop:  model(messages, tools)
-         ├─ plain answer      → stop
-         └─ tool call(s)      → validate → (approve if risky) → run → append result → repeat
+         if plain answer:     stop
+         if tool call(s):     validate → (approve if risky) → run → append result → repeat
 
 limits: max_steps, max_tokens / budget, timeout, repeated-call detection</code></pre>
     <div class="equation">\[ \begin{aligned}

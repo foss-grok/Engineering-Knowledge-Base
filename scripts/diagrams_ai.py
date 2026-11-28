@@ -241,3 +241,70 @@ def pca():
 
 
 DIAGRAMS = [function_calling, decoding_loop, decoding_order, transformer, causal_seq, forest, overfit, elbow, pca]
+
+
+def kmeans_points():
+    d = Diagram("kmeans-points", 660, 300, "The six points for the k-means example",
+                "Six points on a grid. A at 1,1, B at 2,1 and C at 1,2 sit near the bottom left. D at 8,8, E at 9,8 and "
+                "F at 8,9 sit near the top right.")
+    x0, y0 = 60, 270
+
+    def P(x, y):
+        return x0 + 60 * x, y0 - 24 * y
+    d.arrow("ax0", "ax1", pts=[(x0, y0), (640, y0)])
+    d.arrow("ay0", "ay1", pts=[(x0, y0), (x0, 20)])
+    d.note(640, y0 - 10, "x", anchor="end")
+    d.note(x0 + 10, 30, "y", anchor="start", cls="dg-n")
+    pts = [("A", 1, 1), ("B", 2, 1), ("C", 1, 2), ("D", 8, 8), ("E", 9, 8), ("F", 8, 9)]
+    for name, x, y in pts:
+        px, py = P(x, y)
+        d.dot(px, py, cls="dg-dot" if x < 5 else "dg-dot-2")
+        d.note(px + 10, py - 6, f"{name}({x},{y})", anchor="start", cls="dg-n")
+    for v in (1, 2, 8, 9):
+        d.note(P(v, 0)[0], y0 + 20, str(v))
+        d.note(x0 - 10, P(0, v)[1] + 4, str(v), anchor="end")
+    return d, FA + "ai-engineering-unsupervised-learning.html", "kmeans", ("pre-has", "F(8,9)"), \
+        "Two clear groups: A, B and C near the bottom left, and D, E and F near the top right."
+
+
+def three_ways():
+    d = Diagram("test-time-compute", 900, 404, "Three ways to spend more compute at answer time",
+                "1, sequential: think longer in one chain: question, then step, step, check, oops back up, step, check, then "
+                "the answer. 2, parallel: many independent tries, try 1 gives 42, try 2 gives 41, try 3 gives 42, then pick one "
+                "by majority vote or the best verifier score. 3, search: grow partial solutions step by step and keep only the "
+                "promising ones: step 1 options a, b and c, score each, keep the best 2, step 2 options from each, score, "
+                "keep the best 2, and so on to the answer.")
+    d.note(16, 26, "1. SEQUENTIAL: think longer in one chain", anchor="start", cls="dg-n")
+    d.box("q1", 16, 40, 110, 44, "Question")
+    cells = [("c1", 70, "step"), ("c2", 70, "step"), ("c3", 76, "check"), ("c4", 140, "oops, back up"),
+             ("c5", 70, "step"), ("c6", 76, "check")]
+    d.strip("chain", 166, 40, [(b, w, t, (), "dg-hl-3" if b == "c4" else "dg-box-2") for b, w, t in cells], 44)
+    d.box("a1", 698, 40, 110, 44, "Answer", cls="dg-hl")
+    d.arrow("q1", "c1")
+    d.arrow("c6", "a1")
+    d.note(16, 126, "2. PARALLEL: many independent tries, then pick one", anchor="start", cls="dg-n")
+    d.box("q2", 16, 190, 110, 44, "Question")
+    for k, ans in enumerate(("42", "41", "42")):
+        y = 140 + 52 * k
+        d.box(f"t{k}", 196, y, 110, 40, f"Try {k + 1}", cls="dg-box-2")
+        d.box(f"r{k}", 356, y, 120, 40, f"answer {ans}")
+        d.arrow("q2", f"t{k}")
+        d.arrow(f"t{k}", f"r{k}")
+        d.arrow(f"r{k}", "pk")
+    d.box("pk", 546, 178, 262, 68, "Pick one", ["majority vote, or", "best verifier score"], cls="dg-hl")
+    d.note(16, 316, "3. SEARCH: grow partial answers step by step, keep only the promising ones", anchor="start", cls="dg-n")
+    row = [("q3", 100, "Question", (), "dg-box"), ("s1", 136, "Step 1", "options a, b, c", "dg-box-2"),
+           ("k1", 120, "Score each", "keep best 2", "dg-hl-2"), ("s2", 140, "Step 2", "options from each", "dg-box-2"),
+           ("k2", 120, "Score", "keep best 2", "dg-hl-2"), ("a3", 130, "Answer", "after more steps", "dg-hl")]
+    x = 16
+    for b, w, t, sub, c in row:
+        d.box(b, x, 330, w, 56, t, sub, cls=c)
+        x += w + 26
+    for a, b in zip([r[0] for r in row], [r[0] for r in row][1:]):
+        d.arrow(a, b)
+    return d, AI + "Inference-Deployment-Operations/ai-engineering-reasoning-test-time-compute.html", "three-ways", \
+        ("pre-has", "SEQUENTIAL: think longer"), \
+        "All three trade more compute at answer time for better answers. They can also be combined."
+
+
+DIAGRAMS += [kmeans_points, three_ways]

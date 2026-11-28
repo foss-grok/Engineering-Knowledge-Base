@@ -411,3 +411,24 @@ def pt_bits():
 DIAGRAMS = [prod_cons, deadlock, hierarchy, numa, io_stack, fd_tables, inodes, indirect, overlay_files, epoll_seq,
             block_loop, address_map, stack_frames, heap_block, refcount_cycle, tracing, generational, proc_layout,
             proc_states, two_worlds, pt_bits]
+
+
+def priority_inversion():
+    d = Diagram("priority-inversion", 800, 214, "Priority inversion",
+                "Time runs left to right. Low priority holds lock L. High priority starts, wants lock L and is blocked. "
+                "Medium priority, which needs no lock, runs and runs. Low never gets the CPU, so it never releases L, "
+                "and High stays blocked.")
+    d.arrow("t0", "t1", pts=[(150, 24), (784, 24)], label="time")
+    rows = [("High", 48), ("Medium", 94), ("Low", 140)]
+    for name, y in rows:
+        d.note(16, y + 23, name, anchor="start", cls="dg-n")
+    d.box("hi", 260, 48, 524, 36, "wants lock L: blocked", cls="dg-hl-3")
+    d.box("me", 340, 94, 444, 36, "runs, runs, runs (needs no lock)", cls="dg-hl")
+    d.strip("low", 150, 140, [("lo1", 190, "holds L", (), "dg-hl-2"),
+                              ("lo2", 444, "holds L, never gets the CPU, never releases L", (), "dg-box-2")], 36)
+    d.note(400, 204, "Medium never touches the lock, yet it keeps High waiting.")
+    return d, OS + "os-concurrency-synchronization-deadlocks.html", "liveness", ("pre-has", "wants lock L"), \
+        "Priority inheritance fixes this: while High waits for L, Low runs at High's priority."
+
+
+DIAGRAMS.append(priority_inversion)

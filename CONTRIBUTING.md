@@ -13,7 +13,7 @@ Thank you for contributing to Engineering Knowledge Base.
 - New subjects (folder + hub + learn track)
 - Learn pages (concepts, worked examples, short code examples)
 - Interactive labs (one HTML file in `Interactive Labs/`, plain JavaScript, using `assets/labs.css`)
-- Architecture diagrams (add them to `scripts/diagrams.py`)
+- Architecture diagrams (add them to `scripts/diagrams.py` or one of the `scripts/diagrams_*.py` files)
 - Factual fixes, typos, and broken links
 
 ## File naming (AI Engineering)
@@ -83,11 +83,19 @@ Colors must come from the CSS variables in `styles.css` so both themes work. Che
 
 ## Diagrams
 
-Add diagrams to `scripts/diagrams.py` and run `python3 scripts/diagrams.py`. It refuses to write a diagram whose text does not fit, whose boxes overlap, or whose arrows do not land on a box edge.
+Draw every diagram as an SVG. Add it to `scripts/diagrams.py`, or to the `scripts/diagrams_*.py` file for its subject (`diagrams_os.py`, `diagrams_net.py`, `diagrams_db.py`, `diagrams_docker.py`, `diagrams_k8s.py`, `diagrams_ai.py`, `diagrams_ops.py`, `diagrams_scen.py`). The shared pieces (boxes, arrows, notes, strips, sequence diagrams, small charts, and the layout checks) are in `scripts/diagram_core.py`. Then run `python3 scripts/diagrams.py`. It refuses to write a diagram whose text does not fit, whose boxes overlap, whose arrows do not land on a box edge, or whose labels or notes are crossed by a line.
+
+Do not draw diagrams with text characters in a `<pre>` block (box-drawing characters like `─ │ ┌ ▶`, or ASCII art like `+---+` and `-->`). They break in the dark theme, on phones, and for screen readers. This check fails on them:
+
+```bash
+python3 scripts/check-ascii-diagrams.py
+```
+
+A real directory tree or copied terminal output may keep these characters: mark it `<pre class="tree">` or `<pre class="output">`.
 
 ## CI
 
-The `site-checks` GitHub Actions workflow runs all of these on every pull request. It fails if the committed search index or other generated files are stale, the shared layout or a diagram is out of date, any internal link is broken, a reading-order block or hub list is out of date (`update-prev-next.py --check`), or a page fails the basics check.
+The `site-checks` GitHub Actions workflow runs all of these on every pull request. It fails if the committed search index or other generated files are stale, the shared layout or a diagram is out of date, any internal link is broken, a reading-order block or hub list is out of date (`update-prev-next.py --check`), a page fails the basics check, or a page has a text (ASCII) diagram.
 
 ## Pull requests
 

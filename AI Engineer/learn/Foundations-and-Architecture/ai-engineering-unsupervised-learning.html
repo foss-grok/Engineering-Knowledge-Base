@@ -126,14 +126,45 @@
     <p>where \(x_i\) is point i, \(c(i)\) is its cluster, and \(\mu_{c(i)}\) is that cluster's centroid.</p>
 
     <h3>Six points, k = 2</h3>
-    <pre><code>y
-9 |                      F(8,9)
-8 |                      D(8,8)  E(9,8)
-  |
-2 |  C(1,2)
-1 |  A(1,1)  B(2,1)
-  +----------------------------------- x
-     1    2               8    9</code></pre>
+    <!-- diagram:kmeans-points:start -->
+<figure class="diagram" id="fig-kmeans-points">
+<div class="dg-scroll">
+<svg viewBox="0 0 660 300" width="660" height="300" role="img" aria-labelledby="dg-kmeans-points-t dg-kmeans-points-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-kmeans-points-t">The six points for the k-means example</title>
+<desc id="dg-kmeans-points-d">Six points on a grid. A at 1,1, B at 2,1 and C at 1,2 sit near the bottom left. D at 8,8, E at 9,8 and F at 8,9 sit near the top right.</desc>
+<defs>
+<marker id="dg-kmeans-points-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-kmeans-points-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<circle class="dg-dot" cx="120" cy="246" r="4.5"/>
+<circle class="dg-dot" cx="180" cy="246" r="4.5"/>
+<circle class="dg-dot" cx="120" cy="222" r="4.5"/>
+<circle class="dg-dot-2" cx="540" cy="78" r="4.5"/>
+<circle class="dg-dot-2" cx="600" cy="78" r="4.5"/>
+<circle class="dg-dot-2" cx="540" cy="54" r="4.5"/>
+<path class="dg-a" d="M60,270 L640,270" marker-end="url(#dg-kmeans-points-h)"/>
+<path class="dg-a" d="M60,270 L60,20" marker-end="url(#dg-kmeans-points-h)"/>
+<text class="dg-s" x="640" y="260" text-anchor="end">x</text>
+<text class="dg-n" x="70" y="30" text-anchor="start">y</text>
+<text class="dg-n" x="130" y="240" text-anchor="start">A(1,1)</text>
+<text class="dg-n" x="190" y="240" text-anchor="start">B(2,1)</text>
+<text class="dg-n" x="130" y="216" text-anchor="start">C(1,2)</text>
+<text class="dg-n" x="550" y="72" text-anchor="start">D(8,8)</text>
+<text class="dg-n" x="610" y="72" text-anchor="start">E(9,8)</text>
+<text class="dg-n" x="550" y="48" text-anchor="start">F(8,9)</text>
+<text class="dg-s" x="120" y="290" text-anchor="middle">1</text>
+<text class="dg-s" x="50" y="250" text-anchor="end">1</text>
+<text class="dg-s" x="180" y="290" text-anchor="middle">2</text>
+<text class="dg-s" x="50" y="226" text-anchor="end">2</text>
+<text class="dg-s" x="540" y="290" text-anchor="middle">8</text>
+<text class="dg-s" x="50" y="82" text-anchor="end">8</text>
+<text class="dg-s" x="600" y="290" text-anchor="middle">9</text>
+<text class="dg-s" x="50" y="58" text-anchor="end">9</text>
+</svg>
+</div>
+<figcaption>Two clear groups: A, B and C near the bottom left, and D, E and F near the top right.</figcaption>
+</figure>
+<!-- diagram:kmeans-points:end -->
     <p>Any person sees two groups. To show that k-means can recover from a bad start, we start both centroids in the bottom-left corner: <strong>c1 = (1,1)</strong> and <strong>c2 = (2,1)</strong>.</p>
     <p><strong>Round 1, assign.</strong> Squared distance to each centroid (we skip the square root; the nearest one is the same either way):</p>
     <table>

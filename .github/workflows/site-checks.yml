@@ -24,6 +24,9 @@ jobs:
       - name: Architecture diagrams are valid and up to date
         run: python3 scripts/diagrams.py --check
 
+      - name: No text (ASCII or box-drawing) diagrams in pages
+        run: python3 scripts/check-ascii-diagrams.py
+
       - name: Search index, sitemap, robots.txt and llms.txt are up to date
         run: |
           python3 scripts/build-search-index.py

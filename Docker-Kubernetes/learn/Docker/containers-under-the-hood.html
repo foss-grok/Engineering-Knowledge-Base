@@ -318,7 +318,7 @@ got SIGTERM, cleaning up</code></pre>
   <section id="cgroups">
     <h2>6. cgroups: What a Process Can Use</h2>
     <p>Namespaces hide things. They do not stop a process from eating all the memory or CPU. That is the job of <strong>cgroups</strong>. Modern systems use <strong>cgroup v2</strong>: a single tree of folders mounted at <code>/sys/fs/cgroup</code>. Each folder is a group. You put a process in a group by writing its PID into the group's <code>cgroup.procs</code> file, and you set limits by writing to other files in the folder. Children of a process stay in its group.</p>
-    <pre><code>/sys/fs/cgroup/                        root of the tree
+    <pre class="tree"><code>/sys/fs/cgroup/                        root of the tree
 ├── system.slice/                      system services (systemd)
 └── kubepods.slice/                    everything Kubernetes runs
     ├── kubepods-burstable.slice/
