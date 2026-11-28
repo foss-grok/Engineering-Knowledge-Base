@@ -124,15 +124,44 @@ $ ss -tlnp               # listening TCP sockets and the owning process</code></
   <section id="handshake">
     <h2>4. The Three-Way Handshake</h2>
     <p>Before sending data, both sides must agree to talk and pick starting sequence numbers. Each side chooses a random <strong>Initial Sequence Number (ISN)</strong>. Randomness prevents old stray packets from a previous connection being mistaken as new, and makes it hard for attackers to inject fake segments.</p>
-    <pre><code>  Client (ISN = 1000)                              Server (ISN = 5000)
-     |                                                   |
-     |---- SYN, seq=1000 -------------------------------&gt;|   "I want to talk; my bytes start after 1000"
-     |                                                   |
-     |&lt;--- SYN+ACK, seq=5000, ack=1001 ------------------|   "OK. Mine start after 5000. Next I expect your 1001"
-     |                                                   |
-     |---- ACK, seq=1001, ack=5001 ---------------------&gt;|   "Got it. Next I expect your 5001"
-     |                                                   |
-     |========== connection ESTABLISHED =================|</code></pre>
+    <!-- diagram:tcp-handshake:start -->
+<figure class="diagram" id="fig-tcp-handshake">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 370" width="760" height="370" role="img" aria-labelledby="dg-tcp-handshake-t dg-tcp-handshake-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-tcp-handshake-t">The TCP three-way handshake with sequence numbers</title>
+<desc id="dg-tcp-handshake-d">The client, with initial sequence number 1000, sends SYN seq 1000. The server, with initial sequence number 5000, replies SYN+ACK seq 5000 ack 1001. The client sends ACK seq 1001 ack 5001. The connection is now established.</desc>
+<defs>
+<marker id="dg-tcp-handshake-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-tcp-handshake-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="100" y1="72" x2="100" y2="362"/>
+<line class="dg-group" x1="660" y1="72" x2="660" y2="362"/>
+<rect class="dg-box" x="50" y="16" width="100" height="56" rx="10"/>
+<text class="dg-t" x="100" y="41" text-anchor="middle">Client</text>
+<text class="dg-s" x="100" y="59" text-anchor="middle">ISN = 1000</text>
+<rect class="dg-box" x="610" y="16" width="100" height="56" rx="10"/>
+<text class="dg-t" x="660" y="41" text-anchor="middle">Server</text>
+<text class="dg-s" x="660" y="59" text-anchor="middle">ISN = 5000</text>
+<path class="dg-a" d="M100,112 L660,112" marker-end="url(#dg-tcp-handshake-h)"/>
+<rect class="dg-lbg" x="330.2" y="90" width="99.5" height="18" rx="5"/>
+<text class="dg-l" x="380" y="103" text-anchor="middle">SYN, seq=1000</text>
+<path class="dg-a" d="M660,188 L100,188" marker-end="url(#dg-tcp-handshake-h)"/>
+<rect class="dg-lbg" x="280.6" y="166" width="198.8" height="18" rx="5"/>
+<text class="dg-l" x="380" y="179" text-anchor="middle">SYN+ACK, seq=5000, ack=1001</text>
+<path class="dg-a" d="M100,264 L660,264" marker-end="url(#dg-tcp-handshake-h)"/>
+<rect class="dg-lbg" x="296.9" y="242" width="166.3" height="18" rx="5"/>
+<text class="dg-l" x="380" y="255" text-anchor="middle">ACK, seq=1001, ack=5001</text>
+<path class="dg-a-hl" d="M100,340 L660,340" marker-start="url(#dg-tcp-handshake-hh)" marker-end="url(#dg-tcp-handshake-hh)"/>
+<rect class="dg-lbg" x="237.1" y="318" width="285.7" height="18" rx="5"/>
+<text class="dg-l" x="380" y="331" text-anchor="middle">connection ESTABLISHED: data flows both ways</text>
+<text class="dg-s" x="110" y="150" text-anchor="start">&quot;I want to talk. My bytes start after 1000.&quot;</text>
+<text class="dg-s" x="110" y="226" text-anchor="start">&quot;OK. Mine start after 5000. I expect your 1001.&quot;</text>
+<text class="dg-s" x="110" y="302" text-anchor="start">&quot;Got it. I expect your 5001.&quot;</text>
+</svg>
+</div>
+<figcaption>Each side picks a random starting number. The ACK always names the next byte it expects.</figcaption>
+</figure>
+<!-- diagram:tcp-handshake:end -->
     <h3>Why the +1?</h3>
     <p>A SYN carries no data but <strong>consumes one sequence number</strong>, so it can be acknowledged like data. The same is true of FIN. That is why the ack is 1001, not 1000.</p>
     <h3>Why three messages, not two?</h3>
@@ -212,15 +241,29 @@ RTT 3: cwnd = 40  -&gt;  sent 39   (total 69, done)</code></pre>
       <li>Loss detected by timeout (severe): ssthresh = cwnd / 2, cwnd resets to a small value, and slow start begins again.</li>
     </ul>
     <p>This "Additive Increase, Multiplicative Decrease" (<strong>AIMD</strong>) pattern produces the classic sawtooth graph, and it makes competing flows converge to a fair share.</p>
-    <pre><code>cwnd
-  ^        /|        /|        /|
-  |       / |       / |       / |
-  |      /  |      /  |      /  |      linear growth, halve on loss
-  |     /   |     /   |     /   |
-  |    /    |____/    |____/    |____
-  |   /  (slow start)
-  |  /
-  +---------------------------------------&gt; time</code></pre>
+    <!-- diagram:cwnd-sawtooth:start -->
+<figure class="diagram" id="fig-cwnd-sawtooth">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="dg-cwnd-sawtooth-t dg-cwnd-sawtooth-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-cwnd-sawtooth-t">How the congestion window changes over time</title>
+<desc id="dg-cwnd-sawtooth-d">Slow start doubles the congestion window every round trip, so the curve rises fast. On a loss, the window is cut in half. Then it grows by about one segment per round trip, a straight line, until the next loss. The result is a sawtooth.</desc>
+<defs>
+<marker id="dg-cwnd-sawtooth-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-cwnd-sawtooth-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<polyline class="dg-plot" points="62,234 80,230 100,222 120,205 140,175 160,120 160,180 320,120 320,180 480,120 480,180 640,120 640,180 700,158"/>
+<path class="dg-a" d="M60,240 L740,240" marker-end="url(#dg-cwnd-sawtooth-h)"/>
+<path class="dg-a" d="M60,240 L60,24" marker-end="url(#dg-cwnd-sawtooth-h)"/>
+<text class="dg-s" x="740" y="266" text-anchor="end">time</text>
+<text class="dg-n" x="70" y="30" text-anchor="start">cwnd</text>
+<text class="dg-s" x="100" y="110" text-anchor="middle">slow start</text>
+<text class="dg-n" x="240" y="104" text-anchor="middle">loss: halve</text>
+<text class="dg-s" x="400" y="200" text-anchor="middle">then +1 segment per round trip</text>
+</svg>
+</div>
+<figcaption>This is classic Reno. CUBIC grows along a curve instead of a line, and BBR paces by measured bandwidth.</figcaption>
+</figure>
+<!-- diagram:cwnd-sawtooth:end -->
     <h3>Modern algorithms</h3>
     <table>
       <thead><tr><th>Algorithm</th><th>Signal</th><th>Idea</th></tr></thead>
@@ -238,16 +281,43 @@ $ ss -ti dst example.com                            # per connection: cwnd, rtt,
   <section id="teardown">
     <h2>8. Closing a Connection and TIME_WAIT</h2>
     <p>TCP is full duplex: each direction is closed separately with a FIN.</p>
-    <pre><code>  Active closer (A)                         Passive closer (B)
-     |---- FIN --------------------------------&gt;|   A: "I am done sending"
-     |&lt;--- ACK ---------------------------------|
-     |              (B may still send data)     |
-     |&lt;--- FIN ---------------------------------|   B: "I am done too"
-     |---- ACK --------------------------------&gt;|
-  TIME_WAIT                                   CLOSED
-  (wait 2 x MSL, 60 s on Linux)
-     |
-  CLOSED</code></pre>
+    <!-- diagram:tcp-teardown:start -->
+<figure class="diagram" id="fig-tcp-teardown">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 410" width="760" height="410" role="img" aria-labelledby="dg-tcp-teardown-t dg-tcp-teardown-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-tcp-teardown-t">Closing a TCP connection</title>
+<desc id="dg-tcp-teardown-d">The active closer A sends FIN: I am done sending. B sends ACK. B may still send data. Then B sends its own FIN, and A sends ACK. B is closed. A waits in TIME_WAIT for 2 times MSL, 60 seconds on Linux, then closes.</desc>
+<defs>
+<marker id="dg-tcp-teardown-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-tcp-teardown-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="110" y1="62" x2="110" y2="402"/>
+<line class="dg-group" x1="650" y1="62" x2="650" y2="402"/>
+<rect class="dg-box" x="35" y="16" width="150" height="46" rx="10"/>
+<text class="dg-t" x="110" y="44" text-anchor="middle">Active closer A</text>
+<rect class="dg-box" x="570" y="16" width="160" height="46" rx="10"/>
+<text class="dg-t" x="650" y="44" text-anchor="middle">Passive closer B</text>
+<path class="dg-a" d="M110,102 L650,102" marker-end="url(#dg-tcp-teardown-h)"/>
+<rect class="dg-lbg" x="303.3" y="80" width="153.5" height="18" rx="5"/>
+<text class="dg-l" x="380" y="93" text-anchor="middle">FIN: &quot;I am done sending&quot;</text>
+<path class="dg-a" d="M650,148 L110,148" marker-end="url(#dg-tcp-teardown-h)"/>
+<rect class="dg-lbg" x="363.3" y="126" width="33.4" height="18" rx="5"/>
+<text class="dg-l" x="380" y="139" text-anchor="middle">ACK</text>
+<path class="dg-a" d="M650,224 L110,224" marker-end="url(#dg-tcp-teardown-h)"/>
+<rect class="dg-lbg" x="316.7" y="202" width="126.6" height="18" rx="5"/>
+<text class="dg-l" x="380" y="215" text-anchor="middle">FIN: &quot;I am done too&quot;</text>
+<path class="dg-a" d="M110,270 L650,270" marker-end="url(#dg-tcp-teardown-h)"/>
+<rect class="dg-lbg" x="363.3" y="248" width="33.4" height="18" rx="5"/>
+<text class="dg-l" x="380" y="261" text-anchor="middle">ACK</text>
+<text class="dg-s" x="120" y="186" text-anchor="start">B may still send data</text>
+<text class="dg-s" x="640" y="308" text-anchor="end">CLOSED</text>
+<text class="dg-s" x="120" y="338" text-anchor="start">TIME_WAIT: wait 2 x MSL (60 s on Linux)</text>
+<text class="dg-s" x="120" y="368" text-anchor="start">then CLOSED</text>
+</svg>
+</div>
+<figcaption>Four messages, because each direction closes on its own. TIME_WAIT catches late packets from the old connection.</figcaption>
+</figure>
+<!-- diagram:tcp-teardown:end -->
     <p>The side that closes first enters <strong>TIME_WAIT</strong>. It keeps the 4-tuple reserved for twice the Maximum Segment Lifetime for two reasons:</p>
     <ol>
       <li>If its final ACK is lost, B will resend FIN, and A must still be able to answer.</li>

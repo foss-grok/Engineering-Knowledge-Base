@@ -94,13 +94,34 @@
       </tbody>
     </table>
     <p><strong>HTTPS</strong> is just HTTP sent inside a TLS connection, usually on port 443. TLS sits between TCP and HTTP:</p>
-    <pre><code>  HTTP        GET /account  (readable only at the two ends)
-  ─────────────────────────────────────────────
-  TLS         encrypts + protects + proves identity
-  ─────────────────────────────────────────────
-  TCP         reliable byte stream (port 443)
-  ─────────────────────────────────────────────
-  IP          packets between addresses</code></pre>
+    <!-- diagram:tls-layers:start -->
+<figure class="diagram" id="fig-tls-layers">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 264" width="760" height="264" role="img" aria-labelledby="dg-tls-layers-t dg-tls-layers-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-tls-layers-t">Where TLS sits</title>
+<desc id="dg-tls-layers-d">HTTP, for example GET /account, runs on top of TLS. TLS encrypts, protects and proves identity. TLS runs on TCP, a reliable byte stream on port 443. TCP runs on IP, which moves packets between addresses.</desc>
+<defs>
+<marker id="dg-tls-layers-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-tls-layers-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="40" y="16" width="200" height="52" rx="0"/>
+<text class="dg-t" x="140" y="47" text-anchor="middle">HTTP</text>
+<rect class="dg-hl" x="40" y="68" width="200" height="52" rx="0"/>
+<text class="dg-t" x="140" y="99" text-anchor="middle">TLS</text>
+<rect class="dg-box" x="40" y="120" width="200" height="52" rx="0"/>
+<text class="dg-t" x="140" y="151" text-anchor="middle">TCP</text>
+<rect class="dg-box-2" x="40" y="172" width="200" height="52" rx="0"/>
+<text class="dg-t" x="140" y="203" text-anchor="middle">IP</text>
+<text class="dg-s" x="270" y="47" text-anchor="start">GET /account, readable only at the two ends</text>
+<text class="dg-s" x="270" y="99" text-anchor="start">encrypts, protects, proves identity</text>
+<text class="dg-s" x="270" y="151" text-anchor="start">reliable byte stream, port 443</text>
+<text class="dg-s" x="270" y="203" text-anchor="start">packets between addresses</text>
+<text class="dg-s" x="380" y="252" text-anchor="middle">TLS sits between your app protocol and TCP, so HTTP itself does not change.</text>
+</svg>
+</div>
+<figcaption>HTTPS is simply HTTP spoken through a TLS connection.</figcaption>
+</figure>
+<!-- diagram:tls-layers:end -->
     <div class="callout callout-intuition">
       <p><strong>Intuition.</strong> Encryption alone is not enough. If you encrypt perfectly but to the <em>wrong</em> person, the attacker just reads it. That is why authentication (certificates) is the hardest and most important part of TLS.</p>
     </div>
@@ -169,14 +190,38 @@ print(A, B, pow(B, a, p), pow(A, b, p))   # prints: 8 19 2 2</code></pre>
     <h2>5. Certificates and the Chain of Trust</h2>
     <p>A <strong>certificate</strong> is a small signed document that says: "the public key <em>K</em> belongs to the name <em>shop.test</em>, valid from date X to date Y". It is signed by a <strong>certificate authority</strong> (CA): an organization that checks you really control the name before signing.</p>
     <p>Here are the main fields of the certificate from our lab, printed with <code>openssl x509 -noout -subject -issuer -dates -ext subjectAltName,extendedKeyUsage</code> (real output; the dates are in GMT):</p>
-    <pre><code>subject=CN=shop.test
-issuer=CN=Demo Intermediate CA
-notBefore=Nov 21 08:53:06 2026 GMT
-notAfter=Feb 19 08:53:06 2027 GMT
-X509v3 Subject Alternative Name:
-    DNS:shop.test, DNS:www.shop.test
-X509v3 Extended Key Usage:
-    TLS Web Server Authentication</code></pre>
+    <!-- diagram:cert-chain:start -->
+<figure class="diagram" id="fig-cert-chain">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="dg-cert-chain-t dg-cert-chain-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-cert-chain-t">A certificate chain</title>
+<desc id="dg-cert-chain-d">The Demo Root CA is in the client&#x27;s trust store and signs itself. It signs the Demo Intermediate CA, which the server sends. The intermediate signs the leaf certificate for shop.test, which the server also sends.</desc>
+<defs>
+<marker id="dg-cert-chain-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-cert-chain-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl-2" x="16" y="16" width="260" height="56" rx="10"/>
+<text class="dg-t" x="146" y="41" text-anchor="middle">Demo Root CA</text>
+<text class="dg-s" x="146" y="59" text-anchor="middle">signs itself</text>
+<rect class="dg-hl" x="16" y="116" width="260" height="56" rx="10"/>
+<text class="dg-t" x="146" y="149" text-anchor="middle">Demo Intermediate CA</text>
+<rect class="dg-hl-3" x="16" y="216" width="260" height="56" rx="10"/>
+<text class="dg-t" x="146" y="241" text-anchor="middle">shop.test</text>
+<text class="dg-s" x="146" y="259" text-anchor="middle">the leaf certificate</text>
+<path class="dg-a" d="M146,72 L146,116" marker-end="url(#dg-cert-chain-h)"/>
+<rect class="dg-lbg" x="126.1" y="85" width="39.8" height="18" rx="5"/>
+<text class="dg-l" x="146" y="98" text-anchor="middle">signs</text>
+<path class="dg-a" d="M146,172 L146,216" marker-end="url(#dg-cert-chain-h)"/>
+<rect class="dg-lbg" x="126.1" y="185" width="39.8" height="18" rx="5"/>
+<text class="dg-l" x="146" y="198" text-anchor="middle">signs</text>
+<text class="dg-s" x="300" y="49" text-anchor="start">already in the client&#x27;s trust store</text>
+<text class="dg-s" x="300" y="149" text-anchor="start">sent by the server</text>
+<text class="dg-s" x="300" y="249" text-anchor="start">sent by the server, names the site</text>
+</svg>
+</div>
+<figcaption>The client checks each signature up the chain until it reaches a root it already trusts.</figcaption>
+</figure>
+<!-- diagram:cert-chain:end -->
     <table>
       <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
       <tbody>
@@ -422,10 +467,61 @@ Certificate will not expire
   <section id="load-balancers">
     <h2>12. TLS at Load Balancers and Proxies</h2>
     <p>Most sites do not run TLS in the app itself. A <strong>load balancer</strong> (a machine that spreads incoming connections over many servers, see <a href="cn-dns-http.html#middle">Proxies, Load Balancers, and CDNs</a> and the deep dive <a href="cn-load-balancing-reverse-proxies.html">Load Balancing &amp; Reverse Proxies</a>) usually handles it. There are three layouts:</p>
-    <pre><code>1. TLS termination        client ══TLS══► LB ──plain HTTP──► app
-2. Re-encryption          client ══TLS══► LB ══new TLS════► app
-3. TLS passthrough (L4)   client ══════════TLS═════════════► app
-                                   (LB only sees TCP + SNI)</code></pre>
+    <!-- diagram:tls-at-lb:start -->
+<figure class="diagram" id="fig-tls-at-lb">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 276" width="800" height="276" role="img" aria-labelledby="dg-tls-at-lb-t dg-tls-at-lb-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-tls-at-lb-t">Three ways to handle TLS at a load balancer</title>
+<desc id="dg-tls-at-lb-d">1, TLS termination: the client uses TLS to the load balancer, which sends plain HTTP to the app. 2, re-encryption: TLS to the load balancer, then a new TLS connection to the app. 3, TLS passthrough at layer 4: the client&#x27;s TLS goes untouched to the app, and the load balancer only sees TCP and the SNI name.</desc>
+<defs>
+<marker id="dg-tls-at-lb-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-tls-at-lb-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="200" y="24" width="110" height="50" rx="10"/>
+<text class="dg-t" x="255" y="54" text-anchor="middle">Client</text>
+<rect class="dg-hl-2" x="430" y="24" width="140" height="50" rx="10"/>
+<text class="dg-t" x="500" y="54" text-anchor="middle">Load balancer</text>
+<rect class="dg-box" x="680" y="24" width="104" height="50" rx="10"/>
+<text class="dg-t" x="732" y="54" text-anchor="middle">App</text>
+<rect class="dg-box" x="200" y="104" width="110" height="50" rx="10"/>
+<text class="dg-t" x="255" y="134" text-anchor="middle">Client</text>
+<rect class="dg-hl-2" x="430" y="104" width="140" height="50" rx="10"/>
+<text class="dg-t" x="500" y="134" text-anchor="middle">Load balancer</text>
+<rect class="dg-box" x="680" y="104" width="104" height="50" rx="10"/>
+<text class="dg-t" x="732" y="134" text-anchor="middle">App</text>
+<rect class="dg-box" x="200" y="184" width="110" height="50" rx="10"/>
+<text class="dg-t" x="255" y="214" text-anchor="middle">Client</text>
+<rect class="dg-hl-2" x="430" y="184" width="140" height="50" rx="10"/>
+<text class="dg-t" x="500" y="214" text-anchor="middle">L4 balancer</text>
+<rect class="dg-box" x="680" y="184" width="104" height="50" rx="10"/>
+<text class="dg-t" x="732" y="214" text-anchor="middle">App</text>
+<path class="dg-a-hl" d="M310,49 L430,49" marker-end="url(#dg-tls-at-lb-hh)"/>
+<rect class="dg-lbg" x="354.6" y="40" width="30.7" height="18" rx="5"/>
+<text class="dg-l" x="370" y="53" text-anchor="middle">TLS</text>
+<path class="dg-a" d="M570,49 L680,49" marker-end="url(#dg-tls-at-lb-h)"/>
+<rect class="dg-lbg" x="589.3" y="40" width="71.3" height="18" rx="5"/>
+<text class="dg-l" x="625" y="53" text-anchor="middle">plain HTTP</text>
+<path class="dg-a-hl" d="M310,129 L430,129" marker-end="url(#dg-tls-at-lb-hh)"/>
+<rect class="dg-lbg" x="354.6" y="120" width="30.7" height="18" rx="5"/>
+<text class="dg-l" x="370" y="133" text-anchor="middle">TLS</text>
+<path class="dg-a-hl" d="M570,129 L680,129" marker-end="url(#dg-tls-at-lb-hh)"/>
+<rect class="dg-lbg" x="595.9" y="120" width="58.2" height="18" rx="5"/>
+<text class="dg-l" x="625" y="133" text-anchor="middle">new TLS</text>
+<path class="dg-a-hl" d="M310,209 L430,209" marker-end="url(#dg-tls-at-lb-hh)"/>
+<rect class="dg-lbg" x="354.6" y="200" width="30.7" height="18" rx="5"/>
+<text class="dg-l" x="370" y="213" text-anchor="middle">TLS</text>
+<path class="dg-a-hl" d="M570,209 L680,209" marker-end="url(#dg-tls-at-lb-hh)"/>
+<rect class="dg-lbg" x="592.1" y="200" width="65.7" height="18" rx="5"/>
+<text class="dg-l" x="625" y="213" text-anchor="middle">same TLS</text>
+<text class="dg-n" x="16" y="54" text-anchor="start">1. TLS termination</text>
+<text class="dg-n" x="16" y="134" text-anchor="start">2. Re-encryption</text>
+<text class="dg-n" x="16" y="214" text-anchor="start">3. TLS passthrough</text>
+<text class="dg-s" x="495" y="270" text-anchor="middle">the L4 balancer sees only TCP and the SNI name</text>
+</svg>
+</div>
+<figcaption>Colored arrows are encrypted. Termination is simplest. Passthrough keeps the keys only on the app.</figcaption>
+</figure>
+<!-- diagram:tls-at-lb:end -->
     <table>
       <thead><tr><th>Layout</th><th>Good</th><th>Watch out</th></tr></thead>
       <tbody>

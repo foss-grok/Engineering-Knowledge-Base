@@ -69,6 +69,7 @@ class Diagram:
         self.boxes, self.groups, self.arrows, self.texts, self.lines = {}, [], [], [], []
         self.note_cls = []
         self.group_align = {}
+        self.polys, self.dots = [], []
         self.errors = []
 
     def box(self, bid, x, y, w, h, title, sub=(), cls="dg-box"):
@@ -85,6 +86,13 @@ class Diagram:
         if self.group_align.get(g) == "right":
             return (x + w - 10 - lw, y + 6, x + w - 10, y + 24)
         return (x + 10, y + 6, x + 10 + lw, y + 24)
+
+    def poly(self, pts, cls="dg-plot"):
+        """A plotted line for small charts (no arrowhead)."""
+        self.polys.append((list(pts), cls))
+
+    def dot(self, x, y, r=4.5, cls="dg-dot"):
+        self.dots.append((x, y, r, cls))
 
     def line(self, x1, y1, x2, y2):
         self.lines.append((x1, y1, x2, y2))
@@ -163,6 +171,10 @@ class Diagram:
         def overlap(r1, r2, gap=0):
             return r1[0] < r2[2] + gap and r2[0] < r1[2] + gap and r1[1] < r2[3] + gap and r2[1] < r1[3] + gap
         bl = list(self.boxes.values())
+        for pts, _ in self.polys:
+            for (x, y) in pts:
+                if x < 0 or y < 0 or x > self.W or y > self.H:
+                    E.append("a plotted line goes outside the canvas")
         for b in bl:
             inside_canvas(b.rect(), f"box {b.id}")
             need_w = max([text_w(b.title, True, TITLE_PX)] + [text_w(s, False, SUB_PX) for s in b.sub]) + 2 * PAD
@@ -299,6 +311,10 @@ class Diagram:
                 o.append(f'<text class="dg-g" x="{f(x + w - 14)}" y="{f(y + 20)}" text-anchor="end">{html.escape(label)}</text>')
             else:
                 o.append(f'<text class="dg-g" x="{f(x + 14)}" y="{f(y + 20)}">{html.escape(label)}</text>')
+        for pts, cls in self.polys:
+            o.append(f'<polyline class="{cls}" points="' + " ".join(f"{f(x)},{f(y)}" for x, y in pts) + '"/>')
+        for (x, y, r, cls) in self.dots:
+            o.append(f'<circle class="{cls}" cx="{f(x)}" cy="{f(y)}" r="{f(r)}"/>')
         for (x1, y1, x2, y2) in self.lines:
             o.append(f'<line class="dg-group" x1="{f(x1)}" y1="{f(y1)}" x2="{f(x2)}" y2="{f(y2)}"/>')
         for b in self.boxes.values():

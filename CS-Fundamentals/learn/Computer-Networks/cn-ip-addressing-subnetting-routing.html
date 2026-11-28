@@ -96,13 +96,48 @@
       <li>The <strong>host part</strong> (the house number). It is different for each machine on that network.</li>
     </ul>
     <p><strong>Routers</strong> are the post offices. A router is a device that connects networks and passes packets between them. It only looks at the network part to decide where to send a packet next. Only the last router, the one on the right "street", cares about the host part.</p>
-    <pre><code>   your laptop                                                     web server
-   192.168.1.23                                                    140.82.112.3
-       |                                                                 ^
-       v                                                                 |
-  [home router] --&gt; [ISP router] --&gt; [backbone] --&gt; [backbone] --&gt; [GitHub's router]
-   "not my street,   "send towards    each hop only looks at the     "my street!
-    send to ISP"      140.82.x.x"     network part of 140.82.112.3    deliver to .3"</code></pre>
+    <!-- diagram:ip-hops:start -->
+<figure class="diagram" id="fig-ip-hops">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 236" width="760" height="236" role="img" aria-labelledby="dg-ip-hops-t dg-ip-hops-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-ip-hops-t">How a packet travels across the internet</title>
+<desc id="dg-ip-hops-d">Your laptop at 192.168.1.23 sends a packet for 140.82.112.3. The home router sees it is not on the local network and sends it to the ISP. The ISP router sends it toward 140.82.x.x. Backbone routers each look only at the network part of the address. GitHub&#x27;s router sees its own network and delivers to host .3, the web server.</desc>
+<defs>
+<marker id="dg-ip-hops-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-ip-hops-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="16" width="170" height="72" rx="10"/>
+<text class="dg-t" x="101" y="49" text-anchor="middle">Your laptop</text>
+<text class="dg-s" x="101" y="67" text-anchor="middle">192.168.1.23</text>
+<rect class="dg-box" x="256" y="16" width="220" height="72" rx="10"/>
+<text class="dg-t" x="366" y="41" text-anchor="middle">Home router</text>
+<text class="dg-s" x="366" y="59" text-anchor="middle">not my network:</text>
+<text class="dg-s" x="366" y="75" text-anchor="middle">send to the ISP</text>
+<rect class="dg-box" x="526" y="16" width="218" height="72" rx="10"/>
+<text class="dg-t" x="635" y="41" text-anchor="middle">ISP router</text>
+<text class="dg-s" x="635" y="59" text-anchor="middle">send toward</text>
+<text class="dg-s" x="635" y="75" text-anchor="middle">140.82.x.x</text>
+<rect class="dg-hl" x="16" y="148" width="170" height="72" rx="10"/>
+<text class="dg-t" x="101" y="181" text-anchor="middle">Web server</text>
+<text class="dg-s" x="101" y="199" text-anchor="middle">140.82.112.3</text>
+<rect class="dg-box" x="256" y="148" width="220" height="72" rx="10"/>
+<text class="dg-t" x="366" y="173" text-anchor="middle">GitHub&#x27;s router</text>
+<text class="dg-s" x="366" y="191" text-anchor="middle">my network!</text>
+<text class="dg-s" x="366" y="207" text-anchor="middle">deliver to .3</text>
+<rect class="dg-box" x="526" y="148" width="218" height="72" rx="10"/>
+<text class="dg-t" x="635" y="173" text-anchor="middle">Backbone routers</text>
+<text class="dg-s" x="635" y="191" text-anchor="middle">each looks only at the</text>
+<text class="dg-s" x="635" y="207" text-anchor="middle">network part</text>
+<path class="dg-a" d="M186,52 L256,52" marker-end="url(#dg-ip-hops-h)"/>
+<path class="dg-a" d="M476,52 L526,52" marker-end="url(#dg-ip-hops-h)"/>
+<path class="dg-a" d="M635,88 L635,148" marker-end="url(#dg-ip-hops-h)"/>
+<path class="dg-a" d="M526,184 L476,184" marker-end="url(#dg-ip-hops-h)"/>
+<path class="dg-a-hl" d="M256,184 L186,184" marker-end="url(#dg-ip-hops-hh)"/>
+</svg>
+</div>
+<figcaption>No router knows the whole path. Each one only picks the next hop.</figcaption>
+</figure>
+<!-- diagram:ip-hops:end -->
     <p>A <strong>packet</strong> is one small chunk of data with a "from" address and a "to" address written on it. Big messages are cut into many packets. The IP layer only tries to deliver each packet; it does not promise that packets arrive or arrive in order. That job belongs to TCP, which sits on top (see <a href="cn-tcp-deep-dive.html">TCP Deep Dive</a>).</p>
     <p>So the questions for this page are:</p>
     <ol>
@@ -275,10 +310,40 @@ print(ipaddress.ip_interface("172.16.45.200/20").network)   # 172.16.32.0/20</co
       </tbody>
     </table>
     <p><strong>Step 2. Hand them out from the start, biggest first.</strong></p>
-    <pre><code>  10.0.0.0                                                         10.0.0.255
-  |&lt;------- office /25 -------&gt;|&lt;-- servers /26 --&gt;|&lt;-guest /27-&gt;|L|&lt;-- free --&gt;|
-  .0                       .127 .128           .191 .192      .223   .228     .255
-                                                     L = router link /30 = .224 - .227</code></pre>
+    <!-- diagram:subnet-plan:start -->
+<figure class="diagram" id="fig-subnet-plan">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="dg-subnet-plan-t dg-subnet-plan-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-subnet-plan-t">Splitting 10.0.0.0/24 into subnets</title>
+<desc id="dg-subnet-plan-d">The office gets a /25, addresses .0 to .127. The servers get a /26, .128 to .191. The guest network gets a /27, .192 to .223. A router link gets a /30, .224 to .227. Addresses .228 to .255 are free.</desc>
+<defs>
+<marker id="dg-subnet-plan-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-subnet-plan-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="22" y="40" width="280" height="56" rx="0"/>
+<text class="dg-t" x="162" y="65" text-anchor="middle">office /25</text>
+<text class="dg-s" x="162" y="83" text-anchor="middle">.0 - .127</text>
+<rect class="dg-hl-2" x="302" y="40" width="150" height="56" rx="0"/>
+<text class="dg-t" x="377" y="65" text-anchor="middle">servers /26</text>
+<text class="dg-s" x="377" y="83" text-anchor="middle">.128 - .191</text>
+<rect class="dg-hl-3" x="452" y="40" width="120" height="56" rx="0"/>
+<text class="dg-t" x="512" y="65" text-anchor="middle">guest /27</text>
+<text class="dg-s" x="512" y="83" text-anchor="middle">.192 - .223</text>
+<rect class="dg-box" x="572" y="40" width="40" height="56" rx="0"/>
+<text class="dg-t" x="592" y="73" text-anchor="middle">L</text>
+<rect class="dg-box-2" x="612" y="40" width="126" height="56" rx="0"/>
+<text class="dg-t" x="675" y="65" text-anchor="middle">free</text>
+<text class="dg-s" x="675" y="83" text-anchor="middle">.228 - .255</text>
+<rect class="dg-box" x="497" y="136" width="190" height="56" rx="10"/>
+<text class="dg-t" x="592" y="161" text-anchor="middle">router link /30</text>
+<text class="dg-s" x="592" y="179" text-anchor="middle">.224 - .227</text>
+<path class="dg-a" d="M592,136 L592,96" marker-end="url(#dg-subnet-plan-h)"/>
+<text class="dg-n" x="22" y="26" text-anchor="start">10.0.0.0/24, 256 addresses (not to scale)</text>
+</svg>
+</div>
+<figcaption>Put the biggest blocks first, so every subnet starts on a boundary of its own size.</figcaption>
+</figure>
+<!-- diagram:subnet-plan:end -->
     <table>
       <thead><tr><th>Subnet</th><th>Network</th><th>Usable range</th><th>Broadcast</th></tr></thead>
       <tbody>
@@ -332,10 +397,39 @@ print(ipaddress.ip_interface("172.16.45.200/20").network)   # 172.16.32.0/20</co
     <h3>ARP: from IP address to hardware address</h3>
     <p>On a local network, frames are actually delivered by <strong>MAC address</strong>. A MAC address is a hardware ID burned into each network card, like <code>3c:22:fb:9a:10:4e</code>. So the laptop needs the MAC address that belongs to the IP it wants to reach.</p>
     <p><strong>ARP</strong> (Address Resolution Protocol) finds it. The laptop shouts to everyone on the subnet (a broadcast): "Who has 192.168.1.1? Tell 192.168.1.23." The owner replies with its MAC. The answer is saved in the <strong>ARP cache</strong> for a short while.</p>
-    <pre><code>  laptop 192.168.1.23                      router 192.168.1.1
-     | -- broadcast: "who has 192.168.1.1?" --&gt; (everyone hears it)
-     | &lt;-- "192.168.1.1 is at 3c:22:fb:9a:10:4e" --
-     | -- frame to MAC 3c:22:..., carrying an IP packet to 8.8.8.8 --&gt;</code></pre>
+    <!-- diagram:arp-sequence:start -->
+<figure class="diagram" id="fig-arp-sequence">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 264" width="760" height="264" role="img" aria-labelledby="dg-arp-sequence-t dg-arp-sequence-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-arp-sequence-t">ARP: finding the router&#x27;s MAC address</title>
+<desc id="dg-arp-sequence-d">The laptop broadcasts: who has 192.168.1.1? Everyone on the network hears it. The router answers: 192.168.1.1 is at 3c:22:fb:9a:10:4e. The laptop then sends a frame to that MAC address, carrying an IP packet for 8.8.8.8.</desc>
+<defs>
+<marker id="dg-arp-sequence-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-arp-sequence-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="100" y1="72" x2="100" y2="256"/>
+<line class="dg-group" x1="660" y1="72" x2="660" y2="256"/>
+<rect class="dg-box" x="44" y="16" width="112" height="56" rx="10"/>
+<text class="dg-t" x="100" y="41" text-anchor="middle">Laptop</text>
+<text class="dg-s" x="100" y="59" text-anchor="middle">192.168.1.23</text>
+<rect class="dg-box" x="608" y="16" width="104" height="56" rx="10"/>
+<text class="dg-t" x="660" y="41" text-anchor="middle">Router</text>
+<text class="dg-s" x="660" y="59" text-anchor="middle">192.168.1.1</text>
+<path class="dg-a dg-dash" d="M100,112 L660,112" marker-end="url(#dg-arp-sequence-h)"/>
+<rect class="dg-lbg" x="279.1" y="90" width="201.8" height="18" rx="5"/>
+<text class="dg-l" x="380" y="103" text-anchor="middle">broadcast: who has 192.168.1.1?</text>
+<path class="dg-a" d="M660,188 L100,188" marker-end="url(#dg-arp-sequence-h)"/>
+<rect class="dg-lbg" x="273.2" y="166" width="213.6" height="18" rx="5"/>
+<text class="dg-l" x="380" y="179" text-anchor="middle">192.168.1.1 is at 3c:22:fb:9a:10:4e</text>
+<path class="dg-a-hl" d="M100,234 L660,234" marker-end="url(#dg-arp-sequence-hh)"/>
+<rect class="dg-lbg" x="239.3" y="212" width="281.3" height="18" rx="5"/>
+<text class="dg-l" x="380" y="225" text-anchor="middle">frame to 3c:22:..., carrying a packet for 8.8.8.8</text>
+<text class="dg-s" x="110" y="150" text-anchor="start">every device on the network hears this</text>
+</svg>
+</div>
+<figcaption>The IP address says where the packet is going. The MAC address says which box gets it next.</figcaption>
+</figure>
+<!-- diagram:arp-sequence:end -->
     <p>Look closely at the last line. When sending to 8.8.8.8, the <em>IP</em> destination is 8.8.8.8 the whole way. But the <em>MAC</em> destination is the router's MAC, because the router is the next hop. At each hop, the MAC addresses are rewritten and the IP addresses stay the same (unless NAT changes them, see section 9).</p>
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> the IP address is the final address on the letter. The MAC address is "who carries it next". The letter keeps its final address, but it is handed from carrier to carrier.
@@ -436,13 +530,59 @@ print(ipaddress.ip_interface("172.16.45.200/20").network)   # 172.16.32.0/20</co
     <p>This is where subnetting stops being an exam topic and starts costing real money and time. In the cloud, you choose the ranges yourself, and changing them later is very hard.</p>
     <h3>A cloud network (VPC)</h3>
     <p>A <strong>VPC</strong> (Virtual Private Cloud) is your own private network inside a cloud provider. You give it one big range, then cut it into subnets, usually one per tier and per <strong>availability zone</strong> (a separate data centre in the same region).</p>
-    <pre><code>  VPC 10.20.0.0/16   (65,536 addresses)
-  |
-  |-- zone a:  public 10.20.0.0/24     private-app 10.20.16.0/20    private-db 10.20.64.0/24
-  |-- zone b:  public 10.20.1.0/24     private-app 10.20.32.0/20    private-db 10.20.65.0/24
-  |-- zone c:  public 10.20.2.0/24     private-app 10.20.48.0/20    private-db 10.20.66.0/24
-  |
-  `-- free for later: lots (for example 10.20.128.0/17 is still unused)</code></pre>
+    <!-- diagram:vpc-plan:start -->
+<figure class="diagram" id="fig-vpc-plan">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 388" width="800" height="388" role="img" aria-labelledby="dg-vpc-plan-t dg-vpc-plan-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-vpc-plan-t">A VPC address plan across three zones</title>
+<desc id="dg-vpc-plan-d">The VPC 10.20.0.0/16 has 65,536 addresses. Each of three zones has a public /24, a private app /20 and a private database /24. Zone a uses 10.20.0.0/24, 10.20.16.0/20 and 10.20.64.0/24, zone b the next ones, zone c the next. A large range such as 10.20.128.0/17 stays free for later.</desc>
+<defs>
+<marker id="dg-vpc-plan-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-vpc-plan-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="768" height="356" rx="14"/>
+<text class="dg-g" x="30" y="36">VPC 10.20.0.0/16 (65,536 ADDRESSES)</text>
+<rect class="dg-group" x="36" y="52" width="232" height="236" rx="14"/>
+<text class="dg-g" x="50" y="72">ZONE A</text>
+<rect class="dg-group" x="284" y="52" width="232" height="236" rx="14"/>
+<text class="dg-g" x="298" y="72">ZONE B</text>
+<rect class="dg-group" x="532" y="52" width="232" height="236" rx="14"/>
+<text class="dg-g" x="546" y="72">ZONE C</text>
+<rect class="dg-box" x="52" y="88" width="200" height="52" rx="10"/>
+<text class="dg-t" x="152" y="111" text-anchor="middle">Public</text>
+<text class="dg-s" x="152" y="129" text-anchor="middle">10.20.0.0/24</text>
+<rect class="dg-hl" x="52" y="156" width="200" height="52" rx="10"/>
+<text class="dg-t" x="152" y="179" text-anchor="middle">Private app</text>
+<text class="dg-s" x="152" y="197" text-anchor="middle">10.20.16.0/20</text>
+<rect class="dg-hl-2" x="52" y="224" width="200" height="52" rx="10"/>
+<text class="dg-t" x="152" y="247" text-anchor="middle">Private DB</text>
+<text class="dg-s" x="152" y="265" text-anchor="middle">10.20.64.0/24</text>
+<rect class="dg-box" x="300" y="88" width="200" height="52" rx="10"/>
+<text class="dg-t" x="400" y="111" text-anchor="middle">Public</text>
+<text class="dg-s" x="400" y="129" text-anchor="middle">10.20.1.0/24</text>
+<rect class="dg-hl" x="300" y="156" width="200" height="52" rx="10"/>
+<text class="dg-t" x="400" y="179" text-anchor="middle">Private app</text>
+<text class="dg-s" x="400" y="197" text-anchor="middle">10.20.32.0/20</text>
+<rect class="dg-hl-2" x="300" y="224" width="200" height="52" rx="10"/>
+<text class="dg-t" x="400" y="247" text-anchor="middle">Private DB</text>
+<text class="dg-s" x="400" y="265" text-anchor="middle">10.20.65.0/24</text>
+<rect class="dg-box" x="548" y="88" width="200" height="52" rx="10"/>
+<text class="dg-t" x="648" y="111" text-anchor="middle">Public</text>
+<text class="dg-s" x="648" y="129" text-anchor="middle">10.20.2.0/24</text>
+<rect class="dg-hl" x="548" y="156" width="200" height="52" rx="10"/>
+<text class="dg-t" x="648" y="179" text-anchor="middle">Private app</text>
+<text class="dg-s" x="648" y="197" text-anchor="middle">10.20.48.0/20</text>
+<rect class="dg-hl-2" x="548" y="224" width="200" height="52" rx="10"/>
+<text class="dg-t" x="648" y="247" text-anchor="middle">Private DB</text>
+<text class="dg-s" x="648" y="265" text-anchor="middle">10.20.66.0/24</text>
+<rect class="dg-box-2" x="36" y="304" width="728" height="52" rx="10"/>
+<text class="dg-t" x="400" y="327" text-anchor="middle">Free for later</text>
+<text class="dg-s" x="400" y="345" text-anchor="middle">for example 10.20.128.0/17, half the VPC</text>
+</svg>
+</div>
+<figcaption>App subnets are big (/20) because Kubernetes pods often take their IPs from them.</figcaption>
+</figure>
+<!-- diagram:vpc-plan:end -->
     <ul>
       <li><strong>Public subnets</strong> hold load balancers and NAT gateways. They have a route to the internet.</li>
       <li><strong>Private app subnets</strong> are big (/20 = 4,096 addresses) because containers and nodes eat addresses fast.</li>
