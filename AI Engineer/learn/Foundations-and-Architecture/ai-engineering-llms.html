@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-llms.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -91,12 +95,12 @@
   <section id="sec1">
     <h2>1. What a Language Model Actually Computes</h2>
     <p>At its core, a large language model (LLM) is a parametric estimate of a conditional probability distribution:</p>
-    <pre><code>P(x_t | x_1, x_2, ..., x_{t-1}; &theta;)</code></pre>
-    <p>Given a sequence of tokens <code>x_1 ... x_{t-1}</code>, the model outputs a probability distribution over the next token <code>x_t</code>, parameterized by weights <code>&theta;</code> (often tens to hundreds of billions of numbers). Everything else - chat behavior, code generation, reasoning, tool use - is a <em>consequence</em> of this single objective applied at massive scale, not a separately engineered capability.</p>
+    <div class="equation">\[ P(x_t \mid x_1, x_2, \ldots, x_{t-1};\, \theta) \]</div>
+    <p>Given a sequence of tokens \(x_1 \ldots x_{t-1}\), the model outputs a probability distribution over the next token \(x_t\), parameterized by weights \(\theta\) (often tens to hundreds of billions of numbers). Everything else - chat behavior, code generation, reasoning, tool use - is a <em>consequence</em> of this single objective applied at massive scale, not a separately engineered capability.</p>
     <p>The joint probability of an entire sequence factorizes autoregressively via the chain rule of probability:</p>
-    <pre><code>P(x_1, ..., x_T) = &Pi;_{t=1}^{T} P(x_t | x_1, ..., x_{t-1})</code></pre>
+    <div class="equation">\[ P(x_1, \ldots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \ldots, x_{t-1}) \]</div>
     <p>This factorization is why LLMs generate text one token at a time, left to right - it is baked into the mathematical decomposition of the objective, not an arbitrary implementation choice.</p>
-    <p>The architecture that computes <code>P(x_t | x_&lt;t; &theta;)</code> at scale, efficiently and trainably, is the <strong>Transformer</strong>, introduced in Vaswani et al., 2017 ("Attention Is All You Need"). Almost every LLM in production today - GPT, Claude, Gemini, LLaMA, Mistral - is a descendant of this architecture, typically the decoder-only variant.</p>
+    <p>The architecture that computes \(P(x_t \mid x_{&lt;t};\, \theta)\) at scale, efficiently and trainably, is the <strong>Transformer</strong>, introduced in Vaswani et al., 2017 ("Attention Is All You Need"). Almost every LLM in production today - GPT, Claude, Gemini, LLaMA, Mistral - is a descendant of this architecture, typically the decoder-only variant.</p>
     <p class="refer-link"><small>Refer: <a href="https://arxiv.org/abs/1706.03762" rel="noopener noreferrer">Attention Is All You Need (Vaswani et al., 2017)</a></small></p>
   </section>
 
@@ -118,10 +122,10 @@
 
   <section id="sec3">
     <h2>3. Embeddings and the Representation Space</h2>
-    <p>Each token ID <code>i</code> is mapped to a dense vector via an embedding matrix <code>E &isin; R^{V &times; d}</code>, where <code>V</code> is vocabulary size and <code>d</code> is the model's hidden dimension (e.g., 4096, 8192, 12288 depending on scale).</p>
-    <pre><code>e_i = E[i, :]   &isin; R^d</code></pre>
+    <p>Each token ID \(i\) is mapped to a dense vector via an embedding matrix \(E \in \mathbb{R}^{V \times d}\), where \(V\) is vocabulary size and \(d\) is the model's hidden dimension (e.g., 4096, 8192, 12288 depending on scale).</p>
+    <div class="equation">\[ e_i = E[i, :] \in \mathbb{R}^{d} \]</div>
     <p>This embedding is a learned lookup table - nothing more than a matrix multiplication with a one-hot vector, in effect. Initially these vectors are random; training shapes the space so that tokens used in similar contexts end up geometrically close (the distributional hypothesis: "a word is characterized by the company it keeps," Firth, 1957).</p>
-    <p>Critically, the raw embedding carries <strong>no information about position</strong>. <code>e_i</code> for the token "bank" is identical whether it's the first word in the sequence or the fiftieth. Position must be injected separately (Section 7), because the core attention operation itself is permutation-invariant - it treats its input as a <em>set</em>, not a <em>sequence</em>, unless told otherwise.</p>
+    <p>Critically, the raw embedding carries <strong>no information about position</strong>. \(e_i\) for the token "bank" is identical whether it's the first word in the sequence or the fiftieth. Position must be injected separately (Section 7), because the core attention operation itself is permutation-invariant - it treats its input as a <em>set</em>, not a <em>sequence</em>, unless told otherwise.</p>
   </section>
 
   <section id="sec4">
@@ -140,86 +144,91 @@
   <section id="sec5">
     <h2>5. Scaled Dot-Product Attention - Full Derivation</h2>
     <p>This is the mathematical heart of the transformer. Every token's representation is projected into three different vectors using three separate learned weight matrices:</p>
-    <pre><code>Q = X W_Q     (Query)
-K = X W_K     (Key)
-V = X W_V     (Value)</code></pre>
-    <p>Where <code>X &isin; R^{n &times; d}</code> is the matrix of input embeddings for a sequence of length <code>n</code>, and <code>W_Q, W_K, W_V &isin; R^{d &times; d_k}</code> are learned projection matrices.</p>
+    <div class="equation">\[ Q = X W_Q \;\;\text{(query)}, \qquad K = X W_K \;\;\text{(key)}, \qquad V = X W_V \;\;\text{(value)} \]</div>
+    <p>Where \(X \in \mathbb{R}^{n \times d}\) is the matrix of input embeddings for a sequence of length \(n\), and \(W_Q, W_K, W_V \in \mathbb{R}^{d \times d_k}\) are learned projection matrices.</p>
     <p><strong>Intuition first.</strong> Think of it as a soft, differentiable database lookup:</p>
     <ul>
       <li>The <strong>Query</strong> represents "what information am I looking for, from this token's point of view?"</li>
       <li>The <strong>Key</strong> represents "what information do I contain, that other tokens might want?"</li>
       <li>The <strong>Value</strong> represents "what information do I actually contribute, if selected?"</li>
     </ul>
-    <p>For every pair of tokens <code>(i, j)</code>, we measure how relevant token <code>j</code> is to token <code>i</code> by taking the dot product of <code>i</code>'s query and <code>j</code>'s key: <code>q_i &middot; k_j</code>. A large dot product means the vectors are well-aligned in the learned space - high relevance.</p>
+    <p>For every pair of tokens \((i, j)\), we measure how relevant token \(j\) is to token \(i\) by taking the dot product of \(i\)'s query and \(j\)'s key: \(q_i \cdot k_j\). A large dot product means the vectors are well-aligned in the learned space - high relevance.</p>
     <p><strong>Step 1 - Similarity scores.</strong> Compute all pairwise dot products at once via matrix multiplication:</p>
-    <pre><code>S = Q K^T     &isin; R^{n &times; n}</code></pre>
-    <p><code>S[i, j]</code> is the raw (unnormalized) relevance of token <code>j</code> to token <code>i</code>.</p>
-    <p><strong>Step 2 - Scaling.</strong> Divide by <code>&radic;d_k</code>:</p>
-    <pre><code>S_scaled = S / &radic;d_k</code></pre>
-    <p><em>Why this specific scaling?</em> If <code>q</code> and <code>k</code> are vectors whose components are independent random variables with mean 0 and variance 1, their dot product <code>q &middot; k = &Sigma;_{l=1}^{d_k} q_l k_l</code> has variance <code>d_k</code> (variance of a sum of <code>d_k</code> independent products, each with variance 1). As <code>d_k</code> grows, the dot products grow large in magnitude. Large logits pushed into a softmax produce an extremely peaked, near one-hot distribution, which drives the gradient of the softmax toward zero almost everywhere (saturated softmax &rarr; vanishing gradients). Dividing by <code>&radic;d_k</code> renormalizes the variance of the dot product back to approximately 1, regardless of dimensionality, keeping the softmax in a well-conditioned regime throughout training. This single line is why deep transformers with high-dimensional heads remain trainable at all.</p>
+    <div class="equation">\[ S = Q K^{\top} \in \mathbb{R}^{n \times n} \]</div>
+    <p>\(S[i, j]\) is the raw (unnormalized) relevance of token \(j\) to token \(i\).</p>
+    <p><strong>Step 2 - Scaling.</strong> Divide by \(\sqrt{d_k}\):</p>
+    <div class="equation">\[ S_{\text{scaled}} = \frac{S}{\sqrt{d_k}} \]</div>
+    <p><em>Why this specific scaling?</em> If \(q\) and \(k\) are vectors whose components are independent random variables with mean 0 and variance 1, their dot product \(q \cdot k = \sum_{l=1}^{d_k} q_l k_l\) has variance \(d_k\) (variance of a sum of \(d_k\) independent products, each with variance 1). As \(d_k\) grows, the dot products grow large in magnitude. Large logits pushed into a softmax produce an extremely peaked, near one-hot distribution, which drives the gradient of the softmax toward zero almost everywhere (saturated softmax &rarr; vanishing gradients). Dividing by \(\sqrt{d_k}\) renormalizes the variance of the dot product back to approximately 1, regardless of dimensionality, keeping the softmax in a well-conditioned regime throughout training. This single line is why deep transformers with high-dimensional heads remain trainable at all.</p>
     <p><strong>Step 3 - Softmax normalization.</strong> Convert scores into a valid probability distribution over "which tokens to attend to," row-wise:</p>
-    <pre><code>A[i, j] = softmax_j(S_scaled[i, :])
-        = exp(S_scaled[i,j]) / &Sigma;_k exp(S_scaled[i,k])</code></pre>
-    <p>Each row of <code>A</code> now sums to 1 - token <code>i</code> distributes 100% of its "attention budget" across all tokens in the sequence, proportional to relevance.</p>
+    <div class="equation">\[ A[i, j] = \operatorname{softmax}_j\big(S_{\text{scaled}}[i, :]\big) = \frac{\exp\big(S_{\text{scaled}}[i, j]\big)}{\sum_{k} \exp\big(S_{\text{scaled}}[i, k]\big)} \]</div>
+    <p>Each row of \(A\) now sums to 1 - token \(i\) distributes 100% of its "attention budget" across all tokens in the sequence, proportional to relevance.</p>
     <p><strong>Step 4 - Weighted aggregation of values.</strong> Use these attention weights to combine the Value vectors:</p>
-    <pre><code>Attention(Q, K, V) = A &middot; V = softmax(QK^T / &radic;d_k) &middot; V</code></pre>
-    <p>The output for token <code>i</code> is a convex combination of <em>every</em> token's Value vector, weighted by learned relevance. This entire operation - from <code>X</code> to output - is fully differentiable and computed with two matrix multiplications and one softmax, meaning it is embarrassingly parallel across the sequence dimension (unlike an RNN) and maps extremely efficiently onto GPU matrix-multiply hardware.</p>
+    <div class="equation">\[ \operatorname{Attention}(Q, K, V) = A V = \operatorname{softmax}\!\left(\frac{Q K^{\top}}{\sqrt{d_k}}\right) V \]</div>
+    <p>The output for token \(i\) is a convex combination of <em>every</em> token's Value vector, weighted by learned relevance. This entire operation - from \(X\) to output - is fully differentiable and computed with two matrix multiplications and one softmax, meaning it is embarrassingly parallel across the sequence dimension (unlike an RNN) and maps extremely efficiently onto GPU matrix-multiply hardware.</p>
     <div class="callout">
-      <strong>Computational cost.</strong> <code>QK^T</code> is an <code>n &times; n</code> matrix, so both compute and memory scale as <code>O(n&sup2; d)</code>. This quadratic term in sequence length <code>n</code> is the central scaling bottleneck of transformers, discussed at length in Section 18.
+      <strong>Computational cost.</strong> \(QK^{\top}\) is an \(n \times n\) matrix, so both compute and memory scale as \(O(n^2 d)\). This quadratic term in sequence length \(n\) is the central scaling bottleneck of transformers, discussed at length in Section 18.
     </div>
   </section>
 
   <section id="sec6">
     <h2>6. Multi-Head Attention</h2>
     <p>A single attention operation forces all relational information (syntax, coreference, semantic similarity, positional proximity, etc.) through <em>one</em> shared subspace. Multi-head attention instead runs several smaller attention operations in parallel, each in its own learned subspace, then combines them.</p>
-    <pre><code>head_i = Attention(X W_Q^i, X W_K^i, X W_V^i),   i = 1 ... h
-MultiHead(X) = Concat(head_1, ..., head_h) W_O</code></pre>
-    <p>If the model dimension is <code>d</code> and there are <code>h</code> heads, each head typically operates in dimension <code>d_k = d / h</code>, so the total compute is comparable to a single full-dimension attention operation, but the representational capacity is richer: empirically, different heads specialize - some attend to adjacent tokens (local syntax), others to the previous occurrence of the same word (coreference-like behavior), others to sentence-initial tokens (a global "attention sink"), and so on. This specialization was demonstrated via attention-pattern visualization in the original paper and extensively in later interpretability work.</p>
-    <p><code>W_O &isin; R^{(h&middot;d_k) &times; d}</code> is a final learned linear projection that mixes information across heads back into the shared residual stream (see Section 9).</p>
+    <div class="equation">\[ \begin{aligned}
+\text{head}_i &amp;= \operatorname{Attention}\big(X W_Q^{(i)},\, X W_K^{(i)},\, X W_V^{(i)}\big), \qquad i = 1, \ldots, h \\
+\operatorname{MultiHead}(X) &amp;= \operatorname{Concat}(\text{head}_1, \ldots, \text{head}_h)\, W_O
+\end{aligned} \]</div>
+    <p>If the model dimension is \(d\) and there are \(h\) heads, each head typically operates in dimension \(d_k = d / h\), so the total compute is comparable to a single full-dimension attention operation, but the representational capacity is richer: empirically, different heads specialize - some attend to adjacent tokens (local syntax), others to the previous occurrence of the same word (coreference-like behavior), others to sentence-initial tokens (a global "attention sink"), and so on. This specialization was demonstrated via attention-pattern visualization in the original paper and extensively in later interpretability work.</p>
+    <p>\(W_O \in \mathbb{R}^{(h \cdot d_k) \times d}\) is a final learned linear projection that mixes information across heads back into the shared residual stream (see Section 9).</p>
   </section>
 
   <section id="sec7">
     <h2>7. Positional Information: Sinusoidal, Learned, RoPE, ALiBi</h2>
     <p>Because attention is permutation-invariant (shuffle the input tokens and, absent positional signal, you get the same set of pairwise interactions), the model has no innate sense of order. Position must be injected explicitly. There have been several major approaches:</p>
-    <p><strong>Sinusoidal positional encoding (original paper).</strong> Add a fixed (non-learned), deterministic vector to each token embedding based on its position <code>pos</code>:</p>
-    <pre><code>PE(pos, 2i)   = sin(pos / 10000^(2i/d))
-PE(pos, 2i+1) = cos(pos / 10000^(2i/d))</code></pre>
-    <p>This uses a different sinusoid frequency per dimension pair. The authors chose this because for any fixed offset <code>k</code>, <code>PE(pos+k)</code> can be expressed as a <em>linear function</em> of <code>PE(pos)</code> (a rotation), which they hypothesized would let the model easily learn to attend by relative position. It also generalizes to sequence lengths not seen during training, at least in principle.</p>
+    <p><strong>Sinusoidal positional encoding (original paper).</strong> Add a fixed (non-learned), deterministic vector to each token embedding based on its position \(\text{pos}\):</p>
+    <div class="equation">\[ \begin{aligned}
+PE(\text{pos}, 2i) &amp;= \sin\!\left(\frac{\text{pos}}{10000^{2i/d}}\right) \\
+PE(\text{pos}, 2i+1) &amp;= \cos\!\left(\frac{\text{pos}}{10000^{2i/d}}\right)
+\end{aligned} \]</div>
+    <p>This uses a different sinusoid frequency per dimension pair. The authors chose this because for any fixed offset \(k\), \(PE(\text{pos} + k)\) can be expressed as a <em>linear function</em> of \(PE(\text{pos})\) (a rotation), which they hypothesized would let the model easily learn to attend by relative position. It also generalizes to sequence lengths not seen during training, at least in principle.</p>
     <p><strong>Learned absolute positional embeddings.</strong> Simply learn an embedding table indexed by position, exactly like the token embedding table. Simpler, but does not generalize beyond the trained maximum length.</p>
-    <p><strong>Rotary Positional Embedding (RoPE)</strong> - used in most modern LLMs (LLaMA, GPT-NeoX-style models, and others). Instead of <em>adding</em> a positional vector, RoPE <em>rotates</em> the Query and Key vectors in 2D subspaces by an angle proportional to their absolute position, such that the dot product <code>q_i &middot; k_j</code> after rotation depends only on the <em>relative</em> position <code>(i - j)</code>, not on absolute positions:</p>
-    <pre><code>q'_m = R(m&theta;) q_m
-k'_n = R(n&theta;) k_n
-q'_m &middot; k'_n  =  f(q_m, k_n, m - n)</code></pre>
-    <p>where <code>R(&middot;)</code> is a block-diagonal rotation matrix. This relative-position property tends to generalize better to longer sequences than absolute schemes and is a major reason RoPE became the default choice.</p>
+    <p><strong>Rotary Positional Embedding (RoPE)</strong> - used in most modern LLMs (LLaMA, GPT-NeoX-style models, and others). Instead of <em>adding</em> a positional vector, RoPE <em>rotates</em> the Query and Key vectors in 2D subspaces by an angle proportional to their absolute position, such that the dot product \(q_i \cdot k_j\) after rotation depends only on the <em>relative</em> position \((i - j)\), not on absolute positions:</p>
+    <div class="equation">\[ \begin{aligned}
+q'_m &amp;= R(m\theta)\, q_m \\
+k'_n &amp;= R(n\theta)\, k_n \\
+q'_m \cdot k'_n &amp;= q_m^{\top} R\big((n - m)\theta\big)\, k_n = f(q_m, k_n, m - n)
+\end{aligned} \]</div>
+    <p>where \(R(\cdot)\) is a block-diagonal rotation matrix. This relative-position property tends to generalize better to longer sequences than absolute schemes and is a major reason RoPE became the default choice.</p>
     <p><strong>ALiBi (Attention with Linear Biases).</strong> Skips positional embeddings on the input entirely and instead directly biases the attention scores by a linear penalty proportional to distance:</p>
-    <pre><code>score(i,j) = q_i &middot; k_j / &radic;d_k &minus; m &middot; |i &minus; j|</code></pre>
-    <p>where <code>m</code> is a fixed, head-specific slope. This is cheap, requires no extra parameters, and extrapolates gracefully to sequences longer than seen during training, since it just makes distant tokens progressively less attractive rather than encoding position abstractly.</p>
+    <div class="equation">\[ \text{score}(i, j) = \frac{q_i \cdot k_j}{\sqrt{d_k}} - m \cdot |i - j| \]</div>
+    <p>where \(m\) is a fixed, head-specific slope. This is cheap, requires no extra parameters, and extrapolates gracefully to sequences longer than seen during training, since it just makes distant tokens progressively less attractive rather than encoding position abstractly.</p>
   </section>
 
   <section id="sec8">
     <h2>8. The Position-Wise Feed-Forward Network</h2>
     <p>Every transformer block also contains a feed-forward network (FFN), applied <strong>independently and identically to every token position</strong> (hence "position-wise"):</p>
-    <pre><code>FFN(x) = W_2 &middot; activation(W_1 x + b_1) + b_2</code></pre>
-    <p><code>W_1 &isin; R^{d &times; d_ff}</code> expands the dimension (typically <code>d_ff = 4d</code>), an activation function is applied elementwise, and <code>W_2 &isin; R^{d_ff &times; d}</code> projects back down. The original paper used ReLU; modern LLMs typically use <strong>GeLU</strong> or <strong>SwiGLU</strong> variants, which are smoother and empirically improve optimization and downstream quality:</p>
-    <pre><code>SwiGLU(x) = (Swish(x W_a)) &otimes; (x W_b)
-Swish(z) = z &middot; sigmoid(z)</code></pre>
+    <div class="equation">\[ \operatorname{FFN}(x) = W_2 \cdot \text{activation}(W_1 x + b_1) + b_2 \]</div>
+    <p>\(W_1 \in \mathbb{R}^{d \times d_{\text{ff}}}\) expands the dimension (typically \(d_{\text{ff}} = 4d\)), an activation function is applied elementwise, and \(W_2 \in \mathbb{R}^{d_{\text{ff}} \times d}\) projects back down. The original paper used ReLU; modern LLMs typically use <strong>GeLU</strong> or <strong>SwiGLU</strong> variants, which are smoother and empirically improve optimization and downstream quality:</p>
+    <div class="equation">\[ \begin{aligned}
+\operatorname{SwiGLU}(x) &amp;= \operatorname{Swish}(x W_a) \odot (x W_b) \\
+\operatorname{Swish}(z) &amp;= z \cdot \sigma(z)
+\end{aligned} \]</div>
     <p>Conceptually: <strong>attention moves information between token positions; the FFN processes information within a token position.</strong> They are complementary operations, and interleaving them repeatedly across many layers is what allows the network to build increasingly abstract representations - early layers tend to capture local syntax and surface patterns, deeper layers capture longer-range semantics, discourse structure, and task-relevant abstractions.</p>
-    <p>The FFN typically accounts for roughly two-thirds of a transformer's parameters, since <code>d_ff</code> is usually 4x <code>d</code> and there are two such matrices per layer.</p>
+    <p>The FFN typically accounts for roughly two-thirds of a transformer's parameters, since \(d_{\text{ff}}\) is usually 4x \(d\) and there are two such matrices per layer.</p>
   </section>
 
   <section id="sec9">
     <h2>9. Residual Connections and Layer Normalization</h2>
     <p>Stacking dozens of attention + FFN blocks (modern LLMs commonly have 30&ndash;120+ layers) creates a very deep network, which is notoriously hard to train due to vanishing/exploding gradients. Two techniques make this tractable:</p>
-    <p><strong>Residual (skip) connections.</strong> Instead of a layer computing <code>y = F(x)</code>, it computes <code>y = x + F(x)</code>. During backpropagation, the gradient has a direct additive path back to earlier layers (<code>&part;y/&part;x</code> includes an identity term), so gradients don't have to survive being multiplied through dozens of nonlinear transformations to reach early layers. This is the single most important trick that makes 100+ layer networks trainable at all (originally from ResNets, He et al., 2015).</p>
+    <p><strong>Residual (skip) connections.</strong> Instead of a layer computing \(y = F(x)\), it computes \(y = x + F(x)\). During backpropagation, the gradient has a direct additive path back to earlier layers (\(\partial y / \partial x\) includes an identity term), so gradients don't have to survive being multiplied through dozens of nonlinear transformations to reach early layers. This is the single most important trick that makes 100+ layer networks trainable at all (originally from ResNets, He et al., 2015).</p>
     <p><strong>Layer Normalization.</strong> Normalizes activations across the feature dimension for each token independently:</p>
-    <pre><code>LN(x) = &gamma; &middot; (x &minus; &mu;) / &radic;(&sigma;&sup2; + &epsilon;) + &beta;</code></pre>
-    <p>where <code>&mu;</code>, <code>&sigma;&sup2;</code> are the mean and variance computed across the <code>d</code> feature dimensions of a single token's vector, and <code>&gamma;, &beta;</code> are learned scale/shift parameters. This stabilizes the distribution of activations flowing into each sublayer, which in turn stabilizes gradients.</p>
+    <div class="equation">\[ \operatorname{LN}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \varepsilon}} + \beta \]</div>
+    <p>where \(\mu\), \(\sigma^2\) are the mean and variance computed across the \(d\) feature dimensions of a single token's vector, and \(\gamma, \beta\) are learned scale/shift parameters. This stabilizes the distribution of activations flowing into each sublayer, which in turn stabilizes gradients.</p>
     <p><strong>Post-LN vs Pre-LN.</strong> The original paper applied LayerNorm <em>after</em> the residual addition ("Post-LN"):</p>
-    <pre><code>x_{l+1} = LN(x_l + Sublayer(x_l))</code></pre>
+    <div class="equation">\[ x_{l+1} = \operatorname{LN}\big(x_l + \operatorname{Sublayer}(x_l)\big) \]</div>
     <p>Most modern large-scale LLMs instead use <strong>Pre-LN</strong>, normalizing <em>before</em> the sublayer:</p>
-    <pre><code>x_{l+1} = x_l + Sublayer(LN(x_l))</code></pre>
+    <div class="equation">\[ x_{l+1} = x_l + \operatorname{Sublayer}\big(\operatorname{LN}(x_l)\big) \]</div>
     <p>Pre-LN keeps the residual stream itself un-normalized and additive end-to-end, which empirically gives much more stable training at large depth and removes the need for careful learning-rate warmup tuning that Post-LN required. Many current models (LLaMA-family and others) further replace LayerNorm with <strong>RMSNorm</strong>, which normalizes only by root-mean-square magnitude (dropping the mean-centering step), which is cheaper and empirically just as effective:</p>
-    <pre><code>RMSNorm(x) = &gamma; &middot; x / &radic;(mean(x&sup2;) + &epsilon;)</code></pre>
+    <div class="equation">\[ \operatorname{RMSNorm}(x) = \gamma \odot \frac{x}{\sqrt{\operatorname{mean}(x^2) + \varepsilon}} \]</div>
   </section>
 
   <section id="sec10">
@@ -255,12 +264,12 @@ Token Embed + PosEnc                    Token Embed + PosEnc
                                                     &#9474;
                                           Output probabilities
                                           over next token</code></pre>
-    <p><strong>Encoder stack.</strong> Each of the <code>N</code> identical layers has two sublayers: (1) multi-head <em>self</em>-attention, where queries, keys, and values all come from the same input sequence - every input token can attend to every other input token, in both directions (no masking), and (2) the position-wise FFN. Each sublayer is wrapped in a residual connection + LayerNorm. The encoder's job is to build a rich, bidirectional contextual representation of the <em>entire</em> input sequence.</p>
+    <p><strong>Encoder stack.</strong> Each of the \(N\) identical layers has two sublayers: (1) multi-head <em>self</em>-attention, where queries, keys, and values all come from the same input sequence - every input token can attend to every other input token, in both directions (no masking), and (2) the position-wise FFN. Each sublayer is wrapped in a residual connection + LayerNorm. The encoder's job is to build a rich, bidirectional contextual representation of the <em>entire</em> input sequence.</p>
     <p><strong>Decoder stack.</strong> Each layer has <em>three</em> sublayers: (1) <strong>masked</strong> multi-head self-attention over the output sequence generated so far, (2) multi-head <strong>cross-attention</strong>, where the queries come from the decoder but the keys and values come from the <em>encoder's</em> output - this is how the decoder "reads" the source sequence while generating the target, and (3) the position-wise FFN.</p>
     <div class="callout">
-      <strong>Masking in the decoder.</strong> The self-attention in the decoder must not be allowed to look at future tokens (that would be cheating - trivially copying the answer during training). This is enforced with a <strong>causal mask</strong>: before the softmax, all positions <code>j &gt; i</code> are set to <code>&minus;&infin;</code> in the score matrix <code>S</code>, so <code>exp(&minus;&infin;) = 0</code> and those tokens receive exactly zero attention weight. This is one of the most important structural choices in the whole architecture, and it's the piece that carries forward almost unchanged into modern decoder-only LLMs.
+      <strong>Masking in the decoder.</strong> The self-attention in the decoder must not be allowed to look at future tokens (that would be cheating - trivially copying the answer during training). This is enforced with a <strong>causal mask</strong>: before the softmax, all positions \(j &gt; i\) are set to \(-\infty\) in the score matrix \(S\), so \(\exp(-\infty ) = 0\) and those tokens receive exactly zero attention weight. This is one of the most important structural choices in the whole architecture, and it's the piece that carries forward almost unchanged into modern decoder-only LLMs.
     </div>
-    <p><strong>Final projection.</strong> The decoder's final hidden states are projected through a linear layer back to vocabulary size <code>V</code>, then softmaxed to produce <code>P(x_t | x_&lt;t)</code>. In many implementations this final projection matrix is <strong>tied</strong> (weight-shared) with the input embedding matrix <code>E</code>, which reduces parameter count and has been shown to improve quality.</p>
+    <p><strong>Final projection.</strong> The decoder's final hidden states are projected through a linear layer back to vocabulary size \(V\), then softmaxed to produce \(P(x_t \mid x_{&lt;t})\). In many implementations this final projection matrix is <strong>tied</strong> (weight-shared) with the input embedding matrix \(E\), which reduces parameter count and has been shown to improve quality.</p>
   </section>
 
   <section id="sec11">
@@ -276,19 +285,22 @@ Token Embed + PosEnc                    Token Embed + PosEnc
   <section id="sec12">
     <h2>12. The Training Objective: Cross-Entropy and Teacher Forcing</h2>
     <p>Given the autoregressive factorization from Section 1, training minimizes the negative log-likelihood of the training corpus:</p>
-    <pre><code>L(&theta;) = &minus; (1/T) &Sigma;_{t=1}^{T} log P(x_t | x_1, ..., x_{t-1}; &theta;)</code></pre>
+    <div class="equation">\[ L(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log P(x_t \mid x_1, \ldots, x_{t-1};\, \theta) \]</div>
     <p>This is exactly the <strong>cross-entropy loss</strong> between the model's predicted distribution and the one-hot "true" next token, averaged over every position in every sequence in the training batch. Minimizing this is equivalent to maximizing the likelihood of the training data under the model, and it's also directly related to <strong>perplexity</strong>, a common evaluation metric:</p>
-    <pre><code>Perplexity = exp(L)</code></pre>
-    <p>Lower perplexity means the model is, on average, less "surprised" by the actual next token - a perplexity of 1 would mean perfect prediction; a perplexity of <code>V</code> (vocab size) is equivalent to random guessing.</p>
-    <p><strong>Teacher forcing.</strong> During training, the model is <em>always</em> fed the ground-truth previous tokens as input when predicting position <code>t</code>, never its own (possibly wrong) previous predictions. Combined with the causal mask, this means the entire loss for an <code>n</code>-token sequence can be computed in a <strong>single forward pass</strong> - every position's prediction and loss term is computed in parallel, not sequentially, because the mask already guarantees position <code>t</code> cannot see positions <code>&gt; t</code>. This is a crucial efficiency win: training a decoder-only transformer is fully parallel across both the batch dimension <em>and</em> the sequence dimension, which is precisely what makes training on trillions of tokens on GPU/TPU clusters computationally feasible. (This is in contrast to <em>inference</em>, where generation genuinely must proceed token by token, since future tokens don't exist yet - Section 17.)</p>
+    <div class="equation">\[ \text{Perplexity} = \exp(L) \]</div>
+    <p>Lower perplexity means the model is, on average, less "surprised" by the actual next token - a perplexity of 1 would mean perfect prediction; a perplexity of \(V\) (vocab size) is equivalent to random guessing.</p>
+    <p><strong>Teacher forcing.</strong> During training, the model is <em>always</em> fed the ground-truth previous tokens as input when predicting position \(t\), never its own (possibly wrong) previous predictions. Combined with the causal mask, this means the entire loss for an \(n\)-token sequence can be computed in a <strong>single forward pass</strong> - every position's prediction and loss term is computed in parallel, not sequentially, because the mask already guarantees position \(t\) cannot see positions \(&gt; t\). This is a crucial efficiency win: training a decoder-only transformer is fully parallel across both the batch dimension <em>and</em> the sequence dimension, which is precisely what makes training on trillions of tokens on GPU/TPU clusters computationally feasible. (This is in contrast to <em>inference</em>, where generation genuinely must proceed token by token, since future tokens don't exist yet - Section 17.)</p>
   </section>
 
   <section id="sec13">
     <h2>13. Optimization Mechanics: Adam, Warmup, and Stability</h2>
     <p>LLMs are trained with variants of <strong>Adam</strong> (Kingma &amp; Ba, 2014), specifically <strong>AdamW</strong> (Adam with decoupled weight decay), which maintains per-parameter adaptive learning rates using running estimates of the first and second moments of the gradient:</p>
-    <pre><code>m_t = &beta;1 m_{t-1} + (1 &minus; &beta;1) g_t          (momentum)
-v_t = &beta;2 v_{t-1} + (1 &minus; &beta;2) g_t&sup2;         (adaptive scale)
-&theta;_t = &theta;_{t-1} &minus; &eta; &middot; m&#770;_t / (&radic;v&#770;_t + &epsilon;) &minus; &eta;&middot;&lambda;&middot;&theta;_{t-1}   (weight decay term)</code></pre>
+    <div class="equation">\[ \begin{aligned}
+m_t &amp;= \beta_1 m_{t-1} + (1 - \beta_1)\, g_t &amp;&amp; \text{(momentum)} \\
+v_t &amp;= \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2 &amp;&amp; \text{(adaptive scale)} \\
+\hat{m}_t &amp;= \frac{m_t}{1 - \beta_1^{t}}, \qquad \hat{v}_t = \frac{v_t}{1 - \beta_2^{t}} &amp;&amp; \text{(bias correction)} \\
+\theta_t &amp;= \theta_{t-1} - \eta \, \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \varepsilon} - \eta \lambda \, \theta_{t-1} &amp;&amp; \text{(decoupled weight decay)}
+\end{aligned} \]</div>
     <p>Two stability techniques are essentially universal in LLM pretraining:</p>
     <p><strong>Learning-rate warmup then decay.</strong> The learning rate is linearly ramped up from ~0 over the first several hundred to few thousand steps, then decayed (cosine or linear schedule) over the rest of training. Early in training, gradients from randomly initialized weights can be large and noisy; warmup prevents an initial large update from destabilizing the whole optimization trajectory, especially important in Post-LN architectures and still commonly used even with the more stable Pre-LN.</p>
     <p><strong>Gradient clipping.</strong> Gradient norms are clipped to a maximum value (e.g., 1.0) before the optimizer step, to prevent rare large-magnitude gradient spikes - common in very deep, very large models - from causing loss divergence.</p>
@@ -298,13 +310,11 @@ v_t = &beta;2 v_{t-1} + (1 &minus; &beta;2) g_t&sup2;         (adaptive scale)
   <section id="sec14">
     <h2>14. Scaling Laws: Kaplan and Chinchilla</h2>
     <p>A defining empirical discovery of the last several years is that transformer loss follows remarkably smooth <strong>power-law</strong> relationships with scale, allowing researchers to <em>predict</em> the performance of a not-yet-trained model.</p>
-    <p><strong>Kaplan et al. (2020)</strong> found that loss <code>L</code> decreases as a power law in each of parameters <code>N</code>, dataset size <code>D</code>, and compute <code>C</code>, when the other two are not bottlenecking:</p>
-    <pre><code>L(N) &asymp; (N_c / N)^{&alpha;_N}
-L(D) &asymp; (D_c / D)^{&alpha;_D}</code></pre>
+    <p><strong>Kaplan et al. (2020)</strong> found that loss \(L\) decreases as a power law in each of parameters \(N\), dataset size \(D\), and compute \(C\), when the other two are not bottlenecking:</p>
+    <div class="equation">\[ L(N) \approx \left(\frac{N_c}{N}\right)^{\alpha_N}, \qquad L(D) \approx \left(\frac{D_c}{D}\right)^{\alpha_D} \]</div>
     <p>Their fitted exponents suggested that, for a fixed compute budget, it was more efficient to grow model size aggressively and train on relatively fewer tokens - this guided the design of very large models like GPT-3 (175B parameters, trained on roughly 300B tokens).</p>
-    <p><strong>Chinchilla (Hoffmann et al., 2022)</strong> re-ran this analysis more carefully and reached a different conclusion: most large models of that era were significantly <strong>under-trained</strong> relative to their parameter count. For a fixed compute budget <code>C &asymp; 6ND</code> (a standard approximation for transformer training FLOPs, where the factor of 6 accounts for the forward and backward pass matrix multiplications), the compute-optimal allocation is roughly:</p>
-    <pre><code>N_opt &prop; C^{0.5}
-D_opt &prop; C^{0.5}</code></pre>
+    <p><strong>Chinchilla (Hoffmann et al., 2022)</strong> re-ran this analysis more carefully and reached a different conclusion: most large models of that era were significantly <strong>under-trained</strong> relative to their parameter count. For a fixed compute budget \(C \approx 6ND\) (a standard approximation for transformer training FLOPs, where the factor of 6 accounts for the forward and backward pass matrix multiplications), the compute-optimal allocation is roughly:</p>
+    <div class="equation">\[ N_{\text{opt}} \propto C^{0.5}, \qquad D_{\text{opt}} \propto C^{0.5} \]</div>
     <p>i.e., <strong>parameters and training tokens should scale roughly equally</strong>, not skewed toward parameters. Their rule of thumb - train on roughly 20 tokens per parameter - reshaped how the field allocates compute. A 70B-parameter Chinchilla-optimal model trained on ~1.4 trillion tokens outperformed the much larger, less-tokens-per-parameter Gopher (280B) and GPT-3 (175B) on a broad evaluation suite, despite requiring far less inference compute.</p>
     <div class="callout">
       <strong>A crucial nuance for practitioners:</strong> "compute-optimal" only minimizes <em>training</em> loss for a given training compute budget. It says nothing about inference cost, which is paid every single time the model is queried, potentially billions of times over its deployment life. This has pushed the field further: many current models are trained well beyond the naive Chinchilla-optimal token count ("overtrained" relative to N), deliberately trading extra (one-time) training compute for a smaller, cheaper-to-serve model that's just as capable - because amortized inference cost, not training cost, dominates total lifecycle cost for widely-deployed models.
@@ -317,13 +327,13 @@ D_opt &prop; C^{0.5}</code></pre>
     <p><strong>1. Supervised Fine-Tuning (SFT).</strong> The base model is further trained on a smaller, curated dataset of (prompt, ideal response) pairs, using the exact same next-token cross-entropy loss as pretraining, but now the "ground truth" is a human- or model-written high-quality answer rather than arbitrary internet text. This teaches the model the <em>format and register</em> of instruction-following/dialogue.</p>
     <p><strong>2. Preference-based alignment: RLHF or DPO.</strong> SFT alone doesn't teach nuanced <em>quality</em> judgments (helpfulness, harmlessness, honesty, style preferences) - it only imitates fixed examples. Preference optimization instead trains on comparisons: given a prompt and two candidate responses, humans (or a trained reward model) indicate which is better.</p>
     <ul>
-      <li><strong>RLHF (Reinforcement Learning from Human Feedback)</strong>, popularized by InstructGPT (Ouyang et al., 2022): first train a separate <strong>reward model</strong> <code>r_&phi;(x, y)</code> on human preference comparisons to predict a scalar "quality" score, typically via the Bradley-Terry pairwise comparison model:
-        <pre><code>P(y_w &#8827; y_l | x) = &sigma;(r_&phi;(x, y_w) &minus; r_&phi;(x, y_l))</code></pre>
+      <li><strong>RLHF (Reinforcement Learning from Human Feedback)</strong>, popularized by InstructGPT (Ouyang et al., 2022): first train a separate <strong>reward model</strong> \(r_\phi(x, y)\) on human preference comparisons to predict a scalar "quality" score, typically via the Bradley-Terry pairwise comparison model:
+        <div class="equation">\[ P(y_w \succ y_l \mid x) = \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big) \]</div>
         Then fine-tune the language model itself with reinforcement learning (typically <strong>PPO</strong>) to maximize this reward, usually with a KL-divergence penalty against the SFT model to prevent the policy from drifting so far that it degenerates or "reward hacks":
-        <pre><code>objective = E[r_&phi;(x, y)] &minus; &beta; &middot; KL(&pi;_&theta;(y|x) &Vert; &pi;_SFT(y|x))</code></pre>
+        <div class="equation">\[ \text{objective} = \mathbb{E}_{x \sim \mathcal{D},\; y \sim \pi_\theta(\cdot \mid x)}\big[r_\phi(x, y)\big] - \beta\, \mathbb{D}_{\mathrm{KL}}\big(\pi_\theta(\cdot \mid x) \,\|\, \pi_{\text{SFT}}(\cdot \mid x)\big) \]</div>
       </li>
       <li><strong>DPO (Direct Preference Optimization)</strong>, a more recent and increasingly popular alternative: it shows that the RLHF objective above has a closed-form optimal policy, which allows deriving a loss function that directly optimizes the language model on preference pairs <em>without</em> needing a separate reward model or RL loop at all:
-        <pre><code>L_DPO(&theta;) = &minus; log &sigma;( &beta; log[&pi;_&theta;(y_w|x)/&pi;_ref(y_w|x)] &minus; &beta; log[&pi;_&theta;(y_l|x)/&pi;_ref(y_l|x)] )</code></pre>
+        <div class="equation">\[ L_{\text{DPO}}(\theta) = -\,\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}}\left[\log \sigma\!\left(\beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)\right] \]</div>
         This is simpler to implement and tune, more stable (no RL instability), and has become widely used, though large-scale frontier labs often still use RL-based approaches (or hybrids) for their added flexibility, especially for training against automated/verifiable reward signals (e.g., in code or math, where correctness can be checked programmatically rather than judged by human preference alone).
       </li>
     </ul>
@@ -344,34 +354,36 @@ Model completes: "huge"</code></pre>
 
   <section id="sec17">
     <h2>17. Inference: KV Caching, Sampling, and Decoding Strategies</h2>
-    <p>Training computes losses for a whole sequence in parallel (Section 12), but <strong>inference is inherently sequential</strong>: to generate token <code>t+1</code>, you need to know token <code>t</code>, which the model just generated. This creates a major engineering challenge distinct from training.</p>
-    <p><strong>KV Caching.</strong> Naively, generating each new token would require re-running the full forward pass over the <em>entire</em> sequence so far, recomputing Key and Value projections for every previous token - wasteful, since those don't change once computed (causal masking guarantees position <code>i</code>'s Key/Value never depend on future tokens). Instead, implementations <strong>cache</strong> the Key and Value vectors for all previous tokens, and at each new step only compute Q, K, V for the <em>single new token</em>, then attend over the cached K/V plus the new one. This turns each generation step's attention cost from <code>O(n&sup2;)</code> (recomputing everything) down to <code>O(n)</code> (just the new token attending over cached history), at the cost of memory to store the growing KV cache - which itself becomes a major memory bottleneck at long context lengths and large batch sizes, motivating techniques like Multi-Query Attention (MQA) and Grouped-Query Attention (GQA), where multiple query heads share a single set of Key/Value projections, shrinking the cache substantially with minimal quality loss.</p>
+    <p>Training computes losses for a whole sequence in parallel (Section 12), but <strong>inference is inherently sequential</strong>: to generate token \(t+1\), you need to know token \(t\), which the model just generated. This creates a major engineering challenge distinct from training.</p>
+    <p><strong>KV Caching.</strong> Naively, generating each new token would require re-running the full forward pass over the <em>entire</em> sequence so far, recomputing Key and Value projections for every previous token - wasteful, since those don't change once computed (causal masking guarantees position \(i\)'s Key/Value never depend on future tokens). Instead, implementations <strong>cache</strong> the Key and Value vectors for all previous tokens, and at each new step only compute Q, K, V for the <em>single new token</em>, then attend over the cached K/V plus the new one. This turns each generation step's attention cost from \(O(n^2)\) (recomputing everything) down to \(O(n)\) (just the new token attending over cached history), at the cost of memory to store the growing KV cache - which itself becomes a major memory bottleneck at long context lengths and large batch sizes, motivating techniques like Multi-Query Attention (MQA) and Grouped-Query Attention (GQA), where multiple query heads share a single set of Key/Value projections, shrinking the cache substantially with minimal quality loss.</p>
     <p><strong>Decoding strategies</strong> - how to turn the model's output probability distribution into an actual chosen next token:</p>
     <ul>
-      <li><strong>Greedy decoding</strong>: always pick <code>argmax P(x_t | x_&lt;t)</code>. Deterministic, but often produces bland, repetitive text, and is not globally optimal (a locally best token can lead down a low-probability path overall).</li>
-      <li><strong>Beam search</strong>: track the <code>k</code> highest-probability partial sequences at each step. Common in translation/summarization; less common for open-ended chat, where it tends to produce generic, repetitive output.</li>
-      <li><strong>Temperature sampling</strong>: rescale logits before softmax by a temperature <code>&tau;</code>: <code>P(x) &prop; exp(logit_x / &tau;)</code>. <code>&tau; &lt; 1</code> sharpens the distribution (more deterministic, conservative); <code>&tau; &gt; 1</code> flattens it (more random, diverse); <code>&tau; &rarr; 0</code> recovers greedy decoding.</li>
-      <li><strong>Top-k sampling</strong>: restrict sampling to only the <code>k</code> highest-probability tokens, renormalize, then sample - prevents sampling from the long, low-quality tail of the distribution.</li>
-      <li><strong>Top-p (nucleus) sampling</strong>: restrict sampling to the smallest set of tokens whose cumulative probability exceeds threshold <code>p</code> (e.g., 0.9) - adapts the candidate pool size to how peaked or flat the distribution is at each step, unlike top-k's fixed cutoff.</li>
+      <li><strong>Greedy decoding</strong>: always pick \(\arg\max_{x_t} P(x_t \mid x_{&lt;t})\). Deterministic, but often produces bland, repetitive text, and is not globally optimal (a locally best token can lead down a low-probability path overall).</li>
+      <li><strong>Beam search</strong>: track the \(k\) highest-probability partial sequences at each step. Common in translation/summarization; less common for open-ended chat, where it tends to produce generic, repetitive output.</li>
+      <li><strong>Temperature sampling</strong>: rescale logits before softmax by a temperature \(\tau\): \(P(x) \propto \exp(\text{logit}_x / \tau)\). \(\tau &lt; 1\) sharpens the distribution (more deterministic, conservative); \(\tau &gt; 1\) flattens it (more random, diverse); \(\tau \to 0\) recovers greedy decoding.</li>
+      <li><strong>Top-k sampling</strong>: restrict sampling to only the \(k\) highest-probability tokens, renormalize, then sample - prevents sampling from the long, low-quality tail of the distribution.</li>
+      <li><strong>Top-p (nucleus) sampling</strong>: restrict sampling to the smallest set of tokens whose cumulative probability exceeds threshold \(p\) (e.g., 0.9) - adapts the candidate pool size to how peaked or flat the distribution is at each step, unlike top-k's fixed cutoff.</li>
     </ul>
     <p>Production chat systems typically combine temperature with top-p and/or top-k, tuned per use case (near-deterministic for code generation, more diverse for creative writing). Every one of these settings is worked through with numbers, together with min-p, penalties and structured outputs, in <a href="ai-engineering-decoding-sampling.html">Decoding &amp; Sampling</a>.</p>
   </section>
 
   <section id="sec18">
     <h2>18. The Quadratic Bottleneck and Long-Context Solutions</h2>
-    <p>As established in Section 5, standard self-attention costs <code>O(n&sup2; &middot; d)</code> in compute and <code>O(n&sup2;)</code> in memory for the attention score matrix, where <code>n</code> is sequence length. Doubling context length quadruples the attention cost. This has driven substantial systems and algorithmic research:</p>
-    <p><strong>FlashAttention</strong> (Dao et al., 2022) doesn't reduce the asymptotic <code>O(n&sup2;)</code> compute, but dramatically reduces the memory <em>movement</em> cost - it restructures the computation to avoid ever materializing the full <code>n &times; n</code> attention matrix in slow GPU high-bandwidth memory, instead computing attention in fused, tiled blocks that stay in fast on-chip SRAM, exploiting the fact that GPU kernels are frequently memory-bandwidth-bound rather than compute-bound. This alone gave several-fold real-world speedups and is near-universally used in production training and inference stacks today.</p>
+    <p>As established in Section 5, standard self-attention costs \(O(n^2 \cdot d)\) in compute and \(O(n^2)\) in memory for the attention score matrix, where \(n\) is sequence length. Doubling context length quadruples the attention cost. This has driven substantial systems and algorithmic research:</p>
+    <p><strong>FlashAttention</strong> (Dao et al., 2022) doesn't reduce the asymptotic \(O(n^2)\) compute, but dramatically reduces the memory <em>movement</em> cost - it restructures the computation to avoid ever materializing the full \(n \times n\) attention matrix in slow GPU high-bandwidth memory, instead computing attention in fused, tiled blocks that stay in fast on-chip SRAM, exploiting the fact that GPU kernels are frequently memory-bandwidth-bound rather than compute-bound. This alone gave several-fold real-world speedups and is near-universally used in production training and inference stacks today.</p>
     <p><strong>Sparse / local attention</strong> patterns restrict which token pairs are allowed to attend to each other at all (e.g., sliding-window local attention plus periodic global tokens, as in Longformer), trading some modeling flexibility for genuinely sub-quadratic asymptotic cost.</p>
-    <p><strong>Linear attention / state-space models</strong> (e.g., Mamba, and other SSM-based architectures) reformulate the sequence-mixing operation entirely to avoid the pairwise <code>n &times; n</code> structure, achieving <code>O(n)</code> complexity, at the cost of a still-ongoing research question about whether they can match transformer quality at the largest scales, particularly for tasks requiring precise long-range retrieval.</p>
+    <p><strong>Linear attention / state-space models</strong> (e.g., Mamba, and other SSM-based architectures) reformulate the sequence-mixing operation entirely to avoid the pairwise \(n \times n\) structure, achieving \(O(n)\) complexity, at the cost of a still-ongoing research question about whether they can match transformer quality at the largest scales, particularly for tasks requiring precise long-range retrieval.</p>
     <p><strong>Extending trained context length post-hoc</strong>: techniques like position-interpolation or NTK-aware scaling of RoPE's frequency base allow a model trained at one context length (say 4K tokens) to be adapted, often with modest additional fine-tuning, to operate at a much longer context length (say 128K), by rescaling the positional rotation frequencies rather than retraining from scratch.</p>
   </section>
 
   <section id="sec19">
     <h2>19. Mixture-of-Experts and Modern Architectural Variants</h2>
     <p>Instead of every token passing through the same dense FFN, a <strong>Mixture-of-Experts (MoE)</strong> layer maintains multiple parallel FFN "experts," and a small learned <strong>router</strong> network selects (typically) the top 1 or 2 experts per token:</p>
-    <pre><code>router_logits = x W_r
-top_k experts selected via softmax(router_logits)
-output = &Sigma;_{i &isin; top_k} gate_i &middot; Expert_i(x)</code></pre>
+    <div class="equation">\[ \begin{aligned}
+z &amp;= x W_r &amp;&amp; \text{(router logits)} \\
+g &amp;= \operatorname{softmax}(z), \quad \mathcal{K} = \text{the top-}k\text{ experts by } g &amp;&amp; \text{(routing)} \\
+\text{output} &amp;= \sum_{i \in \mathcal{K}} g_i \cdot \operatorname{Expert}_i(x) &amp;&amp; \text{(weighted mix)}
+\end{aligned} \]</div>
     <p>This decouples <strong>total parameter count</strong> from <strong>compute-per-token</strong>: a model can have, say, 8x the total parameters of a dense model, but since each token only activates 1-2 of the 8 experts, the FLOPs per token remain similar to a much smaller dense model. This gives more model capacity (useful for memorization/breadth of knowledge) without a proportional inference cost increase - though it introduces its own engineering challenges (load balancing across experts, routing collapse where the router degenerates to always picking the same expert, and increased memory footprint since all experts must be loaded even if not all are active per token).</p>
     <p>Other widely-adopted architectural refinements beyond what's covered above include: <strong>Grouped-Query Attention</strong> (Section 17, memory-efficient KV caching), <strong>SwiGLU activations</strong> (Section 8), <strong>RMSNorm</strong> (Section 9), and various normalization-placement tweaks (e.g., normalizing Query/Key vectors themselves before the dot product, "QK-Norm," to further improve training stability at very large scale).</p>
   </section>
@@ -379,7 +391,7 @@ output = &Sigma;_{i &isin; top_k} gate_i &middot; Expert_i(x)</code></pre>
   <section id="sec20">
     <h2>20. Multimodality</h2>
     <p>Extending an LLM beyond text follows the same underlying architecture, with the key change happening <em>before</em> the transformer stack: a modality-specific <strong>encoder</strong> converts non-text input (images, audio, video) into a sequence of continuous embedding vectors that live in (or are projected into) the same representational space as text token embeddings, and these are simply concatenated into the input sequence alongside text tokens.</p>
-    <p>For images, a common approach: split the image into fixed-size patches (e.g., 16&times;16 pixels), linearly project each flattened patch into a <code>d</code>-dimensional vector (this is the <strong>Vision Transformer / ViT</strong> patch-embedding approach, Dosovitskiy et al., 2020), optionally pass them through a dedicated vision encoder/adapter, and feed the resulting sequence of "image tokens" into the same transformer stack that processes text - the model then attends across text and image tokens uniformly, since after this initial encoding step they're just vectors in a shared embedding space to the rest of the network. Audio follows an analogous pattern (spectrogram patches or learned audio-token codecs). This is why multimodal capability, once the encoder/projection interface is built, requires no fundamental change to the transformer core itself - the attention and FFN mechanics described in Sections 5&ndash;9 are entirely modality-agnostic.</p>
+    <p>For images, a common approach: split the image into fixed-size patches (e.g., 16&times;16 pixels), linearly project each flattened patch into a \(d\)-dimensional vector (this is the <strong>Vision Transformer / ViT</strong> patch-embedding approach, Dosovitskiy et al., 2020), optionally pass them through a dedicated vision encoder/adapter, and feed the resulting sequence of "image tokens" into the same transformer stack that processes text - the model then attends across text and image tokens uniformly, since after this initial encoding step they're just vectors in a shared embedding space to the rest of the network. Audio follows an analogous pattern (spectrogram patches or learned audio-token codecs). This is why multimodal capability, once the encoder/projection interface is built, requires no fundamental change to the transformer core itself - the attention and FFN mechanics described in Sections 5&ndash;9 are entirely modality-agnostic.</p>
   </section>
 
   <section id="sec21">
