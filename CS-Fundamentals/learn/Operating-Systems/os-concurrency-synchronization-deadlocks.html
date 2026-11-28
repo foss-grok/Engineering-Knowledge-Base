@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Operating-Systems/os-concurrency-synchronization-deadlocks.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -518,7 +522,7 @@ deadlocked!</code></pre>
       </tbody>
     </table>
     <h3>The safety check, step by step</h3>
-    <p>Start with <code>Work = Available = (3, 3, 2)</code>. Repeatedly find a process that is not finished and whose <code>Need &le; Work</code> in every column. Pretend it runs to the end and returns everything it holds: <code>Work = Work + Allocation</code>. Scan from P0 each time.</p>
+    <p>Start with \(\text{Work} = \text{Available} = (3, 3, 2)\). Repeatedly find a process that is not finished and whose \(\text{Need} \le \text{Work}\) in every column. Pretend it runs to the end and returns everything it holds: \(\text{Work} \leftarrow \text{Work} + \text{Allocation}\). Scan from P0 each time.</p>
     <table>
       <thead><tr><th>Step</th><th>Check</th><th>Result</th><th>Work after</th></tr></thead>
       <tbody>
@@ -542,7 +546,7 @@ deadlocked!</code></pre>
     <div class="callout">
       <strong>Unsafe is not the same as deadlocked.</strong> An unsafe state means a deadlock <em>could</em> happen if processes ask for their maximum. It might not. The Banker's algorithm plays it safe and refuses.
     </div>
-    <p>Cost: each check looks at n processes and m resource types, up to n times, so it takes about <code>m &times; n&sup2;</code> steps. That is fine for 5 processes, but too slow to run on every lock request in a big system.</p>
+    <p>Cost: each check looks at \(n\) processes and \(m\) resource types, up to \(n\) times, so it takes about \(m \times n^2\) steps. That is fine for 5 processes, but too slow to run on every lock request in a big system.</p>
   </section>
 
   <section id="liveness">
@@ -622,7 +626,7 @@ Thread "worker-3":  waiting to lock  account:2210   held by "worker-7"
       </tbody>
     </table>
     <p><strong>Deadlock needs all four:</strong> mutual exclusion + hold and wait + no preemption + circular wait.</p>
-    <p><strong>Banker's safety check:</strong> Work = Available; repeat: find unfinished Pi with Need &le; Work; Work += Allocation(Pi). Safe if all finish.</p>
+    <p><strong>Banker's safety check:</strong> \(\text{Work} = \text{Available}\); repeat: find an unfinished \(P_i\) with \(\text{Need}_i \le \text{Work}\), then \(\text{Work} \leftarrow \text{Work} + \text{Allocation}_i\). Safe if all finish.</p>
     <p class="refer-link"><small>Refer: <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/" rel="noopener noreferrer">Operating Systems: Three Easy Pieces (Concurrency chapters, free online)</a> &middot; <a href="https://man7.org/linux/man-pages/man7/futex.7.html" rel="noopener noreferrer">futex(7) man page</a> &middot; <a href="https://docs.python.org/3/library/threading.html" rel="noopener noreferrer">Python threading docs</a> &middot; <a href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-DEADLOCKS" rel="noopener noreferrer">PostgreSQL docs: Deadlocks</a></small></p>
   </section>
 

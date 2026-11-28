@@ -13,6 +13,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <script defer src="../assets/katex/katex.min.js"></script>
+  <script defer src="../assets/katex/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Interactive%20Labs/subnet-calculator.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -120,7 +124,7 @@
     <ul>
       <li>The <strong>mask</strong> has 1s for network bits and 0s for host bits. A /24 mask is 255.255.255.0.</li>
       <li><strong>Network address</strong> = address AND mask. <strong>Broadcast</strong> = network OR (NOT mask).</li>
-      <li>Usable hosts = 2<sup>host bits</sup> &minus; 2, because the network and broadcast addresses are reserved. A /31 is a special case (RFC 3021): both addresses are usable on a point-to-point link. A /32 is one single host.</li>
+      <li>Usable hosts \(= 2^{\text{host bits}} - 2\), because the network and broadcast addresses are reserved. A /31 is a special case (RFC 3021): both addresses are usable on a point-to-point link. A /32 is one single host.</li>
       <li>Cloud providers reserve more. AWS keeps 5 addresses in every VPC subnet, so a /24 gives 251 usable addresses there, not 254.</li>
     </ul>
     <h2>Things to try</h2>

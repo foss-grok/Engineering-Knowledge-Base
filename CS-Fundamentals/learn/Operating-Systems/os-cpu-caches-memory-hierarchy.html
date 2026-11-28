@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Operating-Systems/os-cpu-caches-memory-hierarchy.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -252,14 +256,14 @@ int main(){
     </table>
     <h3>Average memory access time (AMAT)</h3>
     <p>To judge a cache with one number, we use the <strong>average memory access time</strong>:</p>
-    <pre><code>AMAT = hit time + miss rate &times; miss penalty</code></pre>
+    <div class="equation">\[ \text{AMAT} = \text{hit time} + \text{miss rate} \times \text{miss penalty} \]</div>
     <p>The miss penalty of one level is the AMAT of the next level down, so the formula nests.</p>
     <p><strong>Worked example.</strong> L1 hit time is 1 ns and 5% of accesses miss L1. L2 hit time is 4 ns and 20% of the accesses that reach L2 also miss there. RAM takes 80 ns.</p>
     <ol>
-      <li>Time for an access that reaches L2: 4 + 0.20 &times; 80 = 4 + 16 = <strong>20 ns</strong>.</li>
-      <li>AMAT = 1 + 0.05 &times; 20 = 1 + 1 = <strong>2 ns</strong>.</li>
+      <li>Time for an access that reaches L2: \(4 + 0.20 \times 80 = 4 + 16 = \mathbf{20}\) <strong>ns</strong>.</li>
+      <li>\(\text{AMAT} = 1 + 0.05 \times 20 = 1 + 1 = \mathbf{2}\) <strong>ns</strong>.</li>
     </ol>
-    <p>Now say a bad loop order pushes the L1 miss rate to 25%: AMAT = 1 + 0.25 &times; 20 = <strong>6 ns</strong>, three times slower, with the exact same hardware. A small change in miss rate has a big effect because the miss penalty is so large.</p>
+    <p>Now say a bad loop order pushes the L1 miss rate to 25%: \(\text{AMAT} = 1 + 0.25 \times 20 = \mathbf{6}\) <strong>ns</strong>, three times slower, with the exact same hardware. A small change in miss rate has a big effect because the miss penalty is so large.</p>
   </section>
 
   <section id="writes">
@@ -425,7 +429,7 @@ one thread alone:         0.23 s</code></pre>
 
     <h3>Problem 3: AMAT</h3>
     <p>L1 hit time is 1 ns, L1 miss rate 10%. L2 hit time 5 ns, L2 local miss rate 30%. RAM is 100 ns. What is the AMAT? Which helps more: cutting the L1 miss rate to 5%, or cutting RAM time to 70 ns?</p>
-    <p><em>Answer:</em> L2 time = 5 + 0.3 &times; 100 = 35 ns. AMAT = 1 + 0.1 &times; 35 = <strong>4.5 ns</strong>. With 5% L1 misses: 1 + 0.05 &times; 35 = <strong>2.75 ns</strong>. With 70 ns RAM: L2 time = 5 + 21 = 26 ns, AMAT = 1 + 2.6 = <strong>3.6 ns</strong>. Halving L1 misses helps more.</p>
+    <p><em>Answer:</em> L2 time \(= 5 + 0.3 \times 100 = 35\) ns. \(\text{AMAT} = 1 + 0.1 \times 35 = \mathbf{4.5}\) <strong>ns</strong>. With 5% L1 misses: \(1 + 0.05 \times 35 = \mathbf{2.75}\) <strong>ns</strong>. With 70 ns RAM: L2 time \(= 5 + 0.3 \times 70 = 26\) ns, \(\text{AMAT} = 1 + 0.1 \times 26 = \mathbf{3.6}\) <strong>ns</strong>. Halving L1 misses helps more.</p>
 
     <h3>Problem 4: find the false sharing</h3>
     <p>A web server keeps <code>struct { long requests; long errors; } stats[16];</code> and each of 16 worker threads updates only <code>stats[my_id]</code>. Adding threads beyond 4 makes it slower. Why, and what is the fix?</p>
@@ -460,8 +464,8 @@ one thread alone:         0.23 s</code></pre>
         <tr><td>Sets</td><td><code>lines / ways</code></td></tr>
         <tr><td>Offset bits</td><td><code>log2(line size)</code>; 64 B = 6</td></tr>
         <tr><td>Index bits</td><td><code>log2(sets)</code></td></tr>
-        <tr><td>Same-set addresses</td><td>Addresses that differ by a multiple of <code>sets &times; line size</code></td></tr>
-        <tr><td>AMAT</td><td><code>hit time + miss rate &times; miss penalty</code> (nest it per level)</td></tr>
+        <tr><td>Same-set addresses</td><td>Addresses that differ by a multiple of \(\text{sets} \times \text{line size}\)</td></tr>
+        <tr><td>AMAT</td><td>\(\text{hit time} + \text{miss rate} \times \text{miss penalty}\) (nest it per level)</td></tr>
         <tr><td>Misses</td><td>Compulsory, capacity, conflict</td></tr>
         <tr><td>Write policy</td><td>CPU data caches: write-back + write-allocate</td></tr>
         <tr><td>Coherence</td><td>MESI; a write invalidates all other copies of the line</td></tr>

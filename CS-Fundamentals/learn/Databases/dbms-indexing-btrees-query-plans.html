@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Databases/dbms-indexing-btrees-query-plans.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -125,7 +129,7 @@
   |    4242     |  (5120, 9) | ------&gt;
   |    4243     |  (77, 2)   |
   +-------------+------------+</code></pre>
-    <p>Since the index is sorted, we can find a value with <strong>binary search</strong>: look at the middle, throw away the half that cannot contain the value, repeat. For one million sorted values, that takes at most log<sub>2</sub>(1,000,000) &asymp; 20 steps instead of one million.</p>
+    <p>Since the index is sorted, we can find a value with <strong>binary search</strong>: look at the middle, throw away the half that cannot contain the value, repeat. For one million sorted values, that takes at most \(\log_2(1{,}000{,}000) \approx 20\) steps instead of one million.</p>
     <p>But a plain sorted array has two problems on disk. Inserting a value in the middle means shifting everything after it. And each binary search step may land on a different disk page, so 20 steps could mean 20 page reads. The <strong>B+ tree</strong> fixes both.</p>
   </section>
 
@@ -214,7 +218,8 @@
       <li>Fanout &asymp; 8,192 / 20 &asymp; 400. Pages are not always full, so real fanout is a few hundred.</li>
     </ul>
     <h3>Height for N rows</h3>
-    <p>With fanout f, a tree of height h can reach about f<sup>h</sup> leaf entries. So height &asymp; log<sub>f</sub>(N).</p>
+    <p>With fanout \(f\), a tree of height \(h\) can reach about \(f^{h}\) leaf entries. So:</p>
+    <div class="equation">\[ f^{h} \ge N \;\Rightarrow\; h \approx \log_f(N) \]</div>
     <table>
       <thead><tr><th>Levels</th><th>Entries reachable (f = 400)</th></tr></thead>
       <tbody>
@@ -532,7 +537,7 @@ FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5;</code></pre>
         <tr><td>JSON, arrays, full text</td><td>GIN</td></tr>
       </tbody>
     </table>
-    <p><strong>Tree height:</strong> about log<sub>fanout</sub>(rows). Fanout is a few hundred, so 3 to 4 levels covers millions to billions of rows.</p>
+    <p><strong>Tree height:</strong> about \(\log_{\text{fanout}}(\text{rows})\). Fanout is a few hundred, so 3 to 4 levels covers millions to billions of rows.</p>
     <p><strong>Plan red flags:</strong> Seq Scan with a large "Rows Removed by Filter"; estimated rows far from actual rows; Sort spilling to disk.</p>
     <p class="refer-link"><small>Refer: <a href="https://www.postgresql.org/docs/current/indexes.html" rel="noopener noreferrer">PostgreSQL docs: Indexes</a> &middot; <a href="https://www.postgresql.org/docs/current/using-explain.html" rel="noopener noreferrer">PostgreSQL docs: Using EXPLAIN</a> &middot; <a href="https://use-the-index-luke.com/" rel="noopener noreferrer">Use The Index, Luke (free book)</a> &middot; <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html" rel="noopener noreferrer">MySQL: Clustered and Secondary Indexes</a> &middot; <a href="https://dataintensive.net/" rel="noopener noreferrer">Designing Data-Intensive Applications, chapter 3</a></small></p>
   </section>

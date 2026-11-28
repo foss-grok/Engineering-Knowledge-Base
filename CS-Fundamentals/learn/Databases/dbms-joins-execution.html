@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Databases/dbms-joins-execution.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -106,7 +110,7 @@ id  name  city                id  customer_id  product  amount
       <li><strong>Left (outer) join.</strong> Keep every row from the left table. If the right side has no match, fill those columns with NULL (a marker that means "unknown / not present").</li>
       <li><strong>Right join.</strong> The mirror of a left join. Most people write a left join and swap the table order instead.</li>
       <li><strong>Full (outer) join.</strong> Keep rows from either side, with NULLs where the other side is missing.</li>
-      <li><strong>Cross join.</strong> Every row of A paired with every row of B. Row count is <code>|A| &times; |B|</code>.</li>
+      <li><strong>Cross join.</strong> Every row of A paired with every row of B. Row count is \(|A| \times |B|\).</li>
       <li><strong>Cardinality.</strong> How many rows a step produces. A join can shrink a result, or blow it up.</li>
       <li><strong>Selectivity.</strong> How picky a condition is. "customer_id = 42" is selective. "amount &gt; 0" often is not.</li>
       <li><strong>Nested loop, hash, and merge join.</strong> The three algorithms the engine uses to actually find matching pairs. The SQL you write does not name them. The planner picks one. You read the choice in <code>EXPLAIN</code>.</li>
@@ -184,9 +188,7 @@ NULL  + Research</code></pre>
 SELECT * FROM employees, teams;          -- comma join, no WHERE
 SELECT * FROM employees JOIN teams;      -- missing ON (error in most engines)</code></pre>
     <p>With 4 employees and 3 teams you get 12 rows. That is easy to spot. With real tables it is not:</p>
-    <pre><code>100 rows  &times; 100 rows            =      10,000
-100       &times; 100       &times; 100     =   1,000,000
-1,000     &times; 1,000     &times; 1,000   = 1,000,000,000</code></pre>
+    <div class="equation">\[ \begin{aligned} 100 \times 100 &amp;= 10{,}000 \\ 100 \times 100 \times 100 &amp;= 1{,}000{,}000 \\ 1{,}000 \times 1{,}000 \times 1{,}000 &amp;= 1{,}000{,}000{,}000 \end{aligned} \]</div>
     <p>We ran the 100 &times; 100 &times; 100 case in SQLite. It produced <strong>1,000,000 rows in 8.9 ms</strong> on this machine. The time is not the scary part. The scary part is the next size up: a billion rows, a lot of memory, and a query that looks "almost right" because you only forgot the <code>ON</code> clause or wrote the wrong key.</p>
     <p>Cross joins are legal and sometimes useful (for example, a calendar of every store and every date). They should be written as <code>CROSS JOIN</code> on purpose, never reached by accident.</p>
   </section>
@@ -198,7 +200,7 @@ SELECT * FROM employees JOIN teams;      -- missing ON (error in most engines)</
     for each row R in the right table:     # the "inner" input
         if L.key == R.key:
             emit (L, R)</code></pre>
-    <p>For 2,000 outer rows and 10,000 inner rows, this can compare up to 20 million pairs. If the inner key is unique and we stop at the first match, the average number of comparisons is smaller, but it is still proportional to <code>|left| &times; |right|</code> when matches are spread out.</p>
+    <p>For 2,000 outer rows and 10,000 inner rows, this can compare up to 20 million pairs. If the inner key is unique and we stop at the first match, the average number of comparisons is smaller, but it is still proportional to \(|\text{left}| \times |\text{right}|\) when matches are spread out.</p>
     <p>That sounds hopeless, and without an index it is. With an index on the inner key, the inner "loop" becomes a lookup:</p>
     <pre><code>for each row L in the left table:
     R = index_lookup(right, L.key)     # a B+ tree or hash lookup, not a full scan

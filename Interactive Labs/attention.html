@@ -13,6 +13,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <script defer src="../assets/katex/katex.min.js"></script>
+  <script defer src="../assets/katex/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Interactive%20Labs/attention.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -75,11 +79,11 @@
           </div>
         </div>
         <label class="field">
-          <span><span>Head size d<sub>k</sub></span> <output id="attn-d-out">4</output></span>
+          <span><span>Head size \(d_k\)</span> <output id="attn-d-out">4</output></span>
           <input type="range" id="attn-d" min="2" max="8" step="2" value="4">
-          <small>Bigger d<sub>k</sub> makes raw dot products bigger. Scaling fixes that.</small>
+          <small>Bigger \(d_k\) makes raw dot products bigger. Scaling fixes that.</small>
         </label>
-        <label class="check"><input type="checkbox" id="attn-scale" checked> <span>Divide scores by &radic;d<sub>k</sub></span></label>
+        <label class="check"><input type="checkbox" id="attn-scale" checked> <span>Divide scores by \(\sqrt{d_k}\)</span></label>
         <label class="check"><input type="checkbox" id="attn-causal"> Causal mask (GPT style: no peeking ahead)</label>
       </div>
       <div class="lab-panel">
@@ -104,7 +108,7 @@
         <div class="lab-table-wrap">
           <table id="attn-table">
             <thead>
-              <tr><th>Key token</th><th>q &middot; k</th><th>&divide; &radic;d</th><th>Mask</th><th>Weight (softmax)</th></tr>
+              <tr><th>Key token</th><th>\(q \cdot k\)</th><th>\(\div \sqrt{d_k}\)</th><th>Mask</th><th>Weight (softmax)</th></tr>
             </thead>
             <tbody></tbody>
           </table>
@@ -123,16 +127,18 @@
   <section class="lab-notes" id="how-it-works">
     <h2>How it works</h2>
     <ol>
-      <li>Each token has an embedding vector <code>x</code>. The model multiplies it by three learned matrices to get a <strong>query</strong> <code>q = x·W<sub>Q</sub></code>, a <strong>key</strong> <code>k = x·W<sub>K</sub></code> and a <strong>value</strong> <code>v = x·W<sub>V</sub></code>.</li>
+      <li>Each token has an embedding vector \(x\). The model multiplies it by three learned matrices to get a <strong>query</strong> \(q = x W_Q\), a <strong>key</strong> \(k = x W_K\) and a <strong>value</strong> \(v = x W_V\).</li>
       <li>The query of one token is compared with the key of every token using a dot product. A big dot product means "this key matches what I am looking for".</li>
-      <li>Scores are divided by <code>&radic;d<sub>k</sub></code>. Without this, scores grow with the head size, softmax becomes almost one-hot, and training gets unstable.</li>
+      <li>Scores are divided by \(\sqrt{d_k}\). Without this, scores grow with the head size, softmax becomes almost one-hot, and training gets unstable.</li>
       <li>In a decoder (GPT style), the causal mask sets future positions to minus infinity, so their weight becomes exactly 0.</li>
       <li>Softmax turns scores into weights that are positive and sum to 1. The output is the weighted sum of the value vectors.</li>
     </ol>
+    <p>All five steps in one line, where \(M\) is the causal mask (0 for allowed positions, \(-\infty\) for future ones):</p>
+    <div class="equation">\[ \operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^{\top}}{\sqrt{d_k}} + M\right) V \]</div>
     <p>The numbers here are small random toy vectors, so the pattern is not what a trained model would learn. The math is exactly the same. Real models run many heads in parallel (for example 32 or more) and stack dozens of layers.</p>
     <h2>Things to try</h2>
     <ul>
-      <li>Set d<sub>k</sub> to 8 and untick scaling. Watch the weights collapse onto one token.</li>
+      <li>Set \(d_k\) to 8 and untick scaling. Watch the weights collapse onto one token.</li>
       <li>Turn on the causal mask. The first token can only look at itself, so its weight on itself is 1.</li>
       <li>Use a sentence with a repeated word, like "the". Both copies get the same key, so they get the same score. Only position information (not shown here) can tell them apart.</li>
     </ul>

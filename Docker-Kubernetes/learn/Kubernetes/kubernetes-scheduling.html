@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Docker-Kubernetes/learn/Kubernetes/kubernetes-scheduling.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -127,16 +131,16 @@
   <section id="allocatable">
     <h2>3. How Much Room Does a Node Have? Allocatable</h2>
     <p>A node with 4 CPUs and 16 GiB of memory does not offer all of it to pods. The operating system, the kubelet and the container runtime need some, and the kubelet keeps a small safety margin for evictions:</p>
-    <pre><code>allocatable = capacity - system-reserved - kube-reserved - eviction threshold</code></pre>
+    <div class="equation">\[ \text{allocatable} = \text{capacity} - \text{system-reserved} - \text{kube-reserved} - \text{eviction threshold} \]</div>
     <p><strong>Worked example.</strong> Capacity 4 CPU (4000m) and 16 GiB (16384 Mi). Reserved: system 100m CPU and 1 GiB, kube 100m CPU and 1 GiB. Hard eviction threshold: 100 Mi of memory (the default <code>memory.available&lt;100Mi</code>).</p>
     <ul>
-      <li>CPU: 4000m - 100m - 100m = <strong>3800m</strong>.</li>
-      <li>Memory: 16384 - 1024 - 1024 - 100 = <strong>14236 Mi</strong> (about 13.9 GiB).</li>
+      <li>CPU: \(4000\text{m} - 100\text{m} - 100\text{m} = \mathbf{3800m}\).</li>
+      <li>Memory: \(16384 - 1024 - 1024 - 100 = \mathbf{14236}\) <strong>Mi</strong> (about 13.9 GiB).</li>
     </ul>
     <p>See the real values with:</p>
     <pre><code>kubectl describe node worker-1     # look at "Capacity", "Allocatable", and "Allocated resources"</code></pre>
     <p>The scheduler checks <strong>requests</strong>, not real use. A pod fits if:</p>
-    <pre><code>sum of requests of pods already on the node + this pod's request &lt;= allocatable</code></pre>
+    <div class="equation">\[ \sum_{\text{pods on node}} \text{request} \;+\; \text{this pod&#39;s request} \;\le\; \text{allocatable} \]</div>
     <p>So a node can be "full" while its CPUs sit at 10% use, because pods requested far more than they use. And a pod with no requests always "fits", even on a busy node. Managed clouds set the reserved amounts for you, and often reserve more on bigger machines.</p>
   </section>
 
@@ -153,12 +157,12 @@
     </table>
     <p><strong>Filter.</strong> Node C has only 0.5 CPU free and the pod needs 1. C is removed. A and B pass.</p>
     <p><strong>Score.</strong> Many scoring plugins run, each giving 0 to 100. The main resource one, by default, is <strong>LeastAllocated</strong>: prefer the node that will have the most room left, as a share of its size. For each resource, after adding the pod:</p>
-    <pre><code>score = (allocatable - requested after placing the pod) / allocatable &times; 100</code></pre>
+    <div class="equation">\[ \text{score} = \frac{\text{allocatable} - \text{requested after placing the pod}}{\text{allocatable}} \times 100 \]</div>
     <table>
       <thead><tr><th>Node</th><th>CPU score</th><th>Memory score</th><th>Average</th></tr></thead>
       <tbody>
-        <tr><td>A</td><td>(4 - 3) / 4 = 25</td><td>(16 - 6) / 16 = 62.5</td><td><strong>43.75</strong></td></tr>
-        <tr><td>B</td><td>(8 - 7) / 8 = 12.5</td><td>(32 - 10) / 32 = 68.75</td><td>40.6</td></tr>
+        <tr><td>A</td><td>\(\frac{4 - 3}{4} \times 100 = 25\)</td><td>\(\frac{16 - 6}{16} \times 100 = 62.5\)</td><td><strong>43.75</strong></td></tr>
+        <tr><td>B</td><td>\(\frac{8 - 7}{8} \times 100 = 12.5\)</td><td>\(\frac{32 - 10}{32} \times 100 = 68.75\)</td><td>40.6</td></tr>
       </tbody>
     </table>
     <p>Node A wins on this rule. The other scorers (balanced CPU-to-memory use, image already on the node, preferred affinities, spreading) add their own scores with weights, and the total decides. If two nodes tie, one is picked at random.</p>

@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Computer-Networks/cn-ip-addressing-subnetting-routing.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -157,7 +161,7 @@ AND 11000000   (192, a mask that keeps the first 2 bits)
     <p>An <strong>IPv4 address</strong> is 32 bits. We write it as four octets in decimal, separated by dots. This is called <strong>dotted decimal</strong>:</p>
     <pre><code>  192      .  168      .  10       .  77
   11000000    10101000    00001010    01001101      (32 bits in total)</code></pre>
-    <p>32 bits give 2<sup>32</sup> = about 4.3 billion addresses. That sounds like a lot, but there are more devices than that. This shortage is why NAT and IPv6 exist (sections 9 and 10).</p>
+    <p>32 bits give \(2^{32} \approx 4.3\) billion addresses. That sounds like a lot, but there are more devices than that. This shortage is why NAT and IPv6 exist (sections 9 and 10).</p>
     <h3>CIDR notation: the slash number</h3>
     <p>An address alone does not say where the network part ends. We add a <strong>prefix length</strong> after a slash. It counts how many bits, from the left, belong to the network part. This style is called <strong>CIDR</strong> (Classless Inter-Domain Routing, a 1993 standard).</p>
     <pre><code>  192.168.10.77/24
@@ -179,8 +183,8 @@ AND 11000000   (192, a mask that keeps the first 2 bits)
     <h3>The two formulas you need</h3>
     <ul>
       <li>Host bits = 32 &minus; prefix.</li>
-      <li>Addresses in the network = 2<sup>host bits</sup>.</li>
-      <li>Usable host addresses = 2<sup>host bits</sup> &minus; 2.</li>
+      <li>Addresses in the network \(= 2^{\text{host bits}}\).</li>
+      <li>Usable host addresses \(= 2^{\text{host bits}} - 2\).</li>
     </ul>
     <p>Why minus 2? In every IPv4 network, two addresses are reserved:</p>
     <ul>
@@ -208,7 +212,7 @@ AND 11000000   (192, a mask that keeps the first 2 bits)
     <pre><code>  01 000000 = 64     -&gt;  network address 192.168.10.64</code></pre>
     <p><strong>Step 4. Broadcast = keep the network bits, set host bits to 1:</strong></p>
     <pre><code>  01 111111 = 64 + 63 = 127   -&gt;  broadcast 192.168.10.127</code></pre>
-    <p><strong>Step 5. Usable hosts are everything in between:</strong> 192.168.10.65 to 192.168.10.126. That is 62 hosts, which matches 2<sup>6</sup> &minus; 2 = 62.</p>
+    <p><strong>Step 5. Usable hosts are everything in between:</strong> 192.168.10.65 to 192.168.10.126. That is 62 hosts, which matches \(2^{6} - 2 = 62\).</p>
     <h3>The fast way: the block size trick</h3>
     <p>Writing bits works, but there is a shortcut. In the interesting octet, the <strong>block size</strong> is 256 minus the mask value. Networks always start at a multiple of the block size.</p>
     <pre><code>  mask octet 192  -&gt;  block size = 256 - 192 = 64
@@ -221,7 +225,7 @@ AND 11000000   (192, a mask that keeps the first 2 bits)
       <li>Block size = 256 &minus; 240 = 16. Networks in the 3rd octet start at 0, 16, 32, 48, ...</li>
       <li>45 is between 32 and 48. So the network is <strong>172.16.32.0</strong>.</li>
       <li>The broadcast is one less than the next network (172.16.48.0): <strong>172.16.47.255</strong>.</li>
-      <li>Usable hosts: 172.16.32.1 to 172.16.47.254. Count: 2<sup>12</sup> &minus; 2 = 4,094.</li>
+      <li>Usable hosts: 172.16.32.1 to 172.16.47.254. Count: \(2^{12} - 2 = 4{,}094\).</li>
     </ol>
     <p>Notice that the 4th octet goes all the way from 0 to 255 inside this network. That is normal when the interesting octet is not the last one.</p>
     <h3>Check your answers with Python</h3>
@@ -246,7 +250,7 @@ print(ipaddress.ip_interface("172.16.45.200/20").network)   # 172.16.32.0/20</co
       <li><strong>Order:</strong> each team, floor, or tier gets its own range, which makes logs and routes easy to read.</li>
     </ul>
     <h3>Equal-size split: one /24 into four</h3>
-    <p>You have 192.168.10.0/24 and want 4 equal subnets. To make 4 pieces you need 2 extra network bits, because 2<sup>2</sup> = 4. So the new prefix is /24 + 2 = <strong>/26</strong>. Each piece has 64 addresses.</p>
+    <p>You have 192.168.10.0/24 and want 4 equal subnets. To make 4 pieces you need 2 extra network bits, because \(2^{2} = 4\). So the new prefix is /24 + 2 = <strong>/26</strong>. Each piece has 64 addresses.</p>
     <table>
       <thead><tr><th>Subnet</th><th>Network</th><th>First host</th><th>Last host</th><th>Broadcast</th></tr></thead>
       <tbody>
@@ -256,7 +260,7 @@ print(ipaddress.ip_interface("172.16.45.200/20").network)   # 172.16.32.0/20</co
         <tr><td>D</td><td>192.168.10.192/26</td><td>.193</td><td>.254</td><td>.255</td></tr>
       </tbody>
     </table>
-    <p>The rule: borrowing <em>n</em> bits makes 2<sup><em>n</em></sup> subnets, and each one is 2<sup><em>n</em></sup> times smaller.</p>
+    <p>The rule: borrowing \(n\) bits makes \(2^{n}\) subnets, and each one is \(2^{n}\) times smaller.</p>
     <h3>Different sizes: VLSM</h3>
     <p>Real needs are rarely equal. <strong>VLSM</strong> (Variable Length Subnet Masking) just means "use different prefix lengths for different subnets". The method is simple: <strong>give out the biggest subnet first</strong>, then the next biggest, always starting right after the previous one.</p>
     <p><strong>Task:</strong> from 10.0.0.0/24, make subnets for an office with 100 laptops, a server room with 50 servers, a guest Wi-Fi with 20 devices, and a link between two routers (2 addresses).</p>
@@ -403,7 +407,7 @@ print(ipaddress.ip_interface("172.16.45.200/20").network)   # 172.16.32.0/20</co
 
   <section id="ipv6">
     <h2>10. IPv6 Basics</h2>
-    <p><strong>IPv6</strong> fixes the shortage for good. Its addresses are 128 bits, which is about 3.4 &times; 10<sup>38</sup> addresses. That is enough to give every grain of sand many addresses.</p>
+    <p><strong>IPv6</strong> fixes the shortage for good. Its addresses are 128 bits, which is \(2^{128} \approx 3.4 \times 10^{38}\) addresses. That is enough to give every grain of sand many addresses.</p>
     <p>An IPv6 address is written as 8 groups of 4 hexadecimal digits. <strong>Hexadecimal</strong> (hex) uses the digits 0&ndash;9 and the letters a&ndash;f, so one hex digit holds 4 bits.</p>
     <h3>Two rules to shorten an address</h3>
     <ol>
@@ -458,7 +462,7 @@ print(ipaddress.ip_interface("172.16.45.200/20").network)   # 172.16.32.0/20</co
     <h3>Worked example: how many nodes fit?</h3>
     <p>Pod range 10.244.0.0/16, and each node gets a /24 of pod addresses.</p>
     <ol>
-      <li>Going from /16 to /24 borrows 8 bits, so there are 2<sup>8</sup> = <strong>256 node slices</strong>. The cluster can have at most 256 nodes.</li>
+      <li>Going from /16 to /24 borrows 8 bits, so there are \(2^{8} = 256\) <strong>node slices</strong>. The cluster can have at most 256 nodes.</li>
       <li>Each /24 gives 254 usable pod addresses per node. A common default limit is 110 pods per node, and 254 covers that with room to spare, so old pod addresses do not have to be reused at once.</li>
       <li>If you plan for 500 nodes, a /16 pod range is too small. You would need a /15 (512 slices of /24) or a smaller slice per node, such as a /25 (128 addresses, still more than 110).</li>
     </ol>
@@ -502,7 +506,7 @@ traceroute -n 1.1.1.1      # or: tracepath -n 1.1.1.1</code></pre>
 
     <h3>Problem 2: the four facts</h3>
     <p>For 10.20.30.40/13, find the mask, network, broadcast, and the number of usable hosts.</p>
-    <p><em>Answer:</em> /13 = 8 bits (1st octet) + 5 bits, so the 2nd octet is interesting. Five ones = 248, so the mask is <strong>255.248.0.0</strong>. Block size = 256 &minus; 248 = 8. Networks start at 0, 8, 16, 24, ... and 20 is between 16 and 24. Network = <strong>10.16.0.0</strong>. Broadcast = one before 10.24.0.0 = <strong>10.23.255.255</strong>. Usable = 2<sup>19</sup> &minus; 2 = <strong>524,286</strong>.</p>
+    <p><em>Answer:</em> /13 = 8 bits (1st octet) + 5 bits, so the 2nd octet is interesting. Five ones = 248, so the mask is <strong>255.248.0.0</strong>. Block size = 256 &minus; 248 = 8. Networks start at 0, 8, 16, 24, ... and 20 is between 16 and 24. Network = <strong>10.16.0.0</strong>. Broadcast = one before 10.24.0.0 = <strong>10.23.255.255</strong>. Usable \(= 2^{19} - 2 = \mathbf{524{,}286}\).</p>
 
     <h3>Problem 3: same subnet?</h3>
     <p>Host A is 192.168.5.130/25. Host B is 192.168.5.120/25. Can they talk directly, without a router?</p>
@@ -534,7 +538,7 @@ traceroute -n 1.1.1.1      # or: tracepath -n 1.1.1.1</code></pre>
 
     <h3>Problem 7: Kubernetes sizing</h3>
     <p>A cluster's pod range is 10.100.0.0/14 and each node gets a /24. How many nodes can it have? If you change the slice to /26, how many nodes, and how many usable pod addresses per node?</p>
-    <p><em>Answer:</em> /14 to /24 borrows 10 bits: 2<sup>10</sup> = <strong>1,024 nodes</strong>. With /26: 12 bits, so <strong>4,096 nodes</strong>, each with 2<sup>6</sup> &minus; 2 = <strong>62</strong> pod addresses. That is fewer than the default 110 pods per node, so you would also have to lower the max-pods setting to about 60.</p>
+    <p><em>Answer:</em> /14 to /24 borrows 10 bits: \(2^{10} = 1{,}024\) <strong>nodes</strong>. With /26: 12 bits, so <strong>4,096 nodes</strong>, each with \(2^{6} - 2 = \mathbf{62}\) pod addresses. That is fewer than the default 110 pods per node, so you would also have to lower the max-pods setting to about 60.</p>
   </section>
 
   <section id="pitfalls">
@@ -573,7 +577,7 @@ traceroute -n 1.1.1.1      # or: tracepath -n 1.1.1.1</code></pre>
         <tr><td>Block size in the interesting octet</td><td>256 &minus; mask value</td></tr>
         <tr><td>Network address</td><td>Largest multiple of the block size that is &le; the address octet</td></tr>
         <tr><td>Broadcast</td><td>Next network &minus; 1</td></tr>
-        <tr><td>Split into 2<sup>n</sup> subnets</td><td>Add n to the prefix</td></tr>
+        <tr><td>Split into \(2^{n}\) subnets</td><td>Add \(n\) to the prefix</td></tr>
         <tr><td>VLSM</td><td>Biggest subnet first, each starts on a multiple of its own size</td></tr>
         <tr><td>Which route wins</td><td>Longest prefix match</td></tr>
         <tr><td>Which route will my machine use</td><td><code>ip route get &lt;address&gt;</code></td></tr>

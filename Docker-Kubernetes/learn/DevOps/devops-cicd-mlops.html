@@ -567,7 +567,7 @@ print(psi(m.predict_proba(Xtr)[:, 1], m.predict_proba(Xprod)[:, 1]))</code></pre
     <p>A feature has 3 bins. Training shares: 0.2, 0.5, 0.3. Today's shares: 0.1, 0.5, 0.4. Compute PSI and say whether to worry.</p>
     <details>
       <summary>Solution</summary>
-      <p>Bin 1: (0.1 - 0.2) &times; ln(0.1/0.2) = (-0.1) &times; (-0.693) = 0.0693. Bin 2: 0 (no change). Bin 3: (0.4 - 0.3) &times; ln(0.4/0.3) = 0.1 &times; 0.2877 = 0.0288. Total = 0.098. Under the 0.1 rule of thumb: a small change. Keep watching, especially if it keeps growing day after day.</p>
+      <p>Bin 1: \((0.1 - 0.2) \times \ln\frac{0.1}{0.2} = (-0.1) \times (-0.693) = 0.0693\). Bin 2: 0 (no change). Bin 3: \((0.4 - 0.3) \times \ln\frac{0.4}{0.3} = 0.1 \times 0.2877 = 0.0288\). Total \(= 0.098\). Under the 0.1 rule of thumb: a small change. Keep watching, especially if it keeps growing day after day.</p>
     </details>
     <h3>Problem 3: the bad rollback</h3>
     <p>Your cluster uses Argo CD with self-heal. A release breaks production, so an engineer runs <code>kubectl rollout undo deployment/api</code>. Two minutes later the broken version is back. Why, and what should they do?</p>

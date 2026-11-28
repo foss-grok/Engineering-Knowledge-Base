@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Scenarios/scenario-service-cannot-reach-database.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -272,7 +276,9 @@ Connection to 10.1.5.10 6432 port [tcp/*] succeeded!</code></pre>
     <pre><code>  40 pods x 20 connections = 800 connections wanted
   PostgreSQL max_connections = 200
   -&gt; new connections fail with "sorry, too many clients already"</code></pre>
-    <p>How many connections does the work really need? Use Little's law from the <a href="scenario-slow-api-debugging.html#littles-law">slow-API scenario</a>: busy connections = requests per second &times; time each request holds a connection. At the sale peak, 2,000 queries per second &times; 0.010 s = <strong>20 busy connections</strong> on average. 800 was 40 times more than needed.</p>
+    <p>How many connections does the work really need? Use Little's law from the <a href="scenario-slow-api-debugging.html#littles-law">slow-API scenario</a>:</p>
+    <div class="equation">\[ \text{busy connections} = \text{requests per second} \times \text{time each request holds a connection} \]</div>
+    <p>At the sale peak, \(2{,}000\ \text{queries/s} \times 0.010\ \text{s} = 20\) <strong>busy connections</strong> on average. 800 was 40 times more than needed.</p>
     <p>Fix: keep PgBouncer, now as a deliberate shared pool. Pods connect to PgBouncer (cheap), and PgBouncer keeps about 40 real connections to PostgreSQL in "transaction" mode, handing a connection to a pod only for the length of one transaction. The pod pool size was also lowered to 5.</p>
   </section>
 
@@ -353,7 +359,7 @@ sys.exit(1 if problems else 0)</code></pre>
 
     <h3>Problem 4: pool sizing</h3>
     <p>A service handles 900 requests per second at peak. Each request runs two queries, each holding a connection for 4 ms. It runs on 30 pods. The database allows 300 connections, and you want to keep 50 free for admin tools and other services. What pool size per pod is safe, and how many connections are actually busy on average?</p>
-    <p><em>Answer:</em> Busy connections = 900 &times; 2 &times; 0.004 = <strong>7.2</strong> on average. Budget = 300 &minus; 50 = 250, so per pod at most 250 &divide; 30 &asymp; <strong>8</strong>. A pool of 3&ndash;5 per pod already gives 90&ndash;150 connections, far above the 7.2 needed, with room for bursts.</p>
+    <p><em>Answer:</em> Busy connections \(= 900 \times 2 \times 0.004 = \mathbf{7.2}\) on average. Budget \(= 300 - 50 = 250\), so per pod at most \(250 \div 30 \approx \mathbf{8}\). A pool of 3&ndash;5 per pod already gives 90&ndash;150 connections, far above the 7.2 needed, with room for bursts.</p>
 
     <h3>Problem 5: what does tcpdump tell you?</h3>
     <p>On the client you see <code>Flags [S]</code> going out on <code>eth0</code>, then <code>Flags [R.]</code> coming back from the server 0.4 ms later. What error does the app show, and what does it mean?</p>

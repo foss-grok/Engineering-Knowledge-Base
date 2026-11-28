@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Operating-Systems/os-file-systems-io.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -271,11 +275,13 @@ $ df -h --output=used /                          # used: 40G. The space is back.
   [14] --&gt; [1024] --&gt; [1024] --&gt; [1024] --&gt; data blocks ...</code></pre>
     <h3>Worked example: the biggest possible file</h3>
     <p>Block size 4 KiB, block numbers 4 bytes. One pointer block holds 4,096 &divide; 4 = <strong>1,024</strong> pointers.</p>
-    <pre><code>  direct:           12 blocks             x 4 KiB =        48 KiB
-  single indirect:  1,024 blocks          x 4 KiB =         4 MiB
-  double indirect:  1,024^2 = 1,048,576   x 4 KiB =         4 GiB
-  triple indirect:  1,024^3               x 4 KiB =         4 TiB
-                                                    total ~ 4 TiB (+ 4 GiB + 4 MiB + 48 KiB)</code></pre>
+    <div class="equation">\[ \begin{aligned}
+\text{direct:} &amp;\quad 12 \text{ blocks} \times 4 \text{ KiB} = 48 \text{ KiB} \\
+\text{single indirect:} &amp;\quad 1{,}024 \text{ blocks} \times 4 \text{ KiB} = 4 \text{ MiB} \\
+\text{double indirect:} &amp;\quad 1{,}024^2 = 1{,}048{,}576 \text{ blocks} \times 4 \text{ KiB} = 4 \text{ GiB} \\
+\text{triple indirect:} &amp;\quad 1{,}024^3 \text{ blocks} \times 4 \text{ KiB} = 4 \text{ TiB} \\[4pt]
+\text{total:} &amp;\quad \approx 4 \text{ TiB} \; (+\, 4 \text{ GiB} + 4 \text{ MiB} + 48 \text{ KiB})
+\end{aligned} \]</div>
     <p>Small files only need direct pointers, so they are fast. Huge files pay for extra pointer lookups.</p>
     <h3>Worked example: where is byte 5,000,000?</h3>
     <ol>
@@ -464,7 +470,7 @@ nvme0n1  850.0  2400.0  27200   96000     0.21    14.80   35.6   99.6</code></pr
 
     <h3>Problem 1: block math</h3>
     <p>A file system has 1 KiB blocks and 4-byte block numbers, with 12 direct pointers, one single indirect, and one double indirect. What is the largest file it can hold?</p>
-    <p><em>Answer:</em> One pointer block holds 1,024 &divide; 4 = 256 pointers. Direct: 12 &times; 1 KiB = 12 KiB. Single: 256 &times; 1 KiB = 256 KiB. Double: 256<sup>2</sup> = 65,536 &times; 1 KiB = 64 MiB. Total = 64 MiB + 256 KiB + 12 KiB = <strong>about 64.3 MiB</strong>.</p>
+    <p><em>Answer:</em> One pointer block holds 1,024 &divide; 4 = 256 pointers. Direct: 12 &times; 1 KiB = 12 KiB. Single: 256 &times; 1 KiB = 256 KiB. Double: \(256^2 = 65{,}536\) blocks \(\times\, 1 \text{ KiB} = 64 \text{ MiB}\). Total = 64 MiB + 256 KiB + 12 KiB = <strong>about 64.3 MiB</strong>.</p>
 
     <h3>Problem 2: which pointer?</h3>
     <p>With 4 KiB blocks and the layout from section 6, which pointer finds byte 100,000 of a file, and how many disk reads does it take with nothing cached?</p>
@@ -518,7 +524,7 @@ nvme0n1  850.0  2400.0  27200   96000     0.21    14.80   35.6   99.6</code></pr
         <tr><td>Memory incl. page cache</td><td><code>free -h</code> (read "available")</td></tr>
         <tr><td>Durable write</td><td><code>write</code> &rarr; <code>flush</code> &rarr; <code>fsync</code></td></tr>
         <tr><td>Atomic replace</td><td>write tmp, fsync, <code>rename</code>, fsync directory</td></tr>
-        <tr><td>Max file, 4 KiB blocks, 4-byte pointers</td><td>12 direct + 1,024 + 1,024<sup>2</sup> + 1,024<sup>3</sup> blocks &asymp; 4 TiB</td></tr>
+        <tr><td>Max file, 4 KiB blocks, 4-byte pointers</td><td>\(12 + 1{,}024 + 1{,}024^2 + 1{,}024^3\) blocks \(\approx 4\) TiB</td></tr>
       </tbody>
     </table>
     <p class="refer-link"><small>Refer: <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/" rel="noopener noreferrer">Operating Systems: Three Easy Pieces (file system and crash-consistency chapters)</a> &middot; <a href="https://docs.kernel.org/filesystems/ext4/index.html" rel="noopener noreferrer">Linux kernel docs: ext4</a> &middot; <a href="https://man7.org/linux/man-pages/man2/fsync.2.html" rel="noopener noreferrer">man fsync(2)</a> &middot; <a href="https://man7.org/linux/man-pages/man7/io_uring.7.html" rel="noopener noreferrer">man io_uring(7)</a> &middot; <a href="https://docs.kernel.org/filesystems/overlayfs.html" rel="noopener noreferrer">Linux kernel docs: overlayfs</a></small></p>
