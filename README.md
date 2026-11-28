@@ -114,7 +114,8 @@ Engineering-Knowledge-Base/
 │   ├── logo.svg
 │   ├── og-image.png         # Social share image (1200x630)
 │   ├── labs.css             # Shared styles for the interactive labs
-│   ├── site.js              # Theme toggle, mobile menu, path normalization for local browsing, code copy buttons, wide-math fix, section links, back-to-top, reading time, progress bar, skip link, TOC highlight
+│   ├── math.js              # Renders \( \) and \[ \] math with the self-hosted KaTeX in assets/katex/
+│   ├── site.js              # Theme toggle, mobile menu, path normalization for local browsing, code copy buttons, section links, back-to-top, reading time, progress bar, skip link, TOC highlight
 │   ├── search.js            # Fuzzy site search
 │   ├── search-index.js      # Generated index (commit with content changes)
 │   └── search-index.json
@@ -196,7 +197,21 @@ python3 scripts/check-pages.py            # every page: title, description, view
                                           # no em dashes, and balanced tags (a raw "<" in math breaks a page)
 ```
 
-All of these checks, plus `update-prev-next.py --check`, `apply-layout.py --check`, `diagrams.py --check`, and a stale generated-files check, run automatically on every pull request (`.github/workflows/site-checks.yml`).
+## Writing math
+
+Formulas are typeset with KaTeX, self-hosted in `assets/katex/`. `apply-layout.py` adds the KaTeX CSS and `assets/math.js` to any page that contains math, so just write LaTeX:
+
+- Inline, inside a sentence: `\( \sigma(z) = 1 / (1 + e^{-z}) \)`.
+- Display, centered in its own box (it scrolls sideways on small screens): `<div class="equation">\[ \mathrm{softmax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}} \]</div>`.
+- `$` is not a math delimiter, so prices like $10 are safe.
+- Never put a formula in a `<blockquote>`, `<pre>` or `<code>`. Real code stays in `<pre><code>`; if code trips the checker, mark it `<pre data-math="code">`.
+- Escape `<`, `>` and `&` as `&lt;`, `&gt;` and `&amp;` inside math, like anywhere else in HTML.
+
+```bash
+python3 scripts/check-math.py   # fails on math in quotes/pre/code, unbalanced or raw delimiters, and any formula KaTeX cannot parse (needs node)
+```
+
+All of these checks, plus `check-math.py`, `update-prev-next.py --check`, `apply-layout.py --check`, `diagrams.py --check`, and a stale generated-files check, run automatically on every pull request (`.github/workflows/site-checks.yml`).
 
 ## Contributing
 
