@@ -338,11 +338,40 @@ def producer(x):
 
     <h3>8.1 Producer-consumer (bounded buffer)</h3>
     <p>Producers put items into a buffer with N slots. Consumers take items out. Producers must wait when the buffer is full. Consumers must wait when it is empty. This is the shape of every work queue, log pipeline, and LLM request queue.</p>
-    <pre><code>  producers                buffer (N = 3 slots)             consumers
-  +--------+     put     +------+------+------+     take     +--------+
-  |   P    | ----------&gt; |  i1  |  i2  |      | -----------&gt; |   C    |
-  +--------+             +------+------+------+              +--------+
-       empty = free slots (starts at N)    full = filled slots (starts at 0)</code></pre>
+    <!-- diagram:producer-consumer:start -->
+<figure class="diagram" id="fig-producer-consumer">
+<div class="dg-scroll">
+<svg viewBox="0 0 780 176" width="780" height="176" role="img" aria-labelledby="dg-producer-consumer-t dg-producer-consumer-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-producer-consumer-t">Producer and consumer with a bounded buffer</title>
+<desc id="dg-producer-consumer-d">A producer puts items into a buffer with N = 3 slots and a consumer takes them out. Two semaphores track the buffer: empty counts free slots and starts at N, full counts filled slots and starts at 0.</desc>
+<defs>
+<marker id="dg-producer-consumer-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-producer-consumer-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="50" width="130" height="56" rx="10"/>
+<text class="dg-t" x="81" y="83" text-anchor="middle">Producer</text>
+<rect class="dg-hl-2" x="240" y="50" width="100" height="56" rx="0"/>
+<text class="dg-t" x="290" y="83" text-anchor="middle">item 1</text>
+<rect class="dg-hl-2" x="340" y="50" width="100" height="56" rx="0"/>
+<text class="dg-t" x="390" y="83" text-anchor="middle">item 2</text>
+<rect class="dg-box-2" x="440" y="50" width="100" height="56" rx="0"/>
+<text class="dg-t" x="490" y="83" text-anchor="middle">free</text>
+<rect class="dg-hl" x="634" y="50" width="130" height="56" rx="10"/>
+<text class="dg-t" x="699" y="83" text-anchor="middle">Consumer</text>
+<path class="dg-a" d="M146,78 L240,78" marker-end="url(#dg-producer-consumer-h)"/>
+<rect class="dg-lbg" x="178.4" y="69" width="29.1" height="18" rx="5"/>
+<text class="dg-l" x="193" y="82" text-anchor="middle">put</text>
+<path class="dg-a" d="M540,78 L634,78" marker-end="url(#dg-producer-consumer-h)"/>
+<rect class="dg-lbg" x="569.4" y="69" width="35.3" height="18" rx="5"/>
+<text class="dg-l" x="587" y="82" text-anchor="middle">take</text>
+<text class="dg-n" x="390" y="36" text-anchor="middle">buffer, N = 3 slots</text>
+<text class="dg-s" x="390" y="138" text-anchor="middle">semaphore empty = free slots (starts at N)</text>
+<text class="dg-s" x="390" y="160" text-anchor="middle">semaphore full = filled slots (starts at 0)</text>
+</svg>
+</div>
+<figcaption>The producer waits when no slot is free. The consumer waits when no slot is full.</figcaption>
+</figure>
+<!-- diagram:producer-consumer:end -->
     <p>The classic solution uses three semaphores. This Python version runs as written:</p>
     <pre><code>import threading, time
 
@@ -414,23 +443,42 @@ consumed 1  buffer=[2, 3]
     <h2>9. Deadlock: The Four Conditions</h2>
     <p>A <strong>deadlock</strong> is a state where a group of threads each wait for something that another thread in the same group holds. Nobody can move, and nothing outside will help.</p>
     <p>Here is a real deadlock in Python. Two transfers lock two accounts, but in opposite orders:</p>
-    <pre><code>import threading, time
-
-lock_a = threading.Lock()   # protects account A
-lock_b = threading.Lock()   # protects account B
-
-def transfer(first, second, name):
-    with first:
-        print(name, "holds its first lock")
-        time.sleep(0.1)          # widen the window so the bug shows every time
-        with second:
-            print(name, "holds both locks, moving money")
-
-t1 = threading.Thread(target=transfer, args=(lock_a, lock_b, "T1"), daemon=True)
-t2 = threading.Thread(target=transfer, args=(lock_b, lock_a, "T2"), daemon=True)
-t1.start(); t2.start()
-t1.join(timeout=2); t2.join(timeout=2)
-print("deadlocked!" if t1.is_alive() and t2.is_alive() else "finished")</code></pre>
+    <!-- diagram:deadlock-cycle:start -->
+<figure class="diagram" id="fig-deadlock-cycle">
+<div class="dg-scroll">
+<svg viewBox="0 0 600 270" width="600" height="270" role="img" aria-labelledby="dg-deadlock-cycle-t dg-deadlock-cycle-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-deadlock-cycle-t">A deadlock cycle between two threads and two locks</title>
+<desc id="dg-deadlock-cycle-d">Thread T1 holds lock_a and waits for lock_b. Thread T2 holds lock_b and waits for lock_a. Following the arrows gives T1, lock_b, T2, lock_a, then T1 again: a cycle, so neither thread can move.</desc>
+<defs>
+<marker id="dg-deadlock-cycle-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-deadlock-cycle-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl-2" x="40" y="30" width="150" height="50" rx="10"/>
+<text class="dg-t" x="115" y="60" text-anchor="middle">lock_a</text>
+<rect class="dg-hl" x="410" y="30" width="150" height="50" rx="10"/>
+<text class="dg-t" x="485" y="60" text-anchor="middle">Thread T1</text>
+<rect class="dg-hl-2" x="410" y="170" width="150" height="50" rx="10"/>
+<text class="dg-t" x="485" y="200" text-anchor="middle">lock_b</text>
+<rect class="dg-hl" x="40" y="170" width="150" height="50" rx="10"/>
+<text class="dg-t" x="115" y="200" text-anchor="middle">Thread T2</text>
+<path class="dg-a-hl" d="M190,55 L410,55" marker-end="url(#dg-deadlock-cycle-hh)"/>
+<rect class="dg-lbg" x="273.7" y="46" width="52.6" height="18" rx="5"/>
+<text class="dg-l" x="300" y="59" text-anchor="middle">held by</text>
+<path class="dg-a" d="M485,80 L485,170" marker-end="url(#dg-deadlock-cycle-h)"/>
+<rect class="dg-lbg" x="455.2" y="116" width="59.6" height="18" rx="5"/>
+<text class="dg-l" x="485" y="129" text-anchor="middle">waits for</text>
+<path class="dg-a-hl" d="M410,195 L190,195" marker-end="url(#dg-deadlock-cycle-hh)"/>
+<rect class="dg-lbg" x="273.7" y="186" width="52.6" height="18" rx="5"/>
+<text class="dg-l" x="300" y="199" text-anchor="middle">held by</text>
+<path class="dg-a" d="M115,170 L115,80" marker-end="url(#dg-deadlock-cycle-h)"/>
+<rect class="dg-lbg" x="85.2" y="116" width="59.6" height="18" rx="5"/>
+<text class="dg-l" x="115" y="129" text-anchor="middle">waits for</text>
+<text class="dg-s" x="300" y="254" text-anchor="middle">Follow the arrows: T1, lock_b, T2, lock_a, T1. A cycle.</text>
+</svg>
+</div>
+<figcaption>Each thread holds what the other one needs. Break any one arrow and the deadlock is gone.</figcaption>
+</figure>
+<!-- diagram:deadlock-cycle:end -->
     <p>Output:</p>
     <pre><code>T1 holds its first lock
 T2 holds its first lock

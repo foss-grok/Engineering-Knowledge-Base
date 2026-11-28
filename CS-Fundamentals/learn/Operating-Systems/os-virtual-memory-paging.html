@@ -139,13 +139,47 @@
     <p>4 MiB for every process, even a tiny one, is wasteful. For 64-bit it is impossible: x86-64 uses 48-bit virtual addresses, so \(2^{48} / 2^{12} = 2^{36}\) pages times 8-byte PTEs = <strong>512 GiB</strong> of page table per process.</p>
     <h3>The fix: a tree of tables</h3>
     <p>Most of the address space is unused. A <strong>multi-level page table</strong> only allocates the parts that are used. x86-64 with 4 levels splits a 48-bit address like this:</p>
-    <pre><code> 47        39 38        30 29        21 20        12 11          0
-+------------+------------+------------+------------+-------------+
-|  PML4 (9)  |  PDPT (9)  |   PD (9)   |   PT (9)   | offset (12) |
-+------------+------------+------------+------------+-------------+
-   level 4      level 3      level 2      level 1
-
-Each level: 9 bits -&gt; 512 entries x 8 bytes = 4096 bytes = exactly one page.</code></pre>
+    <!-- diagram:va-bits:start -->
+<figure class="diagram" id="fig-va-bits">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 206" width="760" height="206" role="img" aria-labelledby="dg-va-bits-t dg-va-bits-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-va-bits-t">How x86-64 splits a 48-bit virtual address</title>
+<desc id="dg-va-bits-d">Bits 47 to 39 index the PML4 table, level 4. Bits 38 to 30 index the PDPT, level 3. Bits 29 to 21 index the page directory, level 2. Bits 20 to 12 index the page table, level 1. Bits 11 to 0 are the offset inside the 4 KiB page. Each level has 9 bits, so 512 entries of 8 bytes, which is 4096 bytes, exactly one page.</desc>
+<defs>
+<marker id="dg-va-bits-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-va-bits-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="40" y="50" width="124" height="60" rx="0"/>
+<text class="dg-t" x="102" y="77" text-anchor="middle">PML4</text>
+<text class="dg-s" x="102" y="95" text-anchor="middle">9 bits</text>
+<rect class="dg-hl" x="164" y="50" width="124" height="60" rx="0"/>
+<text class="dg-t" x="226" y="77" text-anchor="middle">PDPT</text>
+<text class="dg-s" x="226" y="95" text-anchor="middle">9 bits</text>
+<rect class="dg-hl" x="288" y="50" width="124" height="60" rx="0"/>
+<text class="dg-t" x="350" y="77" text-anchor="middle">PD</text>
+<text class="dg-s" x="350" y="95" text-anchor="middle">9 bits</text>
+<rect class="dg-hl" x="412" y="50" width="124" height="60" rx="0"/>
+<text class="dg-t" x="474" y="77" text-anchor="middle">PT</text>
+<text class="dg-s" x="474" y="95" text-anchor="middle">9 bits</text>
+<rect class="dg-hl-2" x="536" y="50" width="160" height="60" rx="0"/>
+<text class="dg-t" x="616" y="77" text-anchor="middle">Offset</text>
+<text class="dg-s" x="616" y="95" text-anchor="middle">12 bits</text>
+<text class="dg-s" x="102" y="36" text-anchor="middle">bits 47-39</text>
+<text class="dg-s" x="102" y="134" text-anchor="middle">level 4</text>
+<text class="dg-s" x="226" y="36" text-anchor="middle">bits 38-30</text>
+<text class="dg-s" x="226" y="134" text-anchor="middle">level 3</text>
+<text class="dg-s" x="350" y="36" text-anchor="middle">bits 29-21</text>
+<text class="dg-s" x="350" y="134" text-anchor="middle">level 2</text>
+<text class="dg-s" x="474" y="36" text-anchor="middle">bits 20-12</text>
+<text class="dg-s" x="474" y="134" text-anchor="middle">level 1</text>
+<text class="dg-s" x="616" y="36" text-anchor="middle">bits 11-0</text>
+<text class="dg-s" x="616" y="134" text-anchor="middle">byte in page</text>
+<text class="dg-n" x="380" y="180" text-anchor="middle">Each level: 9 bits = 512 entries x 8 bytes = 4096 bytes, exactly one page.</text>
+</svg>
+</div>
+<figcaption>Four lookups turn one virtual address into a physical one. The TLB remembers the answer.</figcaption>
+</figure>
+<!-- diagram:va-bits:end -->
     <p>The CPU starts at the top table (its address lives in the <code>CR3</code> register), uses 9 bits to pick an entry, which points to the next table, and so on 4 times, then adds the offset. If a whole region is unused, the upper-level entry is simply empty and no lower tables exist. Newer CPUs support 5 levels (57-bit addresses) for machines with huge memory.</p>
     <p>The cost: one memory access by the program can need <strong>4 extra memory reads</strong> just to walk the tables. That would make everything 5 times slower. Which brings us to the TLB.</p>
   </section>

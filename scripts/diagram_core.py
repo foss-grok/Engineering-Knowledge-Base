@@ -50,6 +50,7 @@ class Box:
         self.id, self.x, self.y, self.w, self.h = bid, x, y, w, h
         self.title, self.cls = title, cls
         self.sub = [sub] if isinstance(sub, str) else list(sub)
+        self.strip = None   # cells of one strip share edges, so they may touch
 
     def side(self, s, off=0):
         if s == "r": return (self.x + self.w, self.y + self.h / 2 + off)
@@ -92,6 +93,19 @@ class Diagram:
         """One line of free text. y is the baseline. cls: dg-s (muted) or dg-n (strong)."""
         self.texts.append((x, y, text, anchor))
         self.note_cls.append(cls)
+
+    def strip(self, sid, x, y, cells, size, vertical=False):
+        """A row (or column) of cells that share edges, like memory or a table.
+        cells: [(id, length, title, sub, cls)]. size: height of a row (or width of a column)."""
+        pos = x if not vertical else y
+        for cid, ln, title, sub, cls in cells:
+            if vertical:
+                self.box(cid, x, pos, size, ln, title, sub, cls)
+            else:
+                self.box(cid, pos, y, ln, size, title, sub, cls)
+            self.boxes[cid].strip = sid
+            pos += ln
+        return pos
 
     def abox(self, bid, x, y, title, sub=(), h=None, cls="dg-box", minw=0, cx=None):
         """A box sized to fit its text. Give x (left edge) or cx (center)."""
@@ -159,6 +173,10 @@ class Diagram:
                 E.append(f"box {b.id}: text needs {need_h}px of height, box is {b.h}px")
         for i, b1 in enumerate(bl):
             for b2 in bl[i + 1:]:
+                if b1.strip and b1.strip == b2.strip:
+                    if overlap(b1.rect(), b2.rect(), -0.5):
+                        E.append(f"cells {b1.id} and {b2.id} overlap")
+                    continue
                 if overlap(b1.rect(), b2.rect(), 6):
                     E.append(f"boxes {b1.id} and {b2.id} overlap or touch")
         for g in self.groups:
@@ -284,7 +302,8 @@ class Diagram:
         for (x1, y1, x2, y2) in self.lines:
             o.append(f'<line class="dg-group" x1="{f(x1)}" y1="{f(y1)}" x2="{f(x2)}" y2="{f(y2)}"/>')
         for b in self.boxes.values():
-            o.append(f'<rect class="{b.cls}" x="{f(b.x)}" y="{f(b.y)}" width="{f(b.w)}" height="{f(b.h)}" rx="10"/>')
+            rx = 0 if b.strip else 10
+            o.append(f'<rect class="{b.cls}" x="{f(b.x)}" y="{f(b.y)}" width="{f(b.w)}" height="{f(b.h)}" rx="{rx}"/>')
             cx = b.x + b.w / 2
             total = 18 + LINE * len(b.sub)
             ty = b.y + (b.h - total) / 2 + 14

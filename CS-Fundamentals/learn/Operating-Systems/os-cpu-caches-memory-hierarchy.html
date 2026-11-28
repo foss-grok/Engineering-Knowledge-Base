@@ -95,22 +95,42 @@
 
   <section id="hierarchy">
     <h2>2. The Memory Hierarchy and Locality</h2>
-    <pre><code>              faster, smaller, costlier per byte
-                          ^
-   +-----------------+    |   ~0.3 ns   a few hundred bytes   (inside the core)
-   |    Registers    |    |
-   +-----------------+    |
-   |    L1 cache     |    |   ~1 ns     32-64 KiB per core
-   +-----------------+    |
-   |    L2 cache     |    |   ~4 ns     1-2 MiB per core
-   +-----------------+    |
-   |    L3 cache     |    |   ~10-40 ns tens to hundreds of MiB, shared by all cores
-   +-----------------+    |
-   |   RAM (DRAM)    |    |   ~80-150 ns  gigabytes
-   +-----------------+    |
-   |   SSD / disk    |    |   ~20-100 us (SSD), ~5-10 ms (spinning disk)
-   +-----------------+    v
-              slower, bigger, cheaper per byte</code></pre>
+    <!-- diagram:memory-hierarchy:start -->
+<figure class="diagram" id="fig-memory-hierarchy">
+<div class="dg-scroll">
+<svg viewBox="0 0 780 384" width="780" height="384" role="img" aria-labelledby="dg-memory-hierarchy-t dg-memory-hierarchy-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-memory-hierarchy-t">The memory hierarchy</title>
+<desc id="dg-memory-hierarchy-d">From fastest and smallest to slowest and biggest: Registers: ~0.3 ns, a few hundred bytes, in the core; L1 cache: ~1 ns, 32-64 KiB per core; L2 cache: ~4 ns, 1-2 MiB per core; L3 cache: ~10-40 ns, tens to hundreds of MiB, shared; RAM (DRAM): ~80-150 ns, gigabytes; SSD / disk: ~20-100 µs SSD, ~5-10 ms spinning disk.</desc>
+<defs>
+<marker id="dg-memory-hierarchy-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-memory-hierarchy-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="155" y="40" width="150" height="40" rx="10"/>
+<text class="dg-t" x="230" y="65" text-anchor="middle">Registers</text>
+<rect class="dg-hl" x="135" y="92" width="190" height="40" rx="10"/>
+<text class="dg-t" x="230" y="117" text-anchor="middle">L1 cache</text>
+<rect class="dg-hl" x="115" y="144" width="230" height="40" rx="10"/>
+<text class="dg-t" x="230" y="169" text-anchor="middle">L2 cache</text>
+<rect class="dg-hl" x="95" y="196" width="270" height="40" rx="10"/>
+<text class="dg-t" x="230" y="221" text-anchor="middle">L3 cache</text>
+<rect class="dg-hl-2" x="75" y="248" width="310" height="40" rx="10"/>
+<text class="dg-t" x="230" y="273" text-anchor="middle">RAM (DRAM)</text>
+<rect class="dg-hl-3" x="55" y="300" width="350" height="40" rx="10"/>
+<text class="dg-t" x="230" y="325" text-anchor="middle">SSD / disk</text>
+<path class="dg-a" d="M30,340 L30,42" marker-start="url(#dg-memory-hierarchy-h)" marker-end="url(#dg-memory-hierarchy-h)"/>
+<text class="dg-n" x="230" y="26" text-anchor="middle">faster, smaller, costlier per byte</text>
+<text class="dg-s" x="424" y="65" text-anchor="start">~0.3 ns, a few hundred bytes, in the core</text>
+<text class="dg-s" x="424" y="117" text-anchor="start">~1 ns, 32-64 KiB per core</text>
+<text class="dg-s" x="424" y="169" text-anchor="start">~4 ns, 1-2 MiB per core</text>
+<text class="dg-s" x="424" y="221" text-anchor="start">~10-40 ns, tens to hundreds of MiB, shared</text>
+<text class="dg-s" x="424" y="273" text-anchor="start">~80-150 ns, gigabytes</text>
+<text class="dg-s" x="424" y="325" text-anchor="start">~20-100 µs SSD, ~5-10 ms spinning disk</text>
+<text class="dg-n" x="230" y="372" text-anchor="middle">slower, bigger, cheaper per byte</text>
+</svg>
+</div>
+<figcaption>Each step down is about 3 to 10 times slower but holds far more. Caches hide that gap most of the time.</figcaption>
+</figure>
+<!-- diagram:memory-hierarchy:end -->
     <p>These are rough, typical numbers. Your machine will differ a bit, and section 4 shows how to measure your own.</p>
     <p>Caches work because real programs are not random. They show <strong>locality</strong>:</p>
     <ul>
@@ -389,10 +409,45 @@ one thread alone:         0.23 s</code></pre>
   <section id="numa">
     <h2>12. NUMA: Near and Far Memory</h2>
     <p>Big servers often have two or more CPU <strong>sockets</strong> (physical chips). Each socket has its own RAM attached. A core can read any RAM, but its own socket's RAM is faster than the other socket's, which must be reached over a link between the chips. This design is <strong>NUMA</strong>: non-uniform memory access. Each socket plus its RAM is a <strong>NUMA node</strong>.</p>
-    <pre><code>   +---------------- node 0 ----------------+      +---------------- node 1 ----------------+
-   |  cores 0-31   L3 cache    RAM 256 GiB  |&lt;----&gt;|  cores 32-63  L3 cache    RAM 256 GiB  |
-   +----------------------------------------+ link +----------------------------------------+
-     local access: about 80-100 ns              remote access: often 1.5-2x slower</code></pre>
+    <!-- diagram:numa:start -->
+<figure class="diagram" id="fig-numa">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 214" width="800" height="214" role="img" aria-labelledby="dg-numa-t dg-numa-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-numa-t">A two-socket NUMA machine</title>
+<desc id="dg-numa-d">The machine has two NUMA nodes. Node 0 has cores 0 to 31, its own L3 cache and 256 GiB of RAM. Node 1 has cores 32 to 63, its own L3 and 256 GiB. A link joins the sockets. Local memory access takes about 80 to 100 ns. Access to the other node&#x27;s memory goes over the link and is often 1.5 to 2 times slower.</desc>
+<defs>
+<marker id="dg-numa-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-numa-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="360" height="150" rx="14"/>
+<text class="dg-g" x="30" y="36">NODE 0</text>
+<rect class="dg-group" x="424" y="16" width="360" height="150" rx="14"/>
+<text class="dg-g" x="438" y="36">NODE 1</text>
+<rect class="dg-hl" x="32" y="52" width="104" height="56" rx="10"/>
+<text class="dg-t" x="84" y="77" text-anchor="middle">Cores</text>
+<text class="dg-s" x="84" y="95" text-anchor="middle">0-31</text>
+<rect class="dg-box" x="144" y="52" width="104" height="56" rx="10"/>
+<text class="dg-t" x="196" y="85" text-anchor="middle">L3 cache</text>
+<rect class="dg-hl-2" x="256" y="52" width="104" height="56" rx="10"/>
+<text class="dg-t" x="308" y="77" text-anchor="middle">RAM</text>
+<text class="dg-s" x="308" y="95" text-anchor="middle">256 GiB</text>
+<rect class="dg-hl" x="440" y="52" width="104" height="56" rx="10"/>
+<text class="dg-t" x="492" y="77" text-anchor="middle">Cores</text>
+<text class="dg-s" x="492" y="95" text-anchor="middle">32-63</text>
+<rect class="dg-box" x="552" y="52" width="104" height="56" rx="10"/>
+<text class="dg-t" x="604" y="85" text-anchor="middle">L3 cache</text>
+<rect class="dg-hl-2" x="664" y="52" width="104" height="56" rx="10"/>
+<text class="dg-t" x="716" y="77" text-anchor="middle">RAM</text>
+<text class="dg-s" x="716" y="95" text-anchor="middle">256 GiB</text>
+<path class="dg-a-hl" d="M360,80 L440,80" marker-start="url(#dg-numa-hh)" marker-end="url(#dg-numa-hh)"/>
+<text class="dg-s" x="196" y="146" text-anchor="middle">local access: about 80-100 ns</text>
+<text class="dg-s" x="604" y="146" text-anchor="middle">remote access: often 1.5-2x slower</text>
+<text class="dg-s" x="400" y="200" text-anchor="middle">the link between sockets (UPI on Intel, Infinity Fabric on AMD)</text>
+</svg>
+</div>
+<figcaption>Keep a thread and its memory on the same node, and it avoids the slower trip across the link.</figcaption>
+</figure>
+<!-- diagram:numa:end -->
     <p>Linux places a page on the node of the core that first <em>touches</em> it ("first touch"). So if one thread fills a big array and then threads on the other socket do all the work, every access is remote.</p>
     <ul>
       <li>See the layout: <code>lscpu</code> (NUMA lines) or <code>numactl --hardware</code>.</li>

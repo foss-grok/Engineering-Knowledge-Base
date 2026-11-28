@@ -79,17 +79,38 @@
   <section id="two-worlds">
     <h2>1. Two Worlds: User Space and Kernel Space</h2>
     <p>A CPU has a privilege switch. In everyday language: some instructions are allowed only for the operating system. The usual names are <strong>user mode</strong> (also called ring 3 on x86) and <strong>kernel mode</strong> (ring 0).</p>
-    <pre><code>user space                         kernel space
-+---------------------------+      +------------------------------+
-| your process              |      | the operating system         |
-|  - your code and data     |      |  - talks to devices          |
-|  - libraries (libc)       |      |  - owns files, memory, net   |
-|  - cannot talk to disks   |      |  - switches between processes|
-|    or change page tables  |      |  - enforces permissions      |
-+--------------+------------+      +--------------^---------------+
-               |                                  |
-               |  system call (a controlled door) |
-               +----------------------------------+</code></pre>
+    <!-- diagram:user-kernel:start -->
+<figure class="diagram" id="fig-user-kernel">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="dg-user-kernel-t dg-user-kernel-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-user-kernel-t">User space and kernel space</title>
+<desc id="dg-user-kernel-d">Your process runs in user space with your code, data and libraries such as libc. It cannot talk to disks or change page tables. The kernel talks to devices, owns files, memory and the network, switches between processes and enforces permissions. The only way across is a system call, a controlled door.</desc>
+<defs>
+<marker id="dg-user-kernel-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-user-kernel-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="350" height="160" rx="14"/>
+<text class="dg-g" x="30" y="36">USER SPACE</text>
+<rect class="dg-group" x="394" y="16" width="350" height="160" rx="14"/>
+<text class="dg-g" x="408" y="36">KERNEL SPACE</text>
+<rect class="dg-hl" x="36" y="52" width="310" height="104" rx="10"/>
+<text class="dg-t" x="191" y="85" text-anchor="middle">Your process</text>
+<text class="dg-s" x="191" y="103" text-anchor="middle">your code, data, libc</text>
+<text class="dg-s" x="191" y="119" text-anchor="middle">cannot touch disks</text>
+<text class="dg-s" x="191" y="135" text-anchor="middle">or change page tables</text>
+<rect class="dg-hl-2" x="414" y="52" width="310" height="104" rx="10"/>
+<text class="dg-t" x="569" y="85" text-anchor="middle">The kernel</text>
+<text class="dg-s" x="569" y="103" text-anchor="middle">talks to devices</text>
+<text class="dg-s" x="569" y="119" text-anchor="middle">owns files, memory, network</text>
+<text class="dg-s" x="569" y="135" text-anchor="middle">switches processes, checks rights</text>
+<path class="dg-a" d="M191,156 L191,220 L569,220 L569,156" marker-end="url(#dg-user-kernel-h)"/>
+<rect class="dg-lbg" x="289.7" y="211" width="180.7" height="18" rx="5"/>
+<text class="dg-l" x="380" y="224" text-anchor="middle">system call: a controlled door</text>
+</svg>
+</div>
+<figcaption>The CPU enforces the wall. A system call switches the CPU into kernel mode at one fixed entry point.</figcaption>
+</figure>
+<!-- diagram:user-kernel:end -->
     <p>This split is not a fashion. If every program could write any sector on the disk, or change any other process's memory, a bug in a calculator could wipe the machine. The kernel sits in the middle and allows only well-defined requests: "read this file," "send these bytes," "give me more memory."</p>
     <div class="callout callout-intuition">
       <p><strong>Intuition.</strong> Think of a bank. You cannot walk into the vault. You fill in a form at the counter (the system call). The teller (the kernel) checks your identity, does the work, and hands back a result or an error. The form is standardized. You cannot invent a new form that says "give me everyone else's money."</p>
