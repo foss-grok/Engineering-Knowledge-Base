@@ -7,12 +7,15 @@
   <title>When to Use GNNs &amp; Evaluation | Graph Machine Learning</title>
   <meta name="description" content="Honest decision guide - GNN vs tabular ML vs LLM, metrics, baselines, and common evaluation mistakes.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Graph%20ML/learn/Practice/graph-ml-when-to-use-evaluation.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -120,10 +123,10 @@
         <tr><td>Node classification</td><td>Accuracy, F1 (macro for imbalanced), AUC-ROC</td></tr>
         <tr><td>Link prediction</td><td>AUC-ROC, AP, MRR, Hits@10, Hits@50</td></tr>
         <tr><td>Graph classification</td><td>Accuracy, F1, AUC</td></tr>
-        <tr><td>Graph regression</td><td>MAE, RMSE, $R^2$</td></tr>
+        <tr><td>Graph regression</td><td>MAE, RMSE, \(R^2\)</td></tr>
       </tbody>
     </table>
-    <p><strong>Hits@K:</strong> fraction of true edges where the correct target ranks in top $K$ predictions.</p>
+    <p><strong>Hits@K:</strong> fraction of true edges where the correct target ranks in top \(K\) predictions.</p>
   </section>
 
   <section id="baselines">

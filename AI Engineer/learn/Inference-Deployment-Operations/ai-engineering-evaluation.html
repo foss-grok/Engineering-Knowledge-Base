@@ -7,12 +7,15 @@
   <title>LLM Evaluation | AI Engineering</title>
   <meta name="description" content="From intrinsic benchmarks and golden sets through RAG faithfulness, agent trajectories, LLM-as-judge, CI gates, A/B testing, and production harness design for shipping LLM systems with confidence.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -438,7 +441,7 @@ overlap = len(bench_ng &amp; train_ng) / max(len(bench_ng), 1)
 
     <h3>Text overlap metrics</h3>
     <p><strong>BLEU</strong> and <strong>ROUGE</strong> measure n-gram overlap against reference summaries. They are cheap and interpretable but correlate weakly with human judgment on open-ended generation. Use them as sanity checks, not primary quality signals.</p>
-    $$ \text{BLEU} = \text{BP} \cdot \exp\left(\sum_{n=1}^{N} w_n \log p_n\right) $$
+    \[ \text{BLEU} = \text{BP} \cdot \exp\left(\sum_{n=1}^{N} w_n \log p_n\right) \]
     <p>ROUGE-L measures longest common subsequence overlap. ROUGE-1/2 use unigram/bigram recall.</p>
 
     <h3>Semantic similarity metrics</h3>
@@ -563,8 +566,8 @@ def judge(query, response, reference=""):
         <tr><td>Hit rate</td><td>Any relevant doc retrieved (binary)</td><td>Relevance labels</td></tr>
       </tbody>
     </table>
-    $$ \text{MRR} = \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\text{rank}_q} $$
-    <p>where $\text{rank}_q$ is the position of the first relevant document for query $q$, or 0 if none found.</p>
+    \[ \text{MRR} = \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\text{rank}_q} \]
+    <p>where \(\text{rank}_q\) is the position of the first relevant document for query \(q\), or 0 if none found.</p>
 
     <h3>Generation metrics</h3>
     <ul>
@@ -804,7 +807,7 @@ def score_trace(trace: AgentTrace, gold) -&gt; dict:
       <li><strong>Fleiss' kappa</strong> for multiple raters.</li>
       <li><strong>Krippendorff's alpha</strong> for missing data and varied scales.</li>
     </ul>
-    <p>Target $\kappa &gt; 0.6$ for core dimensions. Low agreement means fix the rubric, not blame raters.</p>
+    <p>Target \(\kappa &gt; 0.6\) for core dimensions. Low agreement means fix the rubric, not blame raters.</p>
 
     <h3>Operational best practices</h3>
     <ol>
@@ -887,11 +890,11 @@ async def handle_request(req):
 
     <h3>Gate criteria examples</h3>
     <ul>
-      <li>Overall task success $\geq$ baseline - 1% (absolute)</li>
+      <li>Overall task success \(\geq\) baseline - 1% (absolute)</li>
       <li>No slice drops more than 3% (legal, JSON schema, non-English)</li>
-      <li>Safety ASR $\leq$ baseline + 0.5%</li>
-      <li>p95 latency $\leq$ baseline + 10%</li>
-      <li>Cost per task $\leq$ baseline + 5%</li>
+      <li>Safety ASR \(\leq\) baseline + 0.5%</li>
+      <li>p95 latency \(\leq\) baseline + 10%</li>
+      <li>Cost per task \(\leq\) baseline + 5%</li>
     </ul>
 
     <pre><code># GitHub Actions pseudo-workflow
@@ -910,7 +913,7 @@ jobs:
     <p>LLM outputs are stochastic. Reduce flake:</p>
     <ul>
       <li>Set <code>temperature=0</code> for regression suites (or fixed seed where supported).</li>
-      <li>Run $n=3$ samples for borderline items; majority vote.</li>
+      <li>Run \(n=3\) samples for borderline items; majority vote.</li>
       <li>Use <strong>confidence intervals</strong> on binary pass rates; gate on lower bound.</li>
       <li>Cache model responses for pure prompt-diff PRs when model is unchanged.</li>
     </ul>
@@ -967,7 +970,7 @@ jobs:
     </ul>
 
     <div class="callout callout-intuition">
-      <strong>Ship criterion:</strong> Primary metric improves with $p &lt; 0.05$, all guardrails hold, and the win is large enough to justify operational complexity. A statistically significant 0.1% lift may not be worth a model swap.
+      <strong>Ship criterion:</strong> Primary metric improves with \(p &lt; 0.05\), all guardrails hold, and the win is large enough to justify operational complexity. A statistically significant 0.1% lift may not be worth a model swap.
     </div>
   </section>
 
@@ -1290,7 +1293,7 @@ labels = KMeans(n_clusters=8, random_state=0).fit_predict(emb)
           <td>LLM-as-judge (helpfulness, correctness)</td>
           <td>Escalation rate, thumbs-down</td>
           <td>Yes, weekly sample</td>
-          <td>Smoke only (with $n$ samples)</td>
+          <td>Smoke only (with \(n\) samples)</td>
         </tr>
         <tr>
           <td>Summarization</td>

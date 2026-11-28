@@ -7,12 +7,15 @@
   <title>Training &amp; Scaling | Graph Machine Learning</title>
   <meta name="description" content="Losses, sampling, mini-batch training on billion-edge graphs, and debugging GNN training.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Graph%20ML/learn/Practice/graph-ml-training-scaling.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -116,7 +119,7 @@ loader = NeighborLoader(
       <li>Train GNN on train edges only</li>
       <li>Positive pairs: held-out edges</li>
       <li>Negative pairs: random non-edges (sample 1:1 or 1:k ratio)</li>
-      <li>Score: dot product or MLP on $(\mathbf{h}_i, \mathbf{h}_j)$</li>
+      <li>Score: dot product or MLP on \((\mathbf{h}_i, \mathbf{h}_j)\)</li>
     </ol>
     <div class="callout">
       <strong>Never</strong> include validation/test edges in the message-passing graph during training.

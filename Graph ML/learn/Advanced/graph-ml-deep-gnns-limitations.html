@@ -7,12 +7,15 @@
   <title>Deep GNNs &amp; Limitations | Graph Machine Learning</title>
   <meta name="description" content="Oversmoothing, over-squashing, expressiveness limits, and the fixes that let you go deeper.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Graph%20ML/learn/Advanced/graph-ml-deep-gnns-limitations.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -73,7 +76,7 @@
   <section id="oversmoothing">
     <h2>1. Oversmoothing</h2>
     <p>Stack many GNN layers and all node embeddings become nearly identical  -  the model cannot distinguish nodes.</p>
-    <p><strong>Math intuition:</strong> Repeated normalized adjacency multiplication is like repeated low-pass filtering. The Dirichlet energy $\mathbf{h}^T\mathbf{L}\mathbf{h}$ shrinks toward zero  -  embeddings become smooth (constant) across the graph.</p>
+    <p><strong>Math intuition:</strong> Repeated normalized adjacency multiplication is like repeated low-pass filtering. The Dirichlet energy \(\mathbf{h}^T\mathbf{L}\mathbf{h}\) shrinks toward zero  -  embeddings become smooth (constant) across the graph.</p>
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> Imagine everyone in a network averaging their opinion with neighbors every day. Eventually everyone says the same thing. That is oversmoothing.
     </div>
@@ -99,8 +102,8 @@
   <section id="fixes">
     <h2>4. Fixes: JK, Residual, Normalization</h2>
     <ul>
-      <li><strong>Jumping Knowledge (JK):</strong> concatenate $\mathbf{h}_i^{(1)}, \ldots, \mathbf{h}_i^{(L)}$  -  keeps both local and global info</li>
-      <li><strong>Residual connections:</strong> $\mathbf{h}^{(l+1)} = \mathbf{h}^{(l)} + \text{MPNN}(\mathbf{h}^{(l)})$  -  like ResNet for graphs</li>
+      <li><strong>Jumping Knowledge (JK):</strong> concatenate \(\mathbf{h}_i^{(1)}, \ldots, \mathbf{h}_i^{(L)}\)  -  keeps both local and global info</li>
+      <li><strong>Residual connections:</strong> \(\mathbf{h}^{(l+1)} = \mathbf{h}^{(l)} + \text{MPNN}(\mathbf{h}^{(l)})\)  -  like ResNet for graphs</li>
       <li><strong>PairNorm / GraphNorm / BatchNorm:</strong> normalize embeddings per layer to slow oversmoothing</li>
       <li><strong>DropEdge:</strong> randomly drop edges during training  -  regularization + depth help</li>
     </ul>
