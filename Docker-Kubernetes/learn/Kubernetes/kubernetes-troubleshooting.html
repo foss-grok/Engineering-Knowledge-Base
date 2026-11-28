@@ -87,21 +87,71 @@
   <section id="lifecycle">
     <h2>1. A Pod's Life, and Where It Can Break</h2>
     <p>A pod goes through the same steps every time. Each failure state belongs to one step:</p>
-    <pre><code>  kubectl apply
-       │
-  1. SCHEDULE   scheduler picks a node     ─► fails as: Pending
-       │
-  2. PREPARE    network + volumes set up   ─► fails as: ContainerCreating (stuck)
-       │
-  3. PULL       image downloaded           ─► fails as: ErrImagePull / ImagePullBackOff
-       │
-  4. CONFIGURE  env from ConfigMap/Secret  ─► fails as: CreateContainerConfigError
-       │
-  5. RUN        your process runs          ─► fails as: Error, CrashLoopBackOff, OOMKilled
-       │
-  6. READY      readiness probe passes     ─► fails as: Running but READY 0/1
-       │
-  serving traffic ... later, 7. STOP       ─► fails as: Terminating (stuck)</code></pre>
+    <!-- diagram:pod-lifecycle:start -->
+<figure class="diagram" id="fig-pod-lifecycle">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 560" width="760" height="560" role="img" aria-labelledby="dg-pod-lifecycle-t dg-pod-lifecycle-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-pod-lifecycle-t">Pod lifecycle stages and how each one fails</title>
+<desc id="dg-pod-lifecycle-d">A pod goes through seven stages. Each stage has its own failure status: 1. Schedule: Pending; 2. Prepare: ContainerCreating (stuck); 3. Pull: ErrImagePull, ImagePullBackOff; 4. Configure: CreateContainerConfigError; 5. Run: Error, CrashLoopBackOff, OOMKilled; 6. Ready: Running but READY 0/1; 7. Stop: Terminating (stuck).</desc>
+<defs>
+<marker id="dg-pod-lifecycle-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-pod-lifecycle-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="44" width="260" height="52" rx="10"/>
+<text class="dg-t" x="146" y="67" text-anchor="middle">1. Schedule</text>
+<text class="dg-s" x="146" y="85" text-anchor="middle">scheduler picks a node</text>
+<rect class="dg-hl-3" x="390" y="47" width="354" height="46" rx="10"/>
+<text class="dg-t" x="567" y="75" text-anchor="middle">Pending</text>
+<rect class="dg-hl" x="16" y="116" width="260" height="52" rx="10"/>
+<text class="dg-t" x="146" y="139" text-anchor="middle">2. Prepare</text>
+<text class="dg-s" x="146" y="157" text-anchor="middle">network and volumes set up</text>
+<rect class="dg-hl-3" x="390" y="119" width="354" height="46" rx="10"/>
+<text class="dg-t" x="567" y="147" text-anchor="middle">ContainerCreating (stuck)</text>
+<rect class="dg-hl" x="16" y="188" width="260" height="52" rx="10"/>
+<text class="dg-t" x="146" y="211" text-anchor="middle">3. Pull</text>
+<text class="dg-s" x="146" y="229" text-anchor="middle">image is downloaded</text>
+<rect class="dg-hl-3" x="390" y="191" width="354" height="46" rx="10"/>
+<text class="dg-t" x="567" y="219" text-anchor="middle">ErrImagePull, ImagePullBackOff</text>
+<rect class="dg-hl" x="16" y="260" width="260" height="52" rx="10"/>
+<text class="dg-t" x="146" y="283" text-anchor="middle">4. Configure</text>
+<text class="dg-s" x="146" y="301" text-anchor="middle">env from ConfigMap, Secret</text>
+<rect class="dg-hl-3" x="390" y="263" width="354" height="46" rx="10"/>
+<text class="dg-t" x="567" y="291" text-anchor="middle">CreateContainerConfigError</text>
+<rect class="dg-hl" x="16" y="332" width="260" height="52" rx="10"/>
+<text class="dg-t" x="146" y="355" text-anchor="middle">5. Run</text>
+<text class="dg-s" x="146" y="373" text-anchor="middle">your process runs</text>
+<rect class="dg-hl-3" x="390" y="335" width="354" height="46" rx="10"/>
+<text class="dg-t" x="567" y="363" text-anchor="middle">Error, CrashLoopBackOff, OOMKilled</text>
+<rect class="dg-hl" x="16" y="404" width="260" height="52" rx="10"/>
+<text class="dg-t" x="146" y="427" text-anchor="middle">6. Ready</text>
+<text class="dg-s" x="146" y="445" text-anchor="middle">readiness probe passes</text>
+<rect class="dg-hl-3" x="390" y="407" width="354" height="46" rx="10"/>
+<text class="dg-t" x="567" y="435" text-anchor="middle">Running but READY 0/1</text>
+<rect class="dg-box" x="16" y="476" width="260" height="52" rx="10"/>
+<text class="dg-t" x="146" y="499" text-anchor="middle">7. Stop</text>
+<text class="dg-s" x="146" y="517" text-anchor="middle">later, when deleted</text>
+<rect class="dg-hl-3" x="390" y="479" width="354" height="46" rx="10"/>
+<text class="dg-t" x="567" y="507" text-anchor="middle">Terminating (stuck)</text>
+<path class="dg-a dg-dash" d="M276,70 L390,70" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a dg-dash" d="M276,142 L390,142" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a" d="M146,96 L146,116" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a dg-dash" d="M276,214 L390,214" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a" d="M146,168 L146,188" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a dg-dash" d="M276,286 L390,286" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a" d="M146,240 L146,260" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a dg-dash" d="M276,358 L390,358" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a" d="M146,312 L146,332" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a dg-dash" d="M276,430 L390,430" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a" d="M146,384 L146,404" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a dg-dash" d="M276,502 L390,502" marker-end="url(#dg-pod-lifecycle-h)"/>
+<path class="dg-a dg-dash" d="M146,456 L146,476" marker-end="url(#dg-pod-lifecycle-h)"/>
+<text class="dg-n" x="16" y="30" text-anchor="start">STAGE</text>
+<text class="dg-n" x="390" y="30" text-anchor="start">IF IT FAILS, YOU SEE</text>
+</svg>
+</div>
+<figcaption>Read the status, find the stage, and you know where to look first.</figcaption>
+</figure>
+<!-- diagram:pod-lifecycle:end -->
     <div class="callout callout-intuition">
       <p><strong>Intuition.</strong> Debugging a pod is like finding where a parcel got stuck. "Not yet shipped" (Pending), "at the depot" (ContainerCreating), "wrong address" (image not found), "opened and returned" (crash). The status tells you the step, so you only need to look at that step.</p>
     </div>

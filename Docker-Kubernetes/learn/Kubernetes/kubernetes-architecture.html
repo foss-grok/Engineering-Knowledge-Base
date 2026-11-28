@@ -300,13 +300,40 @@ sudo crictl logs &lt;container-id&gt;</code></pre>
 
     <h3>CNI (Container Network Interface)</h3>
     <p>When kubelet creates a Pod sandbox, it calls the CNI plugin to assign an IP, configure routes, and set up the network namespace. See <a href="kubernetes-networking.html">Networking &amp; Services</a> for CNI details.</p>
-    <pre><code>┌─────────────────────────────────────────┐
-│  Pod network namespace                  │
-│  eth0  10.244.2.15/24                   │
-│       │                                 │
-│  veth pair ──► bridge cni0 on host      │
-│              ──► overlay / BGP routing  │
-└─────────────────────────────────────────┘</code></pre>
+    <!-- diagram:pod-netns:start -->
+<figure class="diagram" id="fig-pod-netns">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 236" width="760" height="236" role="img" aria-labelledby="dg-pod-netns-t dg-pod-netns-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-pod-netns-t">How a pod connects to the network</title>
+<desc id="dg-pod-netns-d">Each pod has its own network namespace with an eth0 interface and its own IP. A veth pair links it to the node. On the node, the host end plugs into a bridge such as cni0. Traffic to pods on other nodes goes through an overlay such as VXLAN or through BGP routes.</desc>
+<defs>
+<marker id="dg-pod-netns-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-pod-netns-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="240" height="108" rx="14"/>
+<text class="dg-g" x="30" y="36">POD NETWORK NAMESPACE</text>
+<rect class="dg-hl" x="36" y="52" width="200" height="56" rx="10"/>
+<text class="dg-t" x="136" y="77" text-anchor="middle">eth0</text>
+<text class="dg-s" x="136" y="95" text-anchor="middle">10.244.2.15/24</text>
+<rect class="dg-box" x="296" y="52" width="150" height="56" rx="10"/>
+<text class="dg-t" x="371" y="77" text-anchor="middle">veth pair</text>
+<text class="dg-s" x="371" y="95" text-anchor="middle">pod end to host end</text>
+<rect class="dg-box" x="500" y="52" width="230" height="56" rx="10"/>
+<text class="dg-t" x="615" y="77" text-anchor="middle">Bridge cni0</text>
+<text class="dg-s" x="615" y="95" text-anchor="middle">on the node</text>
+<rect class="dg-hl-2" x="500" y="150" width="230" height="56" rx="10"/>
+<text class="dg-t" x="615" y="175" text-anchor="middle">Other nodes</text>
+<text class="dg-s" x="615" y="193" text-anchor="middle">overlay (VXLAN) or BGP routes</text>
+<path class="dg-a" d="M236,80 L296,80" marker-start="url(#dg-pod-netns-h)" marker-end="url(#dg-pod-netns-h)"/>
+<path class="dg-a" d="M446,80 L500,80" marker-start="url(#dg-pod-netns-h)" marker-end="url(#dg-pod-netns-h)"/>
+<path class="dg-a" d="M615,108 L615,150" marker-start="url(#dg-pod-netns-h)" marker-end="url(#dg-pod-netns-h)"/>
+<text class="dg-s" x="16" y="182" text-anchor="start">Some CNIs, such as Cilium or Calico,</text>
+<text class="dg-s" x="16" y="202" text-anchor="start">route without a bridge. The idea is the same.</text>
+</svg>
+</div>
+<figcaption>Every pod gets a real IP. The CNI plugin builds this wiring when the pod starts.</figcaption>
+</figure>
+<!-- diagram:pod-netns:end -->
   </section>
 
   <section id="kubectl">
@@ -428,27 +455,61 @@ spec:
   <section id="reconciliation">
     <h2>7. The Reconciliation Loop</h2>
     <p>Kubernetes is built on the <strong>control loop</strong> pattern: observe current state, compare to desired state, act to reduce the difference, repeat.</p>
-    <pre><code>         ┌──────────────────────────────────────────┐
-         │           DESIRED STATE (spec)              │
-         │   Deployment: replicas: 3, image: v2     │
-         └──────────────────┬───────────────────────┘
-                            │
-    ┌───────────────────────▼───────────────────────┐
-    │              API SERVER / etcd                 │
-    └───────────────────────┬───────────────────────┘
-                            │ watch
-         ┌──────────────────┼──────────────────┐
-         ▼                  ▼                  ▼
-   Deployment ctrl    ReplicaSet ctrl     Scheduler
-         │                  │                  │
-         │ creates/         │ creates/         │ assigns
-         │ updates RS       │ deletes Pods     │ nodeName
-         ▼                  ▼                  ▼
-   ReplicaSet          Pods (actual)      Worker Node
-                            │
-                     kubelet runs containers
-                            │
-                     status reported back ──► loop repeats</code></pre>
+    <!-- diagram:k8s-reconcile:start -->
+<figure class="diagram" id="fig-k8s-reconcile">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 504" width="760" height="504" role="img" aria-labelledby="dg-k8s-reconcile-t dg-k8s-reconcile-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-k8s-reconcile-t">The Kubernetes reconciliation loop</title>
+<desc id="dg-k8s-reconcile-d">You write the desired state, for example a Deployment with 3 replicas of image v2. The API server stores it in etcd. Controllers watch the API server. The Deployment controller creates or updates a ReplicaSet, the ReplicaSet controller creates or deletes Pods, and the scheduler picks a node for each Pod. The kubelet on that node runs the containers and reports status back to the API server, and the loop repeats.</desc>
+<defs>
+<marker id="dg-k8s-reconcile-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-k8s-reconcile-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="230" y="16" width="300" height="56" rx="10"/>
+<text class="dg-t" x="380" y="41" text-anchor="middle">Desired state (spec)</text>
+<text class="dg-s" x="380" y="59" text-anchor="middle">Deployment: 3 replicas, image v2</text>
+<rect class="dg-hl" x="230" y="110" width="300" height="56" rx="10"/>
+<text class="dg-t" x="380" y="135" text-anchor="middle">API server + etcd</text>
+<text class="dg-s" x="380" y="153" text-anchor="middle">stores spec and status</text>
+<rect class="dg-box" x="40" y="220" width="210" height="56" rx="10"/>
+<text class="dg-t" x="145" y="253" text-anchor="middle">Deployment controller</text>
+<rect class="dg-box" x="275" y="220" width="210" height="56" rx="10"/>
+<text class="dg-t" x="380" y="253" text-anchor="middle">ReplicaSet controller</text>
+<rect class="dg-box" x="530" y="220" width="210" height="56" rx="10"/>
+<text class="dg-t" x="635" y="253" text-anchor="middle">Scheduler</text>
+<rect class="dg-box" x="40" y="330" width="210" height="56" rx="10"/>
+<text class="dg-t" x="145" y="355" text-anchor="middle">ReplicaSet</text>
+<text class="dg-s" x="145" y="373" text-anchor="middle">created or updated</text>
+<rect class="dg-box" x="275" y="330" width="210" height="56" rx="10"/>
+<text class="dg-t" x="380" y="355" text-anchor="middle">Pods</text>
+<text class="dg-s" x="380" y="373" text-anchor="middle">created or deleted</text>
+<rect class="dg-box" x="530" y="330" width="210" height="56" rx="10"/>
+<text class="dg-t" x="635" y="355" text-anchor="middle">Node chosen</text>
+<text class="dg-s" x="635" y="373" text-anchor="middle">sets spec.nodeName</text>
+<rect class="dg-hl-2" x="275" y="432" width="210" height="56" rx="10"/>
+<text class="dg-t" x="380" y="457" text-anchor="middle">kubelet</text>
+<text class="dg-s" x="380" y="475" text-anchor="middle">runs the containers</text>
+<path class="dg-a" d="M380,72 L380,110" marker-end="url(#dg-k8s-reconcile-h)"/>
+<rect class="dg-lbg" x="336.2" y="82" width="87.7" height="18" rx="5"/>
+<text class="dg-l" x="380" y="95" text-anchor="middle">kubectl apply</text>
+<path class="dg-a" d="M280,166 L280,193 L145,193 L145,220" marker-end="url(#dg-k8s-reconcile-h)"/>
+<path class="dg-a" d="M380,166 L380,220" marker-end="url(#dg-k8s-reconcile-h)"/>
+<rect class="dg-lbg" x="357.7" y="184" width="44.6" height="18" rx="5"/>
+<text class="dg-l" x="380" y="197" text-anchor="middle">watch</text>
+<path class="dg-a" d="M480,166 L480,193 L635,193 L635,220" marker-end="url(#dg-k8s-reconcile-h)"/>
+<path class="dg-a" d="M145,276 L145,330" marker-end="url(#dg-k8s-reconcile-h)"/>
+<path class="dg-a" d="M380,276 L380,330" marker-end="url(#dg-k8s-reconcile-h)"/>
+<path class="dg-a" d="M635,276 L635,330" marker-end="url(#dg-k8s-reconcile-h)"/>
+<path class="dg-a" d="M380,386 L380,432" marker-end="url(#dg-k8s-reconcile-h)"/>
+<path class="dg-a" d="M635,386 L635,460 L485,460" marker-end="url(#dg-k8s-reconcile-h)"/>
+<path class="dg-a-hl" d="M275,460 L20,460 L20,138 L230,138" marker-end="url(#dg-k8s-reconcile-hh)"/>
+<rect class="dg-lbg" x="53.7" y="451" width="186.7" height="18" rx="5"/>
+<text class="dg-l" x="147" y="464" text-anchor="middle">status goes back, loop repeats</text>
+</svg>
+</div>
+<figcaption>No component gives orders to another. Each one watches the API server and fixes the gap it owns.</figcaption>
+</figure>
+<!-- diagram:k8s-reconcile:end -->
 
     <h3>Example: scaling a Deployment</h3>
     <ol>

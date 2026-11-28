@@ -200,13 +200,39 @@ metadata:
   <section id="rbac">
     <h2>4. RBAC</h2>
     <p><strong>Role-Based Access Control</strong> restricts who (subjects) can perform what actions (verbs) on which resources.</p>
-    <pre><code>┌──────────────┐  bound by  ┌──────────────┐  grants  ┌──────────────┐
-│    Subject   │ ─────────▶ │ RoleBinding  │ ───────▶ │     Role     │
-│ (User/Group/ │            │              │          │ (permissions)│
-│  ServiceAcct)│            └──────────────┘          └──────────────┘
-└──────────────┘
-# ClusterRole + ClusterRoleBinding = cluster-wide
-# Role + RoleBinding = namespace-scoped</code></pre>
+    <!-- diagram:rbac:start -->
+<figure class="diagram" id="fig-rbac">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 206" width="760" height="206" role="img" aria-labelledby="dg-rbac-t dg-rbac-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-rbac-t">How RBAC connects subjects to permissions</title>
+<desc id="dg-rbac-d">A RoleBinding lists subjects (users, groups or service accounts) and points to one Role. The Role lists the allowed verbs on resources. Role and RoleBinding work in one namespace. ClusterRole and ClusterRoleBinding work cluster-wide.</desc>
+<defs>
+<marker id="dg-rbac-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-rbac-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="40" width="190" height="72" rx="10"/>
+<text class="dg-t" x="111" y="65" text-anchor="middle">Subject</text>
+<text class="dg-s" x="111" y="83" text-anchor="middle">User, Group or</text>
+<text class="dg-s" x="111" y="99" text-anchor="middle">ServiceAccount</text>
+<rect class="dg-hl" x="296" y="44" width="180" height="64" rx="10"/>
+<text class="dg-t" x="386" y="73" text-anchor="middle">RoleBinding</text>
+<text class="dg-s" x="386" y="91" text-anchor="middle">connects the two</text>
+<rect class="dg-hl-2" x="556" y="44" width="188" height="64" rx="10"/>
+<text class="dg-t" x="650" y="73" text-anchor="middle">Role</text>
+<text class="dg-s" x="650" y="91" text-anchor="middle">verbs on resources</text>
+<path class="dg-a" d="M296,76 L206,76" marker-end="url(#dg-rbac-h)"/>
+<rect class="dg-lbg" x="234.1" y="67" width="33.7" height="18" rx="5"/>
+<text class="dg-l" x="251" y="80" text-anchor="middle">who</text>
+<path class="dg-a" d="M476,76 L556,76" marker-end="url(#dg-rbac-h)"/>
+<rect class="dg-lbg" x="496.9" y="67" width="38.3" height="18" rx="5"/>
+<text class="dg-l" x="516" y="80" text-anchor="middle">what</text>
+<text class="dg-s" x="380" y="160" text-anchor="middle">Role + RoleBinding = one namespace</text>
+<text class="dg-s" x="380" y="182" text-anchor="middle">ClusterRole + ClusterRoleBinding = the whole cluster</text>
+</svg>
+</div>
+<figcaption>The binding is the glue. Without one, a Role gives nobody anything.</figcaption>
+</figure>
+<!-- diagram:rbac:end -->
 
     <h3>Role (namespace-scoped)</h3>
     <pre><code>apiVersion: rbac.authorization.k8s.io/v1

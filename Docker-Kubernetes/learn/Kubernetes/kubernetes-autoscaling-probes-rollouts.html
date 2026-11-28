@@ -85,18 +85,64 @@
 
   <section id="big-picture">
     <h2>1. The Big Picture</h2>
-    <pre><code>                 traffic goes up                     new release
-                       │                                  │
-                       ▼                                  ▼
-   ┌──────────── HPA: more pods ◄── metrics      Deployment: rolling update
-   │                   │                                  │
-   │          pods are Pending (no room)          new pods must pass the
-   │                   ▼                          readiness probe before
-   │   Cluster Autoscaler / Karpenter:            they get traffic
-   │          add a machine (node)                        │
-   │                   ▼                                  ▼
-   └────► pods start ─► startup probe ─► readiness probe ─► Service sends traffic
-                                         liveness probe ─► restart if stuck</code></pre>
+    <!-- diagram:k8s-autoscale:start -->
+<figure class="diagram" id="fig-k8s-autoscale">
+<div class="dg-scroll">
+<svg viewBox="0 0 840 548" width="840" height="548" role="img" aria-labelledby="dg-k8s-autoscale-t dg-k8s-autoscale-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-k8s-autoscale-t">How autoscaling, rollouts and probes fit together</title>
+<desc id="dg-k8s-autoscale-d">When traffic goes up, the HPA adds pods based on metrics. If no node has room, the pods stay Pending and the Cluster Autoscaler or Karpenter adds a node. On a new release, a rolling update makes new pods. Every new pod starts, passes its startup probe, then must pass the readiness probe before the Service sends it traffic. The liveness probe restarts a container that gets stuck.</desc>
+<defs>
+<marker id="dg-k8s-autoscale-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-k8s-autoscale-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="16" width="230" height="46" rx="10"/>
+<text class="dg-t" x="131" y="44" text-anchor="middle">Traffic goes up</text>
+<rect class="dg-hl" x="16" y="96" width="230" height="56" rx="10"/>
+<text class="dg-t" x="131" y="121" text-anchor="middle">HPA adds pods</text>
+<text class="dg-s" x="131" y="139" text-anchor="middle">reads CPU or custom metrics</text>
+<rect class="dg-box" x="16" y="186" width="230" height="56" rx="10"/>
+<text class="dg-t" x="131" y="211" text-anchor="middle">If no node has room</text>
+<text class="dg-s" x="131" y="229" text-anchor="middle">the new pods stay Pending</text>
+<rect class="dg-hl" x="16" y="276" width="230" height="56" rx="10"/>
+<text class="dg-t" x="131" y="301" text-anchor="middle">Node autoscaler</text>
+<text class="dg-s" x="131" y="319" text-anchor="middle">Cluster Autoscaler or Karpenter</text>
+<rect class="dg-box" x="594" y="16" width="230" height="46" rx="10"/>
+<text class="dg-t" x="709" y="44" text-anchor="middle">New release</text>
+<rect class="dg-hl" x="594" y="96" width="230" height="56" rx="10"/>
+<text class="dg-t" x="709" y="121" text-anchor="middle">Rolling update</text>
+<text class="dg-s" x="709" y="139" text-anchor="middle">the Deployment makes new pods</text>
+<rect class="dg-box" x="16" y="380" width="230" height="56" rx="10"/>
+<text class="dg-t" x="131" y="405" text-anchor="middle">Pods start</text>
+<text class="dg-s" x="131" y="423" text-anchor="middle">on a node with room</text>
+<rect class="dg-box" x="282" y="380" width="170" height="56" rx="10"/>
+<text class="dg-t" x="367" y="405" text-anchor="middle">Startup probe</text>
+<text class="dg-s" x="367" y="423" text-anchor="middle">app has booted?</text>
+<rect class="dg-hl-2" x="488" y="380" width="170" height="56" rx="10"/>
+<text class="dg-t" x="573" y="405" text-anchor="middle">Readiness probe</text>
+<text class="dg-s" x="573" y="423" text-anchor="middle">ready for traffic?</text>
+<rect class="dg-box" x="694" y="380" width="130" height="56" rx="10"/>
+<text class="dg-t" x="759" y="405" text-anchor="middle">Service</text>
+<text class="dg-s" x="759" y="423" text-anchor="middle">sends traffic</text>
+<rect class="dg-hl-3" x="488" y="476" width="170" height="56" rx="10"/>
+<text class="dg-t" x="573" y="501" text-anchor="middle">Liveness probe</text>
+<text class="dg-s" x="573" y="519" text-anchor="middle">restart if stuck</text>
+<path class="dg-a" d="M131,62 L131,96" marker-end="url(#dg-k8s-autoscale-h)"/>
+<path class="dg-a" d="M131,152 L131,186" marker-end="url(#dg-k8s-autoscale-h)"/>
+<path class="dg-a" d="M131,242 L131,276" marker-end="url(#dg-k8s-autoscale-h)"/>
+<path class="dg-a" d="M131,332 L131,380" marker-end="url(#dg-k8s-autoscale-h)"/>
+<path class="dg-a" d="M709,62 L709,96" marker-end="url(#dg-k8s-autoscale-h)"/>
+<path class="dg-a" d="M709,152 L709,266 L633,266 L633,380" marker-end="url(#dg-k8s-autoscale-h)"/>
+<rect class="dg-lbg" x="626.4" y="200" width="165.2" height="18" rx="5"/>
+<text class="dg-l" x="709" y="213" text-anchor="middle">new pods must pass it first</text>
+<path class="dg-a" d="M246,408 L282,408" marker-end="url(#dg-k8s-autoscale-h)"/>
+<path class="dg-a" d="M452,408 L488,408" marker-end="url(#dg-k8s-autoscale-h)"/>
+<path class="dg-a-hl" d="M658,408 L694,408" marker-end="url(#dg-k8s-autoscale-hh)"/>
+<path class="dg-a" d="M367,436 L367,504 L488,504" marker-end="url(#dg-k8s-autoscale-h)"/>
+</svg>
+</div>
+<figcaption>Scaling makes pods, the node autoscaler finds room for them, and probes decide when they get traffic.</figcaption>
+</figure>
+<!-- diagram:k8s-autoscale:end -->
     <p>Each tool answers one question:</p>
     <table>
       <thead><tr><th>Tool</th><th>Question it answers</th><th>What it changes</th></tr></thead>
@@ -210,15 +256,53 @@ kubectl rollout pause / resume deployment/checkout</code></pre>
   <section id="shutdown">
     <h2>6. How a Pod Shuts Down</h2>
     <p>Every rollout, scale-down, and node drain ends with pods being deleted. What happens next decides whether users see errors. Two things start <strong>at the same time</strong>:</p>
-    <pre><code>kubectl delete pod / rollout / scale down
-        │
-        ├──► (A) kubelet: run preStop hook (if any), then send SIGTERM
-        │        wait up to terminationGracePeriodSeconds (default 30 s)
-        │        still running? send SIGKILL
-        │
-        └──► (B) endpoints controller: remove the pod from the Service
-                 → kube-proxy on every node, ingress controllers, and
-                   cloud load balancers each update... a little later</code></pre>
+    <!-- diagram:pod-shutdown:start -->
+<figure class="diagram" id="fig-pod-shutdown">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 300" width="800" height="300" role="img" aria-labelledby="dg-pod-shutdown-t dg-pod-shutdown-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-pod-shutdown-t">What happens when a pod is deleted</title>
+<desc id="dg-pod-shutdown-d">Two things start at the same time. Path A: the kubelet runs the preStop hook if there is one, then sends SIGTERM, waits up to terminationGracePeriodSeconds (30 seconds by default), and sends SIGKILL if the process is still running. Path B: the pod is removed from the Service endpoints, and kube-proxy, ingress controllers and cloud load balancers update a little later.</desc>
+<defs>
+<marker id="dg-pod-shutdown-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-pod-shutdown-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="240" y="12" width="548" height="100" rx="14"/>
+<text class="dg-g" x="254" y="32">A: THE KUBELET STOPS IT</text>
+<rect class="dg-group" x="240" y="140" width="548" height="116" rx="14"/>
+<text class="dg-g" x="254" y="160">B: TRAFFIC MOVES AWAY</text>
+<rect class="dg-hl" x="16" y="106" width="190" height="56" rx="10"/>
+<text class="dg-t" x="111" y="131" text-anchor="middle">Pod is deleted</text>
+<text class="dg-s" x="111" y="149" text-anchor="middle">delete, rollout, scale down</text>
+<rect class="dg-box" x="256" y="44" width="140" height="56" rx="10"/>
+<text class="dg-t" x="326" y="69" text-anchor="middle">preStop hook</text>
+<text class="dg-s" x="326" y="87" text-anchor="middle">if you set one</text>
+<rect class="dg-box" x="436" y="44" width="130" height="56" rx="10"/>
+<text class="dg-t" x="501" y="69" text-anchor="middle">SIGTERM</text>
+<text class="dg-s" x="501" y="87" text-anchor="middle">app shuts down</text>
+<rect class="dg-hl-3" x="656" y="44" width="116" height="56" rx="10"/>
+<text class="dg-t" x="714" y="69" text-anchor="middle">SIGKILL</text>
+<text class="dg-s" x="714" y="87" text-anchor="middle">if still alive</text>
+<rect class="dg-box" x="256" y="172" width="284" height="72" rx="10"/>
+<text class="dg-t" x="398" y="197" text-anchor="middle">Removed from endpoints</text>
+<text class="dg-s" x="398" y="215" text-anchor="middle">EndpointSlice controller</text>
+<text class="dg-s" x="398" y="231" text-anchor="middle">updates the Service</text>
+<rect class="dg-box" x="580" y="172" width="192" height="72" rx="10"/>
+<text class="dg-t" x="676" y="197" text-anchor="middle">Proxies update</text>
+<text class="dg-s" x="676" y="215" text-anchor="middle">kube-proxy, ingress,</text>
+<text class="dg-s" x="676" y="231" text-anchor="middle">cloud LBs: a bit later</text>
+<path class="dg-a" d="M206,134 L231,134 L231,72 L256,72" marker-end="url(#dg-pod-shutdown-h)"/>
+<path class="dg-a" d="M206,134 L231,134 L231,208 L256,208" marker-end="url(#dg-pod-shutdown-h)"/>
+<path class="dg-a" d="M396,72 L436,72" marker-end="url(#dg-pod-shutdown-h)"/>
+<path class="dg-a" d="M566,72 L656,72" marker-end="url(#dg-pod-shutdown-h)"/>
+<rect class="dg-lbg" x="577.1" y="63" width="67.7" height="18" rx="5"/>
+<text class="dg-l" x="611" y="76" text-anchor="middle">up to 30 s</text>
+<path class="dg-a" d="M540,208 L580,208" marker-end="url(#dg-pod-shutdown-h)"/>
+<text class="dg-s" x="400" y="286" text-anchor="middle">A and B race. Requests can still arrive after SIGTERM, so a short preStop sleep helps.</text>
+</svg>
+</div>
+<figcaption>Both paths start at once. That race is why pods can drop requests during a rollout.</figcaption>
+</figure>
+<!-- diagram:pod-shutdown:end -->
     <p>The problem is the word "later". Path (B) takes time to reach every node and load balancer. If the app exits the moment it gets SIGTERM, some traffic is still being sent to it, and those requests fail.</p>
     <p>The fix has two parts:</p>
     <ol>

@@ -83,17 +83,52 @@
     </ol>
     <p>This flat, routable Pod network is implemented by a <strong>CNI (Container Network Interface)</strong> plugin on each node. Common choices: Calico, Cilium, Flannel, AWS VPC CNI, Azure CNI.</p>
     <p>The Pod addresses come from a <strong>Pod CIDR</strong> range (for example <code>10.244.0.0/16</code>), usually cut into one slice per node. Pick it so it never overlaps your cloud networks, office, or VPN. See <a href="../../../CS-Fundamentals/learn/Computer-Networks/cn-ip-addressing-subnetting-routing.html#cloud-k8s">planning addresses for Kubernetes</a> for the subnet math.</p>
-    <pre><code>┌─────────────────────────────────────────────────────────────────┐
-│  Node 10.0.1.5                                                  │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
-│  │ Pod 10.244.1.3│  │ Pod 10.244.1.4│  │ Pod 10.244.1.5│          │
-│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘          │
-│         └─────────────────┴─────────────────┘                    │
-│                           │ bridge / overlay (CNI)              │
-│                    kubelet + container runtime                  │
-└─────────────────────────────────────────────────────────────────┘
-         Pod-to-Pod traffic routes across nodes via CNI overlay or
-         cloud VPC routing  -  no port mapping required.</code></pre>
+    <!-- diagram:pod-network:start -->
+<figure class="diagram" id="fig-pod-network">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 334" width="760" height="334" role="img" aria-labelledby="dg-pod-network-t dg-pod-network-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-pod-network-t">The Kubernetes network model</title>
+<desc id="dg-pod-network-d">Every pod gets its own IP address. Pods on one node connect through the CNI plugin on that node. Pods on different nodes reach each other through an overlay such as VXLAN or through cloud VPC routes, with no NAT and no port mapping.</desc>
+<defs>
+<marker id="dg-pod-network-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-pod-network-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="354" height="210" rx="14"/>
+<text class="dg-g" x="30" y="36">NODE 10.0.1.5</text>
+<rect class="dg-group" x="390" y="16" width="354" height="210" rx="14"/>
+<text class="dg-g" x="404" y="36">NODE 10.0.2.7</text>
+<rect class="dg-hl" x="36" y="52" width="150" height="56" rx="10"/>
+<text class="dg-t" x="111" y="77" text-anchor="middle">Pod</text>
+<text class="dg-s" x="111" y="95" text-anchor="middle">10.244.1.3</text>
+<rect class="dg-hl" x="200" y="52" width="150" height="56" rx="10"/>
+<text class="dg-t" x="275" y="77" text-anchor="middle">Pod</text>
+<text class="dg-s" x="275" y="95" text-anchor="middle">10.244.1.4</text>
+<rect class="dg-box" x="36" y="150" width="314" height="56" rx="10"/>
+<text class="dg-t" x="193" y="175" text-anchor="middle">CNI plugin</text>
+<text class="dg-s" x="193" y="193" text-anchor="middle">bridge or eBPF, on every node</text>
+<rect class="dg-hl" x="410" y="52" width="150" height="56" rx="10"/>
+<text class="dg-t" x="485" y="77" text-anchor="middle">Pod</text>
+<text class="dg-s" x="485" y="95" text-anchor="middle">10.244.2.5</text>
+<rect class="dg-hl" x="574" y="52" width="150" height="56" rx="10"/>
+<text class="dg-t" x="649" y="77" text-anchor="middle">Pod</text>
+<text class="dg-s" x="649" y="95" text-anchor="middle">10.244.2.6</text>
+<rect class="dg-box" x="410" y="150" width="314" height="56" rx="10"/>
+<text class="dg-t" x="567" y="175" text-anchor="middle">CNI plugin</text>
+<text class="dg-s" x="567" y="193" text-anchor="middle">bridge or eBPF, on every node</text>
+<rect class="dg-hl-2" x="230" y="262" width="300" height="56" rx="10"/>
+<text class="dg-t" x="380" y="287" text-anchor="middle">Node network</text>
+<text class="dg-s" x="380" y="305" text-anchor="middle">overlay (VXLAN) or VPC routes</text>
+<path class="dg-a" d="M111,108 L111,150" marker-start="url(#dg-pod-network-h)" marker-end="url(#dg-pod-network-h)"/>
+<path class="dg-a" d="M275,108 L275,150" marker-start="url(#dg-pod-network-h)" marker-end="url(#dg-pod-network-h)"/>
+<path class="dg-a" d="M485,108 L485,150" marker-start="url(#dg-pod-network-h)" marker-end="url(#dg-pod-network-h)"/>
+<path class="dg-a" d="M649,108 L649,150" marker-start="url(#dg-pod-network-h)" marker-end="url(#dg-pod-network-h)"/>
+<path class="dg-a" d="M193,206 L193,290 L230,290" marker-start="url(#dg-pod-network-h)" marker-end="url(#dg-pod-network-h)"/>
+<path class="dg-a" d="M567,206 L567,290 L530,290" marker-start="url(#dg-pod-network-h)" marker-end="url(#dg-pod-network-h)"/>
+</svg>
+</div>
+<figcaption>Any pod can reach any other pod by its IP, on the same node or another one, without NAT.</figcaption>
+</figure>
+<!-- diagram:pod-network:end -->
     <div class="callout">
       <strong>Key distinction:</strong> A Service is a stable abstraction (virtual IP + DNS name). Pods are ephemeral  -  their IPs change on every restart. Always route traffic to Services, not directly to Pod IPs.
     </div>

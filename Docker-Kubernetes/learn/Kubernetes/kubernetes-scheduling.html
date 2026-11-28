@@ -85,22 +85,52 @@
   <section id="big-picture">
     <h2>1. The Big Picture</h2>
     <p>The scheduler is a program in the control plane. It watches for pods that have no node yet. For each one it does three things:</p>
-    <pre><code>  new pod (spec.nodeName is empty)
-        │
-        ▼
-  1. FILTER   drop every node that CANNOT run the pod
-              (not enough free CPU/memory, taint not tolerated,
-               affinity rule not met, spread rule broken, ...)
-        │     0 nodes left? ─► pod stays Pending (+ maybe preemption, section 9)
-        ▼
-  2. SCORE    give each remaining node 0-100 per scoring rule,
-              add the weighted scores, pick the highest
-        │
-        ▼
-  3. BIND     write spec.nodeName = chosen node
-        │
-        ▼
-  the kubelet on that node sees the pod and starts its containers</code></pre>
+    <!-- diagram:scheduler-steps:start -->
+<figure class="diagram" id="fig-scheduler-steps">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 450" width="760" height="450" role="img" aria-labelledby="dg-scheduler-steps-t dg-scheduler-steps-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-scheduler-steps-t">How the scheduler places a pod</title>
+<desc id="dg-scheduler-steps-d">A new pod has an empty spec.nodeName. Step 1, filter, drops every node that cannot run the pod. If no node is left, the pod stays Pending and preemption may run. Step 2, score, gives each remaining node 0 to 100 per rule and picks the highest total. Step 3, bind, writes spec.nodeName. The kubelet on that node then starts the containers.</desc>
+<defs>
+<marker id="dg-scheduler-steps-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-scheduler-steps-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="16" width="280" height="56" rx="10"/>
+<text class="dg-t" x="156" y="41" text-anchor="middle">New pod</text>
+<text class="dg-s" x="156" y="59" text-anchor="middle">spec.nodeName is empty</text>
+<rect class="dg-hl" x="16" y="108" width="280" height="88" rx="10"/>
+<text class="dg-t" x="156" y="133" text-anchor="middle">1. Filter</text>
+<text class="dg-s" x="156" y="151" text-anchor="middle">drop nodes that cannot run it:</text>
+<text class="dg-s" x="156" y="167" text-anchor="middle">low CPU or memory, taint,</text>
+<text class="dg-s" x="156" y="183" text-anchor="middle">affinity or spread rule</text>
+<rect class="dg-hl" x="16" y="232" width="280" height="72" rx="10"/>
+<text class="dg-t" x="156" y="257" text-anchor="middle">2. Score</text>
+<text class="dg-s" x="156" y="275" text-anchor="middle">each rule gives 0-100,</text>
+<text class="dg-s" x="156" y="291" text-anchor="middle">highest total wins</text>
+<rect class="dg-hl" x="16" y="340" width="280" height="56" rx="10"/>
+<text class="dg-t" x="156" y="365" text-anchor="middle">3. Bind</text>
+<text class="dg-s" x="156" y="383" text-anchor="middle">write spec.nodeName</text>
+<rect class="dg-hl-3" x="470" y="124" width="274" height="56" rx="10"/>
+<text class="dg-t" x="607" y="149" text-anchor="middle">Pod stays Pending</text>
+<text class="dg-s" x="607" y="167" text-anchor="middle">preemption may free room</text>
+<rect class="dg-hl-2" x="470" y="340" width="274" height="56" rx="10"/>
+<text class="dg-t" x="607" y="365" text-anchor="middle">kubelet on that node</text>
+<text class="dg-s" x="607" y="383" text-anchor="middle">starts the containers</text>
+<path class="dg-a" d="M156,72 L156,108" marker-end="url(#dg-scheduler-steps-h)"/>
+<path class="dg-a" d="M156,196 L156,232" marker-end="url(#dg-scheduler-steps-h)"/>
+<path class="dg-a" d="M296,152 L470,152" marker-end="url(#dg-scheduler-steps-h)"/>
+<rect class="dg-lbg" x="343.9" y="143" width="78.1" height="18" rx="5"/>
+<text class="dg-l" x="383" y="156" text-anchor="middle">0 nodes left</text>
+<path class="dg-a" d="M156,304 L156,340" marker-end="url(#dg-scheduler-steps-h)"/>
+<path class="dg-a" d="M296,368 L470,368" marker-end="url(#dg-scheduler-steps-h)"/>
+<rect class="dg-lbg" x="340.8" y="359" width="84.4" height="18" rx="5"/>
+<text class="dg-l" x="383" y="372" text-anchor="middle">pod is bound</text>
+<text class="dg-s" x="16" y="434" text-anchor="start">Filter is a hard yes or no. Score only ranks the nodes that passed.</text>
+</svg>
+</div>
+<figcaption>Filter, then score, then bind. A Pending pod usually failed the filter step.</figcaption>
+</figure>
+<!-- diagram:scheduler-steps:end -->
     <p>The scheduler only <em>chooses</em>. It does not start containers, and it never moves a running pod. If conditions change later (a node fills up, a label changes), running pods stay where they are.</p>
     <div class="callout callout-intuition">
       <p><strong>Intuition.</strong> Think of a hotel front desk. First it removes rooms that cannot work (too small, wrong floor, under repair). Then it ranks the rest (quiet side, near the lift) and gives you the best. Once you are in the room, the desk does not move you, even if a better room frees up.</p>
