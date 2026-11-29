@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+  <title>LLM Evaluation Interview Questions: Golden Sets, LLM-as-Judge, Agent Evals | AI Engineer Interview Guide</title>
+  <meta name="description" content="How to evaluate LLM apps in AI engineer interviews: golden sets, metrics, LLM-as-judge and its biases, judge agreement, hallucination checks, RAG and agent evals with repeated-run consistency, error bars, CI gates and A/B tests, with worked numbers and model answers.">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../assets/interview-guide.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <script defer src="../../assets/katex/katex.min.js"></script>
+  <script defer src="../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/interview-guide/ai-engineer/evaluation.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="LLM Evaluation Interview Questions: Golden Sets, LLM-as-Judge, Agent Evals | AI Engineer Interview Guide">
+  <meta property="og:description" content="How to evaluate LLM apps in AI engineer interviews: golden sets, metrics, LLM-as-judge and its biases, judge agreement, hallucination checks, RAG and agent evals with repeated-run consistency, error bars, CI gates and A/B tests, with worked numbers and model answers.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/interview-guide/ai-engineer/evaluation.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LLM Evaluation Interview Questions: Golden Sets, LLM-as-Judge, Agent Evals | AI Engineer Interview Guide">
+  <meta name="twitter:description" content="How to evaluate LLM apps in AI engineer interviews: golden sets, metrics, LLM-as-judge and its biases, judge agreement, hallucination checks, RAG and agent evals with repeated-run consistency, error bars, CI gates and A/B tests, with worked numbers and model answers.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Evaluating LLM Apps","name":"LLM Evaluation Interview Questions: Golden Sets, LLM-as-Judge, Agent Evals | AI Engineer Interview Guide","description":"How to evaluate LLM apps in AI engineer interviews: golden sets, metrics, LLM-as-judge and its biases, judge agreement, hallucination checks, RAG and agent evals with repeated-run consistency, error bars, CI gates and A/B tests, with worked numbers and model answers.","url":"https://engineering.msaqlain.com/interview-guide/ai-engineer/evaluation.html","mainEntityOfPage":"https://engineering.msaqlain.com/interview-guide/ai-engineer/evaluation.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Interview Guide","item":"https://engineering.msaqlain.com/interview-guide/index.html"},{"@type":"ListItem","position":3,"name":"AI Engineer","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/index.html"},{"@type":"ListItem","position":4,"name":"Evaluation","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/evaluation.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page ig-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../interview-guide/index.html" aria-current="true">Interview Guide</a>
+      <a href="../../Interactive Labs/index.html">Labs</a>
+      <a href="../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Interview Guide</a> &rsaquo; <a href="index.html">AI Engineer</a> &rsaquo; Evaluation</p>
+  </nav>
+  <h1>Evaluating LLM Apps</h1>
+  <p>"How do you know it works?" is the question that separates a demo from a product, and interviewers ask it in nearly every AI engineer round. This page teaches a simple evaluation method, the numbers that keep you honest, and how to answer the common questions.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#tests">What This Round Tests</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#loop">The Eval Loop</a></li>
+    <li><a href="#golden">Building a Golden Set</a></li>
+    <li><a href="#metrics">Choosing Metrics</a></li>
+    <li><a href="#judge">LLM-as-Judge</a></li>
+    <li><a href="#noise">Error Bars: Is the Change Real?</a></li>
+    <li><a href="#hallucination">Hallucination and Faithfulness</a></li>
+    <li><a href="#agents">Evaluating Agents</a></li>
+    <li><a href="#online">CI Gates, Monitoring and A/B Tests</a></li>
+    <li><a href="#patterns">Question Patterns</a></li>
+    <li><a href="#answers">Worked Model Answers</a></li>
+    <li><a href="#follow-ups">Follow-Ups Interviewers Push On</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#checklist">Quick Revision Checklist</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="tests">
+    <h2>1. What This Round Tests</h2>
+    <ul class="ig-brief">
+      <li><b>Where it shows up</b>Its own round at some companies, and the follow-up to every RAG, agent and design answer.</li>
+      <li><b>What good looks like</b>Start from real examples, pick metrics per failure type, check the judge, and quote error bars.</li>
+      <li><b>Red flag</b>"We tried a few prompts and it looked good."</li>
+      <li><b>Full guides</b><a href="../../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html">Evaluation</a>, <a href="../../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-metrics.html">metrics</a>, <a href="../../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-llmops-monitoring.html">LLMOps and monitoring</a></li>
+    </ul>
+    <p>Round guides list "evaluation, cost and safety" as its own area (<a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a>; <a href="https://pranjulrathour.github.io/genai-interview-questions/" rel="noopener noreferrer">GenAI interview questions</a>), and question banks ask for retrieval metrics and RAGAS-style scores (<a href="https://github.com/ombharatiya/ai-system-design-guide/blob/main/00-interview-prep/01-question-bank.md" rel="noopener noreferrer">AI system design question bank</a>). 2026 candidate reports include retrieval versus generation evaluation (<a href="https://leetcode.com/discuss/post/7876633/" rel="noopener noreferrer">EPAM senior AI engineer</a>) and evaluating a RAG system over internal data with access control (<a href="https://leetcode.com/discuss/post/8559932/" rel="noopener noreferrer">Teradata AI engineer</a>).</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <table>
+      <thead><tr><th>Word</th><th>Plain meaning</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Eval</strong></td><td>A repeatable test that scores model outputs on a fixed set of inputs.</td></tr>
+        <tr><td><strong>Golden set</strong></td><td>A curated set of inputs, often with reference answers, that you run every change against.</td></tr>
+        <tr><td><strong>Rubric</strong></td><td>Written criteria for a good answer, so different graders agree.</td></tr>
+        <tr><td><strong>LLM-as-judge</strong></td><td>Using a model to grade outputs against a rubric.</td></tr>
+        <tr><td><strong>Faithfulness</strong></td><td>Every claim in the answer is supported by the given sources.</td></tr>
+        <tr><td><strong>Regression</strong></td><td>Something that used to work and now does not.</td></tr>
+        <tr><td><strong>Offline vs online</strong></td><td>Offline: on a fixed set before release. Online: on live traffic after release.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="loop">
+    <h2>3. The Eval Loop</h2>
+    <p>Evaluation is a loop, not a one-time score. This shape is often called eval-driven development:</p>
+    <!-- diagram:ig-eval-loop:start -->
+<figure class="diagram" id="fig-ig-eval-loop">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 264" width="760" height="264" role="img" aria-labelledby="dg-ig-eval-loop-t dg-ig-eval-loop-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-ig-eval-loop-t">The eval loop</title>
+<desc id="dg-ig-eval-loop-d">Collect real inputs, read outputs and label failure types, pick a check for each type, change one thing, run the evals and gate the release, then ship and monitor. New production failures go back into the collected set.</desc>
+<defs>
+<marker id="dg-ig-eval-loop-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-ig-eval-loop-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="20" y="40" width="200" height="60" rx="10"/>
+<text class="dg-t" x="120" y="67" text-anchor="middle">Collect inputs</text>
+<text class="dg-s" x="120" y="85" text-anchor="middle">logs, tickets, experts</text>
+<rect class="dg-box" x="280" y="40" width="200" height="60" rx="10"/>
+<text class="dg-t" x="380" y="67" text-anchor="middle">Read outputs</text>
+<text class="dg-s" x="380" y="85" text-anchor="middle">label failure types</text>
+<rect class="dg-box" x="540" y="40" width="200" height="60" rx="10"/>
+<text class="dg-t" x="640" y="67" text-anchor="middle">Pick checks</text>
+<text class="dg-s" x="640" y="85" text-anchor="middle">code, judge, people</text>
+<rect class="dg-box" x="20" y="176" width="200" height="60" rx="10"/>
+<text class="dg-t" x="120" y="203" text-anchor="middle">Ship and monitor</text>
+<text class="dg-s" x="120" y="221" text-anchor="middle">traces, feedback</text>
+<rect class="dg-hl" x="280" y="176" width="200" height="60" rx="10"/>
+<text class="dg-t" x="380" y="203" text-anchor="middle">Run evals, gate</text>
+<text class="dg-s" x="380" y="221" text-anchor="middle">per slice, error bars</text>
+<rect class="dg-box" x="540" y="176" width="200" height="60" rx="10"/>
+<text class="dg-t" x="640" y="203" text-anchor="middle">Change one thing</text>
+<text class="dg-s" x="640" y="221" text-anchor="middle">prompt, model, index</text>
+<path class="dg-a" d="M220,70 L280,70" marker-end="url(#dg-ig-eval-loop-h)"/>
+<path class="dg-a" d="M480,70 L540,70" marker-end="url(#dg-ig-eval-loop-h)"/>
+<path class="dg-a" d="M640,100 L640,176" marker-end="url(#dg-ig-eval-loop-h)"/>
+<path class="dg-a" d="M540,206 L480,206" marker-end="url(#dg-ig-eval-loop-h)"/>
+<path class="dg-a" d="M280,206 L220,206" marker-end="url(#dg-ig-eval-loop-h)"/>
+<path class="dg-a-hl" d="M120,176 L120,100" marker-end="url(#dg-ig-eval-loop-hh)"/>
+<rect class="dg-lbg" x="80" y="129" width="80" height="18" rx="5"/>
+<text class="dg-l" x="120" y="142" text-anchor="middle">new failures</text>
+</svg>
+</div>
+<figcaption>Evaluation never finishes: production failures keep feeding the golden set.</figcaption>
+</figure>
+<!-- diagram:ig-eval-loop:end -->
+    <ol>
+      <li><strong>Collect</strong> real inputs (logs, user tickets, expert-written cases).</li>
+      <li><strong>Look at outputs</strong> and write down failures. Group them into types (wrong fact, ignored instruction, bad format, unsafe).</li>
+      <li><strong>Pick a check per failure type</strong>: code where possible, a judge where needed, people for the hardest.</li>
+      <li><strong>Change one thing</strong> (prompt, retriever, model) and rerun.</li>
+      <li><strong>Gate</strong> releases on the scores, then <strong>monitor</strong> production and feed new failures back into the set.</li>
+    </ol>
+    <p>Reading outputs by hand (error analysis) is the step people skip, and the one that finds the failures no metric anticipated.</p>
+  </section>
+
+  <section id="golden">
+    <h2>4. Building a Golden Set</h2>
+    <ul>
+      <li><strong>Start small and real</strong>: 50 to 200 cases from real usage beat 5,000 synthetic ones at first.</li>
+      <li><strong>Cover slices</strong>: common questions, hard ones, edge cases, adversarial inputs, and "should refuse" or "not in the docs" cases. Tag each case with its slice so you can report per slice.</li>
+      <li><strong>Write references or rubrics</strong> with a domain expert. For open-ended answers, list the key facts the answer must contain rather than one exact answer.</li>
+      <li><strong>Synthetic data to grow it</strong>: have a model write question variations, then have a person check a sample. Keep synthetic cases labeled.</li>
+      <li><strong>Keep it fresh and clean</strong>: add every production failure, version the set, and never train or tune prompts on the test split.</li>
+    </ul>
+  </section>
+
+  <section id="metrics">
+    <h2>5. Choosing Metrics</h2>
+    <table>
+      <thead><tr><th>Output type</th><th>Check</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Fixed label or value</td><td>Exact match, accuracy, F1</td><td>Classification, extraction fields</td></tr>
+        <tr><td>Structured output</td><td>Schema validation, field-level accuracy</td><td>JSON for an API</td></tr>
+        <tr><td>Code</td><td>Run tests: pass@k</td><td>Code generation</td></tr>
+        <tr><td>Retrieval</td><td>Recall@k, precision@k, MRR, nDCG</td><td>The retriever in RAG (see <a href="rag.html#eval">RAG evaluation</a>)</td></tr>
+        <tr><td>Open-ended text</td><td>Rubric graded by a judge model or people; pairwise preference</td><td>Answers, summaries</td></tr>
+        <tr><td>Operational</td><td>Latency (p50, p95), cost per request, error rate</td><td>Every system</td></tr>
+      </tbody>
+    </table>
+    <p>Old text-overlap scores like BLEU and ROUGE compare words with a reference. They correlate poorly with quality for free-form LLM answers, so use them only where wording really should match.</p>
+    <p><strong>pass@k</strong> (from the Codex paper) is the chance that at least one of \(k\) samples passes. With a per-sample success rate \(p\) and independent samples:</p>
+    <div class="equation">\[ \text{pass@}k = 1 - (1 - p)^k \]</div>
+  </section>
+
+  <section id="judge">
+    <h2>6. LLM-as-Judge</h2>
+    <p>A strong model grades outputs. It scales where people cannot, but it is a model too, so it needs its own testing. The MT-Bench paper (Zheng et al., 2023) found strong judges agreed with human preferences about as often as humans agreed with each other, and also documented their biases:</p>
+    <ul>
+      <li><strong>Position bias</strong>: in pairwise comparisons, the judge prefers the first (or second) answer. Fix: run both orders and only count consistent verdicts.</li>
+      <li><strong>Verbosity bias</strong>: longer answers score higher. Fix: the rubric rewards correctness and concision; check score against length.</li>
+      <li><strong>Self-preference</strong>: a model may favor its own outputs. Fix: use a judge from a different family when possible.</li>
+    </ul>
+    <h3>Making a judge reliable</h3>
+    <ol>
+      <li>One narrow question per judge ("Is every claim supported by the context? yes or no") beats one big "rate 1 to 10" prompt.</li>
+      <li>Binary or small scales with written definitions beat wide numeric scales.</li>
+      <li>Ask for a short reason before the verdict, and include a few graded examples.</li>
+      <li><strong>Calibrate</strong>: have people label 100 or more cases, run the judge on them, and measure agreement before you trust it.</li>
+    </ol>
+    <h3>Worked number: agreement beyond chance</h3>
+    <p>Raw agreement can mislead when most answers pass. Cohen's kappa corrects for agreement by chance:</p>
+    <div class="equation">\[ \kappa = \frac{p_o - p_e}{1 - p_e} \]</div>
+    <p>Here \(p_o\) is how often judge and humans agree, and \(p_e\) is how often they would agree by chance. Say they agree on 85 of 100 cases, and each says "pass" 70% of the time. Then \(p_e = 0.7 \times 0.7 + 0.3 \times 0.3 = 0.58\) and \(\kappa = (0.85 - 0.58) / 0.42 \approx 0.64\): decent, not perfect. Look at the disagreements to fix the rubric.</p>
+  </section>
+
+  <section id="noise">
+    <h2>7. Error Bars: Is the Change Real?</h2>
+    <p>Small eval sets are noisy. For an accuracy \(p\) on \(n\) cases, a rough 95% interval is:</p>
+    <div class="equation">\[ p \pm 1.96 \sqrt{\frac{p(1-p)}{n}} \]</div>
+    <p>With \(n = 200\) and \(p = 0.80\), that is about \(\pm 5.5\) points. So "the new prompt went from 80% to 82%" on 200 cases is not evidence of anything. To compare two versions on the same cases, use a paired test (count the cases that flipped each way), and for model outputs that vary, run several samples per case. Interviewers rarely ask this directly, which is why mentioning it stands out.</p>
+  </section>
+
+  <section id="hallucination">
+    <h2>8. Hallucination and Faithfulness</h2>
+    <p>A <strong>hallucination</strong> is a confident claim that is false or not supported. Two kinds to separate:</p>
+    <ul>
+      <li><strong>Not faithful to the context</strong> (RAG): the answer says something the sources do not. Check by splitting the answer into claims and asking a judge whether each is supported by the retrieved text (the RAGAS faithfulness idea).</li>
+      <li><strong>Not factual</strong> (no context): the model's own knowledge is wrong. Check against references, or ask for citations and verify that the cited source exists and says that. A real source ID attached to the wrong claim is a common trap.</li>
+    </ul>
+    <p>Reduce it with retrieval, instructions to answer only from sources and to say "I don't know", citations checked in code, and lower temperature for factual tasks where the API still lets you set it. Measure the "should say I don't know" slice explicitly.</p>
+  </section>
+
+  <section id="agents">
+    <h2>9. Evaluating Agents <span class="ig-tag ig-tag-new">2025-2026</span></h2>
+    <p>Agents take many steps, so a single final score hides where they fail. Evaluate at three levels:</p>
+    <ol>
+      <li><strong>Final outcome</strong>: did the task end in the right state? Check the state (the database row, the file, the ticket), not the agent's claim.</li>
+      <li><strong>Trajectory</strong>: right tools, valid arguments, no needless steps, no forbidden actions. Count steps, tokens and cost per task.</li>
+      <li><strong>Single steps</strong>: unit tests for tool selection and argument filling on recorded states.</li>
+    </ol>
+    <h3>\(\text{pass}^k\): consistency, not luck</h3>
+    <p>The tau-bench paper (Sierra, 2024) introduced <strong>\(\text{pass}^k\)</strong>: the chance that the agent succeeds on all \(k\) independent tries of the same task. For a support agent, one lucky success is worthless; it must work every time. With per-try success \(p\):</p>
+    <div class="equation">\[ \text{pass}^k = p^k \quad\text{(if tries are independent)} \]</div>
+    <p>An agent that succeeds 80% of the time has pass@8 near 1, but \(\text{pass}^8 = 0.8^8 \approx 0.17\). Same agent, very different story. Quote \(\text{pass}^k\) when reliability matters.</p>
+    <p>Practical setup: a sandbox with fake tools and a simulated user, seeded tasks with known end states, and several runs per task. Public agent benchmarks such as SWE-bench (fix real GitHub issues) and tau-bench (customer service with policies) show the pattern; your own tasks matter more.</p>
+  </section>
+
+  <section id="online">
+    <h2>10. CI Gates, Monitoring and A/B Tests</h2>
+    <ul>
+      <li><strong>CI gate</strong>: every prompt, model or retriever change runs the golden set. Block the merge if a key slice drops beyond its noise band or any safety case fails.</li>
+      <li><strong>Pin model versions</strong>: a provider's model update is a code change; rerun evals.</li>
+      <li><strong>Production monitoring</strong>: log inputs, retrieved context, outputs, latency and cost (with privacy rules). Sample traffic for judge scoring, track thumbs up and down, escalations, and retries.</li>
+      <li><strong>A/B test</strong> big changes on real traffic with a product metric (task success, resolution rate), plus guardrail metrics (latency, cost, complaints).</li>
+    </ul>
+    <h3>Worked number: A/B sample size</h3>
+    <p>A common rule of thumb for 80% power at 5% significance is \(n \approx 16\, p(1-p) / \delta^2\) users per arm, where \(\delta\) is the change you want to detect. Baseline thumbs-up rate 60%, detect a 2-point lift: \(16 \times 0.24 / 0.0004 = 9{,}600\) per arm. Small lifts need a lot of traffic, so offline evals do most of the filtering.</p>
+  </section>
+
+  <section id="patterns">
+    <h2>11. Question Patterns</h2>
+    <table>
+      <thead><tr><th>Pattern</th><th>Example wording</th><th>Reported in</th></tr></thead>
+      <tbody>
+        <tr><td>How do you evaluate X?</td><td>"How would you evaluate this RAG system?"</td><td>Teradata AI engineer, 2026 (LeetCode Discuss); RAG question banks</td></tr>
+        <tr><td>Retrieval vs generation</td><td>"Retrieval and generation evaluation"</td><td>EPAM senior AI engineer, 2026 (LeetCode Discuss)</td></tr>
+        <tr><td>Judge reliability</td><td>"Can you trust an LLM judge?"</td><td>"How do you evaluate LLM outputs when there is no ground truth?" (question bank, Q27)</td></tr>
+        <tr><td>Hallucination</td><td>"How do you detect and reduce hallucinations?"</td><td>Question bank, Q29</td></tr>
+        <tr><td>Evals plus cost and safety</td><td>Eval, cost and safety as one area</td><td>Round guides (prepareai, P. Rathour)</td></tr>
+        <tr><td>Agent reliability</td><td>"How do you test an agent before launch?"</td><td>Question bank, recent-reports section: launch call for a support agent and whether to trust its grader (Q170)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="answers">
+    <h2>12. Worked Model Answers</h2>
+
+    <details class="qa">
+      <summary>We are launching an internal Q and A assistant. How would you evaluate it?</summary>
+      <div>
+        <p class="qa-src">Pattern: how do you evaluate X.</p>
+        <p>"First, a golden set of about 150 real questions from the target teams, tagged by slice, including questions the docs cannot answer. With an expert, I write the key facts each answer must contain and the documents that hold them. Then I measure in two parts. Retrieval: recall at k of the right documents, which needs no judge. Generation: faithfulness to retrieved context, coverage of key facts, and correct refusal on unanswerable questions, graded by a judge that I first check against 100 human labels. I add latency and cost per answer. Every change runs this set in CI, I report per slice with error bars, and after launch I sample traffic, track thumbs down and escalations, and add failures to the set."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Can you trust an LLM as a judge?</summary>
+      <div>
+        <p class="qa-src">Pattern: judge reliability.</p>
+        <p>"Only after measuring it. Judges have known biases: position, length, and preference for their own outputs. I keep judges narrow, use yes or no or small scales with definitions, ask for a short reason, swap order in pairwise tests, and use a different model family where I can. Then I calibrate: people label a sample, I compute agreement with kappa rather than raw accuracy, read the disagreements, and fix the rubric. I recheck when I change the judge model. For anything checkable in code, like schema, citations, or exact values, I do not use a judge at all."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Your new prompt scores 82% versus 80% on 200 cases. Ship it?</summary>
+      <div>
+        <p class="qa-src">Pattern: error bars.</p>
+        <p>"Not on that alone. With 200 cases the 95% interval is about plus or minus 5.5 points, so 2 points is within noise. I would look at the paired flips, how many cases went from fail to pass versus pass to fail, check the important slices and safety cases did not drop, and rerun a few samples per case if outputs vary. If it is cheaper or simpler and not worse, that can still justify shipping; but I would not claim it is better."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>How do you test an agent before launch?</summary>
+      <div>
+        <p class="qa-src">Pattern: agent reliability.</p>
+        <p>"I build a sandbox with mock tools and a scripted or simulated user, and a set of tasks with known correct end states, including ones that should trigger a refusal or a hand-off to a person. I check the final state, not the agent's claim, and I score the trajectory: wrong tools, invalid arguments, steps, cost, and any forbidden action, which is an automatic fail. I run each task several times and report \(\text{pass}^k\), because an 80% agent succeeds on all eight tries only about 17% of the time. I also add red-team cases for prompt injection through tool outputs. Launch is gated on those numbers, then I monitor real traces."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>How do you detect hallucinations in production?</summary>
+      <div>
+        <p class="qa-src">Pattern: hallucination.</p>
+        <p>"For RAG, I check faithfulness: split answers into claims and have a calibrated judge check each claim against the retrieved text, on a sample of traffic. Citations are checked in code: the cited ID must be in the retrieved set and the quoted span must appear in it. I track the share of answers with unsupported claims per slice, plus user signals like thumbs down and corrections. Flagged cases go to review and into the golden set."</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="follow-ups">
+    <h2>13. Follow-Ups Interviewers Push On</h2>
+    <ul>
+      <li>"Where do labels come from, and who writes the rubric?"</li>
+      <li>"How big should the eval set be?" (Big enough that the change you care about is larger than the error bar.)</li>
+      <li>"How do you avoid overfitting prompts to the eval set?" (A held-out split you look at rarely; refresh from production.)</li>
+      <li>"What would you monitor on day one?"</li>
+      <li>"How do you evaluate when there is no single right answer?" (Rubrics, key facts, pairwise preference.)</li>
+      <li>"The judge model got updated. What now?" (Recalibrate against the human labels.)</li>
+    </ul>
+  </section>
+
+  <section id="mistakes">
+    <h2>14. Common Mistakes</h2>
+    <ul>
+      <li>One overall score with no slices; the average hides the slice that broke.</li>
+      <li>Using a judge without checking it against people.</li>
+      <li>Treating small differences as wins without error bars.</li>
+      <li>Grading an agent by its final message instead of the real end state.</li>
+      <li>Only offline evals, or only "vibes" from production; you need both.</li>
+    </ul>
+  </section>
+
+  <section id="checklist">
+    <h2>15. Quick Revision Checklist</h2>
+    <ul class="ig-checklist">
+      <li>I can describe the eval loop, starting from real data and error analysis.</li>
+      <li>I can build a golden set with slices and references.</li>
+      <li>I can pick a check per output type.</li>
+      <li>I can name three judge biases and their fixes.</li>
+      <li>I can compute kappa for a small example.</li>
+      <li>I can compute a 95% interval for accuracy on n cases.</li>
+      <li>I can explain faithfulness versus factuality.</li>
+      <li>I can contrast pass@k and \(\text{pass}^k\) with numbers.</li>
+      <li>I can describe a CI gate and an A/B test size estimate.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>16. Sources</h2>
+    <ul>
+      <li>Zheng et al., <a href="https://arxiv.org/abs/2306.05685" rel="noopener noreferrer">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</a> (2023).</li>
+      <li>Es et al., <a href="https://arxiv.org/abs/2309.15217" rel="noopener noreferrer">RAGAS</a> (2023).</li>
+      <li>Chen et al., <a href="https://arxiv.org/abs/2107.03374" rel="noopener noreferrer">Evaluating Large Language Models Trained on Code (pass@k)</a> (2021).</li>
+      <li>Yao et al., <a href="https://arxiv.org/abs/2406.12045" rel="noopener noreferrer">tau-bench (\(\text{pass}^k\))</a> (2024); Jimenez et al., <a href="https://arxiv.org/abs/2310.06770" rel="noopener noreferrer">SWE-bench</a> (2023).</li>
+      <li>Anthropic, <a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener noreferrer">Building effective agents</a> (December 2024).</li>
+      <li>Question reports and guides: <a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a>; <a href="https://pranjulrathour.github.io/genai-interview-questions/" rel="noopener noreferrer">GenAI interview questions</a>; <a href="https://github.com/ombharatiya/ai-system-design-guide/blob/main/00-interview-prep/01-question-bank.md" rel="noopener noreferrer">AI system design question bank</a>; <a href="https://leetcode.com/discuss/post/7876633/" rel="noopener noreferrer">EPAM report</a>; <a href="https://leetcode.com/discuss/post/8559932/" rel="noopener noreferrer">Teradata report</a> (LeetCode Discuss).</li>
+    </ul>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="post-training.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Fine-Tuning and Post-Training</span></a>
+    <a class="prev-next-next" href="inference-serving.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">LLM Inference and Serving</span></a>
+    <p class="prev-next-step">Page 6 of 8 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p><a href="index.html">Back to the AI Engineer pack</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../index.html"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="../../assets/site.js"></script>
+<script src="../../assets/search.js" defer></script>
+</body>
+</html>

@@ -39,6 +39,9 @@ jobs:
       - name: Internal links and #anchors resolve
         run: python3 scripts/check-links.py
 
+      - name: Interview Guide diagrams are valid and up to date
+        run: python3 scripts/diagrams_interview.py --check
+
       - name: Reading-order links are up to date
         run: python3 scripts/update-prev-next.py --check
 

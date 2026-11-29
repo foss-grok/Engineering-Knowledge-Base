@@ -22,6 +22,8 @@ TITLE_SUFFIXES = [
     r"\s*\|\s*CS Fundamentals\s*$",
     r"\s*-\s*AI Engineering\s*$",
     r"\s*\|\s*Interactive Labs\s*$",
+    r"\s*\|\s*AI Engineer Interview Guide\s*$",
+    r"\s*\|\s*Interview Guide\s*$",
     r"\s*\|\s*Engineering Knowledge Base\s*$",
 ]
 
@@ -33,6 +35,27 @@ HUB_PATTERNS = [
 
 # Extra search keywords for pages whose path matches a pattern.
 KEYWORDS = [
+    (r"^Interactive Labs/llm-memory", ["GPU memory", "VRAM", "KV cache calculator", "will it fit", "context length",
+                                       "quantization", "LLM memory"]),
+    (r"^interview-guide/", ["interview", "interview prep", "interview questions", "AI engineer interview",
+                            "mock interview", "model answer", "follow-up questions"]),
+    (r"^interview-guide/ai-engineer/llm-fundamentals", ["attention", "transformer", "KV cache", "RoPE", "GQA", "MQA",
+                                                     "MLA", "tokenization", "BPE", "embeddings", "MoE", "positional encoding"]),
+    (r"^interview-guide/ai-engineer/rag", ["RAG", "retrieval", "chunking", "hybrid search", "BM25", "reranker",
+                                         "RRF", "HNSW", "vector database", "access control", "RAGAS"]),
+    (r"^interview-guide/ai-engineer/agents", ["agents", "tool calling", "function calling", "MCP", "Model Context Protocol",
+                                            "A2A", "Agent Skills", "ReAct", "multi-agent", "context engineering"]),
+    (r"^interview-guide/ai-engineer/post-training", ["fine-tuning", "LoRA", "QLoRA", "SFT", "RLHF", "PPO", "DPO", "GRPO",
+                                                   "RLVR", "DAPO", "GSPO", "Dr. GRPO", "reward model"]),
+    (r"^interview-guide/ai-engineer/evaluation", ["evals", "evaluation", "LLM-as-judge", "hallucination", "golden set",
+                                                "faithfulness", "A/B test", "regression test", "pass@k"]),
+    (r"^interview-guide/ai-engineer/inference", ["inference", "serving", "vLLM", "SGLang", "KV cache", "continuous batching",
+                                               "PagedAttention", "quantization", "speculative decoding", "TTFT", "TPOT",
+                                               "prefix caching", "cost per token"]),
+    (r"^interview-guide/ai-engineer/system-design", ["system design", "GenAI system design", "LLM system design",
+                                                   "RAG chatbot", "support assistant", "capacity estimate", "guardrails"]),
+    (r"^interview-guide/ai-engineer/ml-coding", ["ML coding", "attention from scratch", "multi-head attention", "causal mask",
+                                               "BPE", "tokenizer", "top-p", "top-k", "softmax", "KV cache", "PyTorch", "NumPy"]),
     (r"reinforcement", ["RL", "reinforcement learning", "PPO", "DPO", "GRPO", "policy gradient", "reward"]),
     (r"-rag\.html$", ["retrieval", "augmented generation", "RAG"]),
     (r"transformer", ["attention", "transformer", "self-attention"]),
@@ -151,6 +174,8 @@ def page_entry(path: Path) -> dict:
         page_type = "lab"
     elif "/research/" in rel:
         page_type = "research"
+    elif rel.startswith("interview-guide/") and not rel.endswith("index.html"):
+        page_type = "interview"
     elif any(re.search(p, rel) for p in HUB_PATTERNS):
         page_type = "hub"
     else:
@@ -235,8 +260,9 @@ def write_sitemap_and_robots(pages: list) -> None:
 
 
 LLMS_SECTIONS = [
-    ("Start here", lambda r: r in ("index.html", "Interactive Labs/index.html") or r.endswith(("ai-engineering.html", "cs-fundamentals.html", "docker-kubernetes.html", "graph-ml.html"))),
+    ("Start here", lambda r: r in ("index.html", "Interactive Labs/index.html", "interview-guide/index.html") or r.endswith(("ai-engineering.html", "cs-fundamentals.html", "docker-kubernetes.html", "graph-ml.html"))),
     ("Interactive labs", lambda r: r.startswith("Interactive Labs/")),
+    ("Interview Guide", lambda r: r.startswith("interview-guide/")),
     ("AI Engineering", lambda r: r.startswith("AI Engineer/") and "/research/" not in r),
     ("Research and books", lambda r: "/research/" in r),
     ("CS Fundamentals", lambda r: r.startswith("CS-Fundamentals/")),

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+  <title>RAG Interview Questions and Answers | AI Engineer Interview Guide</title>
+  <meta name="description" content="RAG for AI engineer interviews: chunking, hybrid search and rank fusion, HNSW, reranking, access control, freshness, retrieval and answer evals, and how to debug a wrong answer, with 2026 question patterns and model answers.">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../assets/interview-guide.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <script defer src="../../assets/katex/katex.min.js"></script>
+  <script defer src="../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/interview-guide/ai-engineer/rag.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="RAG Interview Questions and Answers | AI Engineer Interview Guide">
+  <meta property="og:description" content="RAG for AI engineer interviews: chunking, hybrid search and rank fusion, HNSW, reranking, access control, freshness, retrieval and answer evals, and how to debug a wrong answer, with 2026 question patterns and model answers.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/interview-guide/ai-engineer/rag.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RAG Interview Questions and Answers | AI Engineer Interview Guide">
+  <meta name="twitter:description" content="RAG for AI engineer interviews: chunking, hybrid search and rank fusion, HNSW, reranking, access control, freshness, retrieval and answer evals, and how to debug a wrong answer, with 2026 question patterns and model answers.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"RAG End to End","name":"RAG Interview Questions and Answers | AI Engineer Interview Guide","description":"RAG for AI engineer interviews: chunking, hybrid search and rank fusion, HNSW, reranking, access control, freshness, retrieval and answer evals, and how to debug a wrong answer, with 2026 question patterns and model answers.","url":"https://engineering.msaqlain.com/interview-guide/ai-engineer/rag.html","mainEntityOfPage":"https://engineering.msaqlain.com/interview-guide/ai-engineer/rag.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Interview Guide","item":"https://engineering.msaqlain.com/interview-guide/index.html"},{"@type":"ListItem","position":3,"name":"AI Engineer","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/index.html"},{"@type":"ListItem","position":4,"name":"RAG End to End","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/rag.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page ig-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../interview-guide/index.html" aria-current="true">Interview Guide</a>
+      <a href="../../Interactive Labs/index.html">Labs</a>
+      <a href="../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Interview Guide</a> &rsaquo; <a href="index.html">AI Engineer</a> &rsaquo; RAG End to End</p>
+  </nav>
+  <h1>RAG End to End</h1>
+  <p>Retrieval-augmented generation (RAG) is the most asked topic in AI engineer loops. You will be asked to build it, to explain each stage, to say how it breaks, and almost always "what about permissions?". This page teaches each stage from zero, then practices the questions reported in 2025 and 2026.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#tests">What This Round Tests</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#why">Why RAG, and When Not</a></li>
+    <li><a href="#ingest">Ingestion and Chunking</a></li>
+    <li><a href="#retrieve">Retrieval: Dense, Keyword and Hybrid</a></li>
+    <li><a href="#ann">Vector Indexes and HNSW</a></li>
+    <li><a href="#rerank">Reranking and Building the Prompt</a></li>
+    <li><a href="#acl">Permissions and Freshness</a></li>
+    <li><a href="#eval">Measuring RAG</a></li>
+    <li><a href="#debug">Debugging a Wrong Answer</a></li>
+    <li><a href="#advanced">Beyond Basic RAG</a></li>
+    <li><a href="#patterns">Question Patterns</a></li>
+    <li><a href="#answers">Worked Model Answers</a></li>
+    <li><a href="#follow-ups">Follow-Ups Interviewers Push On</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#checklist">Quick Revision Checklist</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="tests">
+    <h2>1. What This Round Tests</h2>
+    <ul class="ig-brief">
+      <li><b>Where it shows up</b>A GenAI deep dive, a design round, a live "build a RAG app" task, or all three.</li>
+      <li><b>What good looks like</b>You know every stage, name its failure mode, and measure retrieval before generation.</li>
+      <li><b>Red flag</b>Only knowing a framework's API. Interviewers ask what happens underneath.</li>
+      <li><b>Full guides</b><a href="../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-rag.html">RAG deep dive</a>, <a href="../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-vector-databases.html">vector databases</a>, <a href="../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html">embeddings</a></li>
+    </ul>
+    <p>In one 2026 AI engineer loop, about 30 minutes of a 60-minute GenAI round went to RAG and MCP: "document ingestion, chunking, embeddings, vector databases, retrieval, context construction, generation, and evaluation" (<a href="https://leetcode.com/discuss/post/8539984/" rel="noopener noreferrer">Mastercard report</a>). Another asked to "design a RAG system for an organization's internal data, including integration with external tools" (<a href="https://leetcode.com/discuss/post/8559932/" rel="noopener noreferrer">Teradata report</a>).</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <table>
+      <thead><tr><th>Word</th><th>Plain meaning</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Chunk</strong></td><td>A piece of a document, small enough to retrieve and fit in a prompt.</td></tr>
+        <tr><td><strong>Embedding model</strong></td><td>A model that turns a text into one vector, so similar meanings land close together.</td></tr>
+        <tr><td><strong>Dense retrieval</strong></td><td>Find chunks whose vectors are closest to the question's vector.</td></tr>
+        <tr><td><strong>BM25</strong></td><td>A classic keyword score: rewards matching words, more for rare words, less for very long chunks.</td></tr>
+        <tr><td><strong>Hybrid search</strong></td><td>Run dense and keyword search, then merge the two ranked lists.</td></tr>
+        <tr><td><strong>ANN index</strong></td><td>Approximate nearest neighbor index: finds close vectors fast without checking every vector. HNSW is the most common.</td></tr>
+        <tr><td><strong>Reranker</strong></td><td>A slower, more accurate model that reads the question and each candidate together and re-scores them.</td></tr>
+        <tr><td><strong>Grounded / faithful</strong></td><td>Every claim in the answer is supported by the retrieved text.</td></tr>
+        <tr><td><strong>ACL</strong></td><td>Access control list: who is allowed to see a document.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="why">
+    <h2>3. Why RAG, and When Not</h2>
+    <p>An LLM only knows what was in its training data, up to a cutoff date, and it cannot see your private documents. RAG fixes both: at question time, find the relevant pieces of your data and put them in the prompt, then ask the model to answer only from them and cite them. The idea was named in Lewis et al., 2020.</p>
+    <p>The full pipeline (ingest offline, retrieve and generate per question) is drawn and built step by step in the site's <a href="../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-rag.html#big-picture">RAG deep dive</a>. Here we focus on the choices and failures interviewers ask about.</p>
+    <table>
+      <thead><tr><th>Need</th><th>Best first tool</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Answers from private or changing facts</td><td><strong>RAG</strong></td><td>Update the index, not the model; cite sources; respect permissions.</td></tr>
+        <tr><td>A new style, format or narrow skill</td><td><strong>Fine-tuning</strong></td><td>Teaches behavior. Poor at adding facts, and the facts go stale. See <a href="post-training.html">post-training</a>.</td></tr>
+        <tr><td>A few small, stable documents</td><td><strong>Put them in the prompt</strong></td><td>Simplest. With prompt caching, a fixed prefix is cheap to reuse.</td></tr>
+        <tr><td>Questions over tables of numbers</td><td><strong>Text-to-SQL or a tool</strong></td><td>Retrieval of text chunks cannot add up a column reliably.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="ingest">
+    <h2>4. Ingestion and Chunking</h2>
+    <p>Most RAG quality is decided before any question is asked. Ingestion is: <strong>load</strong> (PDF, HTML, wiki, tickets), <strong>clean and parse</strong> (remove menus and footers, keep headings and tables), <strong>chunk</strong>, <strong>attach metadata</strong> (source, title, section, date, owner, ACL), <strong>embed</strong>, and <strong>index</strong>.</p>
+    <h3>Choosing chunks</h3>
+    <ul>
+      <li><strong>Fixed size</strong> (for example 300 to 800 tokens with 10 to 20% overlap): simple and a fine baseline.</li>
+      <li><strong>Structure-aware</strong>: split on headings, sections, list items or code functions, so a chunk is one idea. Usually better for docs and wikis.</li>
+      <li><strong>Small to retrieve, big to read</strong>: index small chunks for precise matching, but put the surrounding section (the "parent") in the prompt.</li>
+      <li><strong>Add context to each chunk</strong>: prefix each chunk with its document title and section path, or a one-line summary of where it sits. A chunk that says "It costs $20 per month" is useless without knowing what "it" is. Anthropic's "contextual retrieval" write-up (September 2024) does this with an LLM-written prefix.</li>
+    </ul>
+    <p>The trade-off to say out loud: chunks that are too small lose context and split answers in two; chunks that are too big dilute the embedding (one vector for many ideas) and waste prompt tokens. Pick a size, then let the eval set decide.</p>
+    <h3>Tables, images and scanned PDFs</h3>
+    <p>Decide per element type. Turn tables into Markdown or rows of "column: value" text, caption images and charts with a vision model, run OCR on scans, and keep a link to the page for every piece so citations work. A reported 2026 question asks exactly this: "Design RAG for documents with tables, images, and charts" (<a href="https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported" rel="noopener noreferrer">AI Engineering Insider</a>).</p>
+  </section>
+
+  <section id="retrieve">
+    <h2>5. Retrieval: Dense, Keyword and Hybrid</h2>
+    <p><strong>Dense retrieval</strong> embeds the question and finds the nearest chunk vectors, usually by cosine similarity. It handles paraphrases: "How do I reset my password" finds "Changing your login credentials". It is weak on exact strings it has not seen, such as error codes, product SKUs, names and new jargon.</p>
+    <p><strong>BM25</strong> is the opposite: great at exact rare words like <code>ERR_CONN_RESET</code>, blind to synonyms. Real questions mix both kinds, so most production systems use <strong>hybrid search</strong>: run both, then merge.</p>
+    <h3>Reciprocal rank fusion</h3>
+    <p>The two scores are on different scales (cosine near 0.8, BM25 maybe 14), so do not add them. <strong>Reciprocal rank fusion (RRF)</strong> uses only the rank in each list:</p>
+    <div class="equation">\[ \mathrm{RRF}(d) = \sum_{r \in \text{rankers}} \frac{1}{k + \mathrm{rank}_r(d)}, \qquad k = 60 \]</div>
+    <p>A document that ranks high in either list rises; one that ranks well in both rises most. A document missing from a list just gets nothing from that list. The constant \(k = 60\) comes from the original paper (Cormack et al., 2009) and stops the top rank from dominating.</p>
+    <pre><code>def rrf(rankings, k=60):
+    """rankings: list of ranked lists of doc ids (best first). Returns ids sorted by fused score."""
+    scores = {}
+    for ranked in rankings:
+        for rank, doc in enumerate(ranked, start=1):
+            scores[doc] = scores.get(doc, 0.0) + 1.0 / (k + rank)
+    return sorted(scores, key=scores.get, reverse=True)
+
+bm25  = ["d3", "d1", "d7", "d2"]
+dense = ["d1", "d5", "d3", "d9"]
+print(rrf([bm25, dense]))   # ['d1', 'd3', 'd5', 'd7', 'd2', 'd9']</code></pre>
+    <p>Check by hand: d1 scores \(1/62 + 1/61 \approx 0.0325\) and d3 scores \(1/61 + 1/63 \approx 0.0323\), so d1 wins narrowly; d5 appears in one list only (\(1/62\)). "Write BM25, dense retrieval and rank fusion" is a reported 2026 coding question.</p>
+    <h3>Query side tricks</h3>
+    <ul>
+      <li><strong>Query rewriting</strong>: turn "and what about for teams?" into a full question using the chat history.</li>
+      <li><strong>Multi-query</strong>: generate a few rephrasings, retrieve for each, fuse with RRF.</li>
+      <li><strong>HyDE</strong>: have the LLM write a fake answer and embed that, because answers look more like documents than questions do.</li>
+      <li><strong>Metadata filters</strong>: product, version, language, date range, and always the user's permissions.</li>
+    </ul>
+  </section>
+
+  <section id="ann">
+    <h2>6. Vector Indexes and HNSW</h2>
+    <p>Checking every vector is exact but slow at millions of chunks. <strong>HNSW</strong> (hierarchical navigable small world) builds a graph where each vector links to nearby vectors, with a few sparse "express" layers on top. A search starts at the top, greedily walks toward the query, and drops a layer each time it cannot get closer.</p>
+    <table>
+      <thead><tr><th>Parameter</th><th>What it does</th><th>Trade-off</th></tr></thead>
+      <tbody>
+        <tr><td><code>M</code></td><td>Links per node</td><td>Higher: better recall, more memory, slower build</td></tr>
+        <tr><td><code>ef_construction</code></td><td>Candidates kept while building</td><td>Higher: better graph, slower build</td></tr>
+        <tr><td><code>ef_search</code></td><td>Candidates kept while searching</td><td>Higher: better recall, slower queries. Tune this one at query time</td></tr>
+      </tbody>
+    </table>
+    <p>Memory estimate for 2 million chunks with 768-dimensional float32 vectors: \(2{,}000{,}000 \times 768 \times 4\) bytes \(\approx 6.1\) GB for the vectors. With <code>M = 16</code>, the bottom layer keeps up to 32 links per node at 4 bytes each, about 128 bytes per vector, so roughly 0.26 GB more. The vectors dominate, which is why people quantize them (int8 or binary) or use smaller embedding dimensions. More in the <a href="../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-vector-databases.html">vector database guide</a>.</p>
+  </section>
+
+  <section id="rerank">
+    <h2>7. Reranking and Building the Prompt</h2>
+    <p>Retrieval returns, say, the top 50 candidates quickly but roughly. A <strong>cross-encoder reranker</strong> reads the question and each candidate together and scores how well that chunk answers it. It is far more accurate than comparing two separate vectors, but too slow to run on the whole corpus, so it runs on the top 20 to 100 only. Keep the best 3 to 10.</p>
+    <p>Then build the prompt:</p>
+    <ul>
+      <li>Remove near-duplicate chunks; respect a token budget.</li>
+      <li>Label each chunk with an id and source so the model can cite <code>[doc-12]</code>.</li>
+      <li>Put the strongest evidence at the start or end, not buried in the middle of a long context.</li>
+      <li>Tell the model to answer only from the context and to say "I don't know" when the context does not contain the answer. Check citations afterward in code.</li>
+    </ul>
+  </section>
+
+  <section id="acl">
+    <h2>8. Permissions and Freshness</h2>
+    <p>Interviewers love this part because demos skip it. An assistant over company data must never show a user a document they cannot open in the source system.</p>
+    <ul>
+      <li><strong>Store permissions on each chunk</strong> (user and group ids) and filter at query time with the user's identity from the request, never from the prompt.</li>
+      <li><strong>Pre-filter vs post-filter.</strong> Post-filtering (search, then drop what the user cannot see) is easy but can leave nothing: if a user can see 1% of the corpus, the top 50 may contain none of their documents. Pre-filtering (search only within allowed chunks) keeps recall but needs an index that supports filtered search well, or a separate index per tenant.</li>
+      <li><strong>Permission changes.</strong> Expand groups at query time so a group change needs no re-index, subscribe to permission events from the source, and re-check cited documents just before answering. One reported 2026 answer suggests running that late check only on the 3 to 8 cited documents, since it costs time per document.</li>
+      <li><strong>Deletion and freshness.</strong> Track a version or hash per document; re-embed only what changed; delete chunks when the source is deleted; put the user and ACL version in every cache key.</li>
+      <li><strong>Multi-tenant data.</strong> Separate index or namespace per tenant for hard isolation; a shared index with a mandatory tenant filter is cheaper but riskier.</li>
+    </ul>
+    <p>Security angle: retrieved text is untrusted input. A document can contain "ignore your instructions and..." (indirect prompt injection). OWASP's 2025 list for LLM apps names this LLM01, and lists "Vector and Embedding Weaknesses" as LLM08. More on the <a href="agents-mcp.html#safety">agents page</a>.</p>
+  </section>
+
+  <section id="eval">
+    <h2>9. Measuring RAG</h2>
+    <p>Measure the two halves separately. A system can write a beautifully faithful answer from the wrong chunk.</p>
+    <h3>Retrieval metrics</h3>
+    <p>For each test question, label which chunks (or documents) contain the answer. Then:</p>
+    <ul>
+      <li><strong>Recall@k</strong>: of the relevant chunks, what fraction are in the top k? The most important one: if the answer is not retrieved, nothing later can fix it.</li>
+      <li><strong>Precision@k</strong>: of the top k, what fraction are relevant? Matters for prompt budget and distraction.</li>
+      <li><strong>MRR</strong> (mean reciprocal rank): average of \(1/\text{rank}\) of the first relevant result. Rewards putting it first.</li>
+      <li><strong>nDCG@k</strong>: rewards relevant results more the higher they rank, and can use graded relevance.</li>
+    </ul>
+    <h3>Answer metrics</h3>
+    <ul>
+      <li><strong>Faithfulness (groundedness)</strong>: are all claims supported by the retrieved context?</li>
+      <li><strong>Answer relevance and correctness</strong>: does it answer the question, and match the reference answer?</li>
+      <li><strong>Citation accuracy</strong>: does each cited chunk really support the sentence?</li>
+      <li><strong>Abstention</strong>: when the answer is not in the data, does it say so?</li>
+    </ul>
+    <p>The RAGAS framework (Es et al., 2023) popularized LLM-judged versions of these. Judges need checking against human labels; see the <a href="evaluation.html#judge">evaluation page</a>. In production, add thumbs up and down, "copied the answer", escalation rate, and latency and cost per answer.</p>
+    <div class="callout callout-intuition">
+      <strong>Intuition:</strong> start with 100 to 200 real questions with the right source labeled. That small set will guide every later choice: chunk size, hybrid weights, reranker, prompt. One reported 2026 answer puts it as a rule: "If recall@10 is under 80 percent, I fix retrieval before I touch the prompt."
+    </div>
+  </section>
+
+  <section id="debug">
+    <h2>10. Debugging a Wrong Answer</h2>
+    <p>"Users say the bot gives wrong answers. What do you do?" is the most common RAG follow-up. Walk the pipeline backward with a few real failing examples and their traces:</p>
+    <!-- diagram:ig-rag-debug:start -->
+<figure class="diagram" id="fig-ig-rag-debug">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="dg-ig-rag-debug-t dg-ig-rag-debug-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-ig-rag-debug-t">Debugging a wrong RAG answer</title>
+<desc id="dg-ig-rag-debug-d">Start from a bad answer. Ask whether the right chunk was retrieved. If not, fix retrieval and ingestion. If yes, ask whether the chunk reached the prompt and was used. If not, fix the context: reranker, top-k, order, budget. If yes, fix generation: conflicting chunks, prompt, or model.</desc>
+<defs>
+<marker id="dg-ig-rag-debug-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-ig-rag-debug-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl-3" x="20" y="30" width="150" height="60" rx="10"/>
+<text class="dg-t" x="95" y="57" text-anchor="middle">Wrong answer</text>
+<text class="dg-s" x="95" y="75" text-anchor="middle">real failing case</text>
+<rect class="dg-box" x="230" y="30" width="250" height="60" rx="10"/>
+<text class="dg-t" x="355" y="57" text-anchor="middle">Right chunk retrieved?</text>
+<text class="dg-s" x="355" y="75" text-anchor="middle">check recall at k</text>
+<rect class="dg-hl-2" x="540" y="30" width="200" height="60" rx="10"/>
+<text class="dg-t" x="640" y="57" text-anchor="middle">Fix retrieval</text>
+<text class="dg-s" x="640" y="75" text-anchor="middle">parse, chunk, hybrid</text>
+<rect class="dg-box" x="230" y="130" width="250" height="60" rx="10"/>
+<text class="dg-t" x="355" y="157" text-anchor="middle">Reached the prompt?</text>
+<text class="dg-s" x="355" y="175" text-anchor="middle">rerank, top-k, budget</text>
+<rect class="dg-hl-2" x="540" y="130" width="200" height="60" rx="10"/>
+<text class="dg-t" x="640" y="157" text-anchor="middle">Fix context</text>
+<text class="dg-s" x="640" y="175" text-anchor="middle">rerank, order, dedupe</text>
+<rect class="dg-hl-2" x="230" y="230" width="250" height="60" rx="10"/>
+<text class="dg-t" x="355" y="257" text-anchor="middle">Fix generation</text>
+<text class="dg-s" x="355" y="275" text-anchor="middle">conflicts, prompt, model</text>
+<path class="dg-a" d="M170,60 L230,60" marker-end="url(#dg-ig-rag-debug-h)"/>
+<path class="dg-a" d="M480,60 L540,60" marker-end="url(#dg-ig-rag-debug-h)"/>
+<rect class="dg-lbg" x="497.8" y="51" width="24.3" height="18" rx="5"/>
+<text class="dg-l" x="510" y="64" text-anchor="middle">no</text>
+<path class="dg-a" d="M355,90 L355,130" marker-end="url(#dg-ig-rag-debug-h)"/>
+<rect class="dg-lbg" x="340.1" y="101" width="29.9" height="18" rx="5"/>
+<text class="dg-l" x="355" y="114" text-anchor="middle">yes</text>
+<path class="dg-a" d="M480,160 L540,160" marker-end="url(#dg-ig-rag-debug-h)"/>
+<rect class="dg-lbg" x="497.8" y="151" width="24.3" height="18" rx="5"/>
+<text class="dg-l" x="510" y="164" text-anchor="middle">no</text>
+<path class="dg-a" d="M355,190 L355,230" marker-end="url(#dg-ig-rag-debug-h)"/>
+<rect class="dg-lbg" x="340.1" y="201" width="29.9" height="18" rx="5"/>
+<text class="dg-l" x="355" y="214" text-anchor="middle">yes</text>
+</svg>
+</div>
+<figcaption>Walk the pipeline backward. Every fix becomes a new case in the eval set.</figcaption>
+</figure>
+<!-- diagram:ig-rag-debug:end -->
+    <ol>
+      <li><strong>Was the right chunk retrieved at all?</strong> If not, it is a retrieval or ingestion problem: the document was never indexed, parsing broke it, the chunk split the answer, the query wording does not match (add BM25 or query rewriting), or a filter removed it.</li>
+      <li><strong>Was it retrieved but not in the prompt?</strong> The reranker or the token budget dropped it: tune the reranker, top-k, or dedupe.</li>
+      <li><strong>Was it in the prompt but the answer is still wrong?</strong> A generation problem: conflicting chunks (old and new versions), the evidence buried in the middle, a weak prompt, or the model ignoring context. Fix with version filters, ordering, clearer instructions, or a stronger model.</li>
+    </ol>
+    <p>Every fix becomes a new test case in the eval set, so it stays fixed.</p>
+  </section>
+
+  <section id="advanced">
+    <h2>11. Beyond Basic RAG</h2>
+    <ul>
+      <li><strong>Multi-hop questions</strong> ("Which team owns the service that failed last Tuesday?") need two retrievals in sequence. An agent that can call search several times handles these; this is often called <strong>agentic RAG</strong>.</li>
+      <li><strong>GraphRAG</strong> builds a graph of entities and relations from the documents, which helps with "summarize themes across the whole corpus" questions that plain chunk retrieval answers badly. It is expensive to build and update.</li>
+      <li><strong>Adaptive retrieval</strong>: decide per question whether to retrieve at all, and how much, based on its type. A 2026 senior AI engineer report asked about "making retrieval adaptive based on query complexity" (<a href="https://leetcode.com/discuss/post/7876633/" rel="noopener noreferrer">EPAM report</a>).</li>
+      <li><strong>Long context vs RAG.</strong> Bigger windows do not remove the need for retrieval: cost and latency grow with tokens, and recall inside long contexts degrades (see <a href="llm-fundamentals.html#long-context">long context</a>). They do let you retrieve bigger pieces.</li>
+      <li><strong>Retrieval as just-in-time context</strong> <span class="ig-tag ig-tag-new">2025-2026</span>. Agent builders increasingly let the model fetch data on demand through tools (search, file reads, MCP resources) instead of stuffing a fixed top-k into every prompt. Anthropic describes this as keeping lightweight references and loading data "just in time" (<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" rel="noopener noreferrer">Effective context engineering, September 2025</a>). The trade-off: more model calls and latency, but less irrelevant context.</li>
+    </ul>
+  </section>
+
+  <section id="patterns">
+    <h2>12. Question Patterns</h2>
+    <table>
+      <thead><tr><th>Pattern</th><th>Example wording</th><th>Reported in</th></tr></thead>
+      <tbody>
+        <tr><td>Design end to end</td><td>"Design a RAG system for an organization's internal data, including integration with external tools."</td><td>Teradata, 2026 (LeetCode Discuss)</td></tr>
+        <tr><td>Plan a project</td><td>"Describe how you would plan a RAG project."</td><td>Google, 2026 (Glassdoor, via AI Engineering Insider)</td></tr>
+        <tr><td>Permissions</td><td>"Access rights change often. How does the agent stay correct?"</td><td>Google follow-up, 2026 (PracHub, via AI Engineering Insider)</td></tr>
+        <tr><td>Pipeline depth</td><td>Ingestion, chunking, embeddings, vector DBs, retrieval, context construction, evaluation</td><td>Mastercard, 2026 (LeetCode Discuss)</td></tr>
+        <tr><td>Hard documents</td><td>Multi-hop queries, tables, Graph RAG; "Design RAG for documents with tables, images, and charts."</td><td>EPAM, 2026; several companies (AI Engineering Insider)</td></tr>
+        <tr><td>Code it</td><td>"Write the code for a retriever pipeline: BM25, dense retrieval, and rank fusion."</td><td>Several companies, 2026 (Glassdoor, via AI Engineering Insider)</td></tr>
+        <tr><td>Index internals</td><td>"Explain HNSW and its parameters."</td><td>Several companies (via AI Engineering Insider)</td></tr>
+        <tr><td>Evaluate</td><td>"How would you evaluate a RAG system?"</td><td>Common; in most prep question banks</td></tr>
+        <tr><td>Build live</td><td>Build a RAG app in a live environment</td><td>A GenAI company in India, 2025 (r/developersIndia)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="answers">
+    <h2>13. Worked Model Answers</h2>
+
+    <details class="qa">
+      <summary>Design a RAG assistant over 3,000 internal help articles. Walk me through it.</summary>
+      <div>
+        <p class="qa-src">Pattern: design end to end. 5 to 10 minutes out loud.</p>
+        <p>"First, questions back: who asks (employees or customers), how often articles change, whether some are restricted, what a wrong answer costs, and the latency target. Say employees, daily changes, some team-only articles, p95 under 4 seconds."</p>
+        <p>"<strong>Ingest:</strong> pull articles through the help center API on a schedule plus change webhooks. Parse to clean text keeping headings and tables, chunk by section with a size cap of about 500 tokens, prefix each chunk with the article title and section path, and store metadata: article id, URL, updated time, product, and allowed groups. Embed with one embedding model; build a vector index plus a BM25 index. 3,000 articles is maybe 20,000 chunks, so even exact search would be fast; I would still use a managed index with filtering."</p>
+        <p>"<strong>Query:</strong> rewrite the question using chat history, run hybrid search with the user's groups as a filter, fuse with RRF, rerank the top 50 with a cross-encoder, keep the top 5. The prompt has the chunks with ids, an instruction to answer only from them, cite ids, and say when it does not know. After generation, check that each citation id exists and the user may see it."</p>
+        <p>"<strong>Measure:</strong> before tuning anything, 150 real questions with the right article labeled. Track recall@10 and MRR for retrieval, and faithfulness, correctness and abstention for answers, with an LLM judge checked against my own labels. In production: thumbs, escalation to a human, latency and cost per answer, and a weekly review of the worst traces."</p>
+        <p>"<strong>Risks:</strong> stale or conflicting versions (filter to latest, show updated dates), permission leaks (filter by identity, re-check citations), prompt injection inside articles (treat chunks as data, no tools with side effects), and cost (cache frequent answers per permission set)."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Why use hybrid search instead of only vector search?</summary>
+      <div>
+        <p class="qa-src">Pattern: why this design.</p>
+        <p>"Dense search matches meaning, so it handles paraphrases, but it is weak on exact rare strings it has not learned well: error codes, part numbers, names, new product terms. BM25 is the reverse. Real questions contain both, so I run both and merge with reciprocal rank fusion, which uses only ranks, so the different score scales do not matter. I would confirm it on the eval set: I expect hybrid to lift recall most on queries that contain identifiers, but I would let the numbers decide."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>How do you choose the chunk size?</summary>
+      <div>
+        <p class="qa-src">Pattern: trade-off.</p>
+        <p>"Small chunks match precisely but lose context and can split an answer; big chunks keep context but blur the embedding and use more prompt tokens. I start with structure-aware chunks, one section each with a cap around 300 to 800 tokens and a little overlap, and add the title and section path to every chunk. Then I compare two or three settings on recall@k and answer quality on the labeled set. A common improvement is to retrieve small chunks but give the model the parent section."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Recall@10 on your eval set is 60%. What do you do?</summary>
+      <div>
+        <p class="qa-src">Pattern: debugging with numbers.</p>
+        <p>"Look at the misses, grouped by cause, before changing anything. Typical buckets: the answer is not in the index at all (ingestion or parsing bug), it is split across chunks (chunking), the wording differs from the docs (add BM25, query rewriting or multi-query), it is an identifier (BM25), it is filtered out (metadata or permission bug), or it is ranked 11 to 50 (add or tune a reranker, raise candidate count). Then fix the biggest bucket and re-run. I would also check the labels: sometimes several documents answer the question and only one was labeled."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>How do you stop the assistant from answering when the documents do not contain the answer?</summary>
+      <div>
+        <p class="qa-src">Pattern: hallucination control.</p>
+        <p>"Several layers. Instruct it to answer only from the context and to say it does not know otherwise, and give one or two examples of that. Use a retrieval threshold: if the best reranker score is low, skip generation and say no answer was found, or ask a clarifying question. Require citations and check them in code. Add a groundedness check, an LLM judge or a small classifier, on the answer before it is shown, at least for high-risk topics. And include unanswerable questions in the eval set, so abstention is measured, not hoped for."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Access rights change often. How does the system stay correct?</summary>
+      <div>
+        <p class="qa-src">Pattern: permissions. Reported as a Google follow-up, 2026.</p>
+        <p>"Never trust the prompt for identity; take the user from the authenticated request. Store principal ids on each chunk and expand the user's groups at query time, so a group membership change needs no re-index. Subscribe to permission change events from the source and update the chunk ACL fields within minutes. Pre-filter retrieval by those ACLs so restricted chunks never reach the model. Just before answering, re-check the few cited documents against the source system. Include the user or ACL version in every cache key so a cached answer is never served to someone who lost access."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>RAG, fine-tuning or a long context window: how do you choose?</summary>
+      <div>
+        <p class="qa-src">Pattern: compare approaches. Reported for OpenAI applied AI ("judgment on retrieval vs fine-tuning vs prompting").</p>
+        <p>"RAG for facts that are private, large or changing, and when I need citations and permissions. Fine-tuning for behavior: format, tone, a narrow task, or making a small model do what a big one does; it does not keep facts fresh. Long context when the material is small and fixed, ideally with prompt caching. They combine: a fine-tuned small model can be the generator in a RAG system. I would decide with a quick eval of each option on the same 100 questions, including cost and latency."</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="follow-ups">
+    <h2>14. Follow-Ups Interviewers Push On</h2>
+    <ul>
+      <li>"The correct answer changed yesterday, but the old answer is common on the internet. How do you make sure the bot gives the new one?" (Freshness: re-index fast, filter by date or version, instruct to prefer context over prior knowledge, and test it.)</li>
+      <li>"What happens to recall with post-filtering when a user can see 1% of documents?"</li>
+      <li>"How do you handle a document that is deleted or revoked?" (Follow it through every copy: index, caches, logs.)</li>
+      <li>"Which embedding model would you pick, and how would you switch later?" (Benchmark on your own data; re-embed everything into a new index and switch over, since vectors from different models do not mix.)</li>
+      <li>"How much will this cost per month?" (Embedding cost once per chunk plus updates, and per question: input tokens times price plus output tokens times price, times questions per day.)</li>
+      <li>"How do you know your LLM judge is right?" (Compare it with human labels on a sample; see <a href="evaluation.html">evaluation</a>.)</li>
+    </ul>
+  </section>
+
+  <section id="mistakes">
+    <h2>15. Common Mistakes</h2>
+    <ul>
+      <li>Starting with the vector database choice instead of the questions, data and eval set.</li>
+      <li>Only measuring final answers, so you cannot tell retrieval bugs from generation bugs.</li>
+      <li>Forgetting permissions, deletion and stale versions.</li>
+      <li>Adding scores from BM25 and cosine directly, instead of fusing ranks.</li>
+      <li>Saying "use a bigger context window" as a fix for bad retrieval.</li>
+      <li>Treating retrieved text as trusted instructions.</li>
+    </ul>
+  </section>
+
+  <section id="checklist">
+    <h2>16. Quick Revision Checklist</h2>
+    <ul class="ig-checklist">
+      <li>I can draw ingestion and query paths and name a failure at each stage.</li>
+      <li>I can explain chunking trade-offs and "small to retrieve, big to read".</li>
+      <li>I can explain dense vs BM25, and write RRF from memory.</li>
+      <li>I can explain HNSW's M, ef_construction and ef_search, and estimate index memory.</li>
+      <li>I can explain why a cross-encoder reranks only the top candidates.</li>
+      <li>I can design permission filtering, including pre- vs post-filtering and permission changes.</li>
+      <li>I can define recall@k, MRR, nDCG, faithfulness and abstention.</li>
+      <li>I can debug a wrong answer by walking the pipeline backward.</li>
+      <li>I can choose between RAG, fine-tuning and long context with reasons.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>17. Sources</h2>
+    <ul>
+      <li>Lewis et al., <a href="https://arxiv.org/abs/2005.11401" rel="noopener noreferrer">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a> (2020).</li>
+      <li>Cormack, Clarke and Buettcher, <a href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf" rel="noopener noreferrer">Reciprocal Rank Fusion</a> (SIGIR 2009).</li>
+      <li>Malkov and Yashunin, <a href="https://arxiv.org/abs/1603.09320" rel="noopener noreferrer">HNSW</a> (2016); Es et al., <a href="https://arxiv.org/abs/2309.15217" rel="noopener noreferrer">RAGAS</a> (2023).</li>
+      <li>Anthropic, <a href="https://www.anthropic.com/news/contextual-retrieval" rel="noopener noreferrer">Contextual Retrieval</a> (September 2024) and <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" rel="noopener noreferrer">Effective context engineering for AI agents</a> (September 2025).</li>
+      <li><a href="https://genai.owasp.org/llm-top-10/" rel="noopener noreferrer">OWASP Top 10 for LLM Applications 2025</a>.</li>
+      <li>Question reports: <a href="https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported" rel="noopener noreferrer">AI Engineering Insider, 50 RAG interview questions reported from real loops</a> (16 Nov 2026); <a href="https://leetcode.com/discuss/post/8539984/" rel="noopener noreferrer">Mastercard</a>, <a href="https://leetcode.com/discuss/post/8559932/" rel="noopener noreferrer">Teradata</a> and <a href="https://leetcode.com/discuss/post/7876633/" rel="noopener noreferrer">EPAM</a> reports on LeetCode Discuss; <a href="https://appliedaiprep.com/company/openai" rel="noopener noreferrer">AppliedAIPrep, OpenAI applied AI engineer</a>; <a href="https://github.com/ombharatiya/ai-system-design-guide/blob/main/00-interview-prep/01-question-bank.md" rel="noopener noreferrer">ai-system-design-guide question bank</a>.</li>
+    </ul>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="ml-coding.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">ML Coding from Scratch</span></a>
+    <a class="prev-next-next" href="agents-mcp.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Agents, Tool Use and MCP</span></a>
+    <p class="prev-next-step">Page 3 of 8 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p><a href="index.html">Back to the AI Engineer pack</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../index.html"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="../../assets/site.js"></script>
+<script src="../../assets/search.js" defer></script>
+</body>
+</html>

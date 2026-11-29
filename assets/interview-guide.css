@@ -1,0 +1,103 @@
+/* Interview Guide pages (interview-guide/). Loaded after styles.css, only on these pages.
+   Colors come from the theme variables in styles.css, so light and dark both work. */
+
+/* "What this round tests" summary box at the top of a topic page */
+.ig-page .ig-brief {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.ig-page .ig-brief li {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.ig-page .ig-brief b {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Question cards: <details class="qa"> with the question in <summary> */
+.ig-page details.qa > summary {
+  font-weight: 650;
+  line-height: 1.45;
+}
+.ig-page details.qa > div > p.qa-src {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.ig-page details.qa > div h4 {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+/* Revision checklist */
+.ig-page ul.ig-checklist {
+  list-style: none;
+  padding-left: 0;
+}
+.ig-page ul.ig-checklist > li {
+  position: relative;
+  padding-left: 1.9rem;
+}
+.ig-page ul.ig-checklist > li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.32em;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+}
+.ig-page ul.ig-checklist > li::marker {
+  content: "";
+}
+
+/* Small status tags: done / coming later / trending */
+.ig-tag {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-soft);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.ig-tag-new {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Role cards on the hub that are not ready yet */
+.ig-soon {
+  opacity: 0.78;
+}
+
+/* Math (KaTeX via assets/math.js): long display formulas scroll inside their own box on phones */
+.ig-page .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+}
+.ig-page .katex.math-wide {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}

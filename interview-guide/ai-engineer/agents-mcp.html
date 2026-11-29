@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+  <title>Agents, Tool Use and MCP Interview Questions | AI Engineer Interview Guide</title>
+  <meta name="description" content="Agents for AI engineer interviews: the tool loop, tool design, workflows vs agents, context engineering, MCP (including the stateless 2026-07-28 spec), A2A, multi-agent systems, reliability and prompt-injection safety, with model answers.">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../assets/interview-guide.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://engineering.msaqlain.com/interview-guide/ai-engineer/agents-mcp.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Agents, Tool Use and MCP Interview Questions | AI Engineer Interview Guide">
+  <meta property="og:description" content="Agents for AI engineer interviews: the tool loop, tool design, workflows vs agents, context engineering, MCP (including the stateless 2026-07-28 spec), A2A, multi-agent systems, reliability and prompt-injection safety, with model answers.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/interview-guide/ai-engineer/agents-mcp.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Agents, Tool Use and MCP Interview Questions | AI Engineer Interview Guide">
+  <meta name="twitter:description" content="Agents for AI engineer interviews: the tool loop, tool design, workflows vs agents, context engineering, MCP (including the stateless 2026-07-28 spec), A2A, multi-agent systems, reliability and prompt-injection safety, with model answers.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Agents, Tool Use and MCP","name":"Agents, Tool Use and MCP Interview Questions | AI Engineer Interview Guide","description":"Agents for AI engineer interviews: the tool loop, tool design, workflows vs agents, context engineering, MCP (including the stateless 2026-07-28 spec), A2A, multi-agent systems, reliability and prompt-injection safety, with model answers.","url":"https://engineering.msaqlain.com/interview-guide/ai-engineer/agents-mcp.html","mainEntityOfPage":"https://engineering.msaqlain.com/interview-guide/ai-engineer/agents-mcp.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Interview Guide","item":"https://engineering.msaqlain.com/interview-guide/index.html"},{"@type":"ListItem","position":3,"name":"AI Engineer","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/index.html"},{"@type":"ListItem","position":4,"name":"Agents, Tool Use and MCP","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/agents-mcp.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page ig-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../interview-guide/index.html" aria-current="true">Interview Guide</a>
+      <a href="../../Interactive Labs/index.html">Labs</a>
+      <a href="../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Interview Guide</a> &rsaquo; <a href="index.html">AI Engineer</a> &rsaquo; Agents, Tool Use and MCP</p>
+  </nav>
+  <h1>Agents, Tool Use and MCP</h1>
+  <p>Agent questions moved from "nice to know" to a standard part of AI engineer loops in 2025 and 2026. Expect to write a tool-calling loop, to decide when an agent is the wrong choice, to explain MCP's host, client and server, and to stop an agent from doing something harmful. This page builds each idea from zero, then practices the questions.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#tests">What This Round Tests</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#loop">The Agent Loop, in Code</a></li>
+    <li><a href="#tools">Designing Tools</a></li>
+    <li><a href="#workflows">Workflows vs Agents</a></li>
+    <li><a href="#context">Context Engineering for Agents</a></li>
+    <li><a href="#mcp">MCP: Host, Client and Server</a></li>
+    <li><a href="#a2a">A2A, Agent Skills and Other Standards</a></li>
+    <li><a href="#multi-agent">Multi-Agent Systems</a></li>
+    <li><a href="#reliability">Reliability: Loops, Budgets, Approvals</a></li>
+    <li><a href="#safety">Safety: Prompt Injection and Excessive Agency</a></li>
+    <li><a href="#patterns">Question Patterns</a></li>
+    <li><a href="#answers">Worked Model Answers</a></li>
+    <li><a href="#follow-ups">Follow-Ups Interviewers Push On</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#checklist">Quick Revision Checklist</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="tests">
+    <h2>1. What This Round Tests</h2>
+    <ul class="ig-brief">
+      <li><b>Where it shows up</b>Practical coding (write the loop), a GenAI deep dive, and system design.</li>
+      <li><b>What good looks like</b>Stop conditions, error handling, least-privilege tools, and a clear reason to use (or not use) an agent.</li>
+      <li><b>Hot in 2026</b>MCP architecture questions, human approval, and prompt injection through tools.</li>
+      <li><b>Full guides</b><a href="../../AI Engineer/learn/Agents-and-Protocols/ai-engineering-agents.html">Agents and tool use</a>, <a href="../../AI Engineer/learn/Agents-and-Protocols/ai-engineering-mcp.html">MCP</a>, <a href="../../AI Engineer/learn/Agents-and-Protocols/ai-engineering-memory.html">agent memory</a></li>
+    </ul>
+    <p>Reported 2026 examples: questions on "MCP Host, Client and Server, tools/resources, communication between components" plus agents, tool calling and Google ADK (<a href="https://leetcode.com/discuss/post/8539984/" rel="noopener noreferrer">Mastercard</a>); "a scenario-based discussion on agentic AI exploring agent implementation and HITL" (human in the loop) and LangGraph ReAct and reducers (<a href="https://leetcode.com/discuss/post/7876633/" rel="noopener noreferrer">EPAM</a>); and in prep guides, "The agent called the same tool 15 times in a loop. How do you prevent and detect that?" (<a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a>).</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <table>
+      <thead><tr><th>Word</th><th>Plain meaning</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Tool (function) calling</strong></td><td>The model answers with a structured request such as <code>get_order({"order_id": "A17"})</code> instead of text. Your code runs it.</td></tr>
+        <tr><td><strong>Agent</strong></td><td>A loop where the model decides the next step (call a tool or answer) until the task is done.</td></tr>
+        <tr><td><strong>Workflow</strong></td><td>LLM calls and tools joined by steps you wrote in code. The path is fixed in advance.</td></tr>
+        <tr><td><strong>ReAct</strong></td><td>"Reason and act": think, call a tool, read the result, repeat. The pattern behind most agents.</td></tr>
+        <tr><td><strong>MCP</strong></td><td>Model Context Protocol: an open standard so one tool server works with many AI apps.</td></tr>
+        <tr><td><strong>Human in the loop (HITL)</strong></td><td>A person approves risky steps before they run.</td></tr>
+        <tr><td><strong>Prompt injection</strong></td><td>Text from a user or from data (a web page, an email) that tries to override your instructions.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="loop">
+    <h2>3. The Agent Loop, in Code</h2>
+    <p>The model never runs anything. It only asks. Your code checks the request, runs the tool, and sends the result back as a new message. Then the model decides again. The full message format, with real examples, is on the site's <a href="../../AI Engineer/learn/Agents-and-Protocols/ai-engineering-agents.html#function-calling">agents guide</a>.</p>
+    <p>"Write a tool-calling loop" is a common practical task. A strong answer has five things a demo leaves out: a <strong>step budget</strong>, <strong>argument validation</strong>, <strong>errors returned to the model as data</strong> (not crashes), <strong>repeat-call detection</strong>, and <strong>short tool output</strong>. This version was run against stub models: a normal two-step order lookup, a model that calls the same tool forever, and a model that sends a number instead of a string.</p>
+    <pre><code>import json
+
+MAX_STEPS = 8          # hard budget: an agent must always stop
+TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool}
+
+def validate(args, schema):
+    """Tiny JSON-schema check: required keys and simple types."""
+    for key in schema.get("required", []):
+        if key not in args:
+            raise ValueError(f"missing argument: {key}")
+    for key, value in args.items():
+        prop = schema["properties"].get(key)
+        if prop is None:
+            raise ValueError(f"unknown argument: {key}")
+        if not isinstance(value, TYPES[prop["type"]]):
+            raise ValueError(f"{key} must be {prop['type']}")
+
+def run_agent(model, tools, messages):
+    """model(messages, specs) returns {"type": "text", "text": ...}
+    or {"type": "tool_call", "id": ..., "name": ..., "args": {...}}."""
+    specs = [t["spec"] for t in tools.values()]
+    seen = {}
+    for _ in range(MAX_STEPS):
+        reply = model(messages, specs)
+        if reply["type"] == "text":
+            return reply["text"]                       # plain answer: the loop ends
+        name, args = reply["name"], reply["args"]
+        key = (name, json.dumps(args, sort_keys=True))
+        seen[key] = seen.get(key, 0) + 1
+        if name not in tools:
+            result = {"error": f"unknown tool {name}"}
+        elif seen[key] &gt; 2:
+            result = {"error": "same call repeated 3 times; change the plan or answer"}
+        else:
+            try:
+                validate(args, tools[name]["spec"]["parameters"])
+                result = tools[name]["fn"](**args)
+            except Exception as e:                     # errors go back to the model as data
+                result = {"error": str(e)}
+        messages.append({"role": "assistant", "tool_call": reply})
+        messages.append({"role": "tool", "tool_call_id": reply["id"],
+                         "content": json.dumps(result)[:2000]})   # keep tool output short
+    return "Sorry, I could not finish this. A person will follow up."  # budget hit: log and hand off</code></pre>
+    <p>What each guard is for: the budget stops runaway cost; validation catches malformed calls before they hit a real system; returning errors lets the model fix its own mistake; repeat detection breaks the classic "15 calls in a loop" failure; truncation stops one huge tool result from flooding the context. In production you would also add a timeout per tool call, a total token or cost budget, and a trace of every step.</p>
+  </section>
+
+  <section id="tools">
+    <h2>4. Designing Tools</h2>
+    <p>Anthropic's agent guide says its team "spent more time optimizing our tools than the overall prompt" when building a coding agent, and suggests writing tool descriptions like "a great docstring for a junior developer" (<a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener noreferrer">Building effective agents, December 2024</a>). Rules that interviewers like to hear:</p>
+    <ul>
+      <li><strong>Few, clear tools.</strong> <code>track_parcel(order_id)</code> beats a generic <code>call_api(url, body)</code>. Overlapping tools confuse the model.</li>
+      <li><strong>Strict schemas.</strong> Types, enums for fixed choices, required fields. Make wrong calls hard to write (the guide calls this "poka-yoke").</li>
+      <li><strong>Useful errors.</strong> "No order A71. Order ids look like A17." helps the model retry; a stack trace does not.</li>
+      <li><strong>Small outputs.</strong> Return the fields the model needs, paginated, not a 5,000-line JSON dump.</li>
+      <li><strong>Least privilege.</strong> Read tools by default; write tools scoped to the current user; dangerous actions need approval.</li>
+      <li><strong>Idempotent writes.</strong> Pass an idempotency key so a retried <code>refund</code> does not pay twice.</li>
+    </ul>
+  </section>
+
+  <section id="workflows">
+    <h2>5. Workflows vs Agents</h2>
+    <p>The same Anthropic guide draws the line most interviewers use: workflows are "systems where LLMs and tools are orchestrated through predefined code paths", while agents "dynamically direct their own processes and tool usage". Its advice: find "the simplest solution possible, and only increasing complexity when needed".</p>
+    <table>
+      <thead><tr><th></th><th>Workflow</th><th>Agent</th></tr></thead>
+      <tbody>
+        <tr><td>Path</td><td>Fixed in code</td><td>Chosen by the model at run time</td></tr>
+        <tr><td>Good for</td><td>Known, repeatable tasks: "where is my order", extract fields, route tickets</td><td>Open-ended tasks with unknown steps: research, coding, debugging</td></tr>
+        <tr><td>Cost and latency</td><td>Predictable</td><td>Variable, often higher</td></tr>
+        <tr><td>Testing</td><td>Easy: each step has a known input and output</td><td>Hard: many possible paths</td></tr>
+      </tbody>
+    </table>
+    <p>Common workflow patterns from the guide: <strong>prompt chaining</strong> (step by step), <strong>routing</strong> (classify, then send to a specialist prompt), <strong>parallelization</strong> (split or vote), <strong>orchestrator-workers</strong> (one model plans, others do parts), and <strong>evaluator-optimizer</strong> (one writes, one critiques). A good interview answer often is: "Use a router workflow for the 3 to 5 most common intents, and an agent only for the long tail."</p>
+  </section>
+
+  <section id="context">
+    <h2>6. Context Engineering for Agents</h2>
+    <p>An agent's context grows every step: tool definitions, tool results, its own notes. Since models recall less as context grows (see <a href="llm-fundamentals.html#long-context">long context</a>), managing that context is now a named skill. <span class="ig-tag ig-tag-new">2025-2026</span> Anthropic's applied AI team describes it as finding "the smallest set of high-signal tokens that maximize the likelihood of your desired outcome", with three main techniques for long tasks (<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" rel="noopener noreferrer">Effective context engineering for AI agents, September 2025</a>):</p>
+    <ul>
+      <li><strong>Compaction</strong>: when the context nears its limit, summarize the history and start a fresh context with the summary.</li>
+      <li><strong>Structured note-taking</strong>: the agent writes progress notes to a file or memory store outside the context and reads them back later.</li>
+      <li><strong>Sub-agents</strong>: a sub-agent explores in its own clean context and returns only a short summary to the main agent.</li>
+    </ul>
+    <p>Plus the basics: keep the tool list short, load data "just in time" through tools instead of up front, and keep tool outputs small. Longer-term memory designs are covered in the <a href="../../AI Engineer/learn/Agents-and-Protocols/ai-engineering-memory.html">agent memory guide</a>.</p>
+  </section>
+
+  <section id="mcp">
+    <h2>7. MCP: Host, Client and Server</h2>
+    <p>Before MCP, every AI app wrote its own connector for every system. The <strong>Model Context Protocol</strong> standardizes that connector, so one GitHub server works in any MCP app. It uses JSON-RPC messages.</p>
+    <!-- diagram:ig-mcp:start -->
+<figure class="diagram" id="fig-ig-mcp">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 276" width="760" height="276" role="img" aria-labelledby="dg-ig-mcp-t dg-ig-mcp-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-ig-mcp-t">MCP host, clients and servers</title>
+<desc id="dg-ig-mcp-d">The host is the AI app. It holds the model and one MCP client per server. Each client talks JSON-RPC to one server, over stdio for a local server or Streamable HTTP for a remote one. Each server wraps one outside system and exposes tools, resources and prompts.</desc>
+<defs>
+<marker id="dg-ig-mcp-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-ig-mcp-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="20" y="16" width="300" height="244" rx="14"/>
+<text class="dg-g" x="34" y="36">HOST (THE AI APP)</text>
+<rect class="dg-hl" x="36" y="108" width="120" height="60" rx="10"/>
+<text class="dg-t" x="96" y="135" text-anchor="middle">Model</text>
+<text class="dg-s" x="96" y="153" text-anchor="middle">picks tools</text>
+<rect class="dg-box" x="190" y="56" width="114" height="60" rx="10"/>
+<text class="dg-t" x="247" y="83" text-anchor="middle">Client A</text>
+<text class="dg-s" x="247" y="101" text-anchor="middle">one per server</text>
+<rect class="dg-box" x="190" y="168" width="114" height="60" rx="10"/>
+<text class="dg-t" x="247" y="195" text-anchor="middle">Client B</text>
+<text class="dg-s" x="247" y="213" text-anchor="middle">one per server</text>
+<rect class="dg-hl-2" x="420" y="56" width="170" height="60" rx="10"/>
+<text class="dg-t" x="505" y="83" text-anchor="middle">GitHub server</text>
+<text class="dg-s" x="505" y="101" text-anchor="middle">tools, resources</text>
+<rect class="dg-hl-2" x="420" y="168" width="170" height="60" rx="10"/>
+<text class="dg-t" x="505" y="195" text-anchor="middle">Database server</text>
+<text class="dg-s" x="505" y="213" text-anchor="middle">tools, prompts</text>
+<rect class="dg-box" x="630" y="56" width="114" height="60" rx="10"/>
+<text class="dg-t" x="687" y="91" text-anchor="middle">GitHub API</text>
+<rect class="dg-box" x="630" y="168" width="114" height="60" rx="10"/>
+<text class="dg-t" x="687" y="203" text-anchor="middle">Database</text>
+<path class="dg-a" d="M156,126 L173,126 L173,86 L190,86" marker-end="url(#dg-ig-mcp-h)"/>
+<path class="dg-a" d="M156,150 L173,150 L173,198 L190,198" marker-end="url(#dg-ig-mcp-h)"/>
+<path class="dg-a" d="M304,86 L420,86" marker-start="url(#dg-ig-mcp-h)" marker-end="url(#dg-ig-mcp-h)"/>
+<rect class="dg-lbg" x="329.3" y="77" width="65.5" height="18" rx="5"/>
+<text class="dg-l" x="362" y="90" text-anchor="middle">JSON-RPC</text>
+<path class="dg-a" d="M304,198 L420,198" marker-start="url(#dg-ig-mcp-h)" marker-end="url(#dg-ig-mcp-h)"/>
+<rect class="dg-lbg" x="318.6" y="189" width="86.8" height="18" rx="5"/>
+<text class="dg-l" x="362" y="202" text-anchor="middle">stdio or HTTP</text>
+<path class="dg-a" d="M590,86 L630,86" marker-end="url(#dg-ig-mcp-h)"/>
+<path class="dg-a" d="M590,198 L630,198" marker-end="url(#dg-ig-mcp-h)"/>
+</svg>
+</div>
+<figcaption>One client per server. The host owns the model, the user&#x27;s consent and the security policy.</figcaption>
+</figure>
+<!-- diagram:ig-mcp:end -->
+    <ul>
+      <li><strong>Host</strong>: the AI application the user runs (an IDE, a chat app, your own agent). It owns the model, the user's consent, and security policy.</li>
+      <li><strong>Client</strong>: a connector inside the host. One client talks to one server.</li>
+      <li><strong>Server</strong>: a program that exposes capabilities for one system, such as GitHub, a database, or files.</li>
+    </ul>
+    <p>A server offers three main primitives: <strong>tools</strong> (actions the model can call, with JSON Schema inputs), <strong>resources</strong> (data the app can read, addressed by URI), and <strong>prompts</strong> (reusable templates the user can pick). Two transports: <strong>stdio</strong> for a local server started as a subprocess, and <strong>Streamable HTTP</strong> for remote servers (it replaced the older HTTP with Server-Sent Events transport in the 2025-03-26 revision). Remote servers use OAuth-based authorization.</p>
+    <h3>What changed in 2026 <span class="ig-tag ig-tag-new">2026</span></h3>
+    <p>The <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" rel="noopener noreferrer">2026-07-28 revision</a> (the one after 2025-11-25) made big changes that are good to mention if asked about MCP in production:</p>
+    <ul>
+      <li><strong>Stateless.</strong> The <code>initialize</code> handshake and protocol-level sessions (the <code>Mcp-Session-Id</code> header) are gone. Each request carries its protocol version and client capabilities. Servers that need state across calls pass explicit handles as ordinary tool arguments. This makes remote servers easier to run behind load balancers.</li>
+      <li><strong><code>server/discover</code></strong>: servers must implement it to advertise versions, capabilities and identity.</li>
+      <li><strong>Multi round-trip requests</strong>: instead of the server sending its own requests to the client, it returns an "input required" result and the client retries with the answers.</li>
+      <li><strong>Deprecated</strong>: Roots, Sampling and Logging features; the old HTTP+SSE transport. Tasks moved to an official extension.</li>
+      <li><strong>Caching hints</strong>: servers should list tools in a fixed order (to help prompt-cache hit rates), and list results carry a time-to-live.</li>
+    </ul>
+    <p>Older material describes sessions and sampling as core, so say which revision you mean. More basics in the site's <a href="../../AI Engineer/learn/Agents-and-Protocols/ai-engineering-mcp.html">MCP guide</a>.</p>
+  </section>
+
+  <section id="a2a">
+    <h2>8. A2A, Agent Skills and Other Standards</h2>
+    <p>Two other names come up next to MCP. Know one line about each:</p>
+    <ul>
+      <li><strong>A2A (Agent2Agent)</strong> is for agents talking to <em>other agents</em> (discover each other, hand off tasks), while MCP connects an agent to <em>tools and data</em>. It is hosted by the Linux Foundation, and version 1.0 shipped on 12 March 2026 (<a href="https://a2a-protocol.org/latest/blog/2026/03/12/a2a-protocol-ships-v10-production-ready-standard-for-agent-to-agent-communication/" rel="noopener noreferrer">A2A blog</a>). <span class="ig-tag ig-tag-new">2026</span></li>
+      <li><strong>Agent Skills</strong>: a skill is a folder with a <code>SKILL.md</code> file (a name and description in a small header, then instructions) plus optional scripts and resources. The agent sees only the short description until the skill is needed, then loads the rest. Anthropic published it as an open standard in December 2025 (<a href="https://agentskills.io/specification" rel="noopener noreferrer">specification</a>). It is another context-engineering tool: load instructions only when needed. <span class="ig-tag ig-tag-new">2025-2026</span></li>
+    </ul>
+  </section>
+
+  <section id="multi-agent">
+    <h2>9. Multi-Agent Systems</h2>
+    <p>Several agents with different prompts and tools (for example a planner, a researcher and a writer) can help when work splits into independent parts that can run in parallel, or when one context would get too big. They cost more tokens, add latency, and make failures harder to trace, because errors pass between agents. A good default answer: "Start with one agent with good tools. Split into sub-agents when the context gets too big or the parts are truly independent, and give each sub-agent a narrow job and a short report format."</p>
+  </section>
+
+  <section id="reliability">
+    <h2>10. Reliability: Loops, Budgets, Approvals</h2>
+    <ul>
+      <li><strong>Budgets</strong>: max steps, max tokens or cost per task, a wall-clock timeout. When hit, stop cleanly and hand off.</li>
+      <li><strong>Retries</strong>: retry transient tool errors with backoff; never blindly retry a write without an idempotency key.</li>
+      <li><strong>Loop detection</strong>: count identical calls; alert on tasks with many steps.</li>
+      <li><strong>Human approval</strong> for anything irreversible or costly: payments, deletes, sending messages. Show the exact action and arguments.</li>
+      <li><strong>Checkpoints</strong>: save state after each step so a crash can resume instead of restarting (LangGraph calls these checkpoints).</li>
+      <li><strong>Traces and evals</strong>: log every model call and tool call with inputs, outputs, latency and cost. Evaluate both the final outcome and the path; repeat runs, because agents are random. See <a href="evaluation.html#agents">agent evals</a>.</li>
+    </ul>
+  </section>
+
+  <section id="safety">
+    <h2>11. Safety: Prompt Injection and Excessive Agency</h2>
+    <p>An LLM cannot reliably tell your instructions from instructions hidden in data. Simon Willison, who coined "prompt injection", puts it simply: "LLMs follow instructions in content." The danger is worst when one agent has all three of what he calls the <strong>lethal trifecta</strong>: "access to your private data", "exposure to untrusted content", and "the ability to externally communicate" (<a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" rel="noopener noreferrer">June 2025</a>). Then an attacker's email or web page can tell the agent to send your data out.</p>
+    <p>OWASP's 2025 Top 10 for LLM applications puts <strong>prompt injection</strong> first (LLM01) and also lists <strong>excessive agency</strong> (LLM06: an agent with more permissions or autonomy than it needs) and <strong>improper output handling</strong> (LLM05: trusting model output in code, SQL or HTML).</p>
+    <p>Defenses that work in layers:</p>
+    <ul>
+      <li><strong>Break the trifecta.</strong> If an agent reads untrusted content, remove its ability to send data out, or require approval for it.</li>
+      <li><strong>Least privilege.</strong> Scope tools to the current user's data; read-only by default.</li>
+      <li><strong>Approval for consequential actions.</strong> A human confirms; the confirmation shows the real arguments.</li>
+      <li><strong>Treat model output as untrusted.</strong> Validate tool arguments, escape HTML, use parameterized SQL.</li>
+      <li><strong>Separate and label untrusted text</strong> in the prompt, and use detection classifiers as one layer. But do not claim a filter "solves" injection; there is no complete fix today.</li>
+      <li><strong>Vet MCP servers</strong> like any third-party code: pin versions, review tool descriptions, limit network access.</li>
+    </ul>
+  </section>
+
+  <section id="patterns">
+    <h2>12. Question Patterns</h2>
+    <table>
+      <thead><tr><th>Pattern</th><th>Example wording</th><th>Reported in</th></tr></thead>
+      <tbody>
+        <tr><td>Write the loop</td><td>"Write Python against a model API: a tool-calling loop, structured output with validation"</td><td>prepareai AI engineer guide; practical rounds</td></tr>
+        <tr><td>MCP architecture</td><td>Host, client and server; tools vs resources; how components communicate</td><td>Mastercard, 2026 (LeetCode Discuss)</td></tr>
+        <tr><td>Agent or workflow</td><td>"When do you build an agent and when a fixed workflow?"</td><td>prepareai; ai-system-design-guide question bank</td></tr>
+        <tr><td>Failure handling</td><td>"The agent called the same tool 15 times in a loop. How do you prevent and detect that?"</td><td>prepareai</td></tr>
+        <tr><td>Human in the loop</td><td>Agent implementation and HITL scenario</td><td>EPAM, 2026 (LeetCode Discuss)</td></tr>
+        <tr><td>Frameworks</td><td>LangGraph ReAct and reducer functions; LangChain; Google ADK</td><td>EPAM and Mastercard, 2026</td></tr>
+        <tr><td>Safety</td><td>"How would you stop an agent taking a harmful action?"</td><td>GenAI interview questions (P. Rathour)</td></tr>
+        <tr><td>Evals for agents</td><td>"How would you build the eval suite to confirm an AI agent meets its accuracy and cost targets?"</td><td>OpenAI applied AI (AppliedAIPrep)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="answers">
+    <h2>13. Worked Model Answers</h2>
+
+    <details class="qa">
+      <summary>What is an agent, and when would you not build one?</summary>
+      <div>
+        <p class="qa-src">Pattern: definitions plus judgment.</p>
+        <p>"An agent is an LLM in a loop that decides its own next step: call a tool, read the result, decide again, until it answers. A workflow is the same building blocks with the steps fixed in code. I would not build an agent when the steps are known in advance, because a workflow is cheaper, faster and much easier to test. For a support assistant where 'where is my order' is a third of traffic, I would route that intent to a fixed lookup flow and only use an agent for mixed or unusual requests. Agents earn their cost on open-ended tasks like research or code changes, where you cannot list the steps."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Explain MCP. What are the host, client and server?</summary>
+      <div>
+        <p class="qa-src">Pattern: architecture. Reported at Mastercard, 2026.</p>
+        <p>"MCP is an open protocol that standardizes how AI applications connect to tools and data, so one integration works across many apps. The host is the app the user runs, which owns the model, permissions and consent. Inside it, one client connects to each server. A server wraps one system and exposes tools the model can call, resources the app can read by URI, and prompt templates. Local servers run over stdio as subprocesses; remote ones use Streamable HTTP with OAuth. The 2026-07-28 revision made the protocol stateless: no initialize handshake or session id, each request carries its version and capabilities, which makes remote servers easier to scale. Security-wise, a server is third-party code with access to your systems, so you vet it, scope its credentials, and require approval for risky tools."</p>
+        <h4>If they push: tools vs resources</h4>
+        <p>"Tools are model-controlled actions that can have side effects, like creating an issue. Resources are application-controlled data, like a file's contents, that the host decides to put in context."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>The agent called the same tool 15 times in a loop. How do you prevent and detect that?</summary>
+      <div>
+        <p class="qa-src">Pattern: failure handling.</p>
+        <p>"Prevent: a hard step budget and a cost budget per task; count identical calls and, after two repeats, return an error message to the model telling it to change approach; make tool errors informative so the model is not retrying blindly; and check whether the tool result actually answers what the model needs, since loops often mean the output is confusing or truncated. Detect: trace every step, alert on tasks above a step threshold or with repeated identical calls, and add those traces to the eval set. Then fix the root cause, usually a tool description, an error message, or a missing tool."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>How would you stop an agent from taking a harmful action, like refunding the wrong customer?</summary>
+      <div>
+        <p class="qa-src">Pattern: safety.</p>
+        <p>"Not with a clever prompt. In code: the refund tool only accepts orders that belong to the authenticated customer, has a maximum amount, and needs an idempotency key. Anything above a threshold, or any irreversible action, goes to a human approval step that shows the exact arguments. The agent's credentials are scoped to what it needs. I log every action and review a sample. And I treat all customer messages and retrieved text as untrusted, since prompt injection can come from them."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Design the tools for a support assistant: look up an order, track a parcel, start a return.</summary>
+      <div>
+        <p class="qa-src">Pattern: tool design.</p>
+        <p>"Three narrow tools. <code>get_order(order_id)</code> returns status, items, amount and dates, only for orders of the signed-in customer. <code>track_parcel(order_id)</code> returns the latest carrier events, trimmed to the last five. <code>start_return(order_id, item_ids, reason)</code> with reason as an enum, an idempotency key, and a confirmation step with the customer before it runs. Each has a clear description with an example, strict JSON schema, and errors written for the model, like 'Order A71 not found for this customer; ask them to check the id'. Read tools can run freely; the write tool needs confirmation. I would test the descriptions on 50 sample conversations and look at wrong tool choices."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>When would you use several agents instead of one?</summary>
+      <div>
+        <p class="qa-src">Pattern: multi-agent trade-off.</p>
+        <p>"Only when it pays for its cost. Good reasons: the task splits into independent parts that can run in parallel, like researching five companies; or one context would overflow, so sub-agents explore and return short summaries. Costs: more tokens, more latency, and errors that pass between agents. I would start with one agent and good tools, measure, and split only where traces show context overflow or slow serial work."</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="follow-ups">
+    <h2>14. Follow-Ups Interviewers Push On</h2>
+    <ul>
+      <li>"What exactly goes back to the model after a tool call?" (The tool result as a message tied to the call id.)</li>
+      <li>"How do you test an agent?" (Fixed scenarios with mocked tools, check outcome and path, run each several times, track success rate across runs.)</li>
+      <li>"How do you handle a tool that takes 2 minutes?" (Run it asynchronously, return a job id, poll; MCP 2026 moved long-running tasks into an extension.)</li>
+      <li>"What does a LangGraph reducer do?" (It decides how a node's update merges into shared state, for example appending messages instead of overwriting.)</li>
+      <li>"How do you stop data leaking through a tool that fetches URLs?" (Allow-list domains, or remove the tool from agents that read untrusted content.)</li>
+      <li>"MCP or plain function calling?" (Plain functions for one app's own tools; MCP when the same integration must work in many hosts.)</li>
+    </ul>
+  </section>
+
+  <section id="mistakes">
+    <h2>15. Common Mistakes</h2>
+    <ul>
+      <li>A loop with no step limit, or crashing on the first tool error.</li>
+      <li>Reaching for a multi-agent framework when a router plus two prompts would do.</li>
+      <li>Saying "the model will follow the system prompt" as a security control.</li>
+      <li>Giving an agent broad credentials "for convenience".</li>
+      <li>Describing MCP from 2024 material only (sessions, sampling as core) without noting the 2026 changes.</li>
+      <li>Not mentioning traces, evals or cost at all.</li>
+    </ul>
+  </section>
+
+  <section id="checklist">
+    <h2>16. Quick Revision Checklist</h2>
+    <ul class="ig-checklist">
+      <li>I can write a tool loop with a budget, validation, error messages and repeat detection.</li>
+      <li>I can give five rules for good tool design.</li>
+      <li>I can define workflows vs agents and name the five workflow patterns.</li>
+      <li>I can explain compaction, note-taking and sub-agents.</li>
+      <li>I can draw MCP host, clients and servers, and name tools, resources and prompts.</li>
+      <li>I can say what the 2026-07-28 MCP revision changed.</li>
+      <li>I can say how A2A and Agent Skills differ from MCP.</li>
+      <li>I can explain the lethal trifecta and OWASP LLM01 and LLM06, and layered defenses.</li>
+      <li>I can describe how to evaluate an agent over repeated runs.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>17. Sources</h2>
+    <ul>
+      <li>Anthropic, <a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener noreferrer">Building effective agents</a> (19 Dec 2024) and <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" rel="noopener noreferrer">Effective context engineering for AI agents</a> (29 Sep 2025).</li>
+      <li>Model Context Protocol, <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" rel="noopener noreferrer">2026-07-28 specification changelog</a>.</li>
+      <li><a href="https://a2a-protocol.org/latest/blog/2026/03/12/a2a-protocol-ships-v10-production-ready-standard-for-agent-to-agent-communication/" rel="noopener noreferrer">A2A protocol v1.0</a> (12 Mar 2026); <a href="https://agentskills.io/specification" rel="noopener noreferrer">Agent Skills specification</a>.</li>
+      <li>Simon Willison, <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" rel="noopener noreferrer">The lethal trifecta for AI agents</a> (16 Jun 2025); <a href="https://genai.owasp.org/llm-top-10/" rel="noopener noreferrer">OWASP Top 10 for LLM Applications 2025</a>.</li>
+      <li>Yao et al., <a href="https://arxiv.org/abs/2210.03629" rel="noopener noreferrer">ReAct</a> (2022).</li>
+      <li>Question reports: <a href="https://leetcode.com/discuss/post/8539984/" rel="noopener noreferrer">Mastercard</a> and <a href="https://leetcode.com/discuss/post/7876633/" rel="noopener noreferrer">EPAM</a> (LeetCode Discuss); <a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a>; <a href="https://pranjulrathour.github.io/genai-interview-questions/" rel="noopener noreferrer">GenAI interview questions</a>; <a href="https://appliedaiprep.com/company/openai" rel="noopener noreferrer">AppliedAIPrep</a>; <a href="https://github.com/ombharatiya/ai-system-design-guide/blob/main/00-interview-prep/01-question-bank.md" rel="noopener noreferrer">ai-system-design-guide</a>.</li>
+    </ul>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="rag.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">RAG End to End</span></a>
+    <a class="prev-next-next" href="post-training.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Fine-Tuning and Post-Training</span></a>
+    <p class="prev-next-step">Page 4 of 8 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p><a href="index.html">Back to the AI Engineer pack</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../index.html"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="../../assets/site.js"></script>
+<script src="../../assets/search.js" defer></script>
+</body>
+</html>

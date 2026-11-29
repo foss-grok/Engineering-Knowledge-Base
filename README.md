@@ -28,6 +28,7 @@ Engineering Knowledge Base is a static learning site organized by subject. Each 
 |-------|-------------|
 | **Learn** | Guides with concepts, worked examples, diagrams, and code snippets |
 | **Interactive Labs** | Small in-browser simulators you can poke (see below) |
+| **Interview Guide** | Role-by-role interview prep packs built from real interview reports (see below) |
 | **Research** | Selected paper breakdowns and book-length references (where available) |
 
 Pages use relative links and work locally or on any static host. Every page has a light and a dark theme (it follows your system setting until you pick one with the toggle in the top bar). Site search uses fuzzy matching over a generated index.
@@ -86,6 +87,18 @@ Docker, Kubernetes (architecture, workloads, scheduling, autoscaling, networking
 | Formulas | [`Graph ML/formulas/`](Graph%20ML/formulas/) | 1 |
 | Papers hub | [`Graph ML/research/`](Graph%20ML/research/) | 1 |
 
+### Interview Guide
+
+Prep packs for technical interviews, one per role. Each pack has an overview (the loop, the round types, study plans) and deep topic pages: concepts from scratch, real question patterns with sources, worked model answers, follow-ups, common mistakes and a revision checklist. Packs link to the learn guides and labs instead of repeating them. Interview Q&A lives only in this section.
+
+| Pack | Path | Pages |
+|------|------|-------|
+| Hub | [`interview-guide/index.html`](interview-guide/index.html) | 1 |
+| AI Engineer | [`interview-guide/ai-engineer/`](interview-guide/ai-engineer/) | 9 (overview + 8 topics) |
+| ML Engineer, Backend, MLOps, Research Engineer | planned | |
+
+To add a pack, follow [`interview-guide/ROLE-PACK-TEMPLATE.md`](interview-guide/ROLE-PACK-TEMPLATE.md). Pack diagrams live in `scripts/diagrams_interview.py` (`python3 scripts/diagrams_interview.py`, `--check` in CI), pack styles in `assets/interview-guide.css`, and `check-links.py` fails if a pack page is missing from its pack's `index.html`.
+
 ### Interactive Labs
 
 | Lab | Path |
@@ -93,6 +106,7 @@ Docker, Kubernetes (architecture, workloads, scheduling, autoscaling, networking
 | Hub | [`Interactive Labs/index.html`](Interactive%20Labs/index.html) |
 | Self-attention, step by step | [`Interactive Labs/attention.html`](Interactive%20Labs/attention.html) |
 | LLM sampling (temperature, top-k, top-p, min-p) | [`Interactive Labs/sampling.html`](Interactive%20Labs/sampling.html) |
+| LLM GPU memory (weights, KV cache, context length) | [`Interactive Labs/llm-memory.html`](Interactive%20Labs/llm-memory.html) |
 | CPU scheduling (FCFS, SJF, SRTF, RR, Priority) | [`Interactive Labs/cpu-scheduling.html`](Interactive%20Labs/cpu-scheduling.html) |
 | Page replacement (FIFO, LRU, OPT) | [`Interactive Labs/page-replacement.html`](Interactive%20Labs/page-replacement.html) |
 | Load balancing (p99 latency with a slow server) | [`Interactive Labs/load-balancing.html`](Interactive%20Labs/load-balancing.html) |
@@ -117,7 +131,8 @@ Engineering-Knowledge-Base/
 │   ├── site.js              # Theme toggle, mobile menu, path normalization for local browsing, code copy buttons, wide-math fix, section links, back-to-top, reading time, progress bar, skip link, TOC highlight
 │   ├── search.js            # Fuzzy site search
 │   ├── search-index.js      # Generated index (commit with content changes)
-│   └── search-index.json
+│   ├── search-index.json
+│   └── interview-guide.css  # Styles for the Interview Guide (Q&A blocks, checklists, tags)
 ├── sitemap.xml             # Generated with the search index (https://engineering.msaqlain.com)
 ├── robots.txt              # Allows search engines and AI crawlers, points at sitemap.xml
 ├── llms.txt                # Site map for AI assistants (https://llmstxt.org), generated
@@ -128,7 +143,9 @@ Engineering-Knowledge-Base/
 │   ├── build-search-index.ps1  # Wrapper that calls the Python builder
 │   ├── check-links.py          # Internal link and #anchor checker; also fails if a learn page is missing from its learn hub
 │   ├── check-pages.py          # Page basics: one title and h1, meta description, viewport, unique ids, no em dashes, balanced tags
-│   └── update-prev-next.py     # Previous / Next links along a track's reading order
+│   ├── update-prev-next.py     # Previous / Next links along a track's reading order
+│   └── diagrams_interview.py   # SVG diagrams for the Interview Guide pages (same checks as diagrams.py)
+├── interview-guide/        # Interview Guide hub, ROLE-PACK-TEMPLATE.md, one folder per role pack
 ├── Interactive Labs/       # Lab hub and one HTML file per lab
 └── AI Engineer/
     ├── ai-engineering.html

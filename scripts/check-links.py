@@ -5,7 +5,9 @@ Verifies that every relative or root-relative (/...) href/src points to an exist
 #fragment (same-page or cross-page) matches an id on the target page.
 
 Also checks that every learn page (an .html file in a sub-folder of a track's learn/ folder) is linked
-from that track's learn hub, so no page is reachable only through search.
+from that track's learn hub, so no page is reachable only through search. In the Interview Guide,
+every page of a role pack must be linked from the pack's index.html, and every pack from
+interview-guide/index.html.
 
 Usage:
   python3 scripts/check-links.py                 # whole site
@@ -76,9 +78,29 @@ for hub_rel in LEARN_HUBS:
         if page.resolve() not in linked:
             unlisted.append((page.relative_to(root).as_posix(), hub_rel))
 
+# Interview Guide: every page of a role pack must be listed on the pack's
+# index.html, and every pack must be listed on the guide hub.
+GUIDE_HUB = root / "interview-guide" / "index.html"
+if GUIDE_HUB.exists() and (GUIDE_HUB.parent == scan or scan in GUIDE_HUB.parents or GUIDE_HUB.parent in scan.parents or scan == root):
+    def linked_from(hub):
+        out = set()
+        for ref in ATTR.findall(hub.read_text(encoding="utf-8", errors="replace")):
+            path_part = ref.partition("#")[0]
+            if path_part and not path_part.startswith(("http://", "https://", "/")):
+                out.add((hub.parent / unquote(path_part)).resolve())
+        return out
+    guide_links = linked_from(GUIDE_HUB)
+    for pack_index in sorted(GUIDE_HUB.parent.glob("*/index.html")):
+        if pack_index.resolve() not in guide_links:
+            unlisted.append((pack_index.relative_to(root).as_posix(), GUIDE_HUB.relative_to(root).as_posix()))
+        pack_links = linked_from(pack_index)
+        for page in sorted(pack_index.parent.glob("*.html")):
+            if page.name != "index.html" and page.resolve() not in pack_links:
+                unlisted.append((page.relative_to(root).as_posix(), pack_index.relative_to(root).as_posix()))
+
 for src, ref, why in sorted(set(broken)):
     print(f"{src} -> {ref} ({why})")
 for page, hub_rel in unlisted:
-    print(f"{page} is not linked from its learn hub {hub_rel}")
-print(f"checked {checked} internal links, broken: {len(set(broken))}, learn pages missing from hubs: {len(unlisted)}")
+    print(f"{page} is not linked from its hub {hub_rel}")
+print(f"checked {checked} internal links, broken: {len(set(broken))}, pages missing from hubs: {len(unlisted)}")
 sys.exit(1 if broken or unlisted else 0)

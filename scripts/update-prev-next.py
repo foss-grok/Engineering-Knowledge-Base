@@ -90,6 +90,16 @@ TRACKS = {
         "Inference-Deployment-Operations/ai-engineering-inference-optimization.html",
         "Inference-Deployment-Operations/ai-engineering-evaluation.html",
     ]),
+    "interview-guide/ai-engineer": ("index.html", [
+        "llm-fundamentals.html",
+        "ml-coding.html",
+        "rag.html",
+        "agents-mcp.html",
+        "post-training.html",
+        "evaluation.html",
+        "inference-serving.html",
+        "system-design.html",
+    ]),
 }
 
 START, END = "<!-- prev-next:start -->", "<!-- prev-next:end -->"
