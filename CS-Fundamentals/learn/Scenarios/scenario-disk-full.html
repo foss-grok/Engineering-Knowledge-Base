@@ -165,11 +165,49 @@ $ sudo lsof +L1 /mnt/lab
 COMMAND   PID   USER  FD  TYPE DEVICE  SIZE/OFF NLINK NODE NAME
 python3 67144   box   3w  REG  0,51    67108864     0    2 /mnt/lab/app.log (deleted)</code></pre>
     <p>Read the <code>lsof</code> line: process 67144 has the file open as descriptor 3, for writing (<code>3w</code>). Its size is 67,108,864 bytes (64 MB). <code>NLINK 0</code> means no name points to it any more. That is why <code>du</code>, which finds files by name, sees 0, while <code>df</code>, which counts used blocks, sees 64 MB.</p>
-    <pre><code>  before rm                         after rm
-  directory /mnt/lab                directory /mnt/lab
-    "app.log" --&gt; inode 2             (no entry)       inode 2   &lt;-- fd 3 of PID 67144
-                    |                                    |
-                 64 MB of blocks                      64 MB of blocks  (still used!)</code></pre>
+    <!-- diagram:deleted-open:start -->
+<figure class="diagram" id="fig-deleted-open">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 316" width="800" height="316" role="img" aria-labelledby="dg-deleted-open-t dg-deleted-open-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-deleted-open-t">A deleted file that still uses space</title>
+<desc id="dg-deleted-open-d">Before rm: the directory /mnt/lab has the entry app.log, which points to inode 2, which owns 64 MB of blocks. After rm: the directory has no entry, but process 67144 still has the file open as fd 3. So inode 2 and its 64 MB of blocks are still in use.</desc>
+<defs>
+<marker id="dg-deleted-open-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-deleted-open-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="372" height="290" rx="14"/>
+<text class="dg-g" x="30" y="36">BEFORE rm</text>
+<rect class="dg-group" x="412" y="16" width="372" height="290" rx="14"/>
+<text class="dg-g" x="770" y="36" text-anchor="end">AFTER rm</text>
+<rect class="dg-box" x="36" y="140" width="150" height="56" rx="10"/>
+<text class="dg-t" x="111" y="165" text-anchor="middle">/mnt/lab</text>
+<text class="dg-s" x="111" y="183" text-anchor="middle">&quot;app.log&quot; -&gt; inode 2</text>
+<rect class="dg-hl" x="226" y="140" width="142" height="56" rx="10"/>
+<text class="dg-t" x="297" y="165" text-anchor="middle">inode 2</text>
+<text class="dg-s" x="297" y="183" text-anchor="middle">links: 1</text>
+<rect class="dg-hl-2" x="219" y="236" width="156" height="56" rx="10"/>
+<text class="dg-t" x="297" y="269" text-anchor="middle">64 MB of blocks</text>
+<rect class="dg-box-2" x="432" y="56" width="150" height="56" rx="10"/>
+<text class="dg-t" x="507" y="81" text-anchor="middle">/mnt/lab</text>
+<text class="dg-s" x="507" y="99" text-anchor="middle">no app.log entry</text>
+<rect class="dg-box" x="432" y="140" width="150" height="56" rx="10"/>
+<text class="dg-t" x="507" y="165" text-anchor="middle">PID 67144</text>
+<text class="dg-s" x="507" y="183" text-anchor="middle">fd 3 is still open</text>
+<rect class="dg-hl" x="622" y="140" width="142" height="56" rx="10"/>
+<text class="dg-t" x="693" y="165" text-anchor="middle">inode 2</text>
+<text class="dg-s" x="693" y="183" text-anchor="middle">links: 0</text>
+<rect class="dg-hl-3" x="615" y="236" width="156" height="56" rx="10"/>
+<text class="dg-t" x="693" y="261" text-anchor="middle">64 MB of blocks</text>
+<text class="dg-s" x="693" y="279" text-anchor="middle">still used!</text>
+<path class="dg-a" d="M186,168 L226,168" marker-end="url(#dg-deleted-open-h)"/>
+<path class="dg-a" d="M297,196 L297,236" marker-end="url(#dg-deleted-open-h)"/>
+<path class="dg-a" d="M582,168 L622,168" marker-end="url(#dg-deleted-open-h)"/>
+<path class="dg-a" d="M693,196 L693,236" marker-end="url(#dg-deleted-open-h)"/>
+</svg>
+</div>
+<figcaption>rm only removes the name. The space comes back when the last process closes the file.</figcaption>
+</figure>
+<!-- diagram:deleted-open:end -->
     <p>Two ways to get the space back:</p>
     <pre><code class="language-bash"># A: truncate the file through the process's descriptor (no restart needed)
 : &gt; /proc/67144/fd/3

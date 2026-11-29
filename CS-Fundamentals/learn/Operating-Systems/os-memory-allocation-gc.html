@@ -111,23 +111,47 @@
   <section id="map">
     <h2>3. The Memory Map of a Process</h2>
     <p>From <a href="os-virtual-memory-paging.html">virtual memory</a> you know that each process sees its own private address space. Here is how that space is laid out on Linux, low addresses at the bottom:</p>
-    <pre><code>high addresses
- +-----------------------------+
- |  stack                      |  grows DOWN, one frame per call
- |      |                      |  (default limit often 8 MB per thread)
- |      v                      |
- |                             |
- |  mmap area                  |  big malloc blocks, shared libraries,
- |                             |  memory-mapped files
- |      ^                      |
- |      |                      |
- |  heap                       |  grows UP (brk), small malloc blocks
- +-----------------------------+
- |  data / bss                 |  global variables
- +-----------------------------+
- |  text                       |  your machine code (read-only)
- +-----------------------------+
-low addresses</code></pre>
+    <!-- diagram:address-space:start -->
+<figure class="diagram" id="fig-address-space">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="dg-address-space-t dg-address-space-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-address-space-t">The memory map of a process</title>
+<desc id="dg-address-space-d">From high to low addresses: the stack, which grows down with one frame per call; free space; the mmap area for big malloc blocks, shared libraries and mapped files; free space; the heap, which grows up for small malloc blocks; data and bss for global variables; and text, the read-only machine code.</desc>
+<defs>
+<marker id="dg-address-space-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-address-space-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="40" width="220" height="56" rx="0"/>
+<text class="dg-t" x="126" y="65" text-anchor="middle">Stack</text>
+<text class="dg-s" x="126" y="83" text-anchor="middle">grows down</text>
+<rect class="dg-box-2" x="16" y="96" width="220" height="40" rx="0"/>
+<text class="dg-t" x="126" y="121" text-anchor="middle">free</text>
+<rect class="dg-hl-2" x="16" y="136" width="220" height="56" rx="0"/>
+<text class="dg-t" x="126" y="169" text-anchor="middle">mmap area</text>
+<rect class="dg-box-2" x="16" y="192" width="220" height="40" rx="0"/>
+<text class="dg-t" x="126" y="217" text-anchor="middle">free</text>
+<rect class="dg-hl" x="16" y="232" width="220" height="56" rx="0"/>
+<text class="dg-t" x="126" y="257" text-anchor="middle">Heap</text>
+<text class="dg-s" x="126" y="275" text-anchor="middle">grows up</text>
+<rect class="dg-box" x="16" y="288" width="220" height="40" rx="0"/>
+<text class="dg-t" x="126" y="313" text-anchor="middle">data / bss</text>
+<rect class="dg-hl-3" x="16" y="328" width="220" height="40" rx="0"/>
+<text class="dg-t" x="126" y="353" text-anchor="middle">text</text>
+<text class="dg-n" x="126" y="26" text-anchor="middle">high addresses</text>
+<text class="dg-s" x="260" y="63.5" text-anchor="start">one frame per call</text>
+<text class="dg-s" x="260" y="80.5" text-anchor="start">limit often 8 MB per thread</text>
+<text class="dg-s" x="260" y="159.5" text-anchor="start">big malloc blocks, shared</text>
+<text class="dg-s" x="260" y="176.5" text-anchor="start">libraries, memory-mapped files</text>
+<text class="dg-s" x="260" y="255.5" text-anchor="start">small malloc blocks</text>
+<text class="dg-s" x="260" y="272.5" text-anchor="start">grows with brk</text>
+<text class="dg-s" x="260" y="312" text-anchor="start">global variables</text>
+<text class="dg-s" x="260" y="352" text-anchor="start">your machine code, read-only</text>
+<text class="dg-n" x="126" y="386" text-anchor="middle">low addresses</text>
+</svg>
+</div>
+<figcaption>The stack and the heap grow toward each other through free space.</figcaption>
+</figure>
+<!-- diagram:address-space:end -->
     <p>You can see this for any running process: <code>cat /proc/&lt;pid&gt;/maps</code> lists every region, and <code>[heap]</code> and <code>[stack]</code> are labeled. The stack limit is shown by <code>ulimit -s</code> (in KB).</p>
   </section>
 
@@ -145,17 +169,40 @@ int main(void) {
     return b;
 }</code></pre>
     <p>Here is the stack at each step. Each box is a frame; the newest frame is on top.</p>
-    <pre><code>step 1: main starts      step 2: main calls square   step 3: square returns
-                         +--------------------+
-                         | square             |
-                         |   x = 3            |
-                         |   r = 9            |
-                         |   return to main   |
-+------------------+     +--------------------+      +------------------+
-| main             |     | main               |      | main             |
-|   a = 3          |     |   a = 3            |      |   a = 3          |
-|   b = ?          |     |   b = ?            |      |   b = 9          |
-+------------------+     +--------------------+      +------------------+</code></pre>
+    <!-- diagram:stack-frames:start -->
+<figure class="diagram" id="fig-stack-frames">
+<div class="dg-scroll">
+<svg viewBox="0 0 780 268" width="780" height="268" role="img" aria-labelledby="dg-stack-frames-t dg-stack-frames-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-stack-frames-t">Stack frames during a function call</title>
+<desc id="dg-stack-frames-d">Step 1: main starts and its frame holds a = 3 and b unknown. Step 2: main calls square, and a new frame for square with x = 3, r = 9 and the return address is pushed on top. Step 3: square returns, its frame is popped, and b = 9 in main.</desc>
+<defs>
+<marker id="dg-stack-frames-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-stack-frames-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl-2" x="16" y="164" width="228" height="88" rx="0"/>
+<text class="dg-t" x="130" y="197" text-anchor="middle">main</text>
+<text class="dg-s" x="130" y="215" text-anchor="middle">a = 3</text>
+<text class="dg-s" x="130" y="231" text-anchor="middle">b = ?</text>
+<rect class="dg-hl" x="276" y="60" width="228" height="104" rx="0"/>
+<text class="dg-t" x="390" y="101" text-anchor="middle">square</text>
+<text class="dg-s" x="390" y="119" text-anchor="middle">x = 3, r = 9</text>
+<text class="dg-s" x="390" y="135" text-anchor="middle">return to main</text>
+<rect class="dg-box" x="276" y="164" width="228" height="88" rx="0"/>
+<text class="dg-t" x="390" y="197" text-anchor="middle">main</text>
+<text class="dg-s" x="390" y="215" text-anchor="middle">a = 3</text>
+<text class="dg-s" x="390" y="231" text-anchor="middle">b = ?</text>
+<rect class="dg-hl-2" x="536" y="164" width="228" height="88" rx="0"/>
+<text class="dg-t" x="650" y="197" text-anchor="middle">main</text>
+<text class="dg-s" x="650" y="215" text-anchor="middle">a = 3</text>
+<text class="dg-s" x="650" y="231" text-anchor="middle">b = 9</text>
+<text class="dg-n" x="130" y="26" text-anchor="middle">1. main starts</text>
+<text class="dg-n" x="390" y="26" text-anchor="middle">2. main calls square</text>
+<text class="dg-n" x="650" y="26" text-anchor="middle">3. square returns</text>
+</svg>
+</div>
+<figcaption>A call pushes a frame. A return pops it. That is why stack memory is so fast and so short-lived.</figcaption>
+</figure>
+<!-- diagram:stack-frames:end -->
     <p>When <code>square</code> returns, its frame is simply "popped". Nothing is erased; the stack pointer (a CPU register that marks the top) just moves back. That is why stack allocation is almost free: making room is one subtraction, and freeing is one addition.</p>
     <p>Two limits follow:</p>
     <ul>
@@ -183,11 +230,34 @@ free(buf);                 /* give them back             */</code></pre>
 
     <h3>5.2 Chunks and headers</h3>
     <p>Each piece the allocator hands out is a <strong>chunk</strong>. Just before your bytes, it keeps a small <strong>header</strong> that records the chunk size. That is how <code>free(buf)</code> knows how much to give back, even though you only passed a pointer.</p>
-    <pre><code>      header        your 100 bytes                 padding
-   +----------+-------------------------------------+------+
-   | size=112 |  buf points here                    |      |
-   +----------+-------------------------------------+------+
-     8 bytes              100 bytes                  4 bytes</code></pre>
+    <!-- diagram:heap-chunk:start -->
+<figure class="diagram" id="fig-heap-chunk">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 196" width="760" height="196" role="img" aria-labelledby="dg-heap-chunk-t dg-heap-chunk-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-heap-chunk-t">What malloc(100) really uses</title>
+<desc id="dg-heap-chunk-d">malloc(100) uses a 112-byte chunk: an 8-byte header that stores the size, then your 100 bytes, which is where the returned pointer buf points, then 4 bytes of padding for alignment.</desc>
+<defs>
+<marker id="dg-heap-chunk-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-heap-chunk-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="156" y="16" width="120" height="40" rx="10"/>
+<text class="dg-t" x="216" y="41" text-anchor="middle">buf</text>
+<rect class="dg-box-2" x="40" y="88" width="140" height="56" rx="0"/>
+<text class="dg-t" x="110" y="113" text-anchor="middle">header</text>
+<text class="dg-s" x="110" y="131" text-anchor="middle">size = 112</text>
+<rect class="dg-hl" x="180" y="88" width="440" height="56" rx="0"/>
+<text class="dg-t" x="400" y="121" text-anchor="middle">your 100 bytes</text>
+<rect class="dg-box-2" x="620" y="88" width="100" height="56" rx="0"/>
+<text class="dg-t" x="670" y="121" text-anchor="middle">padding</text>
+<path class="dg-a" d="M176,56 L176,72 L196,72 L196,88" marker-end="url(#dg-heap-chunk-h)"/>
+<text class="dg-s" x="110" y="168" text-anchor="middle">8 bytes</text>
+<text class="dg-s" x="400" y="168" text-anchor="middle">100 bytes</text>
+<text class="dg-s" x="670" y="168" text-anchor="middle">4 bytes</text>
+</svg>
+</div>
+<figcaption>The header lets free() know how big the chunk is. That is why free() needs no size.</figcaption>
+</figure>
+<!-- diagram:heap-chunk:end -->
     <p>On 64-bit glibc, a chunk is the request plus an 8-byte header, rounded up to a multiple of 16. So <code>malloc(100)</code> uses 100 + 8 = 108, rounded up to <strong>112 bytes</strong>. Keep that number; the lab uses it.</p>
 
     <h3>5.3 Free lists, worked by hand</h3>
@@ -285,15 +355,36 @@ b = a           # Node count = 2  (a, b)
 del b           # Node count = 1
 del a           # Node count = 0  -&gt; freed immediately</code></pre>
     <p>Good: memory is freed at once, in small steps, so there are no long pauses. Bad: every assignment does extra work, and it has one big hole: <strong>cycles</strong>.</p>
-    <pre><code>x = Node(); y = Node()
-x.other = y          # y count = 2 (y, x.other)
-y.other = x          # x count = 2 (x, y.other)
-del x, y             # both counts drop to 1, never 0
-
-   +------+  other   +------+
-   |  X   | -------&gt; |  Y   |      nothing outside points to X or Y,
-   |  1   | &lt;------- |  1   |      but each keeps the other at count 1
-   +------+  other   +------+</code></pre>
+    <!-- diagram:refcount-cycle:start -->
+<figure class="diagram" id="fig-refcount-cycle">
+<div class="dg-scroll">
+<svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-labelledby="dg-refcount-cycle-t dg-refcount-cycle-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-refcount-cycle-t">A reference cycle that reference counting cannot free</title>
+<desc id="dg-refcount-cycle-d">Object X points to Y and Y points to X through the field other. Nothing outside points to them, but each keeps the other&#x27;s count at 1, so the counts never reach 0 and neither is freed.</desc>
+<defs>
+<marker id="dg-refcount-cycle-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-refcount-cycle-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl-3" x="40" y="40" width="120" height="72" rx="10"/>
+<text class="dg-t" x="100" y="73" text-anchor="middle">X</text>
+<text class="dg-s" x="100" y="91" text-anchor="middle">count = 1</text>
+<rect class="dg-hl-3" x="300" y="40" width="120" height="72" rx="10"/>
+<text class="dg-t" x="360" y="73" text-anchor="middle">Y</text>
+<text class="dg-s" x="360" y="91" text-anchor="middle">count = 1</text>
+<path class="dg-a" d="M160,58 L300,58" marker-end="url(#dg-refcount-cycle-h)"/>
+<rect class="dg-lbg" x="209.7" y="49" width="40.6" height="18" rx="5"/>
+<text class="dg-l" x="230" y="62" text-anchor="middle">other</text>
+<path class="dg-a" d="M300,94 L160,94" marker-end="url(#dg-refcount-cycle-h)"/>
+<rect class="dg-lbg" x="209.7" y="85" width="40.6" height="18" rx="5"/>
+<text class="dg-l" x="230" y="98" text-anchor="middle">other</text>
+<text class="dg-s" x="450" y="58" text-anchor="start">Nothing outside points to X or Y,</text>
+<text class="dg-s" x="450" y="80" text-anchor="start">but each keeps the other at 1.</text>
+<text class="dg-s" x="450" y="102" text-anchor="start">Neither is ever freed.</text>
+</svg>
+</div>
+<figcaption>Python adds a cycle collector on top of reference counting for exactly this case.</figcaption>
+</figure>
+<!-- diagram:refcount-cycle:end -->
     <p>The two nodes are garbage (no variable can reach them), but their counts never reach 0. Pure reference counting leaks them forever. Python adds a second tool, a cycle-finding GC, to clean these up. The lab in section 12 shows it.</p>
   </section>
 
@@ -302,13 +393,50 @@ del x, y             # both counts drop to 1, never 0
     <p>Most runtimes (Java, Go, JavaScript, C#) do not count references. They <strong>trace</strong>: start from things that are surely alive, follow every pointer, and treat everything not reached as garbage.</p>
     <p>The starting points are the <strong>roots</strong>: global variables, local variables on every thread's stack, and CPU registers.</p>
     <h3>Worked example</h3>
-    <pre><code>roots: [ r1 ]  [ r2 ]
-          |       |
-          v       v
-          A ----&gt; B ----&gt; C          E ----&gt; F
-                  |                  ^       |
-                  v                  |       |
-                  D                  +-------+   (E and F point to each other)</code></pre>
+    <!-- diagram:mark-sweep:start -->
+<figure class="diagram" id="fig-mark-sweep">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dg-mark-sweep-t dg-mark-sweep-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-mark-sweep-t">Mark and sweep from the roots</title>
+<desc id="dg-mark-sweep-d">The roots r1 and r2 point to A and B. A points to B, B points to C and D. These are reachable and get marked. E and F point to each other but nothing reachable points to them, so the sweep frees them, cycle or not.</desc>
+<defs>
+<marker id="dg-mark-sweep-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-mark-sweep-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="330" height="92" rx="14"/>
+<text class="dg-g" x="30" y="36">ROOTS</text>
+<rect class="dg-group" x="450" y="110" width="294" height="120" rx="14"/>
+<text class="dg-g" x="464" y="130">NOT REACHABLE</text>
+<rect class="dg-box" x="50" y="50" width="80" height="40" rx="10"/>
+<text class="dg-t" x="90" y="75" text-anchor="middle">r1</text>
+<rect class="dg-box" x="190" y="50" width="80" height="40" rx="10"/>
+<text class="dg-t" x="230" y="75" text-anchor="middle">r2</text>
+<rect class="dg-hl" x="40" y="140" width="100" height="44" rx="10"/>
+<text class="dg-t" x="90" y="167" text-anchor="middle">A</text>
+<rect class="dg-hl" x="180" y="140" width="100" height="44" rx="10"/>
+<text class="dg-t" x="230" y="167" text-anchor="middle">B</text>
+<rect class="dg-hl" x="320" y="140" width="100" height="44" rx="10"/>
+<text class="dg-t" x="370" y="167" text-anchor="middle">C</text>
+<rect class="dg-hl" x="180" y="220" width="100" height="44" rx="10"/>
+<text class="dg-t" x="230" y="247" text-anchor="middle">D</text>
+<rect class="dg-hl-3" x="470" y="150" width="90" height="44" rx="10"/>
+<text class="dg-t" x="515" y="177" text-anchor="middle">E</text>
+<rect class="dg-hl-3" x="634" y="150" width="90" height="44" rx="10"/>
+<text class="dg-t" x="679" y="177" text-anchor="middle">F</text>
+<path class="dg-a" d="M90,90 L90,140" marker-end="url(#dg-mark-sweep-h)"/>
+<path class="dg-a" d="M230,90 L230,140" marker-end="url(#dg-mark-sweep-h)"/>
+<path class="dg-a" d="M140,162 L180,162" marker-end="url(#dg-mark-sweep-h)"/>
+<path class="dg-a" d="M280,162 L320,162" marker-end="url(#dg-mark-sweep-h)"/>
+<path class="dg-a" d="M230,184 L230,220" marker-end="url(#dg-mark-sweep-h)"/>
+<path class="dg-a" d="M560,162 L634,162" marker-end="url(#dg-mark-sweep-h)"/>
+<path class="dg-a" d="M634,182 L560,182" marker-end="url(#dg-mark-sweep-h)"/>
+<text class="dg-s" x="597" y="256" text-anchor="middle">freed by the sweep, even as a cycle</text>
+<text class="dg-s" x="16" y="290" text-anchor="start">Mark: follow pointers from the roots. Sweep: free everything not marked.</text>
+</svg>
+</div>
+<figcaption>Tracing asks what is reachable, not how many pointers there are. So cycles are not a problem.</figcaption>
+</figure>
+<!-- diagram:mark-sweep:end -->
     <p><strong>Mark phase.</strong> Start at the roots and color everything you can reach.</p>
     <ol>
       <li>From r1, reach A. Mark A.</li>
@@ -330,15 +458,41 @@ del x, y             # both counts drop to 1, never 0
     <h2>11. Generational GC</h2>
     <p>People measured real programs and found the <strong>weak generational hypothesis</strong>: most objects die young. A request handler makes hundreds of small objects (strings, dicts, temporary lists), and nearly all are garbage when the request ends. A few objects (caches, config, connection pools) live for hours.</p>
     <p>So the heap is split into <strong>generations</strong>:</p>
-    <pre><code>  new objects
-       |
-       v
- +-------------+   survives a few   +-------------+   survives more   +-------------+
- |   young     | -----------------&gt; |   middle    | ----------------&gt; |    old      |
- | (collected  |                    | (collected  |                   | (collected  |
- |  very often,|                    |  less often)|                   |  rarely,    |
- |  cheap)     |                    |             |                   |  expensive) |
- +-------------+                    +-------------+                   +-------------+</code></pre>
+    <!-- diagram:generations:start -->
+<figure class="diagram" id="fig-generations">
+<div class="dg-scroll">
+<svg viewBox="0 0 860 208" width="860" height="208" role="img" aria-labelledby="dg-generations-t dg-generations-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-generations-t">Generational garbage collection</title>
+<desc id="dg-generations-d">New objects start in the young generation, which is collected very often and cheaply. Objects that survive a few collections move to the middle generation, which is collected less often. Objects that survive more move to the old generation, which is collected rarely and costs more.</desc>
+<defs>
+<marker id="dg-generations-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-generations-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="16" width="180" height="44" rx="10"/>
+<text class="dg-t" x="106" y="43" text-anchor="middle">New objects</text>
+<rect class="dg-hl" x="16" y="100" width="180" height="72" rx="10"/>
+<text class="dg-t" x="106" y="125" text-anchor="middle">Young</text>
+<text class="dg-s" x="106" y="143" text-anchor="middle">collected very often,</text>
+<text class="dg-s" x="106" y="159" text-anchor="middle">cheap</text>
+<rect class="dg-hl-2" x="340" y="100" width="180" height="72" rx="10"/>
+<text class="dg-t" x="430" y="133" text-anchor="middle">Middle</text>
+<text class="dg-s" x="430" y="151" text-anchor="middle">collected less often</text>
+<rect class="dg-hl-3" x="664" y="100" width="180" height="72" rx="10"/>
+<text class="dg-t" x="754" y="125" text-anchor="middle">Old</text>
+<text class="dg-s" x="754" y="143" text-anchor="middle">collected rarely,</text>
+<text class="dg-s" x="754" y="159" text-anchor="middle">expensive</text>
+<path class="dg-a" d="M106,60 L106,100" marker-end="url(#dg-generations-h)"/>
+<path class="dg-a" d="M196,136 L340,136" marker-end="url(#dg-generations-h)"/>
+<rect class="dg-lbg" x="221.6" y="127" width="92.8" height="18" rx="5"/>
+<text class="dg-l" x="268" y="140" text-anchor="middle">survives a few</text>
+<path class="dg-a" d="M520,136 L664,136" marker-end="url(#dg-generations-h)"/>
+<rect class="dg-lbg" x="546.2" y="127" width="91.6" height="18" rx="5"/>
+<text class="dg-l" x="592" y="140" text-anchor="middle">survives more</text>
+</svg>
+</div>
+<figcaption>Most objects die young, so scanning the young area often frees a lot for little work.</figcaption>
+</figure>
+<!-- diagram:generations:end -->
     <p>Collecting only the young generation is quick, because there is little live data in it. Objects that survive are <strong>promoted</strong> to an older generation, which is collected rarely. The trap: an object in the old generation that points to a young one must still keep the young one alive. Runtimes track this with a write barrier and a "remembered set" (a list of old objects that point into the young area).</p>
     <p>Python's cycle GC has three generations. In Python 3.13 (used in the lab), <code>gc.get_threshold()</code> returns <code>(2000, 10, 10)</code>: a young collection runs after about 2,000 new tracked objects, a middle one after 10 young ones, and an old one after 10 middle ones.</p>
   </section>

@@ -234,36 +234,76 @@ q'_m \cdot k'_n &amp;= q_m^{\top} R\big((n - m)\theta\big)\, k_n = f(q_m, k_n, m
   <section id="sec10">
     <h2>10. The Full "Attention Is All You Need" Architecture</h2>
     <p>The original transformer is an <strong>encoder-decoder</strong> model, designed for sequence-to-sequence tasks like machine translation. It's worth dissecting fully, since almost every architectural component used in modern LLMs traces back to it.</p>
-    <pre><code>INPUT SEQUENCE                         OUTPUT SEQUENCE (shifted right)
-     &#9474;                                          &#9474;
-Token Embed + PosEnc                    Token Embed + PosEnc
-     &#9474;                                          &#9474;
-&#9484;&#9472;&#9472;&#9472;&#9472;&#9632;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9490;                      &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9632;&#9472;&#9472;&#9472;&#9472;&#9490;
-&#9474;   ENCODER     &#9474;                      &#9474;      DECODER      &#9474;
-&#9474;  (&times; N layers) &#9474;                      &#9474;    (&times; N layers)   &#9474;
-&#9474;               &#9474;                      &#9474;                    &#9474;
-&#9474; Multi-Head    &#9474;                      &#9474; Masked Multi-Head  &#9474;
-&#9474; Self-Attention&#9474;                      &#9474; Self-Attention     &#9474;
-&#9474;      &#9474;        &#9474;                      &#9474;       &#9474;            &#9474;
-&#9474;  Add &amp; Norm   &#9474;                      &#9474;   Add &amp; Norm       &#9474;
-&#9474;      &#9474;        &#9474;                      &#9474;       &#9474;            &#9474;
-&#9474;      &#9474;        &#9474;        K,V from      &#9474; Cross-Attention    &#9474;
-&#9474;      &#9474;        &#9474;&#9668;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;encoder&#9472;&#9472;&#9472;&#9472;&#9474; (Q from decoder,   &#9474;
-&#9474;      &#9474;        &#9474;        output        &#9474;  K,V from encoder) &#9474;
-&#9474;      &#9474;        &#9474;                      &#9474;       &#9474;            &#9474;
-&#9474;      &#9474;        &#9474;                      &#9474;   Add &amp; Norm       &#9474;
-&#9474;      &#9474;        &#9474;                      &#9474;       &#9474;            &#9474;
-&#9474;  Feed-Forward &#9474;                      &#9474;  Feed-Forward       &#9474;
-&#9474;      &#9474;        &#9474;                      &#9474;       &#9474;            &#9474;
-&#9474;  Add &amp; Norm   &#9474;                      &#9474;   Add &amp; Norm        &#9474;
-&#9492;&#9472;&#9472;&#9472;&#9472;&#9576;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;                      &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9576;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;
-     &#9474;                                            &#9474;
-     &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9576; encoder output (context) &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9576;
-                                                    &#9474;
-                                          Linear &#8594; Softmax
-                                                    &#9474;
-                                          Output probabilities
-                                          over next token</code></pre>
+    <!-- diagram:transformer:start -->
+<figure class="diagram" id="fig-transformer">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 684" width="760" height="684" role="img" aria-labelledby="dg-transformer-t dg-transformer-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-transformer-t">The original encoder-decoder transformer</title>
+<desc id="dg-transformer-d">Left: the input sequence goes through token embedding plus position encoding, then the encoder, repeated N times. Each encoder layer has multi-head self-attention, add and norm, feed-forward, add and norm. Right: the output sequence, shifted right, goes through token embedding plus position encoding, then the decoder, repeated N times. Each decoder layer has masked multi-head self-attention, add and norm, cross-attention, add and norm, feed-forward, add and norm. Cross-attention takes queries from the decoder and keys and values from the encoder output. The decoder output goes through a linear layer and softmax to give probabilities for the next token.</desc>
+<defs>
+<marker id="dg-transformer-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-transformer-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="24" y="140" width="312" height="268" rx="14"/>
+<text class="dg-g" x="38" y="160">ENCODER, x N</text>
+<rect class="dg-group" x="424" y="140" width="312" height="400" rx="14"/>
+<text class="dg-g" x="722" y="160" text-anchor="end">DECODER, x N</text>
+<rect class="dg-box-2" x="84" y="16" width="236" height="40" rx="10"/>
+<text class="dg-t" x="202" y="41" text-anchor="middle">Input sequence</text>
+<rect class="dg-box" x="84" y="76" width="236" height="40" rx="10"/>
+<text class="dg-t" x="202" y="101" text-anchor="middle">Embedding + position</text>
+<rect class="dg-hl" x="84" y="176" width="236" height="40" rx="10"/>
+<text class="dg-t" x="202" y="201" text-anchor="middle">Multi-head self-attention</text>
+<rect class="dg-box" x="84" y="232" width="236" height="40" rx="10"/>
+<text class="dg-t" x="202" y="257" text-anchor="middle">Add &amp; Norm</text>
+<rect class="dg-hl-2" x="84" y="288" width="236" height="40" rx="10"/>
+<text class="dg-t" x="202" y="313" text-anchor="middle">Feed-forward</text>
+<rect class="dg-box" x="84" y="344" width="236" height="40" rx="10"/>
+<text class="dg-t" x="202" y="369" text-anchor="middle">Add &amp; Norm</text>
+<rect class="dg-box-2" x="440" y="16" width="236" height="40" rx="10"/>
+<text class="dg-t" x="558" y="41" text-anchor="middle">Output, shifted right</text>
+<rect class="dg-box" x="440" y="76" width="236" height="40" rx="10"/>
+<text class="dg-t" x="558" y="101" text-anchor="middle">Embedding + position</text>
+<rect class="dg-hl" x="440" y="176" width="236" height="40" rx="10"/>
+<text class="dg-t" x="558" y="201" text-anchor="middle">Masked self-attention</text>
+<rect class="dg-box" x="440" y="232" width="236" height="40" rx="10"/>
+<text class="dg-t" x="558" y="257" text-anchor="middle">Add &amp; Norm</text>
+<rect class="dg-hl" x="440" y="288" width="236" height="68" rx="10"/>
+<text class="dg-t" x="558" y="311" text-anchor="middle">Cross-attention</text>
+<text class="dg-s" x="558" y="329" text-anchor="middle">Q from the decoder,</text>
+<text class="dg-s" x="558" y="345" text-anchor="middle">K and V from the encoder</text>
+<rect class="dg-box" x="440" y="372" width="236" height="40" rx="10"/>
+<text class="dg-t" x="558" y="397" text-anchor="middle">Add &amp; Norm</text>
+<rect class="dg-hl-2" x="440" y="428" width="236" height="40" rx="10"/>
+<text class="dg-t" x="558" y="453" text-anchor="middle">Feed-forward</text>
+<rect class="dg-box" x="440" y="484" width="236" height="40" rx="10"/>
+<text class="dg-t" x="558" y="509" text-anchor="middle">Add &amp; Norm</text>
+<rect class="dg-box" x="440" y="568" width="236" height="40" rx="10"/>
+<text class="dg-t" x="558" y="593" text-anchor="middle">Linear + softmax</text>
+<rect class="dg-hl" x="440" y="628" width="236" height="40" rx="10"/>
+<text class="dg-t" x="558" y="653" text-anchor="middle">Next-token probabilities</text>
+<path class="dg-a" d="M202,56 L202,76" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M202,116 L202,176" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M202,216 L202,232" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M202,272 L202,288" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M202,328 L202,344" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M558,56 L558,76" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M558,116 L558,176" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M558,216 L558,232" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M558,272 L558,288" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M558,356 L558,372" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M558,412 L558,428" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M558,468 L558,484" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M558,524 L558,568" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a" d="M558,608 L558,628" marker-end="url(#dg-transformer-h)"/>
+<path class="dg-a-hl" d="M320,364 L380,364 L380,322 L440,322" marker-end="url(#dg-transformer-hh)"/>
+<rect class="dg-lbg" x="363.6" y="331" width="32.7" height="18" rx="5"/>
+<text class="dg-l" x="380" y="344" text-anchor="middle">K, V</text>
+</svg>
+</div>
+<figcaption>The encoder reads the whole input at once. The decoder writes one token at a time and looks back at the encoder through cross-attention.</figcaption>
+</figure>
+<!-- diagram:transformer:end -->
     <p><strong>Encoder stack.</strong> Each of the \(N\) identical layers has two sublayers: (1) multi-head <em>self</em>-attention, where queries, keys, and values all come from the same input sequence - every input token can attend to every other input token, in both directions (no masking), and (2) the position-wise FFN. Each sublayer is wrapped in a residual connection + LayerNorm. The encoder's job is to build a rich, bidirectional contextual representation of the <em>entire</em> input sequence.</p>
     <p><strong>Decoder stack.</strong> Each layer has <em>three</em> sublayers: (1) <strong>masked</strong> multi-head self-attention over the output sequence generated so far, (2) multi-head <strong>cross-attention</strong>, where the queries come from the decoder but the keys and values come from the <em>encoder's</em> output - this is how the decoder "reads" the source sequence while generating the target, and (3) the position-wise FFN.</p>
     <div class="callout">
@@ -276,8 +316,42 @@ Token Embed + PosEnc                    Token Embed + PosEnc
     <h2>11. From Encoder-Decoder to Decoder-Only: How GPT-Style LLMs Diverge</h2>
     <p>Machine translation needs an encoder (to fully understand a <em>fixed</em> source sentence bidirectionally) and a decoder (to generate a target sentence conditioned on it). But most of what we now call "LLMs" - GPT, Claude, LLaMA, Gemini - are <strong>decoder-only</strong>. Why?</p>
     <p>The generative task these models are trained on is open-ended text continuation, where there's no clean separation between "source" and "target": the entire prompt <em>and</em> the entire response are just one long token sequence to be modeled autoregressively. There's no need for a separate bidirectional encoder module - the causal (masked) self-attention decoder alone, applied to the <em>whole</em> sequence (prompt + generation), is sufficient, and it's architecturally simpler:</p>
-    <pre><code>[prompt tokens] [response tokens]
-        &#9492;&#9472;&#9472; all attend causally, left to right, over the whole thing &#9472;&#9472;&#9576;</code></pre>
+    <!-- diagram:decoder-only-seq:start -->
+<figure class="diagram" id="fig-decoder-only-seq">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 150" width="760" height="150" role="img" aria-labelledby="dg-decoder-only-seq-t dg-decoder-only-seq-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-decoder-only-seq-t">Prompt and response as one sequence</title>
+<desc id="dg-decoder-only-seq-d">In a decoder-only model, the prompt tokens and the response tokens form one long sequence. All tokens attend causally, left to right, over the whole thing: each token sees itself and the tokens before it.</desc>
+<defs>
+<marker id="dg-decoder-only-seq-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-decoder-only-seq-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="40" y="40" width="85" height="44" rx="0"/>
+<text class="dg-t" x="82.5" y="67" text-anchor="middle">What</text>
+<rect class="dg-box" x="125" y="40" width="85" height="44" rx="0"/>
+<text class="dg-t" x="167.5" y="67" text-anchor="middle">is</text>
+<rect class="dg-box" x="210" y="40" width="85" height="44" rx="0"/>
+<text class="dg-t" x="252.5" y="67" text-anchor="middle">2 + 2</text>
+<rect class="dg-box" x="295" y="40" width="85" height="44" rx="0"/>
+<text class="dg-t" x="337.5" y="67" text-anchor="middle">?</text>
+<rect class="dg-hl" x="380" y="40" width="85" height="44" rx="0"/>
+<text class="dg-t" x="422.5" y="67" text-anchor="middle">It</text>
+<rect class="dg-hl" x="465" y="40" width="85" height="44" rx="0"/>
+<text class="dg-t" x="507.5" y="67" text-anchor="middle">is</text>
+<rect class="dg-hl" x="550" y="40" width="85" height="44" rx="0"/>
+<text class="dg-t" x="592.5" y="67" text-anchor="middle">4</text>
+<rect class="dg-hl" x="635" y="40" width="85" height="44" rx="0"/>
+<text class="dg-t" x="677.5" y="67" text-anchor="middle">.</text>
+<path class="dg-a" d="M40,116 L720,116" marker-end="url(#dg-decoder-only-seq-h)"/>
+<rect class="dg-lbg" x="227.1" y="107" width="305.7" height="18" rx="5"/>
+<text class="dg-l" x="380" y="120" text-anchor="middle">each token sees only itself and the tokens before it</text>
+<text class="dg-n" x="190" y="26" text-anchor="middle">prompt tokens</text>
+<text class="dg-n" x="530" y="26" text-anchor="middle">response tokens</text>
+</svg>
+</div>
+<figcaption>There is no separate source and target. It is one sequence and one causal mask.</figcaption>
+</figure>
+<!-- diagram:decoder-only-seq:end -->
     <p>A decoder-only transformer layer is therefore just: <strong>masked multi-head self-attention &rarr; Add &amp; Norm &rarr; FFN &rarr; Add &amp; Norm</strong>, repeated N times, with no cross-attention sublayer and no separate encoder. This simplification, combined with removing the encoder-decoder split, is essentially what "GPT" (Radford et al., 2018) did to the original transformer - reusing the decoder stack from Vaswani et al. almost verbatim, minus cross-attention, and training it purely as a next-token predictor over huge unlabeled text corpora. Every "chat" LLM you interact with today is architecturally this decoder-only stack, scaled up by orders of magnitude in parameters and training data, with additional alignment stages layered on top (Section 15).</p>
     <p>Other architectural families exist for completeness: <strong>encoder-only</strong> models (like BERT) drop the causal mask and are trained with <em>masked</em> language modeling (predict randomly hidden tokens using full bidirectional context) - excellent for embeddings and classification, but not naturally suited to open-ended generation since they don't factorize autoregressively.</p>
   </section>

@@ -115,10 +115,50 @@ volumeMounts:
       <li><strong>PersistentVolume (PV)</strong>  -  cluster-level storage resource (like a disk)</li>
       <li><strong>PersistentVolumeClaim (PVC)</strong>  -  Pod's request for storage (like a claim ticket)</li>
     </ul>
-    <pre><code>┌─────────────┐  binds to   ┌─────────────┐  used by   ┌─────────────┐
-│     PVC     │ ──────────▶ │     PV      │ ◀────────── │     Pod     │
-│  (request)  │             │  (resource) │             │ (consumer)  │
-└─────────────┘             └─────────────┘             └─────────────┘</code></pre>
+    <!-- diagram:pv-pvc:start -->
+<figure class="diagram" id="fig-pv-pvc">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 236" width="800" height="236" role="img" aria-labelledby="dg-pv-pvc-t dg-pv-pvc-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-pv-pvc-t">Pod, PVC, PV and StorageClass</title>
+<desc id="dg-pv-pvc-d">The Pod names a PersistentVolumeClaim. The PVC is a request, for example 10Gi ReadWriteOnce. It is bound to a PersistentVolume, the actual volume, which is backed by a real disk such as EBS, a persistent disk or NFS. A StorageClass creates PVs on demand.</desc>
+<defs>
+<marker id="dg-pv-pvc-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-pv-pvc-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="40" width="140" height="72" rx="10"/>
+<text class="dg-t" x="86" y="65" text-anchor="middle">Pod</text>
+<text class="dg-s" x="86" y="83" text-anchor="middle">volumes:</text>
+<text class="dg-s" x="86" y="99" text-anchor="middle">claimName</text>
+<rect class="dg-hl" x="236" y="40" width="160" height="72" rx="10"/>
+<text class="dg-t" x="316" y="65" text-anchor="middle">PVC</text>
+<text class="dg-s" x="316" y="83" text-anchor="middle">the request:</text>
+<text class="dg-s" x="316" y="99" text-anchor="middle">10Gi, ReadWriteOnce</text>
+<rect class="dg-hl-2" x="486" y="40" width="150" height="72" rx="10"/>
+<text class="dg-t" x="561" y="65" text-anchor="middle">PV</text>
+<text class="dg-s" x="561" y="83" text-anchor="middle">the actual</text>
+<text class="dg-s" x="561" y="99" text-anchor="middle">volume</text>
+<rect class="dg-box" x="666" y="40" width="118" height="72" rx="10"/>
+<text class="dg-t" x="725" y="65" text-anchor="middle">Real disk</text>
+<text class="dg-s" x="725" y="83" text-anchor="middle">EBS, PD,</text>
+<text class="dg-s" x="725" y="99" text-anchor="middle">NFS, ...</text>
+<rect class="dg-box" x="476" y="160" width="170" height="56" rx="10"/>
+<text class="dg-t" x="561" y="185" text-anchor="middle">StorageClass</text>
+<text class="dg-s" x="561" y="203" text-anchor="middle">makes PVs on demand</text>
+<path class="dg-a" d="M156,76 L236,76" marker-end="url(#dg-pv-pvc-h)"/>
+<rect class="dg-lbg" x="177.8" y="67" width="36.3" height="18" rx="5"/>
+<text class="dg-l" x="196" y="80" text-anchor="middle">uses</text>
+<path class="dg-a" d="M396,76 L486,76" marker-end="url(#dg-pv-pvc-h)"/>
+<rect class="dg-lbg" x="410.3" y="67" width="61.4" height="18" rx="5"/>
+<text class="dg-l" x="441" y="80" text-anchor="middle">bound to</text>
+<path class="dg-a" d="M636,76 L666,76" marker-end="url(#dg-pv-pvc-h)"/>
+<path class="dg-a" d="M561,160 L561,112" marker-end="url(#dg-pv-pvc-h)"/>
+<rect class="dg-lbg" x="526.7" y="127" width="68.6" height="18" rx="5"/>
+<text class="dg-l" x="561" y="140" text-anchor="middle">provisions</text>
+</svg>
+</div>
+<figcaption>Apps ask for storage with a PVC. They never need to know which disk they got.</figcaption>
+</figure>
+<!-- diagram:pv-pvc:end -->
 
     <h3>Static PV (admin pre-provisions)</h3>
     <pre><code>apiVersion: v1

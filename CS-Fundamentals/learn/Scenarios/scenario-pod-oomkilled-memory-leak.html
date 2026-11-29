@@ -159,17 +159,40 @@ oom_kill 0</code></pre>
   <section id="memory-numbers">
     <h2>4. What "Memory" Means: RSS, Working Set, Anon, Cache</h2>
     <p>Different tools report different numbers called "memory". Mixing them up is the most common mistake in this kind of incident.</p>
-    <pre><code>          virtual size (VSZ): everything the process has reserved, touched or not
-   +----------------------------------------------------------------------------+
-   |   reserved but never touched (costs nothing)    |   resident in RAM (RSS)  |
-   +----------------------------------------------------------------------------+
-
-          the container's cgroup counts (memory.current):
-   +-----------------------------------------+----------------------------------+
-   |  anon: heap, stacks, tmpfs              |  file: page cache                |
-   |  cannot be dropped (no swap)            |  active        |  inactive       |
-   +-----------------------------------------+----------------+-----------------+
-   |&lt;------------ working set = memory.current - inactive file -------&gt;|</code></pre>
+    <!-- diagram:memory-numbers:start -->
+<figure class="diagram" id="fig-memory-numbers">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 270" width="800" height="270" role="img" aria-labelledby="dg-memory-numbers-t dg-memory-numbers-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-memory-numbers-t">VSZ, RSS and what the cgroup counts</title>
+<desc id="dg-memory-numbers-d">Virtual size, VSZ, is everything the process has reserved, touched or not. Most of it is reserved but never touched, which costs nothing. The rest is resident in RAM, the RSS. The container&#x27;s cgroup counts memory.current: anon memory, the heap, stacks and tmpfs, which cannot be dropped without swap, plus file page cache, split into active and inactive. The working set is memory.current minus inactive file.</desc>
+<defs>
+<marker id="dg-memory-numbers-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-memory-numbers-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box-2" x="40" y="42" width="480" height="56" rx="0"/>
+<text class="dg-t" x="280" y="67" text-anchor="middle">Reserved, never touched</text>
+<text class="dg-s" x="280" y="85" text-anchor="middle">costs nothing</text>
+<rect class="dg-hl" x="520" y="42" width="240" height="56" rx="0"/>
+<text class="dg-t" x="640" y="75" text-anchor="middle">Resident in RAM (RSS)</text>
+<rect class="dg-hl-3" x="40" y="148" width="400" height="56" rx="0"/>
+<text class="dg-t" x="240" y="173" text-anchor="middle">anon: heap, stacks, tmpfs</text>
+<text class="dg-s" x="240" y="191" text-anchor="middle">cannot be dropped (no swap)</text>
+<rect class="dg-hl-2" x="440" y="148" width="160" height="56" rx="0"/>
+<text class="dg-t" x="520" y="173" text-anchor="middle">file: active</text>
+<text class="dg-s" x="520" y="191" text-anchor="middle">page cache</text>
+<rect class="dg-box-2" x="600" y="148" width="160" height="56" rx="0"/>
+<text class="dg-t" x="680" y="173" text-anchor="middle">file: inactive</text>
+<text class="dg-s" x="680" y="191" text-anchor="middle">page cache</text>
+<path class="dg-a" d="M40,240 L600,240" marker-start="url(#dg-memory-numbers-h)" marker-end="url(#dg-memory-numbers-h)"/>
+<rect class="dg-lbg" x="187.2" y="231" width="265.5" height="18" rx="5"/>
+<text class="dg-l" x="320" y="244" text-anchor="middle">working set = memory.current - inactive file</text>
+<text class="dg-n" x="40" y="30" text-anchor="start">virtual size (VSZ): everything the process has reserved, touched or not</text>
+<text class="dg-n" x="40" y="136" text-anchor="start">the container&#x27;s cgroup counts (memory.current)</text>
+</svg>
+</div>
+<figcaption>Page cache can be dropped under pressure. Anon memory cannot (no swap), so anon growth is what leads to OOMKilled.</figcaption>
+</figure>
+<!-- diagram:memory-numbers:end -->
     <ul>
       <li><strong>VSZ</strong> (virtual size): all virtual memory the process has <em>reserved</em>. Linux hands out virtual memory freely and only uses real RAM when a page is first touched (see <a href="../Operating-Systems/os-virtual-memory-paging.html#linux-practice">overcommit</a>). A big VSZ is usually harmless.</li>
       <li><strong>RSS</strong> (resident set size): pages of this process that are in RAM right now.</li>
@@ -217,15 +240,52 @@ after touching 200 MiB   VmSize: 1063116 kB   VmRSS: 213460 kB    &lt;- RAM used
   <section id="graph">
     <h2>6. Step 2: Read the Memory Graph</h2>
     <p>Plot <code>container_memory_working_set_bytes</code> for one pod over a few hours, with the limit as a line. The shape tells you the cause:</p>
-    <pre><code>A. LEAK: steady climb, kill, repeat     B. LIMIT TOO SMALL: flat, but above   C. SPIKE: flat, then one huge jump
-                                           the limit right after start
-1Gi ----x--------x--------x-- limit     1Gi ------x-x-x-x-x-x-x-x--- limit     1Gi ---------------x------ limit
-       /|       /|       /|                       | | | | | | | |                                  |
-      / |      / |      / |                    __/ / / / / / / /                                 |
-     /  |     /  |     /  |                   restarts every few seconds or         ____________/|_______
-    /   |    /   |    /   |                   minutes, during startup               normal      one big request
-   0   42m      84m     126m                                                                    (huge upload, a
-                                                                                                query with no LIMIT)</code></pre>
+    <!-- diagram:oom-patterns:start -->
+<figure class="diagram" id="fig-oom-patterns">
+<div class="dg-scroll">
+<svg viewBox="0 0 900 300" width="900" height="300" role="img" aria-labelledby="dg-oom-patterns-t dg-oom-patterns-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-oom-patterns-t">Three memory patterns that end in OOMKilled</title>
+<desc id="dg-oom-patterns-d">A, a leak: memory climbs steadily to the 1Gi limit, the pod is killed, and it repeats, at 42, 84 and 126 minutes. B, the limit is too small: memory is flat but just above the limit right after start, so the pod restarts every few seconds or minutes, during startup. C, a spike: memory is flat and normal, then one huge request, such as a huge upload or a query with no LIMIT, jumps past the limit.</desc>
+<defs>
+<marker id="dg-oom-patterns-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-oom-patterns-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<polyline class="dg-plot" points="40,224 114,80 116,224 190,80 192,224 266,80 268,224"/>
+<polyline class="dg-plot" points="340,224 360,74 362,224 392,74 394,224 424,74 426,224 456,74 458,224 488,74 490,224 520,74 522,224"/>
+<polyline class="dg-plot" points="640,190 786,190 788,72"/>
+<circle class="dg-dot-2" cx="114" cy="80" r="4.5"/>
+<circle class="dg-dot-2" cx="190" cy="80" r="4.5"/>
+<circle class="dg-dot-2" cx="266" cy="80" r="4.5"/>
+<circle class="dg-dot-2" cx="788" cy="72" r="4.5"/>
+<line class="dg-group" x1="36" y1="80" x2="280" y2="80"/>
+<line class="dg-group" x1="336" y1="80" x2="580" y2="80"/>
+<line class="dg-group" x1="636" y1="80" x2="880" y2="80"/>
+<path class="dg-a" d="M36,230 L284,230" marker-end="url(#dg-oom-patterns-h)"/>
+<path class="dg-a" d="M36,230 L36,44" marker-end="url(#dg-oom-patterns-h)"/>
+<path class="dg-a" d="M336,230 L584,230" marker-end="url(#dg-oom-patterns-h)"/>
+<path class="dg-a" d="M336,230 L336,44" marker-end="url(#dg-oom-patterns-h)"/>
+<path class="dg-a" d="M636,230 L884,230" marker-end="url(#dg-oom-patterns-h)"/>
+<path class="dg-a" d="M636,230 L636,44" marker-end="url(#dg-oom-patterns-h)"/>
+<text class="dg-n" x="150" y="26" text-anchor="middle">A. Leak: climb, kill, repeat</text>
+<text class="dg-s" x="280" y="56" text-anchor="end">limit 1Gi</text>
+<text class="dg-n" x="450" y="26" text-anchor="middle">B. Limit too small</text>
+<text class="dg-s" x="580" y="56" text-anchor="end">limit 1Gi</text>
+<text class="dg-n" x="750" y="26" text-anchor="middle">C. Spike</text>
+<text class="dg-s" x="880" y="56" text-anchor="end">limit 1Gi</text>
+<text class="dg-s" x="40" y="248" text-anchor="middle">0</text>
+<text class="dg-s" x="116" y="248" text-anchor="middle">42m</text>
+<text class="dg-s" x="192" y="248" text-anchor="middle">84m</text>
+<text class="dg-s" x="268" y="248" text-anchor="middle">126m</text>
+<text class="dg-s" x="460" y="248" text-anchor="middle">restarts every few seconds or minutes</text>
+<text class="dg-s" x="460" y="266" text-anchor="middle">during startup</text>
+<text class="dg-s" x="706" y="180" text-anchor="middle">normal</text>
+<text class="dg-s" x="760" y="248" text-anchor="middle">one big request (huge upload,</text>
+<text class="dg-s" x="760" y="266" text-anchor="middle">a query with no LIMIT)</text>
+</svg>
+</div>
+<figcaption>The shape of the memory graph tells you which of the three you have.</figcaption>
+</figure>
+<!-- diagram:oom-patterns:end -->
     <ul>
       <li><strong>A (leak):</strong> grows with time or traffic, never comes back down. The pod lives longer at night because there is less traffic. That is our case.</li>
       <li><strong>B (limit too small):</strong> the app simply needs more than the limit, for example a JVM whose heap is set larger than the container. Raising the limit or shrinking the heap is the right fix.</li>

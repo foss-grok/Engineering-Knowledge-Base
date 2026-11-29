@@ -100,12 +100,37 @@
   <section id="pages">
     <h2>2. How Tables Live on Disk</h2>
     <p>A database does not read single rows from disk. It reads fixed-size blocks called <strong>pages</strong>. In PostgreSQL a page is 8 KB. In MySQL's InnoDB engine it is 16 KB. One page holds many rows.</p>
-    <pre><code>  orders table file (the "heap")
-  +-----------+-----------+-----------+-----     -----+-----------+
-  |  page 0   |  page 1   |  page 2   |   ...         | page 7739 |
-  | rows 1-129| rows ...  |           |               |           |
-  +-----------+-----------+-----------+-----     -----+-----------+
-                    7,740 pages x 8 KB = about 60 MB</code></pre>
+    <!-- diagram:heap-pages:start -->
+<figure class="diagram" id="fig-heap-pages">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="dg-heap-pages-t dg-heap-pages-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-heap-pages-t">A table stored as pages</title>
+<desc id="dg-heap-pages-d">The orders table file, called the heap, is a row of 8 KB pages. Page 0 holds rows 1 to 129, then page 1, page 2, and so on up to page 7739. 7,740 pages of 8 KB is about 60 MB.</desc>
+<defs>
+<marker id="dg-heap-pages-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-heap-pages-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="30" y="40" width="140" height="64" rx="0"/>
+<text class="dg-t" x="100" y="69" text-anchor="middle">page 0</text>
+<text class="dg-s" x="100" y="87" text-anchor="middle">rows 1-129</text>
+<rect class="dg-box" x="170" y="40" width="140" height="64" rx="0"/>
+<text class="dg-t" x="240" y="69" text-anchor="middle">page 1</text>
+<text class="dg-s" x="240" y="87" text-anchor="middle">rows 130-258</text>
+<rect class="dg-box" x="310" y="40" width="140" height="64" rx="0"/>
+<text class="dg-t" x="380" y="69" text-anchor="middle">page 2</text>
+<text class="dg-s" x="380" y="87" text-anchor="middle">...</text>
+<rect class="dg-box-2" x="450" y="40" width="140" height="64" rx="0"/>
+<text class="dg-t" x="520" y="77" text-anchor="middle">...</text>
+<rect class="dg-box" x="590" y="40" width="140" height="64" rx="0"/>
+<text class="dg-t" x="660" y="69" text-anchor="middle">page 7739</text>
+<text class="dg-s" x="660" y="87" text-anchor="middle">the last rows</text>
+<text class="dg-n" x="380" y="26" text-anchor="middle">orders table file (the &quot;heap&quot;)</text>
+<text class="dg-s" x="380" y="138" text-anchor="middle">7,740 pages x 8 KB = about 60 MB. A full scan reads them all.</text>
+</svg>
+</div>
+<figcaption>The database reads and writes whole pages, never single rows.</figcaption>
+</figure>
+<!-- diagram:heap-pages:end -->
     <p>Our real table: 1,000,000 rows took <strong>7,740 pages (60 MB)</strong>, so about 129 rows fit in each page. The <strong>heap</strong> is the name for this main table file. Rows sit in it in no special order, roughly in the order they were inserted.</p>
     <div class="callout">
       <strong>The key cost model:</strong> the time of a query is mostly about <em>how many pages it touches</em>. Reading a page from memory is cheap. Reading it from disk is much more expensive, and random reads (jumping around) cost more than sequential reads (one page after another). Hold on to this idea. Everything else follows from it.
@@ -119,16 +144,43 @@
       <strong>Intuition:</strong> the index at the back of a textbook. Words are listed in sorted order, and each word points to page numbers. To find "deadlock", you do not read the whole book. You jump to "D", find the word, and go straight to pages 212 and 340.
     </div>
     <p>A database <strong>index</strong> is a separate data structure that stores the values of one or more columns in sorted order. Each entry points to where the full row lives. In PostgreSQL that pointer is called a <strong>TID</strong> (tuple ID): a (page number, slot number) pair.</p>
-    <pre><code>  index on customer_id (sorted)          heap (unsorted)
-  +-------------+------------+
-  | customer_id | points to  |            page 12:  ... row for 4242 ...
-  +-------------+------------+            page 803: ... row for 4242 ...
-  |    4241     |  (55, 3)   |            page 5120:... row for 4242 ...
-  |    4242     |  (12, 7)   | ------&gt;
-  |    4242     |  (803, 1)  | ------&gt;
-  |    4242     |  (5120, 9) | ------&gt;
-  |    4243     |  (77, 2)   |
-  +-------------+------------+</code></pre>
+    <!-- diagram:index-lookup:start -->
+<figure class="diagram" id="fig-index-lookup">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="dg-index-lookup-t dg-index-lookup-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-index-lookup-t">An index points into the heap</title>
+<desc id="dg-index-lookup-d">The index on customer_id is sorted. Each entry holds a customer_id and a pointer, a page and slot, into the unsorted heap. The three entries for customer 4242 point to page 12 slot 7, page 803 slot 1 and page 5120 slot 9.</desc>
+<defs>
+<marker id="dg-index-lookup-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-index-lookup-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="40" y="40" width="200" height="44" rx="0"/>
+<text class="dg-t" x="140" y="67" text-anchor="middle">4241  -&gt;  (55, 3)</text>
+<rect class="dg-hl" x="40" y="84" width="200" height="44" rx="0"/>
+<text class="dg-t" x="140" y="111" text-anchor="middle">4242  -&gt;  (12, 7)</text>
+<rect class="dg-hl" x="40" y="128" width="200" height="44" rx="0"/>
+<text class="dg-t" x="140" y="155" text-anchor="middle">4242  -&gt;  (803, 1)</text>
+<rect class="dg-hl" x="40" y="172" width="200" height="44" rx="0"/>
+<text class="dg-t" x="140" y="199" text-anchor="middle">4242  -&gt;  (5120, 9)</text>
+<rect class="dg-box" x="40" y="216" width="200" height="44" rx="0"/>
+<text class="dg-t" x="140" y="243" text-anchor="middle">4243  -&gt;  (77, 2)</text>
+<rect class="dg-hl-2" x="470" y="87" width="260" height="38" rx="10"/>
+<text class="dg-t" x="600" y="111" text-anchor="middle">page 12: row for 4242</text>
+<rect class="dg-hl-2" x="470" y="131" width="260" height="38" rx="10"/>
+<text class="dg-t" x="600" y="155" text-anchor="middle">page 803: row for 4242</text>
+<rect class="dg-hl-2" x="470" y="175" width="260" height="38" rx="10"/>
+<text class="dg-t" x="600" y="199" text-anchor="middle">page 5120: row for 4242</text>
+<path class="dg-a" d="M240,106 L470,106" marker-end="url(#dg-index-lookup-h)"/>
+<path class="dg-a" d="M240,150 L470,150" marker-end="url(#dg-index-lookup-h)"/>
+<path class="dg-a" d="M240,194 L470,194" marker-end="url(#dg-index-lookup-h)"/>
+<text class="dg-n" x="140" y="26" text-anchor="middle">index on customer_id (sorted)</text>
+<text class="dg-n" x="600" y="26" text-anchor="middle">heap (unsorted)</text>
+<text class="dg-s" x="380" y="278" text-anchor="middle">Find 4242 in the sorted index, then jump straight to each row. No full scan.</text>
+</svg>
+</div>
+<figcaption>An index is a sorted copy of one column plus a pointer back to each row.</figcaption>
+</figure>
+<!-- diagram:index-lookup:end -->
     <p>Since the index is sorted, we can find a value with <strong>binary search</strong>: look at the middle, throw away the half that cannot contain the value, repeat. For one million sorted values, that takes at most \(\log_2(1{,}000{,}000) \approx 20\) steps instead of one million.</p>
     <p>But a plain sorted array has two problems on disk. Inserting a value in the middle means shifting everything after it. And each binary search step may land on a different disk page, so 20 steps could mean 20 page reads. The <strong>B+ tree</strong> fixes both.</p>
   </section>
@@ -267,9 +319,45 @@ SELECT level AS root_level FROM bt_metap('orders_customer_idx');
       <li><strong>MySQL InnoDB:</strong> the table <em>is</em> a B+ tree on the primary key. Every other index (a <strong>secondary index</strong>) stores the primary key value, not a page address. So a secondary lookup does two tree searches: one in the secondary index to find the primary key, and one in the primary key tree to find the row.</li>
       <li><strong>PostgreSQL:</strong> the table is an unordered heap. Every index, including the primary key, is secondary and points to a TID. (The <code>CLUSTER</code> command sorts the heap once, but new rows do not keep the order.)</li>
     </ul>
-    <pre><code>  InnoDB secondary lookup:                 PostgreSQL lookup:
-  email index --&gt; primary key 77           email index --&gt; TID (803, 1)
-  PK tree     --&gt; full row                 heap page 803, slot 1 --&gt; full row</code></pre>
+    <!-- diagram:clustered-vs-heap:start -->
+<figure class="diagram" id="fig-clustered-vs-heap">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dg-clustered-vs-heap-t dg-clustered-vs-heap-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-clustered-vs-heap-t">Looking up a row by email in InnoDB and in PostgreSQL</title>
+<desc id="dg-clustered-vs-heap-d">In InnoDB, the secondary index on email gives the primary key 77, and a second lookup in the primary key tree, which holds the rows, gives the full row. In PostgreSQL, the index on email gives a tuple id, page 803 slot 1, and the database reads that slot from the heap to get the full row.</desc>
+<defs>
+<marker id="dg-clustered-vs-heap-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-clustered-vs-heap-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="350" height="270" rx="14"/>
+<text class="dg-g" x="30" y="36">INNODB (MYSQL)</text>
+<rect class="dg-group" x="394" y="16" width="350" height="270" rx="14"/>
+<text class="dg-g" x="408" y="36">POSTGRESQL</text>
+<rect class="dg-box" x="36" y="52" width="310" height="56" rx="10"/>
+<text class="dg-t" x="191" y="77" text-anchor="middle">Index on email</text>
+<text class="dg-s" x="191" y="95" text-anchor="middle">gives primary key 77</text>
+<rect class="dg-hl" x="36" y="136" width="310" height="56" rx="10"/>
+<text class="dg-t" x="191" y="161" text-anchor="middle">Primary key B-tree</text>
+<text class="dg-s" x="191" y="179" text-anchor="middle">the clustered index holds the rows</text>
+<rect class="dg-hl-2" x="36" y="220" width="310" height="50" rx="10"/>
+<text class="dg-t" x="191" y="250" text-anchor="middle">Full row</text>
+<rect class="dg-box" x="414" y="52" width="310" height="56" rx="10"/>
+<text class="dg-t" x="569" y="77" text-anchor="middle">Index on email</text>
+<text class="dg-s" x="569" y="95" text-anchor="middle">gives TID (803, 1)</text>
+<rect class="dg-hl" x="414" y="136" width="310" height="56" rx="10"/>
+<text class="dg-t" x="569" y="161" text-anchor="middle">Heap page 803, slot 1</text>
+<text class="dg-s" x="569" y="179" text-anchor="middle">rows live in the heap</text>
+<rect class="dg-hl-2" x="414" y="220" width="310" height="50" rx="10"/>
+<text class="dg-t" x="569" y="250" text-anchor="middle">Full row</text>
+<path class="dg-a" d="M191,108 L191,136" marker-end="url(#dg-clustered-vs-heap-h)"/>
+<path class="dg-a" d="M191,192 L191,220" marker-end="url(#dg-clustered-vs-heap-h)"/>
+<path class="dg-a" d="M569,108 L569,136" marker-end="url(#dg-clustered-vs-heap-h)"/>
+<path class="dg-a" d="M569,192 L569,220" marker-end="url(#dg-clustered-vs-heap-h)"/>
+</svg>
+</div>
+<figcaption>InnoDB does two tree walks. PostgreSQL does one tree walk plus one page read.</figcaption>
+</figure>
+<!-- diagram:clustered-vs-heap:end -->
     <p>This is also why, in InnoDB, a short primary key matters: it is copied into every secondary index. A random UUID as primary key also spreads inserts all over the tree. Time-ordered IDs, such as UUIDv7, avoid that.</p>
     <h3>Covering index and index-only scan</h3>
     <p>If an index already contains <em>every column the query needs</em>, the database can skip the heap completely. This is an <strong>index-only scan</strong>, and the index is said to <strong>cover</strong> the query.</p>
@@ -459,12 +547,50 @@ EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 4242;
   <section id="lsm">
     <h2>13. LSM Trees: The Write-Friendly Alternative</h2>
     <p>B+ trees update pages in place, which means random writes. Systems that take a huge stream of writes (metrics, logs, chat messages, event streams) often use a <strong>log-structured merge tree</strong> (LSM tree) instead. RocksDB, Cassandra, ScyllaDB, and many time-series databases use one.</p>
-    <pre><code>  write --&gt; [ memtable (sorted, in memory) ]
-                    | when full, write out as one sorted file
-                    v
-  disk:   L0: [SST] [SST] [SST]          newest, small files
-          L1: [   SST   ] [   SST   ]     background "compaction" merges them
-          L2: [        SST        ] ...   oldest, biggest files</code></pre>
+    <!-- diagram:lsm-tree:start -->
+<figure class="diagram" id="fig-lsm-tree">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-lsm-tree-t dg-lsm-tree-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-lsm-tree-t">How an LSM tree stores writes</title>
+<desc id="dg-lsm-tree-d">Writes go into the memtable, a sorted structure in memory. When it is full, it is written out as one sorted file, an SSTable, at level 0. Level 0 has the newest, small files. Background compaction merges files into level 1 and then level 2, which holds the oldest and biggest files.</desc>
+<defs>
+<marker id="dg-lsm-tree-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-lsm-tree-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="112" width="728" height="200" rx="14"/>
+<text class="dg-g" x="730" y="132" text-anchor="end">DISK</text>
+<rect class="dg-box" x="16" y="16" width="110" height="46" rx="10"/>
+<text class="dg-t" x="71" y="44" text-anchor="middle">Write</text>
+<rect class="dg-hl" x="196" y="16" width="300" height="56" rx="10"/>
+<text class="dg-t" x="346" y="41" text-anchor="middle">Memtable</text>
+<text class="dg-s" x="346" y="59" text-anchor="middle">sorted, in memory</text>
+<rect class="dg-hl-2" x="80" y="146" width="100" height="40" rx="10"/>
+<text class="dg-t" x="130" y="171" text-anchor="middle">SST</text>
+<rect class="dg-hl-2" x="192" y="146" width="100" height="40" rx="10"/>
+<text class="dg-t" x="242" y="171" text-anchor="middle">SST</text>
+<rect class="dg-hl-2" x="304" y="146" width="100" height="40" rx="10"/>
+<text class="dg-t" x="354" y="171" text-anchor="middle">SST</text>
+<rect class="dg-hl-2" x="80" y="206" width="160" height="40" rx="10"/>
+<text class="dg-t" x="160" y="231" text-anchor="middle">SST</text>
+<rect class="dg-hl-2" x="252" y="206" width="160" height="40" rx="10"/>
+<text class="dg-t" x="332" y="231" text-anchor="middle">SST</text>
+<rect class="dg-hl-2" x="80" y="266" width="330" height="40" rx="10"/>
+<text class="dg-t" x="245" y="291" text-anchor="middle">SST</text>
+<path class="dg-a" d="M126,39 L196,39" marker-end="url(#dg-lsm-tree-h)"/>
+<path class="dg-a" d="M242,72 L242,146" marker-end="url(#dg-lsm-tree-h)"/>
+<rect class="dg-lbg" x="149.4" y="85" width="185.2" height="18" rx="5"/>
+<text class="dg-l" x="242" y="98" text-anchor="middle">when full, write one sorted file</text>
+<text class="dg-n" x="36" y="168" text-anchor="start">L0</text>
+<text class="dg-n" x="36" y="228" text-anchor="start">L1</text>
+<text class="dg-n" x="36" y="288" text-anchor="start">L2</text>
+<text class="dg-s" x="450" y="170" text-anchor="start">newest, small files</text>
+<text class="dg-s" x="450" y="230" text-anchor="start">compaction merges them down</text>
+<text class="dg-s" x="450" y="290" text-anchor="start">oldest, biggest files</text>
+</svg>
+</div>
+<figcaption>Writes are always sequential, which is why LSM trees are fast to write. Reads may check several files.</figcaption>
+</figure>
+<!-- diagram:lsm-tree:end -->
     <ul>
       <li><strong>Writes</strong> go to memory first (and to a log for safety), then are flushed as big sorted files. All disk writes are sequential, which is fast.</li>
       <li><strong>Reads</strong> may have to check several files, newest first. <strong>Bloom filters</strong> (a small structure that can say "this key is definitely not in this file") skip most files.</li>

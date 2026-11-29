@@ -106,17 +106,63 @@
         <tr><td><strong>Rollback</strong></td><td>Going back to the previous working version.</td></tr>
       </tbody>
     </table>
-<pre><code>developer pushes code
-      |
-      v
-  +------------- CI -------------+     +----------- CD ------------+
-  | lint -&gt; unit tests -&gt; build  | --&gt; | update deploy repo        |
-  | image -&gt; scan -&gt; push image  |     | -&gt; Argo CD syncs cluster  |
-  +------------------------------+     | -&gt; canary -&gt; full rollout |
-      | any step fails = stop          +---------------------------+
-      v                                         |
-  developer gets a red X on the PR              v
-                                       monitoring, alerts, rollback</code></pre>
+<!-- diagram:cicd-flow:start -->
+<figure class="diagram" id="fig-cicd-flow">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 452" width="800" height="452" role="img" aria-labelledby="dg-cicd-flow-t dg-cicd-flow-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-cicd-flow-t">A CI/CD pipeline from push to production</title>
+<desc id="dg-cicd-flow-d">A developer pushes code. CI runs lint, unit tests, builds the image, scans it and pushes it. If any step fails, the pipeline stops and the pull request gets a red X. CD updates the deploy repo with the new image tag, Argo CD syncs the cluster to match git, a canary gets a small share of traffic, then the full rollout happens. Monitoring and alerts watch the result, and a bad release is rolled back.</desc>
+<defs>
+<marker id="dg-cicd-flow-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-cicd-flow-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="90" width="768" height="120" rx="14"/>
+<text class="dg-g" x="770" y="110" text-anchor="end">CI: EVERY PUSH</text>
+<rect class="dg-group" x="16" y="240" width="768" height="116" rx="14"/>
+<text class="dg-g" x="770" y="260" text-anchor="end">CD: AFTER MERGE</text>
+<rect class="dg-box" x="16" y="16" width="212" height="46" rx="10"/>
+<text class="dg-t" x="122" y="44" text-anchor="middle">Developer pushes code</text>
+<rect class="dg-box" x="32" y="122" width="120" height="46" rx="10"/>
+<text class="dg-t" x="92" y="150" text-anchor="middle">Lint</text>
+<rect class="dg-box" x="180" y="122" width="120" height="46" rx="10"/>
+<text class="dg-t" x="240" y="150" text-anchor="middle">Unit tests</text>
+<rect class="dg-box" x="328" y="122" width="120" height="46" rx="10"/>
+<text class="dg-t" x="388" y="150" text-anchor="middle">Build image</text>
+<rect class="dg-box" x="476" y="122" width="120" height="46" rx="10"/>
+<text class="dg-t" x="536" y="150" text-anchor="middle">Scan</text>
+<rect class="dg-hl" x="624" y="122" width="120" height="46" rx="10"/>
+<text class="dg-t" x="684" y="150" text-anchor="middle">Push image</text>
+<rect class="dg-box" x="32" y="272" width="156" height="56" rx="10"/>
+<text class="dg-t" x="110" y="297" text-anchor="middle">Update repo</text>
+<text class="dg-s" x="110" y="315" text-anchor="middle">new image tag</text>
+<rect class="dg-box" x="216" y="272" width="156" height="56" rx="10"/>
+<text class="dg-t" x="294" y="297" text-anchor="middle">Argo CD sync</text>
+<text class="dg-s" x="294" y="315" text-anchor="middle">cluster = git</text>
+<rect class="dg-box" x="400" y="272" width="156" height="56" rx="10"/>
+<text class="dg-t" x="478" y="297" text-anchor="middle">Canary</text>
+<text class="dg-s" x="478" y="315" text-anchor="middle">small % of traffic</text>
+<rect class="dg-hl-2" x="584" y="272" width="156" height="56" rx="10"/>
+<text class="dg-t" x="662" y="297" text-anchor="middle">Full rollout</text>
+<text class="dg-s" x="662" y="315" text-anchor="middle">everyone</text>
+<rect class="dg-hl-3" x="560" y="384" width="224" height="56" rx="10"/>
+<text class="dg-t" x="672" y="409" text-anchor="middle">Monitoring, alerts</text>
+<text class="dg-s" x="672" y="427" text-anchor="middle">roll back if errors rise</text>
+<path class="dg-a" d="M152,145 L180,145" marker-end="url(#dg-cicd-flow-h)"/>
+<path class="dg-a" d="M300,145 L328,145" marker-end="url(#dg-cicd-flow-h)"/>
+<path class="dg-a" d="M448,145 L476,145" marker-end="url(#dg-cicd-flow-h)"/>
+<path class="dg-a" d="M596,145 L624,145" marker-end="url(#dg-cicd-flow-h)"/>
+<path class="dg-a" d="M188,300 L216,300" marker-end="url(#dg-cicd-flow-h)"/>
+<path class="dg-a" d="M372,300 L400,300" marker-end="url(#dg-cicd-flow-h)"/>
+<path class="dg-a" d="M556,300 L584,300" marker-end="url(#dg-cicd-flow-h)"/>
+<path class="dg-a" d="M92,62 L92,122" marker-end="url(#dg-cicd-flow-h)"/>
+<path class="dg-a" d="M684,168 L684,220 L90,220 L90,272" marker-end="url(#dg-cicd-flow-h)"/>
+<path class="dg-a" d="M662,328 L662,384" marker-end="url(#dg-cicd-flow-h)"/>
+<text class="dg-s" x="400" y="196" text-anchor="middle">any step fails: the pipeline stops and the PR gets a red X</text>
+</svg>
+</div>
+<figcaption>CI proves the change is safe to ship. CD ships it a little at a time and watches what happens.</figcaption>
+</figure>
+<!-- diagram:cicd-flow:end -->
   </section>
 
   <section id="ci">
@@ -344,18 +390,60 @@ git revert &lt;commit-sha&gt; &amp;&amp; git push</code></pre>
   <section id="mlops">
     <h2>7. What Changes for Machine Learning (MLOps)</h2>
     <p>A normal app's behaviour is set by its <strong>code</strong>. An ML system's behaviour is set by <strong>code + data + trained model</strong>. Any of the three can change and break things. <strong>MLOps</strong> is CI/CD extended to cover data and models.</p>
-<pre><code>         code ----+
-                  |
-  data (version) -+--&gt; training pipeline --&gt; model + metrics --&gt; quality gate
-                  |        (tracked run)                          |  pass
-  config/params --+                                               v
-                                                           model registry
-                                                    (v12: "staging" -&gt; "production")
-                                                                  |
-                                                                  v
-                                                   serving on Kubernetes -&gt; monitoring
-                                                                  |
-                                    drift or new data -&gt; retrain (continuous training)</code></pre>
+<!-- diagram:mlops-loop:start -->
+<figure class="diagram" id="fig-mlops-loop">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 330" width="800" height="330" role="img" aria-labelledby="dg-mlops-loop-t dg-mlops-loop-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-mlops-loop-t">The MLOps loop</title>
+<desc id="dg-mlops-loop-d">Code, versioned data and config feed a tracked training pipeline. It produces a model and its metrics, which go through a quality gate. A model that passes is registered, for example version 12 moving from staging to production. It is served on Kubernetes and monitored. Drift or new data triggers retraining, which closes the loop.</desc>
+<defs>
+<marker id="dg-mlops-loop-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-mlops-loop-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="16" width="170" height="46" rx="10"/>
+<text class="dg-t" x="101" y="44" text-anchor="middle">Code</text>
+<rect class="dg-box" x="16" y="74" width="170" height="46" rx="10"/>
+<text class="dg-t" x="101" y="102" text-anchor="middle">Data (versioned)</text>
+<rect class="dg-box" x="16" y="132" width="170" height="46" rx="10"/>
+<text class="dg-t" x="101" y="160" text-anchor="middle">Config, params</text>
+<rect class="dg-hl" x="226" y="54" width="190" height="72" rx="10"/>
+<text class="dg-t" x="321" y="79" text-anchor="middle">Training pipeline</text>
+<text class="dg-s" x="321" y="97" text-anchor="middle">tracked run:</text>
+<text class="dg-s" x="321" y="113" text-anchor="middle">params, metrics</text>
+<rect class="dg-box" x="456" y="62" width="150" height="56" rx="10"/>
+<text class="dg-t" x="531" y="87" text-anchor="middle">Model</text>
+<text class="dg-s" x="531" y="105" text-anchor="middle">+ metrics</text>
+<rect class="dg-hl-3" x="646" y="62" width="138" height="56" rx="10"/>
+<text class="dg-t" x="715" y="87" text-anchor="middle">Quality gate</text>
+<text class="dg-s" x="715" y="105" text-anchor="middle">good enough?</text>
+<rect class="dg-hl-2" x="646" y="220" width="138" height="72" rx="10"/>
+<text class="dg-t" x="715" y="245" text-anchor="middle">Registry</text>
+<text class="dg-s" x="715" y="263" text-anchor="middle">v12: staging,</text>
+<text class="dg-s" x="715" y="279" text-anchor="middle">then production</text>
+<rect class="dg-box" x="436" y="228" width="170" height="56" rx="10"/>
+<text class="dg-t" x="521" y="253" text-anchor="middle">Serving</text>
+<text class="dg-s" x="521" y="271" text-anchor="middle">on Kubernetes</text>
+<rect class="dg-box" x="226" y="228" width="190" height="56" rx="10"/>
+<text class="dg-t" x="321" y="253" text-anchor="middle">Monitoring</text>
+<text class="dg-s" x="321" y="271" text-anchor="middle">drift, new data</text>
+<path class="dg-a" d="M186,39 L206,39 L206,70 L226,70" marker-end="url(#dg-mlops-loop-h)"/>
+<path class="dg-a" d="M186,97 L206,97 L206,90 L226,90" marker-end="url(#dg-mlops-loop-h)"/>
+<path class="dg-a" d="M186,155 L206,155 L206,110 L226,110" marker-end="url(#dg-mlops-loop-h)"/>
+<path class="dg-a" d="M416,90 L456,90" marker-end="url(#dg-mlops-loop-h)"/>
+<path class="dg-a" d="M606,90 L646,90" marker-end="url(#dg-mlops-loop-h)"/>
+<path class="dg-a" d="M715,118 L715,220" marker-end="url(#dg-mlops-loop-h)"/>
+<rect class="dg-lbg" x="696.8" y="160" width="36.3" height="18" rx="5"/>
+<text class="dg-l" x="715" y="173" text-anchor="middle">pass</text>
+<path class="dg-a" d="M646,256 L606,256" marker-end="url(#dg-mlops-loop-h)"/>
+<path class="dg-a" d="M436,256 L416,256" marker-end="url(#dg-mlops-loop-h)"/>
+<path class="dg-a-hl" d="M306,228 L306,126" marker-end="url(#dg-mlops-loop-hh)"/>
+<rect class="dg-lbg" x="281.7" y="168" width="48.6" height="18" rx="5"/>
+<text class="dg-l" x="306" y="181" text-anchor="middle">retrain</text>
+</svg>
+</div>
+<figcaption>Continuous training: the loop runs again whenever the data drifts or new data arrives.</figcaption>
+</figure>
+<!-- diagram:mlops-loop:end -->
     <table>
       <thead><tr><th>Need</th><th>What it means</th><th>Common tools</th></tr></thead>
       <tbody>

@@ -76,14 +76,35 @@
   <section id="pods">
     <h2>1. Pods</h2>
     <p>A <strong>Pod</strong> is the smallest deployable unit in Kubernetes. It wraps one or more containers that share a network namespace (one IP), IPC, and optionally volumes. Most production apps run inside Deployments, but understanding Pods is essential.</p>
-    <pre><code>┌─────────────────────────────────────────────┐
-│  Pod  10.244.1.8                            │
-│  ┌─────────────┐  ┌─────────────┐          │
-│  │  app        │  │  sidecar    │          │
-│  │  :8080      │  │  (logging)  │          │
-│  └─────────────┘  └─────────────┘          │
-│  shared: localhost, volumes, hostname       │
-└─────────────────────────────────────────────┘</code></pre>
+    <!-- diagram:pod-anatomy:start -->
+<figure class="diagram" id="fig-pod-anatomy">
+<div class="dg-scroll">
+<svg viewBox="0 0 600 230" width="600" height="230" role="img" aria-labelledby="dg-pod-anatomy-t dg-pod-anatomy-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-pod-anatomy-t">Inside a pod</title>
+<desc id="dg-pod-anatomy-d">A pod with IP 10.244.1.8 runs two containers: the app on port 8080 and a logging sidecar. They share one network namespace, so they talk over localhost, and they share volumes and the hostname.</desc>
+<defs>
+<marker id="dg-pod-anatomy-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-pod-anatomy-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="568" height="198" rx="14"/>
+<text class="dg-g" x="30" y="36">POD 10.244.1.8</text>
+<rect class="dg-hl" x="40" y="52" width="200" height="64" rx="10"/>
+<text class="dg-t" x="140" y="81" text-anchor="middle">app</text>
+<text class="dg-s" x="140" y="99" text-anchor="middle">listens on :8080</text>
+<rect class="dg-box" x="360" y="52" width="200" height="64" rx="10"/>
+<text class="dg-t" x="460" y="81" text-anchor="middle">sidecar</text>
+<text class="dg-s" x="460" y="99" text-anchor="middle">ships the logs</text>
+<rect class="dg-box-2" x="40" y="142" width="520" height="56" rx="10"/>
+<text class="dg-t" x="300" y="167" text-anchor="middle">Shared by both containers</text>
+<text class="dg-s" x="300" y="185" text-anchor="middle">one IP and localhost, volumes, hostname</text>
+<path class="dg-a" d="M240,84 L360,84" marker-start="url(#dg-pod-anatomy-h)" marker-end="url(#dg-pod-anatomy-h)"/>
+<rect class="dg-lbg" x="269.2" y="75" width="61.6" height="18" rx="5"/>
+<text class="dg-l" x="300" y="88" text-anchor="middle">localhost</text>
+</svg>
+</div>
+<figcaption>A pod is the unit Kubernetes schedules. Its containers always run together on one node.</figcaption>
+</figure>
+<!-- diagram:pod-anatomy:end -->
 
     <h3>Single-container Pod</h3>
     <pre><code>apiVersion: v1
@@ -224,10 +245,39 @@ kubectl rollout undo deployment/api --to-revision=2</code></pre>
     type: Recreate   # kill all old Pods, then start new ones</code></pre>
 
     <h3>Deployment revision diagram</h3>
-    <pre><code>Deployment "api" (desired: 3 replicas, image v2)
-    │
-    ├── ReplicaSet api-7d4f8b (rev 2, image v2)  ← active, 3 Pods
-    └── ReplicaSet api-9a2c1e (rev 1, image v1)  ← scaled to 0, kept for rollback</code></pre>
+    <!-- diagram:deployment-rs:start -->
+<figure class="diagram" id="fig-deployment-rs">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 222" width="760" height="222" role="img" aria-labelledby="dg-deployment-rs-t dg-deployment-rs-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-deployment-rs-t">A Deployment and its ReplicaSets</title>
+<desc id="dg-deployment-rs-d">The Deployment api wants 3 replicas of image v2. It owns two ReplicaSets. The new one, revision 2 with image v2, runs 3 pods. The old one, revision 1 with image v1, is scaled to 0 and kept so you can roll back.</desc>
+<defs>
+<marker id="dg-deployment-rs-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-deployment-rs-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="76" width="200" height="72" rx="10"/>
+<text class="dg-t" x="116" y="101" text-anchor="middle">Deployment api</text>
+<text class="dg-s" x="116" y="119" text-anchor="middle">desired: 3 replicas</text>
+<text class="dg-s" x="116" y="135" text-anchor="middle">image v2</text>
+<rect class="dg-hl" x="296" y="24" width="240" height="64" rx="10"/>
+<text class="dg-t" x="416" y="53" text-anchor="middle">ReplicaSet api-7d4f8b</text>
+<text class="dg-s" x="416" y="71" text-anchor="middle">revision 2, image v2</text>
+<rect class="dg-box" x="296" y="136" width="240" height="64" rx="10"/>
+<text class="dg-t" x="416" y="165" text-anchor="middle">ReplicaSet api-9a2c1e</text>
+<text class="dg-s" x="416" y="183" text-anchor="middle">revision 1, image v1</text>
+<rect class="dg-hl-2" x="600" y="24" width="144" height="64" rx="10"/>
+<text class="dg-t" x="672" y="53" text-anchor="middle">3 Pods</text>
+<text class="dg-s" x="672" y="71" text-anchor="middle">running v2</text>
+<path class="dg-a" d="M216,100 L256,100 L256,56 L296,56" marker-end="url(#dg-deployment-rs-h)"/>
+<path class="dg-a" d="M216,124 L256,124 L256,168 L296,168" marker-end="url(#dg-deployment-rs-h)"/>
+<path class="dg-a" d="M536,56 L600,56" marker-end="url(#dg-deployment-rs-h)"/>
+<text class="dg-s" x="560" y="164" text-anchor="start">scaled to 0, kept</text>
+<text class="dg-s" x="560" y="184" text-anchor="start">for rollback</text>
+</svg>
+</div>
+<figcaption>A rollback just scales the old ReplicaSet up and the new one down.</figcaption>
+</figure>
+<!-- diagram:deployment-rs:end -->
   </section>
 
   <section id="statefulsets">
@@ -316,14 +366,42 @@ spec:
             requests:
               cpu: 50m
               memory: 64Mi</code></pre>
-    <pre><code>┌──────────┐  ┌──────────┐  ┌──────────┐
-│  Node 1  │  │  Node 2  │  │  Node 3  │
-│ ┌──────┐ │  │ ┌──────┐ │  │ ┌──────┐ │
-│ │ DS   │ │  │ │ DS   │ │  │ │ DS   │ │
-│ │ Pod  │ │  │ │ Pod  │ │  │ │ Pod  │ │
-│ └──────┘ │  │ └──────┘ │  │ └──────┘ │
-└──────────┘  └──────────┘  └──────────┘
-  one DaemonSet Pod per eligible node</code></pre>
+    <!-- diagram:daemonset:start -->
+<figure class="diagram" id="fig-daemonset">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="dg-daemonset-t dg-daemonset-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-daemonset-t">A DaemonSet runs one pod per node</title>
+<desc id="dg-daemonset-d">The DaemonSet controller makes sure every eligible node runs exactly one copy of the pod, for example a log or metrics agent. When a node joins, it gets a pod. When a node leaves, its pod is removed.</desc>
+<defs>
+<marker id="dg-daemonset-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-daemonset-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="110" width="228" height="130" rx="14"/>
+<text class="dg-g" x="30" y="130">NODE 1</text>
+<rect class="dg-group" x="266" y="110" width="228" height="130" rx="14"/>
+<text class="dg-g" x="280" y="130">NODE 2</text>
+<rect class="dg-group" x="516" y="110" width="228" height="130" rx="14"/>
+<text class="dg-g" x="530" y="130">NODE 3</text>
+<rect class="dg-hl" x="16" y="16" width="728" height="56" rx="10"/>
+<text class="dg-t" x="380" y="41" text-anchor="middle">DaemonSet</text>
+<text class="dg-s" x="380" y="59" text-anchor="middle">one pod per eligible node</text>
+<rect class="dg-hl-2" x="40" y="150" width="180" height="64" rx="10"/>
+<text class="dg-t" x="130" y="179" text-anchor="middle">Agent pod</text>
+<text class="dg-s" x="130" y="197" text-anchor="middle">logs, metrics, CNI</text>
+<rect class="dg-hl-2" x="290" y="150" width="180" height="64" rx="10"/>
+<text class="dg-t" x="380" y="179" text-anchor="middle">Agent pod</text>
+<text class="dg-s" x="380" y="197" text-anchor="middle">logs, metrics, CNI</text>
+<rect class="dg-hl-2" x="540" y="150" width="180" height="64" rx="10"/>
+<text class="dg-t" x="630" y="179" text-anchor="middle">Agent pod</text>
+<text class="dg-s" x="630" y="197" text-anchor="middle">logs, metrics, CNI</text>
+<path class="dg-a" d="M130,72 L130,150" marker-end="url(#dg-daemonset-h)"/>
+<path class="dg-a" d="M380,72 L380,150" marker-end="url(#dg-daemonset-h)"/>
+<path class="dg-a" d="M630,72 L630,150" marker-end="url(#dg-daemonset-h)"/>
+</svg>
+</div>
+<figcaption>Add a node and it gets the pod. Remove a node and its pod goes away.</figcaption>
+</figure>
+<!-- diagram:daemonset:end -->
   </section>
 
   <section id="jobs-cronjobs">

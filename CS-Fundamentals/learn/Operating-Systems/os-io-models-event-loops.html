@@ -191,16 +191,47 @@ while True:
       <li><strong>epoll:</strong> the 10,000 sockets were registered once. When data arrives on a socket, the kernel adds it to a "ready list" at that moment. <code>epoll_wait</code> just hands back the ready list. Work per call: about 10 units.</li>
     </ul>
     <p>That is a 1,000&times; difference in this example, and it grows as connections grow.</p>
-    <pre><code>  your program                     kernel
-  ────────────                     ──────
-  epoll_create()  ───────────────► new epoll instance (interest list + ready list)
-  epoll_ctl(ADD, fd 7, READ) ────► watch fd 7
-  epoll_ctl(ADD, fd 8, READ) ────► watch fd 8
-  epoll_wait() ──── sleeps ...
-                                   packet arrives for fd 8
-                                   fd 8 put on ready list, wake the waiter
-  epoll_wait() returns [fd 8] ◄─── 
-  recv(fd 8)  (will not block)</code></pre>
+    <!-- diagram:epoll-sequence:start -->
+<figure class="diagram" id="fig-epoll-sequence">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 486" width="760" height="486" role="img" aria-labelledby="dg-epoll-sequence-t dg-epoll-sequence-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-epoll-sequence-t">How epoll works, step by step</title>
+<desc id="dg-epoll-sequence-d">The program creates an epoll instance and registers fd 7 and fd 8 for reading. It calls epoll_wait and sleeps. A packet arrives for fd 8, the kernel puts fd 8 on the ready list and wakes the program. epoll_wait returns fd 8, and recv on fd 8 will not block.</desc>
+<defs>
+<marker id="dg-epoll-sequence-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-epoll-sequence-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="110" y1="62" x2="110" y2="478"/>
+<line class="dg-group" x1="480" y1="62" x2="480" y2="478"/>
+<rect class="dg-box" x="39" y="16" width="142" height="46" rx="10"/>
+<text class="dg-t" x="110" y="44" text-anchor="middle">Your program</text>
+<rect class="dg-box" x="438" y="16" width="84" height="46" rx="10"/>
+<text class="dg-t" x="480" y="44" text-anchor="middle">Kernel</text>
+<path class="dg-a" d="M110,102 L480,102" marker-end="url(#dg-epoll-sequence-h)"/>
+<rect class="dg-lbg" x="250.4" y="80" width="89.3" height="18" rx="5"/>
+<text class="dg-l" x="295" y="93" text-anchor="middle">epoll_create()</text>
+<path class="dg-a" d="M110,178 L480,178" marker-end="url(#dg-epoll-sequence-h)"/>
+<rect class="dg-lbg" x="214.5" y="156" width="161.1" height="18" rx="5"/>
+<text class="dg-l" x="295" y="169" text-anchor="middle">epoll_ctl(ADD, fd 7, READ)</text>
+<path class="dg-a" d="M110,224 L480,224" marker-end="url(#dg-epoll-sequence-h)"/>
+<rect class="dg-lbg" x="214.5" y="202" width="161.1" height="18" rx="5"/>
+<text class="dg-l" x="295" y="215" text-anchor="middle">epoll_ctl(ADD, fd 8, READ)</text>
+<path class="dg-a" d="M110,270 L480,270" marker-end="url(#dg-epoll-sequence-h)"/>
+<rect class="dg-lbg" x="256.7" y="248" width="76.7" height="18" rx="5"/>
+<text class="dg-l" x="295" y="261" text-anchor="middle">epoll_wait()</text>
+<path class="dg-a-hl" d="M480,406 L110,406" marker-end="url(#dg-epoll-sequence-hh)"/>
+<rect class="dg-lbg" x="251.7" y="384" width="86.6" height="18" rx="5"/>
+<text class="dg-l" x="295" y="397" text-anchor="middle">returns [fd 8]</text>
+<text class="dg-s" x="490" y="140" text-anchor="start">new instance: interest list + ready list</text>
+<text class="dg-s" x="120" y="308" text-anchor="start">sleeps, uses no CPU</text>
+<text class="dg-s" x="490" y="338" text-anchor="start">packet arrives for fd 8</text>
+<text class="dg-s" x="490" y="368" text-anchor="start">fd 8 goes on the ready list</text>
+<text class="dg-s" x="120" y="444" text-anchor="start">recv(fd 8) will not block</text>
+</svg>
+</div>
+<figcaption>One thread can wait on thousands of sockets. The kernel hands back only the ones that are ready.</figcaption>
+</figure>
+<!-- diagram:epoll-sequence:end -->
   </section>
 
   <section id="by-hand">
@@ -386,9 +417,42 @@ D event loop + time.sleep    total  20.13 s   p50   10117 ms   p99   19916 ms</c
   <section id="block-loop">
     <h2>11. The Classic Bug: Blocking the Loop</h2>
     <p>In server D, the handler called <code>time.sleep(0.1)</code> instead of <code>await asyncio.sleep(0.1)</code>. <code>time.sleep</code> puts the <strong>whole thread</strong> to sleep. The event loop runs in that thread. So for 100 ms, the loop cannot accept, read, or write for <em>anyone</em>.</p>
-    <pre><code>time ─────────────────────────────────────────────────►
-loop thread:  [client 1 sleeps 100ms][client 2 sleeps 100ms][client 3 ...
-other clients: waiting      waiting        waiting</code></pre>
+    <!-- diagram:blocked-loop:start -->
+<figure class="diagram" id="fig-blocked-loop">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 176" width="760" height="176" role="img" aria-labelledby="dg-blocked-loop-t dg-blocked-loop-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-blocked-loop-t">One slow call blocks the whole event loop</title>
+<desc id="dg-blocked-loop-d">On the loop thread, client 1&#x27;s handler sleeps for 100 ms, then client 2&#x27;s handler sleeps for 100 ms, then client 3&#x27;s. While each one sleeps, every other client just waits.</desc>
+<defs>
+<marker id="dg-blocked-loop-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-blocked-loop-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="52" width="140" height="46" rx="10"/>
+<text class="dg-t" x="86" y="80" text-anchor="middle">Loop thread</text>
+<rect class="dg-box-2" x="16" y="114" width="140" height="46" rx="10"/>
+<text class="dg-t" x="86" y="142" text-anchor="middle">Other clients</text>
+<rect class="dg-hl-3" x="170" y="52" width="190" height="52" rx="0"/>
+<text class="dg-t" x="265" y="75" text-anchor="middle">client 1 sleeps</text>
+<text class="dg-s" x="265" y="93" text-anchor="middle">100 ms</text>
+<rect class="dg-hl-3" x="360" y="52" width="190" height="52" rx="0"/>
+<text class="dg-t" x="455" y="75" text-anchor="middle">client 2 sleeps</text>
+<text class="dg-s" x="455" y="93" text-anchor="middle">100 ms</text>
+<rect class="dg-hl-3" x="550" y="52" width="190" height="52" rx="0"/>
+<text class="dg-t" x="645" y="83" text-anchor="middle">client 3 ...</text>
+<rect class="dg-box-2" x="170" y="114" width="190" height="46" rx="0"/>
+<text class="dg-t" x="265" y="142" text-anchor="middle">waiting</text>
+<rect class="dg-box-2" x="360" y="114" width="190" height="46" rx="0"/>
+<text class="dg-t" x="455" y="142" text-anchor="middle">waiting</text>
+<rect class="dg-box-2" x="550" y="114" width="190" height="46" rx="0"/>
+<text class="dg-t" x="645" y="142" text-anchor="middle">waiting</text>
+<path class="dg-a" d="M170,30 L744,30" marker-end="url(#dg-blocked-loop-h)"/>
+<rect class="dg-lbg" x="439" y="21" width="36" height="18" rx="5"/>
+<text class="dg-l" x="457" y="34" text-anchor="middle">time</text>
+</svg>
+</div>
+<figcaption>Three clients, 300 ms of nothing. Never block inside the loop: use async calls or a worker thread.</figcaption>
+</figure>
+<!-- diagram:blocked-loop:end -->
     <p>In real code the blocking call is rarely <code>time.sleep</code>. It is usually one of these:</p>
     <ul>
       <li>A normal (non-async) database driver or HTTP library, like <code>requests.get()</code> or <code>psycopg2</code>, called from an <code>async def</code>.</li>

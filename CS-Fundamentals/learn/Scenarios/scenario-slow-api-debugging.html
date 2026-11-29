@@ -126,17 +126,37 @@
   <section id="map">
     <h2>3. Draw the Map First</h2>
     <p>Before touching any tool, draw every hop one request makes. Each arrow is a place where time can be spent or a queue can form.</p>
-    <pre><code>  phone app
-     |  DNS lookup, TCP + TLS handshake            (network)
-     v
-  load balancer  ----  timeout 3 s  ----+
-     |                                  |
-     v                                  v
-  API server 1 ... API server 4         (OS: CPU, memory, threads)
-     |  each server: 50 worker threads
-     |  each server: DB connection pool of 10
-     v
-  PostgreSQL primary                    (database: queries, locks, disk)</code></pre>
+    <!-- diagram:slow-api-map:start -->
+<figure class="diagram" id="fig-slow-api-map">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 380" width="800" height="380" role="img" aria-labelledby="dg-slow-api-map-t dg-slow-api-map-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-slow-api-map-t">The layers a slow API request passes through</title>
+<desc id="dg-slow-api-map-d">The phone app does a DNS lookup and a TCP and TLS handshake, the network layer, to reach the load balancer, which has a 3 second timeout. The load balancer sends the request to one of API servers 1 to 4, the OS layer: CPU, memory and threads. Each server has 50 worker threads and a database connection pool of 10. The servers query the PostgreSQL primary, the database layer: queries, locks and disk.</desc>
+<defs>
+<marker id="dg-slow-api-map-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-slow-api-map-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="40" y="16" width="400" height="50" rx="10"/>
+<text class="dg-t" x="240" y="46" text-anchor="middle">Phone app</text>
+<rect class="dg-box" x="40" y="116" width="400" height="56" rx="10"/>
+<text class="dg-t" x="240" y="141" text-anchor="middle">Load balancer</text>
+<text class="dg-s" x="240" y="159" text-anchor="middle">timeout 3 s</text>
+<rect class="dg-hl" x="40" y="222" width="400" height="56" rx="10"/>
+<text class="dg-t" x="240" y="247" text-anchor="middle">API servers 1 to 4</text>
+<text class="dg-s" x="240" y="265" text-anchor="middle">each: 50 worker threads, DB connection pool of 10</text>
+<rect class="dg-hl-2" x="40" y="316" width="400" height="50" rx="10"/>
+<text class="dg-t" x="240" y="346" text-anchor="middle">PostgreSQL primary</text>
+<path class="dg-a" d="M240,66 L240,116" marker-end="url(#dg-slow-api-map-h)"/>
+<path class="dg-a" d="M240,172 L240,222" marker-end="url(#dg-slow-api-map-h)"/>
+<path class="dg-a" d="M240,278 L240,316" marker-end="url(#dg-slow-api-map-h)"/>
+<text class="dg-n" x="480" y="86" text-anchor="start">NETWORK: DNS lookup, TCP + TLS handshake</text>
+<text class="dg-n" x="480" y="254" text-anchor="start">OS: CPU, memory, threads</text>
+<text class="dg-n" x="480" y="345" text-anchor="start">DATABASE: queries, locks, disk</text>
+</svg>
+</div>
+<figcaption>A slow request can be slow at any layer. Check each one, top to bottom.</figcaption>
+</figure>
+<!-- diagram:slow-api-map:end -->
     <p>Write the limits on the map too: the load balancer gives up after 3 seconds (that is where the 504s come from), each server has a pool of 10 database connections, so all four servers together can hold at most 40 connections.</p>
   </section>
 

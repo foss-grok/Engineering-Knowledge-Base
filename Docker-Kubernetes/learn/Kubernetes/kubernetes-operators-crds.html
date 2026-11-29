@@ -93,14 +93,37 @@ spec:
   version: "17"
   backupSchedule: "0 2 * * *"</code></pre>
     <p>and a program you install in the cluster turns that into pods, services, volumes, a backup CronJob, and a failover plan, and keeps them right forever. It encodes what a human database admin would do, which is where the name comes from: it replaces a human <em>operator</em>.</p>
-    <pre><code>  you write:                     the operator does, again and again:
-  +-----------------+            +-----------------------------------+
-  | kind: Database  |  watch     | read desired state (spec)         |
-  | replicas: 3     | ---------&gt; | read actual state (pods, PVCs...) |
-  +-----------------+            | make one step toward desired      |
-          ^                      | write what it saw into status     |
-          |   status: ready 3/3  +-----------------------------------+
-          +-------------------------------------|</code></pre>
+    <!-- diagram:operator-loop:start -->
+<figure class="diagram" id="fig-operator-loop">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 226" width="760" height="226" role="img" aria-labelledby="dg-operator-loop-t dg-operator-loop-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-operator-loop-t">What an operator does</title>
+<desc id="dg-operator-loop-d">You write a custom object, for example kind Database with replicas 3. The operator watches it and, again and again, reads the desired state, reads the actual state, takes one step toward the desired state, and writes what it saw into status, for example ready 3 of 3.</desc>
+<defs>
+<marker id="dg-operator-loop-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-operator-loop-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="46" width="210" height="72" rx="10"/>
+<text class="dg-t" x="121" y="71" text-anchor="middle">Your Database object</text>
+<text class="dg-s" x="121" y="89" text-anchor="middle">kind: Database</text>
+<text class="dg-s" x="121" y="105" text-anchor="middle">spec.replicas: 3</text>
+<rect class="dg-hl-2" x="330" y="30" width="414" height="104" rx="10"/>
+<text class="dg-t" x="537" y="55" text-anchor="middle">Operator, again and again</text>
+<text class="dg-s" x="537" y="73" text-anchor="middle">1. read desired state (spec)</text>
+<text class="dg-s" x="537" y="89" text-anchor="middle">2. read actual state (pods, PVCs)</text>
+<text class="dg-s" x="537" y="105" text-anchor="middle">3. take one step toward desired</text>
+<text class="dg-s" x="537" y="121" text-anchor="middle">4. write what it saw into status</text>
+<path class="dg-a" d="M226,82 L330,82" marker-end="url(#dg-operator-loop-h)"/>
+<rect class="dg-lbg" x="255.7" y="73" width="44.6" height="18" rx="5"/>
+<text class="dg-l" x="278" y="86" text-anchor="middle">watch</text>
+<path class="dg-a" d="M537,134 L537,190 L121,190 L121,118" marker-end="url(#dg-operator-loop-h)"/>
+<rect class="dg-lbg" x="275" y="181" width="108" height="18" rx="5"/>
+<text class="dg-l" x="329" y="194" text-anchor="middle">status: ready 3/3</text>
+</svg>
+</div>
+<figcaption>You describe what you want. The operator keeps doing small steps until the world matches.</figcaption>
+</figure>
+<!-- diagram:operator-loop:end -->
   </section>
 
   <section id="words">
@@ -122,37 +145,96 @@ spec:
   <section id="controllers">
     <h2>3. How Built-In Controllers Work</h2>
     <p>When you scale a Deployment from 3 to 5, nobody sends "create 2 pods" anywhere. Here is the chain:</p>
-    <pre><code>kubectl scale deploy web --replicas=5
-   |
-   v
-API server stores Deployment web: spec.replicas = 5      (in etcd)
-   |  watch event
-   v
-Deployment controller: "web wants 5; its ReplicaSet says 3"
-   -&gt; updates ReplicaSet web-7d9f: spec.replicas = 5
-   |  watch event
-   v
-ReplicaSet controller: "web-7d9f wants 5; I see 3 pods with its labels"
-   -&gt; creates 2 Pod objects (no node yet)
-   |  watch event
-   v
-Scheduler: picks a node for each new pod
-   |  watch event
-   v
-kubelet on that node: starts the containers, reports status</code></pre>
+    <!-- diagram:controller-chain:start -->
+<figure class="diagram" id="fig-controller-chain">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 288" width="760" height="288" role="img" aria-labelledby="dg-controller-chain-t dg-controller-chain-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-controller-chain-t">What happens after kubectl scale</title>
+<desc id="dg-controller-chain-d">kubectl scale changes the Deployment in the API server, which stores it in etcd. Each next step is a different component that watches the API server: the Deployment controller updates the ReplicaSet, the ReplicaSet controller creates two new Pods, the scheduler picks a node for each, and the kubelet on that node starts the containers.</desc>
+<defs>
+<marker id="dg-controller-chain-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-controller-chain-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="16" width="328" height="56" rx="10"/>
+<text class="dg-t" x="180" y="41" text-anchor="middle">1. kubectl scale --replicas=5</text>
+<text class="dg-s" x="180" y="59" text-anchor="middle">you change the desired state</text>
+<rect class="dg-hl" x="16" y="116" width="328" height="56" rx="10"/>
+<text class="dg-t" x="180" y="141" text-anchor="middle">2. API server</text>
+<text class="dg-s" x="180" y="159" text-anchor="middle">stores spec.replicas = 5 in etcd</text>
+<rect class="dg-box" x="16" y="216" width="328" height="56" rx="10"/>
+<text class="dg-t" x="180" y="241" text-anchor="middle">3. Deployment controller</text>
+<text class="dg-s" x="180" y="259" text-anchor="middle">sets ReplicaSet web-7d9f to 5</text>
+<rect class="dg-box" x="416" y="16" width="328" height="56" rx="10"/>
+<text class="dg-t" x="580" y="41" text-anchor="middle">4. ReplicaSet controller</text>
+<text class="dg-s" x="580" y="59" text-anchor="middle">sees 3 pods, creates 2 (no node yet)</text>
+<rect class="dg-box" x="416" y="116" width="328" height="56" rx="10"/>
+<text class="dg-t" x="580" y="141" text-anchor="middle">5. Scheduler</text>
+<text class="dg-s" x="580" y="159" text-anchor="middle">picks a node for each new pod</text>
+<rect class="dg-box" x="416" y="216" width="328" height="56" rx="10"/>
+<text class="dg-t" x="580" y="241" text-anchor="middle">6. kubelet on that node</text>
+<text class="dg-s" x="580" y="259" text-anchor="middle">starts containers, reports status</text>
+<path class="dg-a" d="M180,72 L180,116" marker-end="url(#dg-controller-chain-h)"/>
+<rect class="dg-lbg" x="157.5" y="85" width="44.9" height="18" rx="5"/>
+<text class="dg-l" x="180" y="98" text-anchor="middle">writes</text>
+<path class="dg-a" d="M180,172 L180,216" marker-end="url(#dg-controller-chain-h)"/>
+<rect class="dg-lbg" x="157.7" y="185" width="44.6" height="18" rx="5"/>
+<text class="dg-l" x="180" y="198" text-anchor="middle">watch</text>
+<path class="dg-a" d="M344,244 L380,244 L380,44 L416,44" marker-end="url(#dg-controller-chain-h)"/>
+<path class="dg-a" d="M580,72 L580,116" marker-end="url(#dg-controller-chain-h)"/>
+<rect class="dg-lbg" x="557.7" y="85" width="44.6" height="18" rx="5"/>
+<text class="dg-l" x="580" y="98" text-anchor="middle">watch</text>
+<path class="dg-a" d="M580,172 L580,216" marker-end="url(#dg-controller-chain-h)"/>
+<rect class="dg-lbg" x="557.7" y="185" width="44.6" height="18" rx="5"/>
+<text class="dg-l" x="580" y="198" text-anchor="middle">watch</text>
+</svg>
+</div>
+<figcaption>Five different components, and none of them calls another. They all talk only through the API server.</figcaption>
+</figure>
+<!-- diagram:controller-chain:end -->
     <p>Every arrow is the same pattern: a component watches objects, notices a gap between spec and reality, and writes a small change to the API server. Nobody calls anybody directly. The API server is the shared notice board.</p>
     <h3>Inside a controller</h3>
     <p>Real controllers (built with the Go library <code>client-go</code> or <code>controller-runtime</code>) have three parts:</p>
-    <pre><code>  API server
-      |  watch stream (list once, then changes)
-      v
- +-----------+      +-------------------+      +-------------------+
- | informer  | ---&gt; | work queue        | ---&gt; | reconcile(name)   |
- | + local   | key  | "default/orders-db"|     | reads from cache, |
- |   cache   |      | de-duplicated,    |      | writes to API     |
- +-----------+      | rate-limited      |      +-------------------+
-                    +-------------------+         |  error? requeue
-                            ^---------------------+  with back-off</code></pre>
+    <!-- diagram:informer-queue:start -->
+<figure class="diagram" id="fig-informer-queue">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="dg-informer-queue-t dg-informer-queue-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-informer-queue-t">Inside a controller: informer, work queue and reconcile</title>
+<desc id="dg-informer-queue-d">The informer lists objects once, then watches the API server for changes and keeps a local cache. It puts the key of each changed object, such as default/orders-db, on a work queue that removes duplicates and limits the rate. Workers take keys and call reconcile, which reads from the cache and writes to the API server. On an error the key is put back on the queue with back-off.</desc>
+<defs>
+<marker id="dg-informer-queue-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-informer-queue-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="16" width="170" height="46" rx="10"/>
+<text class="dg-t" x="101" y="44" text-anchor="middle">API server</text>
+<rect class="dg-box" x="16" y="128" width="170" height="64" rx="10"/>
+<text class="dg-t" x="101" y="157" text-anchor="middle">Informer</text>
+<text class="dg-s" x="101" y="175" text-anchor="middle">+ local cache</text>
+<rect class="dg-hl" x="274" y="116" width="222" height="88" rx="10"/>
+<text class="dg-t" x="385" y="141" text-anchor="middle">Work queue</text>
+<text class="dg-s" x="385" y="159" text-anchor="middle">keys like default/orders-db</text>
+<text class="dg-s" x="385" y="175" text-anchor="middle">de-duplicated,</text>
+<text class="dg-s" x="385" y="191" text-anchor="middle">rate-limited</text>
+<rect class="dg-hl-2" x="560" y="128" width="184" height="64" rx="10"/>
+<text class="dg-t" x="652" y="157" text-anchor="middle">reconcile(key)</text>
+<text class="dg-s" x="652" y="175" text-anchor="middle">reads the cache</text>
+<path class="dg-a" d="M101,62 L101,128" marker-end="url(#dg-informer-queue-h)"/>
+<rect class="dg-lbg" x="51.7" y="86" width="98.6" height="18" rx="5"/>
+<text class="dg-l" x="101" y="99" text-anchor="middle">list, then watch</text>
+<path class="dg-a" d="M186,160 L274,160" marker-end="url(#dg-informer-queue-h)"/>
+<rect class="dg-lbg" x="214.7" y="151" width="30.5" height="18" rx="5"/>
+<text class="dg-l" x="230" y="164" text-anchor="middle">key</text>
+<path class="dg-a" d="M496,160 L560,160" marker-end="url(#dg-informer-queue-h)"/>
+<path class="dg-a" d="M652,128 L652,39 L186,39" marker-end="url(#dg-informer-queue-h)"/>
+<rect class="dg-lbg" x="370.6" y="30" width="96.9" height="18" rx="5"/>
+<text class="dg-l" x="419" y="43" text-anchor="middle">writes changes</text>
+<path class="dg-a dg-dash" d="M652,192 L652,240 L385,240 L385,204" marker-end="url(#dg-informer-queue-h)"/>
+<rect class="dg-lbg" x="430.9" y="231" width="174.2" height="18" rx="5"/>
+<text class="dg-l" x="518" y="244" text-anchor="middle">error? requeue with back-off</text>
+</svg>
+</div>
+<figcaption>Reads come from the local cache, so a controller does not hammer the API server.</figcaption>
+</figure>
+<!-- diagram:informer-queue:end -->
     <ul>
       <li>The <strong>informer</strong> lists all objects once, then watches for changes, and keeps a local copy (the <strong>cache</strong>). Reads come from the cache, so the controller does not hammer the API server.</li>
       <li>Every change puts the object's <strong>key</strong> (<code>namespace/name</code>) in the <strong>work queue</strong>, not the change itself. If the same object changes 10 times in a second, the key is in the queue once.</li>
@@ -319,11 +401,47 @@ metadata:
     controller: true             # this owner is THE managing controller
     blockOwnerDeletion: true</code></pre>
     <p>Now the built-in <strong>garbage collector</strong> controller knows the StatefulSet belongs to the Database. Delete the Database, and the StatefulSet is deleted too, and then its pods (which are owned by the StatefulSet). This is how deleting a Deployment removes its ReplicaSets and pods.</p>
-    <pre><code>Database orders-db
-   └── StatefulSet orders-db         (owner: Database)
-         └── Pod orders-db-0, -1, -2 (owner: StatefulSet)
-   └── Service orders-db             (owner: Database)
-   └── CronJob orders-db-backup      (owner: Database)</code></pre>
+    <!-- diagram:owner-refs:start -->
+<figure class="diagram" id="fig-owner-refs">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="dg-owner-refs-t dg-owner-refs-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-owner-refs-t">Owner references of an operator&#x27;s objects</title>
+<desc id="dg-owner-refs-d">The Database orders-db owns a StatefulSet, a Service and a backup CronJob. The StatefulSet owns the pods orders-db-0, -1 and -2. When the Database is deleted, the garbage collector deletes everything it owns.</desc>
+<defs>
+<marker id="dg-owner-refs-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-owner-refs-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="100" width="200" height="56" rx="10"/>
+<text class="dg-t" x="116" y="125" text-anchor="middle">Database orders-db</text>
+<text class="dg-s" x="116" y="143" text-anchor="middle">your custom object</text>
+<rect class="dg-box" x="290" y="16" width="200" height="56" rx="10"/>
+<text class="dg-t" x="390" y="41" text-anchor="middle">StatefulSet</text>
+<text class="dg-s" x="390" y="59" text-anchor="middle">orders-db</text>
+<rect class="dg-box" x="290" y="100" width="200" height="56" rx="10"/>
+<text class="dg-t" x="390" y="125" text-anchor="middle">Service</text>
+<text class="dg-s" x="390" y="143" text-anchor="middle">orders-db</text>
+<rect class="dg-box" x="290" y="184" width="200" height="56" rx="10"/>
+<text class="dg-t" x="390" y="209" text-anchor="middle">CronJob</text>
+<text class="dg-s" x="390" y="227" text-anchor="middle">orders-db-backup</text>
+<rect class="dg-hl-2" x="556" y="16" width="188" height="56" rx="10"/>
+<text class="dg-t" x="650" y="41" text-anchor="middle">Pods</text>
+<text class="dg-s" x="650" y="59" text-anchor="middle">orders-db-0, -1, -2</text>
+<path class="dg-a" d="M216,116 L253,116 L253,44 L290,44" marker-end="url(#dg-owner-refs-h)"/>
+<rect class="dg-lbg" x="233.1" y="71" width="39.7" height="18" rx="5"/>
+<text class="dg-l" x="253" y="84" text-anchor="middle">owns</text>
+<path class="dg-a" d="M216,128 L290,128" marker-end="url(#dg-owner-refs-h)"/>
+<path class="dg-a" d="M216,140 L253,140 L253,212 L290,212" marker-end="url(#dg-owner-refs-h)"/>
+<path class="dg-a" d="M490,44 L556,44" marker-end="url(#dg-owner-refs-h)"/>
+<rect class="dg-lbg" x="503.1" y="35" width="39.7" height="18" rx="5"/>
+<text class="dg-l" x="523" y="48" text-anchor="middle">owns</text>
+<text class="dg-s" x="650" y="120" text-anchor="middle">Delete the Database and</text>
+<text class="dg-s" x="650" y="140" text-anchor="middle">the garbage collector</text>
+<text class="dg-s" x="650" y="160" text-anchor="middle">deletes the rest.</text>
+</svg>
+</div>
+<figcaption>Each child has an ownerReference that points to its parent.</figcaption>
+</figure>
+<!-- diagram:owner-refs:end -->
     <p><code>kubectl delete</code> has three cascade modes: <code>--cascade=background</code> (the default: delete the owner now, children shortly after), <code>foreground</code> (children first, then the owner), and <code>orphan</code> (delete only the owner and leave children running). Owner references only work inside one namespace, or from a cluster-scoped owner; a namespaced object cannot own a cluster-scoped one.</p>
     <p>Owner references also help the controller: with <code>controller-runtime</code> you write <code>Owns(&amp;appsv1.StatefulSet{})</code>, and a change to any owned StatefulSet puts the <em>owner's</em> key in the work queue. That is how the operator notices "someone scaled my StatefulSet by hand" and puts it back.</p>
   </section>

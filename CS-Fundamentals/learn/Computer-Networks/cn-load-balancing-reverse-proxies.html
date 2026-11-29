@@ -93,10 +93,45 @@
       <li><strong>Failure.</strong> When one copy crashes, requests must stop going to it within seconds.</li>
     </ol>
     <p>A load balancer solves all three. It also becomes a natural place for shared jobs: TLS, logging, rate limits, and safe deploys.</p>
-    <pre><code>                       ┌──────────► app-1  10.0.1.11:8080
-  clients ──► LB  ─────┼──────────► app-2  10.0.1.12:8080
-   (one address:       ├──────────► app-3  10.0.1.13:8080
-   api.example.com)    └──────────► app-4  10.0.1.14:8080   (the "backends" or "upstreams")</code></pre>
+    <!-- diagram:lb-fanout:start -->
+<figure class="diagram" id="fig-lb-fanout">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="dg-lb-fanout-t dg-lb-fanout-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-lb-fanout-t">One address in front of many servers</title>
+<desc id="dg-lb-fanout-d">Clients connect to one address, api.example.com, which is the load balancer. It spreads requests across four backends, app-1 to app-4, at 10.0.1.11 to 10.0.1.14 on port 8080. These are called backends or upstreams.</desc>
+<defs>
+<marker id="dg-lb-fanout-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-lb-fanout-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="136" width="160" height="72" rx="10"/>
+<text class="dg-t" x="96" y="161" text-anchor="middle">Clients</text>
+<text class="dg-s" x="96" y="179" text-anchor="middle">one address:</text>
+<text class="dg-s" x="96" y="195" text-anchor="middle">api.example.com</text>
+<rect class="dg-hl" x="236" y="144" width="150" height="56" rx="10"/>
+<text class="dg-t" x="311" y="177" text-anchor="middle">Load balancer</text>
+<rect class="dg-hl-2" x="480" y="16" width="264" height="56" rx="10"/>
+<text class="dg-t" x="612" y="41" text-anchor="middle">app-1</text>
+<text class="dg-s" x="612" y="59" text-anchor="middle">10.0.1.11:8080</text>
+<rect class="dg-hl-2" x="480" y="92" width="264" height="56" rx="10"/>
+<text class="dg-t" x="612" y="117" text-anchor="middle">app-2</text>
+<text class="dg-s" x="612" y="135" text-anchor="middle">10.0.1.12:8080</text>
+<rect class="dg-hl-2" x="480" y="168" width="264" height="56" rx="10"/>
+<text class="dg-t" x="612" y="193" text-anchor="middle">app-3</text>
+<text class="dg-s" x="612" y="211" text-anchor="middle">10.0.1.13:8080</text>
+<rect class="dg-hl-2" x="480" y="244" width="264" height="56" rx="10"/>
+<text class="dg-t" x="612" y="269" text-anchor="middle">app-4</text>
+<text class="dg-s" x="612" y="287" text-anchor="middle">10.0.1.14:8080</text>
+<path class="dg-a" d="M386,151 L433,151 L433,44 L480,44" marker-end="url(#dg-lb-fanout-h)"/>
+<path class="dg-a" d="M386,165 L433,165 L433,120 L480,120" marker-end="url(#dg-lb-fanout-h)"/>
+<path class="dg-a" d="M386,179 L433,179 L433,196 L480,196" marker-end="url(#dg-lb-fanout-h)"/>
+<path class="dg-a" d="M386,193 L433,193 L433,272 L480,272" marker-end="url(#dg-lb-fanout-h)"/>
+<path class="dg-a" d="M176,172 L236,172" marker-end="url(#dg-lb-fanout-h)"/>
+<text class="dg-s" x="612" y="330" text-anchor="middle">the backends, or upstreams</text>
+</svg>
+</div>
+<figcaption>Clients never see the backends. You can add, remove or restart them behind the one address.</figcaption>
+</figure>
+<!-- diagram:lb-fanout:end -->
     <p><strong>Words:</strong> the servers behind the load balancer are called <strong>backends</strong>, <strong>upstreams</strong>, or <strong>targets</strong>. The group of them is a <strong>pool</strong> (nginx calls it an <code>upstream</code> block; AWS calls it a <strong>target group</strong>).</p>
   </section>
 
@@ -133,17 +168,17 @@
 </defs>
 <rect class="dg-group" x="616" y="16" width="134" height="284" rx="14"/>
 <text class="dg-g" x="630" y="36">APP POOL</text>
-<rect class="dg-box" x="20" y="122" width="120" height="70" rx="10"/>
-<text class="dg-t" x="80" y="154" text-anchor="middle">Clients</text>
-<text class="dg-s" x="80" y="172" text-anchor="middle">browsers, apps</text>
-<rect class="dg-box" x="200" y="122" width="170" height="70" rx="10"/>
-<text class="dg-t" x="285" y="146" text-anchor="middle">L4 load balancer</text>
-<text class="dg-s" x="285" y="164" text-anchor="middle">TCP connections</text>
-<text class="dg-s" x="285" y="180" text-anchor="middle">very fast</text>
-<rect class="dg-hl" x="420" y="122" width="170" height="70" rx="10"/>
-<text class="dg-t" x="505" y="146" text-anchor="middle">L7 reverse proxy</text>
-<text class="dg-s" x="505" y="164" text-anchor="middle">TLS, HTTP routing</text>
-<text class="dg-s" x="505" y="180" text-anchor="middle">health checks</text>
+<rect class="dg-box" x="12" y="122" width="116" height="70" rx="10"/>
+<text class="dg-t" x="70" y="154" text-anchor="middle">Clients</text>
+<text class="dg-s" x="70" y="172" text-anchor="middle">browsers, apps</text>
+<rect class="dg-box" x="196" y="122" width="170" height="70" rx="10"/>
+<text class="dg-t" x="281" y="146" text-anchor="middle">L4 load balancer</text>
+<text class="dg-s" x="281" y="164" text-anchor="middle">TCP connections</text>
+<text class="dg-s" x="281" y="180" text-anchor="middle">very fast</text>
+<rect class="dg-hl" x="426" y="122" width="170" height="70" rx="10"/>
+<text class="dg-t" x="511" y="146" text-anchor="middle">L7 reverse proxy</text>
+<text class="dg-s" x="511" y="164" text-anchor="middle">TLS, HTTP routing</text>
+<text class="dg-s" x="511" y="180" text-anchor="middle">health checks</text>
 <rect class="dg-box" x="632" y="52" width="104" height="56" rx="10"/>
 <text class="dg-t" x="684" y="77" text-anchor="middle">app-1</text>
 <text class="dg-s" x="684" y="95" text-anchor="middle">healthy</text>
@@ -153,15 +188,15 @@
 <rect class="dg-hl-3" x="632" y="206" width="104" height="56" rx="10"/>
 <text class="dg-t" x="684" y="231" text-anchor="middle">app-3</text>
 <text class="dg-s" x="684" y="249" text-anchor="middle">slow</text>
-<path class="dg-a" d="M140,157 L200,157" marker-end="url(#dg-lb-topology-h)"/>
-<rect class="dg-lbg" x="146.5" y="148" width="46.9" height="18" rx="5"/>
-<text class="dg-l" x="170" y="161" text-anchor="middle">HTTPS</text>
-<path class="dg-a" d="M370,157 L420,157" marker-end="url(#dg-lb-topology-h)"/>
-<rect class="dg-lbg" x="379" y="148" width="32" height="18" rx="5"/>
-<text class="dg-l" x="395" y="161" text-anchor="middle">TCP</text>
-<path class="dg-a" d="M590,135 L611,135 L611,80 L632,80" marker-end="url(#dg-lb-topology-h)"/>
-<path class="dg-a" d="M590,157 L632,157" marker-end="url(#dg-lb-topology-h)"/>
-<path class="dg-a" d="M590,179 L611,179 L611,234 L632,234" marker-end="url(#dg-lb-topology-h)"/>
+<path class="dg-a" d="M128,157 L196,157" marker-end="url(#dg-lb-topology-h)"/>
+<rect class="dg-lbg" x="138.5" y="148" width="46.9" height="18" rx="5"/>
+<text class="dg-l" x="162" y="161" text-anchor="middle">HTTPS</text>
+<path class="dg-a" d="M366,157 L426,157" marker-end="url(#dg-lb-topology-h)"/>
+<rect class="dg-lbg" x="380" y="148" width="32" height="18" rx="5"/>
+<text class="dg-l" x="396" y="161" text-anchor="middle">TCP</text>
+<path class="dg-a" d="M596,135 L614,135 L614,80 L632,80" marker-end="url(#dg-lb-topology-h)"/>
+<path class="dg-a" d="M596,157 L632,157" marker-end="url(#dg-lb-topology-h)"/>
+<path class="dg-a" d="M596,179 L614,179 L614,234 L632,234" marker-end="url(#dg-lb-topology-h)"/>
 </svg>
 </div>
 <figcaption>A layer 4 balancer only sees connections. The layer 7 proxy sees each request, so it can route by path and skip a slow server.</figcaption>
@@ -180,10 +215,36 @@
     </table>
     <h3>What actually happens with a Layer 7 proxy</h3>
     <p>A Layer 7 proxy uses <strong>two separate TCP connections</strong>: one from the client to the proxy, and one from the proxy to the backend. It reads a full request from the first, picks a backend, and writes the request to the second.</p>
-    <pre><code>client ══TCP+TLS══► proxy ══TCP══► app-2
-          conn #1    reads "GET /orders/42"
-                     picks app-2 (least busy)
-                     reuses an idle keep-alive conn #2 to app-2</code></pre>
+    <!-- diagram:proxy-connections:start -->
+<figure class="diagram" id="fig-proxy-connections">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 196" width="760" height="196" role="img" aria-labelledby="dg-proxy-connections-t dg-proxy-connections-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-proxy-connections-t">A reverse proxy uses two connections</title>
+<desc id="dg-proxy-connections-d">Connection 1 runs from the client to the proxy over TCP and TLS. The proxy reads the request GET /orders/42 and picks app-2 because it is least busy. Connection 2 runs from the proxy to app-2, reusing an idle keep-alive connection.</desc>
+<defs>
+<marker id="dg-proxy-connections-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-proxy-connections-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="52" width="130" height="56" rx="10"/>
+<text class="dg-t" x="81" y="85" text-anchor="middle">Client</text>
+<rect class="dg-hl" x="290" y="44" width="210" height="72" rx="10"/>
+<text class="dg-t" x="395" y="69" text-anchor="middle">Reverse proxy</text>
+<text class="dg-s" x="395" y="87" text-anchor="middle">reads GET /orders/42,</text>
+<text class="dg-s" x="395" y="103" text-anchor="middle">picks app-2 (least busy)</text>
+<rect class="dg-hl-2" x="640" y="52" width="110" height="56" rx="10"/>
+<text class="dg-t" x="695" y="85" text-anchor="middle">app-2</text>
+<path class="dg-a-hl" d="M146,80 L290,80" marker-end="url(#dg-proxy-connections-hh)"/>
+<rect class="dg-lbg" x="159.9" y="71" width="116.1" height="18" rx="5"/>
+<text class="dg-l" x="218" y="84" text-anchor="middle">conn 1: TCP + TLS</text>
+<path class="dg-a" d="M500,80 L640,80" marker-end="url(#dg-proxy-connections-h)"/>
+<rect class="dg-lbg" x="513.5" y="71" width="113" height="18" rx="5"/>
+<text class="dg-l" x="570" y="84" text-anchor="middle">conn 2: kept alive</text>
+<text class="dg-s" x="380" y="168" text-anchor="middle">Two separate TCP connections. The proxy reuses idle ones to the app.</text>
+</svg>
+</div>
+<figcaption>Because it ends the client&#x27;s connection, a layer 7 proxy can read and route each request.</figcaption>
+</figure>
+<!-- diagram:proxy-connections:end -->
     <p>The backend sees the <em>proxy's</em> IP address as the source, not the client's. We fix that with headers in <a href="#headers">section 10</a>. TLS at the proxy is covered in <a href="cn-tls-https-certificates.html#load-balancers">TLS at load balancers</a>.</p>
   </section>
 
@@ -429,10 +490,50 @@ server {
       <li><strong>DNS-based balancing (GeoDNS):</strong> the DNS server returns a different IP depending on where the user is: Mumbai users get the Mumbai load balancer. Health checks remove a dead region from DNS answers. The catch is <strong>TTL</strong>: clients cache answers, so a failover takes at least one TTL to reach everyone (see <a href="cn-dns-http.html#ttl">DNS TTLs</a>).</li>
       <li><strong>Anycast:</strong> many locations announce the <em>same</em> IP address. Internet routing sends each user to the nearest one. Failover is fast because routes change in seconds. Cloudflare, Google's global load balancer, and the DNS root servers use anycast.</li>
     </ul>
-    <pre><code>user in Chennai ──DNS──► "api.example.com = 13.200.1.1"  (Mumbai LB)
-                    └──► Mumbai LB ──► Mumbai pods
-user in Berlin  ──DNS──► "api.example.com = 3.120.5.5"   (Frankfurt LB)
-                    └──► Frankfurt LB ──► Frankfurt pods</code></pre>
+    <!-- diagram:geo-dns:start -->
+<figure class="diagram" id="fig-geo-dns">
+<div class="dg-scroll">
+<svg viewBox="0 0 780 256" width="780" height="256" role="img" aria-labelledby="dg-geo-dns-t dg-geo-dns-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-geo-dns-t">Global load balancing with DNS</title>
+<desc id="dg-geo-dns-d">A user in Chennai asks DNS for api.example.com and gets 13.200.1.1, the Mumbai load balancer, which sends traffic to pods in Mumbai. A user in Berlin gets 3.120.5.5, the Frankfurt load balancer, which sends traffic to pods in Frankfurt.</desc>
+<defs>
+<marker id="dg-geo-dns-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-geo-dns-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="16" width="160" height="56" rx="10"/>
+<text class="dg-t" x="96" y="49" text-anchor="middle">User in Chennai</text>
+<rect class="dg-hl-2" x="16" y="100" width="160" height="56" rx="10"/>
+<text class="dg-t" x="96" y="125" text-anchor="middle">GeoDNS</text>
+<text class="dg-s" x="96" y="143" text-anchor="middle">answers by location</text>
+<rect class="dg-box" x="16" y="184" width="160" height="56" rx="10"/>
+<text class="dg-t" x="96" y="217" text-anchor="middle">User in Berlin</text>
+<rect class="dg-hl" x="400" y="16" width="150" height="56" rx="10"/>
+<text class="dg-t" x="475" y="41" text-anchor="middle">Mumbai LB</text>
+<text class="dg-s" x="475" y="59" text-anchor="middle">13.200.1.1</text>
+<rect class="dg-hl" x="400" y="184" width="150" height="56" rx="10"/>
+<text class="dg-t" x="475" y="209" text-anchor="middle">Frankfurt LB</text>
+<text class="dg-s" x="475" y="227" text-anchor="middle">3.120.5.5</text>
+<rect class="dg-box" x="604" y="16" width="160" height="56" rx="10"/>
+<text class="dg-t" x="684" y="41" text-anchor="middle">Pods</text>
+<text class="dg-s" x="684" y="59" text-anchor="middle">in Mumbai</text>
+<rect class="dg-box" x="604" y="184" width="160" height="56" rx="10"/>
+<text class="dg-t" x="684" y="209" text-anchor="middle">Pods</text>
+<text class="dg-s" x="684" y="227" text-anchor="middle">in Frankfurt</text>
+<path class="dg-a dg-dash" d="M96,72 L96,100" marker-start="url(#dg-geo-dns-h)" marker-end="url(#dg-geo-dns-h)"/>
+<path class="dg-a dg-dash" d="M96,184 L96,156" marker-start="url(#dg-geo-dns-h)" marker-end="url(#dg-geo-dns-h)"/>
+<path class="dg-a" d="M176,44 L400,44" marker-end="url(#dg-geo-dns-h)"/>
+<rect class="dg-lbg" x="224.1" y="35" width="127.8" height="18" rx="5"/>
+<text class="dg-l" x="288" y="48" text-anchor="middle">DNS said 13.200.1.1</text>
+<path class="dg-a" d="M176,212 L400,212" marker-end="url(#dg-geo-dns-h)"/>
+<rect class="dg-lbg" x="227.8" y="203" width="120.5" height="18" rx="5"/>
+<text class="dg-l" x="288" y="216" text-anchor="middle">DNS said 3.120.5.5</text>
+<path class="dg-a" d="M550,44 L604,44" marker-end="url(#dg-geo-dns-h)"/>
+<path class="dg-a" d="M550,212 L604,212" marker-end="url(#dg-geo-dns-h)"/>
+</svg>
+</div>
+<figcaption>DNS picks the region. The regional load balancer picks the pod.</figcaption>
+</figure>
+<!-- diagram:geo-dns:end -->
   </section>
 
   <section id="practice">

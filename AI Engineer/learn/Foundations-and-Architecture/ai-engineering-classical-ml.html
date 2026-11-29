@@ -223,20 +223,34 @@ print(w, b)   # 2.0 1.0 (rounded)</code></pre>
         <tr><td>15</td><td>0.0071</td><td>3.3761</td><td><strong>Overfitting:</strong> nearly perfect on training data, terrible on new data.</td></tr>
       </tbody>
     </table>
-<pre><code>error
-  ^
-  |  \                                  /  validation error
-  |   \                               /
-  |    \                           _/
-  |     \__                   ___/
-  |        \___          ____/
-  |            \________/   &lt;-- best: lowest validation error
-  |   \__
-  |      \____
-  |           \_______
-  |                   \____________   training error
-  +-------------------------------------&gt; model complexity
-     underfit       just right      overfit</code></pre>
+<!-- diagram:overfit-curve:start -->
+<figure class="diagram" id="fig-overfit-curve">
+<div class="dg-scroll">
+<svg viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="dg-overfit-curve-t dg-overfit-curve-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-overfit-curve-t">Training error and validation error as the model grows</title>
+<desc id="dg-overfit-curve-d">As model complexity grows, training error keeps falling. Validation error falls at first, reaches its lowest point, then rises again. The left side is underfitting, the lowest point is just right, and the right side is overfitting.</desc>
+<defs>
+<marker id="dg-overfit-curve-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-overfit-curve-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<polyline class="dg-plot" points="90,48 105,61.1 120,73.1 135,84.3 150,94.6 165,104 180,112.8 195,120.9 210,128.4 225,135.3 240,141.6 255,147.5 270,152.9 285,157.9 300,162.5 315,166.8 330,170.7 345,174.4 360,177.7 375,180.8 390,183.7 405,186.3 420,188.8 435,191 450,193.1 465,195 480,196.8 495,198.4 510,199.9 525,201.3 540,202.6 555,203.8 570,204.9 585,205.9 600,206.8 615,207.7 630,208.5 645,209.2 660,209.9 675,210.5 690,211.1"/>
+<polyline class="dg-plot-2" points="90,38 105,51.1 120,63 135,74 150,84 165,93.2 180,101.4 195,108.8 210,115.5 225,121.4 240,126.6 255,131.1 270,135 285,138.3 300,140.9 315,143 330,144.5 345,145.5 360,146 375,145.9 390,145.4 405,144.4 420,142.9 435,140.9 450,138.5 465,135.6 480,132.3 495,128.5 510,124.3 525,119.7 540,114.6 555,109.2 570,103.3 585,97 600,90.2 615,83.1 630,75.5 645,67.5 660,59.1 675,50.3 690,41.1"/>
+<circle class="dg-dot-2" cx="360" cy="146" r="4.5"/>
+<path class="dg-a" d="M70,240 L730,240" marker-end="url(#dg-overfit-curve-h)"/>
+<path class="dg-a" d="M70,240 L70,24" marker-end="url(#dg-overfit-curve-h)"/>
+<text class="dg-s" x="730" y="280" text-anchor="end">model complexity</text>
+<text class="dg-n" x="80" y="30" text-anchor="start">error</text>
+<text class="dg-n" x="360" y="128" text-anchor="middle">best: lowest validation error</text>
+<text class="dg-s" x="704" y="46" text-anchor="start">validation error</text>
+<text class="dg-s" x="704" y="210" text-anchor="start">training error</text>
+<text class="dg-s" x="160" y="262" text-anchor="middle">underfit</text>
+<text class="dg-s" x="360" y="262" text-anchor="middle">just right</text>
+<text class="dg-s" x="620" y="262" text-anchor="middle">overfit</text>
+</svg>
+</div>
+<figcaption>Pick the model at the bottom of the validation curve, not the training curve.</figcaption>
+</figure>
+<!-- diagram:overfit-curve:end -->
     <p><strong>How to read it:</strong> training error almost always goes down as the model gets more flexible. Validation error goes down, then up. Pick the point where validation error is lowest. For more theory see the bias-variance section of <a href="ai-engineering-foundations.html">Foundations</a>.</p>
   </section>
 

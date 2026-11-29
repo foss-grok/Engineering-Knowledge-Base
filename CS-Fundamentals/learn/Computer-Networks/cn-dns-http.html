@@ -83,12 +83,44 @@
   <section id="big-picture">
     <h2>1. The Big Picture</h2>
     <p>You type <code>https://engineering.msaqlain.com/</code> and press Enter. Roughly six things happen:</p>
-    <pre><code>  1. Parse the URL         "https", host "engineering.msaqlain.com", path "/"
-  2. DNS lookup            host name  --&gt;  IP address          (this page)
-  3. TCP connection        3-way handshake to IP, port 443      (TCP page)
-  4. TLS handshake         check certificate, agree on keys     (TCP page)
-  5. HTTP request/reply    "GET /"  --&gt;  "200 OK" + HTML         (this page)
-  6. Render                parse HTML, fetch CSS/JS/images (more HTTP requests), draw</code></pre>
+    <!-- diagram:page-load-steps:start -->
+<figure class="diagram" id="fig-page-load-steps">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 216" width="760" height="216" role="img" aria-labelledby="dg-page-load-steps-t dg-page-load-steps-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-page-load-steps-t">What happens when you open a web page</title>
+<desc id="dg-page-load-steps-d">Six steps: 1, parse the URL into scheme, host and path. 2, DNS turns the host name into an IP address. 3, a TCP connection with a 3-way handshake to port 443. 4, a TLS handshake checks the certificate and agrees on keys. 5, the HTTP request GET / gets 200 OK and the HTML. 6, the browser renders, fetching CSS, JS and images with more requests.</desc>
+<defs>
+<marker id="dg-page-load-steps-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-page-load-steps-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="16" width="220" height="56" rx="10"/>
+<text class="dg-t" x="126" y="41" text-anchor="middle">1. Parse the URL</text>
+<text class="dg-s" x="126" y="59" text-anchor="middle">scheme, host, path</text>
+<rect class="dg-hl" x="276" y="16" width="220" height="56" rx="10"/>
+<text class="dg-t" x="386" y="41" text-anchor="middle">2. DNS lookup</text>
+<text class="dg-s" x="386" y="59" text-anchor="middle">host name to IP address</text>
+<rect class="dg-box" x="536" y="16" width="220" height="56" rx="10"/>
+<text class="dg-t" x="646" y="41" text-anchor="middle">3. TCP connect</text>
+<text class="dg-s" x="646" y="59" text-anchor="middle">3-way handshake, port 443</text>
+<rect class="dg-box" x="16" y="136" width="220" height="56" rx="10"/>
+<text class="dg-t" x="126" y="161" text-anchor="middle">6. Render</text>
+<text class="dg-s" x="126" y="179" text-anchor="middle">HTML, then CSS, JS, images</text>
+<rect class="dg-hl" x="276" y="136" width="220" height="56" rx="10"/>
+<text class="dg-t" x="386" y="161" text-anchor="middle">5. HTTP request</text>
+<text class="dg-s" x="386" y="179" text-anchor="middle">GET / gets 200 OK + HTML</text>
+<rect class="dg-box" x="536" y="136" width="220" height="56" rx="10"/>
+<text class="dg-t" x="646" y="161" text-anchor="middle">4. TLS handshake</text>
+<text class="dg-s" x="646" y="179" text-anchor="middle">check cert, agree on keys</text>
+<path class="dg-a" d="M236,44 L276,44" marker-end="url(#dg-page-load-steps-h)"/>
+<path class="dg-a" d="M496,44 L536,44" marker-end="url(#dg-page-load-steps-h)"/>
+<path class="dg-a" d="M646,72 L646,136" marker-end="url(#dg-page-load-steps-h)"/>
+<path class="dg-a" d="M536,164 L496,164" marker-end="url(#dg-page-load-steps-h)"/>
+<path class="dg-a" d="M276,164 L236,164" marker-end="url(#dg-page-load-steps-h)"/>
+</svg>
+</div>
+<figcaption>This page covers steps 2 and 5. The TCP page covers steps 3 and 4.</figcaption>
+</figure>
+<!-- diagram:page-load-steps:end -->
     <p>Steps 3 and 4, plus the speed of each step, are covered in <a href="cn-tcp-deep-dive.html">TCP Deep Dive</a> (see its <a href="cn-tcp-deep-dive.html#page-load">page-load budget</a>). This page covers the two "language" layers around them: <strong>DNS</strong>, which finds the server, and <strong>HTTP</strong>, which is what you say once you reach it.</p>
     <p>Two words first:</p>
     <ul>
@@ -154,24 +186,64 @@
       <li><strong>Authoritative servers:</strong> root, TLD, and the domain's own servers.</li>
     </ul>
     <p>Here is a full lookup of <code>www.github.com</code> when nothing is cached yet:</p>
-    <pre><code>  your laptop               recursive resolver                 the DNS tree
-  (stub)                    (e.g. 1.1.1.1)
-     |  1. www.github.com A?      |
-     |--------------------------&gt; |  2. www.github.com A?
-     |                            |-------------------------------&gt; root server
-     |                            |  3. "I don't know. Ask com: a.gtld-servers.net"
-     |                            |&lt;-------------------------------
-     |                            |  4. www.github.com A?
-     |                            |-------------------------------&gt; com TLD server
-     |                            |  5. "Ask github's servers: ns-1283.awsdns-32.org ..."
-     |                            |&lt;-------------------------------
-     |                            |  6. www.github.com A?
-     |                            |-------------------------------&gt; github.com authoritative
-     |                            |  7. "www.github.com is an alias (CNAME) for github.com,
-     |                            |      and github.com A 140.82.112.3, short TTL"
-     |                            |&lt;-------------------------------
-     |  8. 140.82.112.3           |  (saves the answer in its cache)
-     |&lt;-------------------------- |</code></pre>
+    <!-- diagram:dns-resolution:start -->
+<figure class="diagram" id="fig-dns-resolution">
+<div class="dg-scroll">
+<svg viewBox="0 0 830 498" width="830" height="498" role="img" aria-labelledby="dg-dns-resolution-t dg-dns-resolution-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-dns-resolution-t">How a DNS name is resolved</title>
+<desc id="dg-dns-resolution-d">Your laptop asks a recursive resolver such as 1.1.1.1 for www.github.com. The resolver asks a root server, which points to the com servers. The com TLD server points to github&#x27;s name servers. github&#x27;s authoritative server says www.github.com is an alias for github.com, which has the address 140.82.112.3. The resolver caches the answer and returns it to the laptop.</desc>
+<defs>
+<marker id="dg-dns-resolution-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-dns-resolution-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="70" y1="72" x2="70" y2="490"/>
+<line class="dg-group" x1="240" y1="72" x2="240" y2="490"/>
+<line class="dg-group" x1="440" y1="62" x2="440" y2="490"/>
+<line class="dg-group" x1="600" y1="62" x2="600" y2="490"/>
+<line class="dg-group" x1="752" y1="72" x2="752" y2="490"/>
+<rect class="dg-box" x="8" y="16" width="124" height="56" rx="10"/>
+<text class="dg-t" x="70" y="41" text-anchor="middle">Your laptop</text>
+<text class="dg-s" x="70" y="59" text-anchor="middle">stub resolver</text>
+<rect class="dg-box" x="151" y="16" width="178" height="56" rx="10"/>
+<text class="dg-t" x="240" y="41" text-anchor="middle">Recursive resolver</text>
+<text class="dg-s" x="240" y="59" text-anchor="middle">e.g. 1.1.1.1</text>
+<rect class="dg-box" x="378" y="16" width="124" height="46" rx="10"/>
+<text class="dg-t" x="440" y="44" text-anchor="middle">Root server</text>
+<rect class="dg-box" x="523" y="16" width="154" height="46" rx="10"/>
+<text class="dg-t" x="600" y="44" text-anchor="middle">com TLD server</text>
+<rect class="dg-box" x="691" y="16" width="122" height="56" rx="10"/>
+<text class="dg-t" x="752" y="41" text-anchor="middle">github.com</text>
+<text class="dg-s" x="752" y="59" text-anchor="middle">authoritative</text>
+<path class="dg-a" d="M70,112 L240,112" marker-end="url(#dg-dns-resolution-h)"/>
+<rect class="dg-lbg" x="85.4" y="90" width="139.2" height="18" rx="5"/>
+<text class="dg-l" x="155" y="103" text-anchor="middle">1. www.github.com A?</text>
+<path class="dg-a" d="M240,156 L440,156" marker-end="url(#dg-dns-resolution-h)"/>
+<rect class="dg-lbg" x="270.4" y="134" width="139.2" height="18" rx="5"/>
+<text class="dg-l" x="340" y="147" text-anchor="middle">2. www.github.com A?</text>
+<path class="dg-a" d="M440,200 L240,200" marker-end="url(#dg-dns-resolution-h)"/>
+<rect class="dg-lbg" x="269.4" y="178" width="141.1" height="18" rx="5"/>
+<text class="dg-l" x="340" y="191" text-anchor="middle">3. ask the com servers</text>
+<path class="dg-a" d="M240,244 L600,244" marker-end="url(#dg-dns-resolution-h)"/>
+<rect class="dg-lbg" x="285.4" y="222" width="109.3" height="18" rx="5"/>
+<text class="dg-l" x="340" y="235" text-anchor="middle">4. same question</text>
+<path class="dg-a" d="M600,288 L240,288" marker-end="url(#dg-dns-resolution-h)"/>
+<rect class="dg-lbg" x="270" y="266" width="140.1" height="18" rx="5"/>
+<text class="dg-l" x="340" y="279" text-anchor="middle">5. ask github&#x27;s servers</text>
+<path class="dg-a" d="M240,332 L752,332" marker-end="url(#dg-dns-resolution-h)"/>
+<rect class="dg-lbg" x="285.4" y="310" width="109.3" height="18" rx="5"/>
+<text class="dg-l" x="340" y="323" text-anchor="middle">6. same question</text>
+<path class="dg-a" d="M752,376 L240,376" marker-end="url(#dg-dns-resolution-h)"/>
+<rect class="dg-lbg" x="254.2" y="354" width="171.6" height="18" rx="5"/>
+<text class="dg-l" x="340" y="367" text-anchor="middle">7. CNAME + A 140.82.112.3</text>
+<path class="dg-a-hl" d="M240,420 L70,420" marker-end="url(#dg-dns-resolution-hh)"/>
+<rect class="dg-lbg" x="104.3" y="398" width="101.4" height="18" rx="5"/>
+<text class="dg-l" x="155" y="411" text-anchor="middle">8. 140.82.112.3</text>
+<text class="dg-s" x="250" y="456" text-anchor="start">caches it (TTL)</text>
+</svg>
+</div>
+<figcaption>The resolver does the walking. Next time, the cached answer comes back in about a millisecond.</figcaption>
+</figure>
+<!-- diagram:dns-resolution:end -->
     <p>Two different styles of asking happen here:</p>
     <ul>
       <li>Your laptop sends a <strong>recursive query</strong>: "please give me the final answer, do whatever it takes."</li>
@@ -338,14 +410,39 @@ api.example.com                             -&gt; the real answer</code></pre>
     </ul>
     <h3>Why idempotency matters: retries</h3>
     <p>Networks fail. A request can reach the server and succeed, and then the <em>reply</em> is lost. The client cannot tell the difference between "never arrived" and "done, but the answer got lost".</p>
-    <pre><code>client                         server
-  |  POST /payments  amount=100   |
-  |-----------------------------&gt; |  charges the card
-  |       200 OK  (lost!)          |
-  |   x &lt;------------------------- |
-  |  (timeout... retry)            |
-  |  POST /payments  amount=100   |
-  |-----------------------------&gt; |  charges the card AGAIN</code></pre>
+    <!-- diagram:post-retry:start -->
+<figure class="diagram" id="fig-post-retry">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 334" width="760" height="334" role="img" aria-labelledby="dg-post-retry-t dg-post-retry-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-post-retry-t">Why retrying a POST can charge twice</title>
+<desc id="dg-post-retry-d">The client sends POST /payments with amount 100 and the server charges the card. The 200 OK reply is lost. The client times out and retries the same POST, and the server charges the card again.</desc>
+<defs>
+<marker id="dg-post-retry-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-post-retry-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="110" y1="62" x2="110" y2="326"/>
+<line class="dg-group" x1="540" y1="62" x2="540" y2="326"/>
+<rect class="dg-box" x="71" y="16" width="78" height="46" rx="10"/>
+<text class="dg-t" x="110" y="44" text-anchor="middle">Client</text>
+<rect class="dg-box" x="498" y="16" width="84" height="46" rx="10"/>
+<text class="dg-t" x="540" y="44" text-anchor="middle">Server</text>
+<path class="dg-a" d="M110,102 L540,102" marker-end="url(#dg-post-retry-h)"/>
+<rect class="dg-lbg" x="230.8" y="80" width="188.3" height="18" rx="5"/>
+<text class="dg-l" x="325" y="93" text-anchor="middle">POST /payments  amount=100</text>
+<path class="dg-a dg-dash" d="M540,178 L110,178" marker-end="url(#dg-post-retry-h)"/>
+<rect class="dg-lbg" x="248.5" y="156" width="153" height="18" rx="5"/>
+<text class="dg-l" x="325" y="169" text-anchor="middle">200 OK (lost on the way)</text>
+<path class="dg-a" d="M110,254 L540,254" marker-end="url(#dg-post-retry-h)"/>
+<rect class="dg-lbg" x="230.8" y="232" width="188.3" height="18" rx="5"/>
+<text class="dg-l" x="325" y="245" text-anchor="middle">POST /payments  amount=100</text>
+<text class="dg-s" x="550" y="140" text-anchor="start">charges the card</text>
+<text class="dg-s" x="120" y="216" text-anchor="start">timeout... so it retries</text>
+<text class="dg-s" x="550" y="292" text-anchor="start">charges the card AGAIN</text>
+</svg>
+</div>
+<figcaption>POST is not idempotent. An idempotency key lets the server spot the retry and skip the second charge.</figcaption>
+</figure>
+<!-- diagram:post-retry:end -->
     <p>Retrying a GET or PUT is fine. Retrying a POST can charge a customer twice. The standard fix is an <strong>idempotency key</strong>: the client makes a unique ID for each logical action and sends it in a header such as <code>Idempotency-Key: 7f3c...</code>. The server remembers the keys it has seen, and if the same key comes again, it returns the saved result instead of charging again. Payment APIs such as Stripe work this way. On the server, "remember the key" must itself be safe from <a href="../Operating-Systems/os-concurrency-synchronization-deadlocks.html#race">race conditions</a>, usually by a unique constraint in the database.</p>
   </section>
 
@@ -448,9 +545,46 @@ HTTP/2 304</code></pre>
   <section id="middle">
     <h2>14. Proxies, Load Balancers, and CDNs</h2>
     <p>Your request rarely goes straight to the program that builds the page.</p>
-    <pre><code>  browser --&gt; CDN edge (near you) --&gt; load balancer --&gt; app server 1
-                 |  cache HIT?                     \-&gt; app server 2
-                 |  answer from cache                \-&gt; app server 3 --&gt; database</code></pre>
+    <!-- diagram:request-path:start -->
+<figure class="diagram" id="fig-request-path">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 344" width="760" height="344" role="img" aria-labelledby="dg-request-path-t dg-request-path-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-request-path-t">The boxes between a browser and the database</title>
+<desc id="dg-request-path-d">The browser connects to a CDN edge near the user. On a cache hit, the edge answers straight away. On a miss, the request goes to a load balancer, which picks one of three app servers. The app servers talk to the database.</desc>
+<defs>
+<marker id="dg-request-path-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-request-path-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="100" width="120" height="56" rx="10"/>
+<text class="dg-t" x="76" y="133" text-anchor="middle">Browser</text>
+<rect class="dg-hl" x="186" y="100" width="160" height="56" rx="10"/>
+<text class="dg-t" x="266" y="125" text-anchor="middle">CDN edge</text>
+<text class="dg-s" x="266" y="143" text-anchor="middle">near you</text>
+<rect class="dg-hl-2" x="420" y="100" width="150" height="56" rx="10"/>
+<text class="dg-t" x="495" y="133" text-anchor="middle">Load balancer</text>
+<rect class="dg-box" x="620" y="16" width="124" height="56" rx="10"/>
+<text class="dg-t" x="682" y="49" text-anchor="middle">app server 1</text>
+<rect class="dg-box" x="620" y="100" width="124" height="56" rx="10"/>
+<text class="dg-t" x="682" y="133" text-anchor="middle">app server 2</text>
+<rect class="dg-box" x="620" y="184" width="124" height="56" rx="10"/>
+<text class="dg-t" x="682" y="217" text-anchor="middle">app server 3</text>
+<rect class="dg-hl-3" x="620" y="272" width="124" height="56" rx="10"/>
+<text class="dg-t" x="682" y="305" text-anchor="middle">Database</text>
+<path class="dg-a" d="M570,112 L595,112 L595,44 L620,44" marker-end="url(#dg-request-path-h)"/>
+<path class="dg-a" d="M570,128 L620,128" marker-end="url(#dg-request-path-h)"/>
+<path class="dg-a" d="M570,144 L595,144 L595,212 L620,212" marker-end="url(#dg-request-path-h)"/>
+<path class="dg-a" d="M682,240 L682,272" marker-end="url(#dg-request-path-h)"/>
+<path class="dg-a" d="M136,128 L186,128" marker-start="url(#dg-request-path-h)" marker-end="url(#dg-request-path-h)"/>
+<path class="dg-a" d="M346,128 L420,128" marker-end="url(#dg-request-path-h)"/>
+<rect class="dg-lbg" x="364.8" y="119" width="36.4" height="18" rx="5"/>
+<text class="dg-l" x="383" y="132" text-anchor="middle">miss</text>
+<text class="dg-n" x="266" y="186" text-anchor="middle">cache hit?</text>
+<text class="dg-s" x="266" y="206" text-anchor="middle">answer from the edge</text>
+</svg>
+</div>
+<figcaption>Each box can cache, block or slow a request. Debugging means finding which box answered.</figcaption>
+</figure>
+<!-- diagram:request-path:end -->
     <ul>
       <li>A <strong>reverse proxy</strong> sits in front of servers and forwards requests to them. Examples: Nginx, Envoy, HAProxy. It can handle TLS, compression, and rate limits so the app does not have to.</li>
       <li>A <strong>load balancer</strong> is a reverse proxy that spreads requests over several servers, and stops sending to servers that fail health checks. In Kubernetes, this is the job of Services and <a href="../../../Docker-Kubernetes/learn/Kubernetes/kubernetes-networking.html#ingress">Ingress</a>. How it picks a server and finds broken ones is covered in <a href="cn-load-balancing-reverse-proxies.html">Load Balancing &amp; Reverse Proxies</a>.</li>

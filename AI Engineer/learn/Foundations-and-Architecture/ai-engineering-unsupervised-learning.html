@@ -126,14 +126,45 @@
     <p>where \(x_i\) is point i, \(c(i)\) is its cluster, and \(\mu_{c(i)}\) is that cluster's centroid.</p>
 
     <h3>Six points, k = 2</h3>
-    <pre><code>y
-9 |                      F(8,9)
-8 |                      D(8,8)  E(9,8)
-  |
-2 |  C(1,2)
-1 |  A(1,1)  B(2,1)
-  +----------------------------------- x
-     1    2               8    9</code></pre>
+    <!-- diagram:kmeans-points:start -->
+<figure class="diagram" id="fig-kmeans-points">
+<div class="dg-scroll">
+<svg viewBox="0 0 660 300" width="660" height="300" role="img" aria-labelledby="dg-kmeans-points-t dg-kmeans-points-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-kmeans-points-t">The six points for the k-means example</title>
+<desc id="dg-kmeans-points-d">Six points on a grid. A at 1,1, B at 2,1 and C at 1,2 sit near the bottom left. D at 8,8, E at 9,8 and F at 8,9 sit near the top right.</desc>
+<defs>
+<marker id="dg-kmeans-points-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-kmeans-points-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<circle class="dg-dot" cx="120" cy="246" r="4.5"/>
+<circle class="dg-dot" cx="180" cy="246" r="4.5"/>
+<circle class="dg-dot" cx="120" cy="222" r="4.5"/>
+<circle class="dg-dot-2" cx="540" cy="78" r="4.5"/>
+<circle class="dg-dot-2" cx="600" cy="78" r="4.5"/>
+<circle class="dg-dot-2" cx="540" cy="54" r="4.5"/>
+<path class="dg-a" d="M60,270 L640,270" marker-end="url(#dg-kmeans-points-h)"/>
+<path class="dg-a" d="M60,270 L60,20" marker-end="url(#dg-kmeans-points-h)"/>
+<text class="dg-s" x="640" y="260" text-anchor="end">x</text>
+<text class="dg-n" x="70" y="30" text-anchor="start">y</text>
+<text class="dg-n" x="130" y="240" text-anchor="start">A(1,1)</text>
+<text class="dg-n" x="190" y="240" text-anchor="start">B(2,1)</text>
+<text class="dg-n" x="130" y="216" text-anchor="start">C(1,2)</text>
+<text class="dg-n" x="550" y="72" text-anchor="start">D(8,8)</text>
+<text class="dg-n" x="610" y="72" text-anchor="start">E(9,8)</text>
+<text class="dg-n" x="550" y="48" text-anchor="start">F(8,9)</text>
+<text class="dg-s" x="120" y="290" text-anchor="middle">1</text>
+<text class="dg-s" x="50" y="250" text-anchor="end">1</text>
+<text class="dg-s" x="180" y="290" text-anchor="middle">2</text>
+<text class="dg-s" x="50" y="226" text-anchor="end">2</text>
+<text class="dg-s" x="540" y="290" text-anchor="middle">8</text>
+<text class="dg-s" x="50" y="82" text-anchor="end">8</text>
+<text class="dg-s" x="600" y="290" text-anchor="middle">9</text>
+<text class="dg-s" x="50" y="58" text-anchor="end">9</text>
+</svg>
+</div>
+<figcaption>Two clear groups: A, B and C near the bottom left, and D, E and F near the top right.</figcaption>
+</figure>
+<!-- diagram:kmeans-points:end -->
     <p>Any person sees two groups. To show that k-means can recover from a bad start, we start both centroids in the bottom-left corner: <strong>c1 = (1,1)</strong> and <strong>c2 = (2,1)</strong>.</p>
     <p><strong>Round 1, assign.</strong> Squared distance to each centroid (we skip the square root; the nearest one is the same either way):</p>
     <table>
@@ -176,15 +207,44 @@
         <tr><td>7</td><td>814</td><td>0.446</td></tr>
       </tbody>
     </table>
-    <pre><code>inertia
-44k |*
-    |
-18k |   *
-    |
- 5k |      *
- 1k |         *----*----*----*      &lt;- elbow at k = 4, then nearly flat
-    +---------------------------- k
-     1   2    3    4    5    6    7</code></pre>
+    <!-- diagram:elbow-k:start -->
+<figure class="diagram" id="fig-elbow-k">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dg-elbow-k-t dg-elbow-k-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-elbow-k-t">Choosing k with the elbow method</title>
+<desc id="dg-elbow-k-d">Inertia for k from 1 to 7: about 44 thousand at k 1, 18 thousand at k 2, 5 thousand at k 3, and about 1 thousand at k 4. After k 4 the curve is nearly flat. The bend, the elbow, is at k equals 4.</desc>
+<defs>
+<marker id="dg-elbow-k-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-elbow-k-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<polyline class="dg-plot" points="130,34 225,146.3 320,202.4 415,218.8 510,219.7 605,220.3 700,220.8"/>
+<circle class="dg-dot" cx="130" cy="34" r="4.5"/>
+<circle class="dg-dot" cx="225" cy="146.3" r="4.5"/>
+<circle class="dg-dot" cx="320" cy="202.4" r="4.5"/>
+<circle class="dg-dot-2" cx="415" cy="218.8" r="4.5"/>
+<circle class="dg-dot" cx="510" cy="219.7" r="4.5"/>
+<circle class="dg-dot" cx="605" cy="220.3" r="4.5"/>
+<circle class="dg-dot" cx="700" cy="220.8" r="4.5"/>
+<path class="dg-a" d="M90,236 L730,236" marker-end="url(#dg-elbow-k-h)"/>
+<path class="dg-a" d="M90,236 L90,20" marker-end="url(#dg-elbow-k-h)"/>
+<text class="dg-s" x="730" y="276" text-anchor="end">k (number of clusters)</text>
+<text class="dg-n" x="100" y="26" text-anchor="start">inertia</text>
+<text class="dg-s" x="130" y="256" text-anchor="middle">1</text>
+<text class="dg-s" x="225" y="256" text-anchor="middle">2</text>
+<text class="dg-s" x="320" y="256" text-anchor="middle">3</text>
+<text class="dg-s" x="415" y="256" text-anchor="middle">4</text>
+<text class="dg-s" x="510" y="256" text-anchor="middle">5</text>
+<text class="dg-s" x="605" y="256" text-anchor="middle">6</text>
+<text class="dg-s" x="700" y="256" text-anchor="middle">7</text>
+<text class="dg-s" x="80" y="38" text-anchor="end">44k</text>
+<text class="dg-s" x="80" y="150.3" text-anchor="end">18k</text>
+<text class="dg-s" x="80" y="206.4" text-anchor="end">5k</text>
+<text class="dg-n" x="425" y="192.8" text-anchor="start">elbow at k = 4, then nearly flat</text>
+</svg>
+</div>
+<figcaption>Adding clusters after the elbow barely lowers inertia, so k = 4 is a good choice here.</figcaption>
+</figure>
+<!-- diagram:elbow-k:end -->
     <p>Both checks agree: from 3 to 4 clusters, inertia falls by almost 80% (5,241 to 1,127). From 4 to 5 it falls by only 9%. Silhouette peaks at k = 4. That matches the 4 hidden centers.</p>
     <p>Real data is rarely this clean. Often the elbow is soft and silhouette prefers a small k. Then let the use decide: a marketing team may only be able to act on 5 segments, whatever the math says.</p>
   </section>
@@ -248,13 +308,81 @@
       <li>The <strong>second</strong> (PC2) is the most spread-out direction at a right angle to PC1. And so on.</li>
       <li>Keep only the first few components and throw away the rest. You lose the directions with little spread, which are often just noise.</li>
     </ul>
-    <pre><code>  y                                     the cloud is long and thin
-  |              . .  .                 PC1 runs along its length
-  |          . .  . .     PC1 ---&gt;      PC2 runs across it
-  |      . .  . .                       keeping only PC1 turns each
-  |   . .  .                            2D point into one number, and
-  |  .  .        PC2 (short)            loses only the small sideways
-  +-------------------------- x         wiggle</code></pre>
+    <!-- diagram:pca-cloud:start -->
+<figure class="diagram" id="fig-pca-cloud">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 300" width="800" height="300" role="img" aria-labelledby="dg-pca-cloud-t dg-pca-cloud-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-pca-cloud-t">What the principal components of a 2D cloud are</title>
+<desc id="dg-pca-cloud-d">A cloud of points that is long and thin, tilted upward. PC1 runs along its length. PC2 is short and runs across it. Keeping only PC1 turns each 2D point into one number and loses only the small sideways wiggle.</desc>
+<defs>
+<marker id="dg-pca-cloud-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-pca-cloud-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<circle class="dg-dot" cx="206.3" cy="182" r="3.2"/>
+<circle class="dg-dot" cx="138.6" cy="225.7" r="3.2"/>
+<circle class="dg-dot" cx="258.6" cy="136.9" r="3.2"/>
+<circle class="dg-dot" cx="253.6" cy="146.5" r="3.2"/>
+<circle class="dg-dot" cx="119.7" cy="215.4" r="3.2"/>
+<circle class="dg-dot" cx="137.5" cy="212.1" r="3.2"/>
+<circle class="dg-dot" cx="230.5" cy="159.6" r="3.2"/>
+<circle class="dg-dot" cx="170.6" cy="184.5" r="3.2"/>
+<circle class="dg-dot" cx="292.8" cy="137.5" r="3.2"/>
+<circle class="dg-dot" cx="218.8" cy="157.1" r="3.2"/>
+<circle class="dg-dot" cx="393.3" cy="88.5" r="3.2"/>
+<circle class="dg-dot" cx="195.1" cy="184.6" r="3.2"/>
+<circle class="dg-dot" cx="155.2" cy="208.5" r="3.2"/>
+<circle class="dg-dot" cx="341.1" cy="100.4" r="3.2"/>
+<circle class="dg-dot" cx="154.1" cy="183.2" r="3.2"/>
+<circle class="dg-dot" cx="210.4" cy="158.1" r="3.2"/>
+<circle class="dg-dot" cx="265.2" cy="140.7" r="3.2"/>
+<circle class="dg-dot" cx="169.3" cy="193.4" r="3.2"/>
+<circle class="dg-dot" cx="295.3" cy="108" r="3.2"/>
+<circle class="dg-dot" cx="276" cy="135.3" r="3.2"/>
+<circle class="dg-dot" cx="233.7" cy="146.8" r="3.2"/>
+<circle class="dg-dot" cx="315.3" cy="130.7" r="3.2"/>
+<circle class="dg-dot" cx="172.5" cy="174.6" r="3.2"/>
+<circle class="dg-dot" cx="350.7" cy="79.3" r="3.2"/>
+<circle class="dg-dot" cx="309.6" cy="101.4" r="3.2"/>
+<circle class="dg-dot" cx="160.5" cy="234.4" r="3.2"/>
+<circle class="dg-dot" cx="227.5" cy="158.4" r="3.2"/>
+<circle class="dg-dot" cx="243.5" cy="140.8" r="3.2"/>
+<circle class="dg-dot" cx="117.3" cy="210" r="3.2"/>
+<circle class="dg-dot" cx="261.4" cy="117.9" r="3.2"/>
+<circle class="dg-dot" cx="350.4" cy="78.7" r="3.2"/>
+<circle class="dg-dot" cx="284.7" cy="144.7" r="3.2"/>
+<circle class="dg-dot" cx="261.1" cy="113.1" r="3.2"/>
+<circle class="dg-dot" cx="376.4" cy="79.3" r="3.2"/>
+<circle class="dg-dot" cx="241.7" cy="147.3" r="3.2"/>
+<circle class="dg-dot" cx="304" cy="109.6" r="3.2"/>
+<circle class="dg-dot" cx="301.9" cy="140.7" r="3.2"/>
+<circle class="dg-dot" cx="189.8" cy="178.6" r="3.2"/>
+<circle class="dg-dot" cx="217.7" cy="162.2" r="3.2"/>
+<circle class="dg-dot" cx="238.3" cy="149.2" r="3.2"/>
+<circle class="dg-dot" cx="159.6" cy="200.8" r="3.2"/>
+<circle class="dg-dot" cx="325.7" cy="104.5" r="3.2"/>
+<circle class="dg-dot" cx="147.4" cy="204.5" r="3.2"/>
+<circle class="dg-dot" cx="358.9" cy="95.9" r="3.2"/>
+<circle class="dg-dot" cx="126.6" cy="199.6" r="3.2"/>
+<circle class="dg-dot" cx="358.6" cy="87.8" r="3.2"/>
+<path class="dg-a" d="M40,250 L470,250" marker-end="url(#dg-pca-cloud-h)"/>
+<path class="dg-a" d="M40,250 L40,20" marker-end="url(#dg-pca-cloud-h)"/>
+<path class="dg-a-hl" d="M250,145 L414.5,50" marker-end="url(#dg-pca-cloud-hh)"/>
+<path class="dg-a-hl" d="M250,145 L273,184.8" marker-end="url(#dg-pca-cloud-hh)"/>
+<text class="dg-s" x="470" y="290" text-anchor="end">x</text>
+<text class="dg-n" x="50" y="26" text-anchor="start">y</text>
+<text class="dg-n" x="425.7" y="41" text-anchor="start">PC1</text>
+<text class="dg-n" x="284" y="202" text-anchor="start">PC2 (short)</text>
+<text class="dg-s" x="530" y="70" text-anchor="start">The cloud is long and thin.</text>
+<text class="dg-s" x="530" y="96" text-anchor="start">PC1 runs along its length.</text>
+<text class="dg-s" x="530" y="122" text-anchor="start">PC2 runs across it.</text>
+<text class="dg-s" x="530" y="148" text-anchor="start">Keeping only PC1 turns each 2D</text>
+<text class="dg-s" x="530" y="174" text-anchor="start">point into one number. It loses</text>
+<text class="dg-s" x="530" y="200" text-anchor="start">only the small sideways wiggle.</text>
+</svg>
+</div>
+<figcaption>PCA finds the directions where the data spreads the most, then keeps only the top few.</figcaption>
+</figure>
+<!-- diagram:pca-cloud:end -->
     <p>Each component comes with an <strong>explained variance ratio</strong>: the share of the total spread it captures. If the first 2 components explain 95%, a 2D chart shows almost everything.</p>
   </section>
 

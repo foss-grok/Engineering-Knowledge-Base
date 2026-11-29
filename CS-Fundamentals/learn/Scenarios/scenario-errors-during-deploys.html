@@ -110,16 +110,48 @@
 
   <section id="path">
     <h2>3. Draw the Path a Request Takes</h2>
-    <pre><code>  user
-   │ HTTPS
-   ▼
-  cloud load balancer ──► ingress controller pods (nginx)
-                                 │  picks a pod IP from the Service's
-                                 │  endpoint list (keeps its own copy)
-                 ┌───────────────┼───────────────┐
-                 ▼               ▼               ▼
-              orders-1        orders-2  ...   orders-6
-               (pod)           (pod)           (pod)</code></pre>
+    <!-- diagram:deploy-path:start -->
+<figure class="diagram" id="fig-deploy-path">
+<div class="dg-scroll">
+<svg viewBox="0 0 860 290" width="860" height="290" role="img" aria-labelledby="dg-deploy-path-t dg-deploy-path-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-deploy-path-t">The path of a request to the orders pods</title>
+<desc id="dg-deploy-path-d">The user connects over HTTPS to the cloud load balancer, which sends the request to the ingress controller pods, nginx. The ingress controller picks a pod IP from the Service&#x27;s endpoint list, and keeps its own copy of that list. It sends the request to one of the pods orders-1 to orders-6.</desc>
+<defs>
+<marker id="dg-deploy-path-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-deploy-path-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="40" width="110" height="56" rx="10"/>
+<text class="dg-t" x="71" y="73" text-anchor="middle">User</text>
+<rect class="dg-box" x="196" y="40" width="190" height="56" rx="10"/>
+<text class="dg-t" x="291" y="73" text-anchor="middle">Cloud load balancer</text>
+<rect class="dg-hl" x="456" y="32" width="240" height="72" rx="10"/>
+<text class="dg-t" x="576" y="57" text-anchor="middle">Ingress controller</text>
+<text class="dg-s" x="576" y="75" text-anchor="middle">nginx pods; pick a pod IP from</text>
+<text class="dg-s" x="576" y="91" text-anchor="middle">their own copy of the endpoints</text>
+<rect class="dg-hl-2" x="311" y="200" width="110" height="56" rx="10"/>
+<text class="dg-t" x="366" y="225" text-anchor="middle">orders-1</text>
+<text class="dg-s" x="366" y="243" text-anchor="middle">pod</text>
+<rect class="dg-hl-2" x="451" y="200" width="110" height="56" rx="10"/>
+<text class="dg-t" x="506" y="225" text-anchor="middle">orders-2</text>
+<text class="dg-s" x="506" y="243" text-anchor="middle">pod</text>
+<rect class="dg-box-2" x="591" y="200" width="110" height="56" rx="10"/>
+<text class="dg-t" x="646" y="233" text-anchor="middle">...</text>
+<rect class="dg-hl-2" x="731" y="200" width="110" height="56" rx="10"/>
+<text class="dg-t" x="786" y="225" text-anchor="middle">orders-6</text>
+<text class="dg-s" x="786" y="243" text-anchor="middle">pod</text>
+<path class="dg-a" d="M126,68 L196,68" marker-end="url(#dg-deploy-path-h)"/>
+<rect class="dg-lbg" x="137.5" y="59" width="46.9" height="18" rx="5"/>
+<text class="dg-l" x="161" y="72" text-anchor="middle">HTTPS</text>
+<path class="dg-a" d="M386,68 L456,68" marker-end="url(#dg-deploy-path-h)"/>
+<path class="dg-a" d="M576,104 L576,152 L366,152 L366,200" marker-end="url(#dg-deploy-path-h)"/>
+<path class="dg-a" d="M576,104 L576,152 L506,152 L506,200" marker-end="url(#dg-deploy-path-h)"/>
+<path class="dg-a" d="M576,104 L576,152 L646,152 L646,200" marker-end="url(#dg-deploy-path-h)"/>
+<path class="dg-a" d="M576,104 L576,152 L786,152 L786,200" marker-end="url(#dg-deploy-path-h)"/>
+</svg>
+</div>
+<figcaption>The ingress controller, not Kubernetes, decides which pod gets each request.</figcaption>
+</figure>
+<!-- diagram:deploy-path:end -->
     <p>The important detail: the ingress controller does not ask Kubernetes "which pods are ready?" on every request. It keeps its <strong>own copy</strong> of the list of pod IPs and updates it when Kubernetes tells it something changed. So does kube-proxy on every node, and so does the cloud load balancer if it sends traffic straight to pods. Each copy is updated a little later than the change.</p>
   </section>
 
@@ -138,18 +170,70 @@
   <section id="race">
     <h2>5. The Root Cause: Two Things Happen at Once</h2>
     <p>When Kubernetes deletes a pod, it starts two things <strong>in parallel</strong> (see <a href="../../../Docker-Kubernetes/learn/Kubernetes/kubernetes-autoscaling-probes-rollouts.html#shutdown">How a Pod Shuts Down</a>):</p>
-    <pre><code>t = 0 s    pod marked "terminating"
-           ├── kubelet sends SIGTERM to the app         ─► app exits at once
-           └── pod removed from the endpoint list ─► ...
-t ≈ 0-2 s       ingress, kube-proxy, LB each get the news at different times
-
-           Between "app exited" and "everyone has the news",
-           traffic still goes to a closed port:  502 Connection refused</code></pre>
+    <!-- diagram:stop-race:start -->
+<figure class="diagram" id="fig-stop-race">
+<div class="dg-scroll">
+<svg viewBox="0 0 820 264" width="820" height="264" role="img" aria-labelledby="dg-stop-race-t dg-stop-race-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-stop-race-t">Why a stopping pod returns 502</title>
+<desc id="dg-stop-race-d">At t = 0 s the pod is marked terminating. Two things start at once. The kubelet sends SIGTERM and the app exits at once. The pod is removed from the endpoint list, but the ingress, kube-proxy and the load balancer each get the news at a different time, within about 0 to 2 seconds. Between the app exiting and everyone having the news, traffic still goes to a closed port: 502 Connection refused.</desc>
+<defs>
+<marker id="dg-stop-race-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-stop-race-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="92" width="170" height="56" rx="10"/>
+<text class="dg-t" x="101" y="117" text-anchor="middle">Pod terminating</text>
+<text class="dg-s" x="101" y="135" text-anchor="middle">t = 0 s</text>
+<rect class="dg-box" x="236" y="24" width="230" height="56" rx="10"/>
+<text class="dg-t" x="351" y="57" text-anchor="middle">kubelet sends SIGTERM</text>
+<rect class="dg-hl-3" x="516" y="24" width="200" height="56" rx="10"/>
+<text class="dg-t" x="616" y="49" text-anchor="middle">App exits at once</text>
+<text class="dg-s" x="616" y="67" text-anchor="middle">t = 0 s</text>
+<rect class="dg-box" x="236" y="160" width="230" height="56" rx="10"/>
+<text class="dg-t" x="351" y="193" text-anchor="middle">Removed from endpoints</text>
+<rect class="dg-hl-2" x="516" y="160" width="240" height="56" rx="10"/>
+<text class="dg-t" x="636" y="185" text-anchor="middle">Ingress, kube-proxy, LB</text>
+<text class="dg-s" x="636" y="203" text-anchor="middle">each hear at t = 0 to 2 s</text>
+<path class="dg-a" d="M186,120 L211,120 L211,52 L236,52" marker-end="url(#dg-stop-race-h)"/>
+<path class="dg-a" d="M186,120 L211,120 L211,188 L236,188" marker-end="url(#dg-stop-race-h)"/>
+<path class="dg-a" d="M466,52 L516,52" marker-end="url(#dg-stop-race-h)"/>
+<path class="dg-a" d="M466,188 L516,188" marker-end="url(#dg-stop-race-h)"/>
+<text class="dg-n" x="410" y="252" text-anchor="middle">In between, traffic still goes to a closed port: 502 Connection refused.</text>
+</svg>
+</div>
+<figcaption>The app stops before the rest of the system knows it is gone.</figcaption>
+</figure>
+<!-- diagram:stop-race:end -->
     <p>And at the start of the rollout, a similar gap happens the other way:</p>
-    <pre><code>new pod created, container starts, app still loading (no readiness probe)
-           ├── Kubernetes: "container running, so it is ready"
-           └── pod added to the endpoint list at once
-           traffic goes to a port that is not listening yet: 502</code></pre>
+    <!-- diagram:start-race:start -->
+<figure class="diagram" id="fig-start-race">
+<div class="dg-scroll">
+<svg viewBox="0 0 842 96" width="842" height="96" role="img" aria-labelledby="dg-start-race-t dg-start-race-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-start-race-t">Why a starting pod returns 502</title>
+<desc id="dg-start-race-d">A new pod is created and its container starts, but the app is still loading. With no readiness probe, Kubernetes treats a running container as ready, so the pod is added to the endpoint list at once. Traffic goes to a port that is not listening yet: 502.</desc>
+<defs>
+<marker id="dg-start-race-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-start-race-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="20" width="180" height="56" rx="10"/>
+<text class="dg-t" x="106" y="45" text-anchor="middle">New pod starts</text>
+<text class="dg-s" x="106" y="63" text-anchor="middle">app still loading</text>
+<rect class="dg-box-2" x="226" y="20" width="180" height="56" rx="10"/>
+<text class="dg-t" x="316" y="45" text-anchor="middle">No readiness probe</text>
+<text class="dg-s" x="316" y="63" text-anchor="middle">running = ready</text>
+<rect class="dg-box" x="436" y="20" width="180" height="56" rx="10"/>
+<text class="dg-t" x="526" y="45" text-anchor="middle">Added to endpoints</text>
+<text class="dg-s" x="526" y="63" text-anchor="middle">at once</text>
+<rect class="dg-hl-3" x="646" y="20" width="180" height="56" rx="10"/>
+<text class="dg-t" x="736" y="45" text-anchor="middle">Traffic arrives</text>
+<text class="dg-s" x="736" y="63" text-anchor="middle">port not listening: 502</text>
+<path class="dg-a" d="M196,48 L226,48" marker-end="url(#dg-start-race-h)"/>
+<path class="dg-a" d="M406,48 L436,48" marker-end="url(#dg-start-race-h)"/>
+<path class="dg-a" d="M616,48 L646,48" marker-end="url(#dg-start-race-h)"/>
+</svg>
+</div>
+<figcaption>A readiness probe keeps the pod out of the endpoint list until the app really listens.</figcaption>
+</figure>
+<!-- diagram:start-race:end -->
     <p>And requests that were <em>already</em> running in the old pod are cut when it exits: 502 "prematurely closed".</p>
     <p>So there are three separate holes: <strong>too early in</strong>, <strong>too early out</strong>, and <strong>cut mid-request</strong>. Each needs its own fix.</p>
   </section>
@@ -391,14 +475,47 @@ case D: 2880 requests in 18.3 s, 2880 ok, 0 failed (0.00%)  {200: 2880}</code></
     <h2>10. The Second Cause: Keep-Alive Timeout Races</h2>
     <p>After the fix, the deploy spikes are gone. But a few 502s a day remain, at random times. The ingress log says <code>upstream prematurely closed connection</code>, always on a connection that had been <strong>idle</strong> for a while.</p>
     <p>The proxy keeps connections to pods open and reuses them (keep-alive, see <a href="../Computer-Networks/cn-tcp-deep-dive.html">TCP</a>) to skip new handshakes. The app's server closes idle connections after its own timeout. If the app's timeout is <em>shorter</em> than the proxy's, this can happen:</p>
-    <pre><code>proxy idle timeout: 60 s       app idle timeout: 5 s
-
-t = 0      last request on connection #7 finishes; both sides keep it open
-t = 5.000  app: "idle 5 s, closing #7"  ─► sends FIN
-t = 5.000  proxy, at the same moment: sends a new request on #7
-           (the FIN has not arrived yet)
-           app's kernel: connection is closed  ─► RST
-           proxy: "upstream prematurely closed"  ─► 502 to the user</code></pre>
+    <!-- diagram:keepalive-race:start -->
+<figure class="diagram" id="fig-keepalive-race">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 370" width="800" height="370" role="img" aria-labelledby="dg-keepalive-race-t dg-keepalive-race-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-keepalive-race-t">The keep-alive timeout race</title>
+<desc id="dg-keepalive-race-d">The proxy&#x27;s idle timeout is 60 seconds and the app&#x27;s is 5 seconds. At t = 0 the last request on connection 7 finishes and both sides keep it open. At t = 5.000 the app closes the idle connection and sends FIN. At the same moment, before the FIN arrives, the proxy sends a new request on connection 7. The app&#x27;s kernel sees a closed connection and answers RST. The proxy logs upstream prematurely closed and returns 502 to the user.</desc>
+<defs>
+<marker id="dg-keepalive-race-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-keepalive-race-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="90" y1="62" x2="90" y2="362"/>
+<line class="dg-group" x1="380" y1="72" x2="380" y2="362"/>
+<line class="dg-group" x1="700" y1="72" x2="700" y2="362"/>
+<rect class="dg-box" x="56" y="16" width="68" height="46" rx="10"/>
+<text class="dg-t" x="90" y="44" text-anchor="middle">User</text>
+<rect class="dg-box" x="313" y="16" width="134" height="56" rx="10"/>
+<text class="dg-t" x="380" y="41" text-anchor="middle">Proxy</text>
+<text class="dg-s" x="380" y="59" text-anchor="middle">idle timeout 60 s</text>
+<rect class="dg-box" x="637" y="16" width="126" height="56" rx="10"/>
+<text class="dg-t" x="700" y="41" text-anchor="middle">App</text>
+<text class="dg-s" x="700" y="59" text-anchor="middle">idle timeout 5 s</text>
+<path class="dg-a dg-dash" d="M700,142 L380,142" marker-end="url(#dg-keepalive-race-h)"/>
+<rect class="dg-lbg" x="467.7" y="120" width="144.5" height="18" rx="5"/>
+<text class="dg-l" x="540" y="133" text-anchor="middle">t = 5.000: FIN (idle 5 s)</text>
+<path class="dg-a" d="M380,188 L700,188" marker-end="url(#dg-keepalive-race-h)"/>
+<rect class="dg-lbg" x="449.1" y="166" width="181.9" height="18" rx="5"/>
+<text class="dg-l" x="540" y="179" text-anchor="middle">t = 5.000: new request on #7</text>
+<path class="dg-a" d="M700,264 L380,264" marker-end="url(#dg-keepalive-race-h)"/>
+<rect class="dg-lbg" x="523.8" y="242" width="32.3" height="18" rx="5"/>
+<text class="dg-l" x="540" y="255" text-anchor="middle">RST</text>
+<path class="dg-a" d="M380,340 L90,340" marker-end="url(#dg-keepalive-race-h)"/>
+<rect class="dg-lbg" x="219" y="318" width="31.9" height="18" rx="5"/>
+<text class="dg-l" x="235" y="331" text-anchor="middle">502</text>
+<text class="dg-s" x="540" y="104" text-anchor="middle">t = 0: last request on #7 done; #7 stays open</text>
+<text class="dg-s" x="690" y="226" text-anchor="end">kernel: #7 is closed</text>
+<text class="dg-s" x="390" y="302" text-anchor="start">&quot;upstream prematurely closed&quot;</text>
+</svg>
+</div>
+<figcaption>The side that sends requests must close idle connections first: make the app&#x27;s timeout longer than the proxy&#x27;s.</figcaption>
+</figure>
+<!-- diagram:keepalive-race:end -->
     <p><strong>Rule: the side that sends the request must time out idle connections first.</strong> Set the app's keep-alive timeout <em>longer</em> than the proxy's (and the proxy's longer than the cloud load balancer's, if that one reuses connections to the proxy). For example, Gunicorn's <code>--keep-alive</code> defaults to 2 seconds, which is shorter than most load balancers' idle timeouts.</p>
   </section>
 

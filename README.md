@@ -125,6 +125,8 @@ Engineering-Knowledge-Base/
 ├── scripts/
 │   ├── apply-layout.py         # Shared head tags (theme, canonical, Open Graph, JSON-LD), top bar, and footer on every page
 │   ├── diagrams.py             # Inline SVG architecture diagrams, with layout checks (text fits, no overlaps, arrows end on boxes)
+│   ├── diagram_core.py         # Shared diagram pieces and layout checks; diagrams_*.py hold the diagrams for each subject
+│   ├── check-ascii-diagrams.py # Fails when a page draws a diagram with ASCII or box-drawing characters instead of an SVG
 │   ├── build-search-index.py   # Search index, sitemap.xml (with lastmod), robots.txt, and llms.txt builder (Python 3, no dependencies)
 │   ├── build-search-index.ps1  # Wrapper that calls the Python builder
 │   ├── check-links.py          # Internal link and #anchor checker; also fails if a learn page is missing from its learn hub
@@ -171,7 +173,10 @@ Architecture diagrams are defined in `scripts/diagrams.py` and written into page
 ```bash
 python3 scripts/diagrams.py               # validate and write all diagrams
 python3 scripts/diagrams.py --check       # exits 1 on a layout problem or a stale page
+python3 scripts/check-ascii-diagrams.py  # exits 1 if a <pre> block draws a diagram with text characters
 ```
+
+The diagrams for each subject live in `scripts/diagrams_*.py`; the shared pieces are in `scripts/diagram_core.py`. Real directory trees and terminal output that use box characters are marked `<pre class="tree">` or `<pre class="output">` so the ASCII check skips them.
 
 ## Previous / Next links
 
@@ -211,7 +216,7 @@ Formulas are typeset with KaTeX, self-hosted in `assets/katex/`. `apply-layout.p
 python3 scripts/check-math.py   # fails on math in quotes/pre/code, unbalanced or raw delimiters, and any formula KaTeX cannot parse (needs node)
 ```
 
-All of these checks, plus `check-math.py`, `update-prev-next.py --check`, `apply-layout.py --check`, `diagrams.py --check`, and a stale generated-files check, run automatically on every pull request (`.github/workflows/site-checks.yml`).
+All of these checks, plus `check-math.py`, `update-prev-next.py --check`, `apply-layout.py --check`, `diagrams.py --check`, `check-ascii-diagrams.py`, and a stale generated-files check, run automatically on every pull request (`.github/workflows/site-checks.yml`).
 
 ## Contributing
 

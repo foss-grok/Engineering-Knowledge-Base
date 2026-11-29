@@ -87,21 +87,50 @@
     <p>A <strong>disk</strong> only understands one thing: "read or write block number N". It has no idea what a file, a folder, or a name is. A <strong>file system</strong> is the part of the operating system that builds files and folders on top of those numbered blocks. Common ones are ext4 and XFS on Linux, APFS on macOS, and NTFS on Windows.</p>
     <p><strong>I/O</strong> means input/output: moving data in or out of the program, for example to a disk or a network.</p>
     <p>When your program calls <code>write()</code>, the data passes down through several layers:</p>
-    <pre><code>  your program          write(fd, "hello", 5)
-       |                         (a system call: a request to the kernel)
-  -----+---------------------------------------------------------- user space / kernel
-       v
-  VFS                   one common front door for every file system
-       |
-  page cache            copies of file data kept in RAM          (section 7)
-       |
-  file system (ext4)    maps "byte 5,000,000 of notes.txt" to "block 81,233"
-       |                and keeps the journal                     (sections 6, 9)
-  block layer           queues and merges requests, picks an order
-       |
-  device driver         speaks NVMe, SATA, or a cloud disk protocol
-       v
-  disk (SSD/HDD)        stores bits. Has its own small cache too.</code></pre>
+    <!-- diagram:io-stack:start -->
+<figure class="diagram" id="fig-io-stack">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 470" width="760" height="470" role="img" aria-labelledby="dg-io-stack-t dg-io-stack-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-io-stack-t">The path of a write through the kernel</title>
+<desc id="dg-io-stack-d">A write goes from your program through a system call into the kernel: the VFS, the page cache, the file system such as ext4, the block layer, the device driver, and finally the disk.</desc>
+<defs>
+<marker id="dg-io-stack-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-io-stack-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-group" x1="16" y1="80" x2="744" y2="80"/>
+<rect class="dg-hl" x="16" y="16" width="200" height="44" rx="10"/>
+<text class="dg-t" x="116" y="43" text-anchor="middle">Your program</text>
+<rect class="dg-box" x="16" y="100" width="200" height="44" rx="10"/>
+<text class="dg-t" x="116" y="127" text-anchor="middle">VFS</text>
+<rect class="dg-hl-2" x="16" y="162" width="200" height="44" rx="10"/>
+<text class="dg-t" x="116" y="189" text-anchor="middle">Page cache</text>
+<rect class="dg-box" x="16" y="224" width="200" height="44" rx="10"/>
+<text class="dg-t" x="116" y="251" text-anchor="middle">File system (ext4)</text>
+<rect class="dg-box" x="16" y="286" width="200" height="44" rx="10"/>
+<text class="dg-t" x="116" y="313" text-anchor="middle">Block layer</text>
+<rect class="dg-box" x="16" y="348" width="200" height="44" rx="10"/>
+<text class="dg-t" x="116" y="375" text-anchor="middle">Device driver</text>
+<rect class="dg-hl" x="16" y="410" width="200" height="44" rx="10"/>
+<text class="dg-t" x="116" y="437" text-anchor="middle">Disk (SSD or HDD)</text>
+<path class="dg-a" d="M116,60 L116,100" marker-end="url(#dg-io-stack-h)"/>
+<path class="dg-a" d="M116,144 L116,162" marker-end="url(#dg-io-stack-h)"/>
+<path class="dg-a" d="M116,206 L116,224" marker-end="url(#dg-io-stack-h)"/>
+<path class="dg-a" d="M116,268 L116,286" marker-end="url(#dg-io-stack-h)"/>
+<path class="dg-a" d="M116,330 L116,348" marker-end="url(#dg-io-stack-h)"/>
+<path class="dg-a" d="M116,392 L116,410" marker-end="url(#dg-io-stack-h)"/>
+<text class="dg-s" x="236" y="43" text-anchor="start">write(fd, &quot;hello&quot;, 5) is a system call</text>
+<text class="dg-s" x="236" y="127" text-anchor="start">one common front door for every file system</text>
+<text class="dg-s" x="236" y="189" text-anchor="start">copies of file data kept in RAM (section 7)</text>
+<text class="dg-s" x="236" y="251" text-anchor="start">maps a byte in a file to a disk block, keeps a journal</text>
+<text class="dg-s" x="236" y="313" text-anchor="start">queues and merges requests, picks an order</text>
+<text class="dg-s" x="236" y="375" text-anchor="start">speaks NVMe, SATA or a cloud disk protocol</text>
+<text class="dg-s" x="236" y="437" text-anchor="start">stores the bits, has its own small cache</text>
+<text class="dg-n" x="744" y="74" text-anchor="end">user space above, kernel below</text>
+</svg>
+</div>
+<figcaption>Most writes stop at the page cache and reach the disk later. fsync forces them all the way down.</figcaption>
+</figure>
+<!-- diagram:io-stack:end -->
     <ul>
       <li>A <strong>system call</strong> (syscall) is how a program asks the kernel to do something it is not allowed to do itself, such as touching hardware. See <a href="os-processes-threads-scheduling.html">Processes &amp; Threads</a> for user space and kernel space.</li>
       <li>The <strong>VFS</strong> (Virtual File System) is a shared layer that gives every file system the same set of operations: open, read, write, close. That is why the same <code>cat</code> works on ext4, on a USB stick, and on a network share.</li>
@@ -158,11 +187,40 @@ close(fd);                             // give the number back</code></pre>
     </table>
     <p>That is why the first file you open gets fd 3. It is also why <code>2&gt;&amp;1</code> in a shell means "send fd 2 to wherever fd 1 goes".</p>
     <h3>What the kernel keeps for each open file</h3>
-    <pre><code>  process A's fd table          open file table (kernel)             inode
-  fd 0 -&gt; terminal              +---------------------------+
-  fd 1 -&gt; terminal              | offset: 4096              |       notes.txt
-  fd 3 ------------------------&gt;| mode: read                |-----&gt; size, owner,
-                                +---------------------------+       block list ...</code></pre>
+    <!-- diagram:fd-tables:start -->
+<figure class="diagram" id="fig-fd-tables">
+<div class="dg-scroll">
+<svg viewBox="0 0 780 222" width="780" height="222" role="img" aria-labelledby="dg-fd-tables-t dg-fd-tables-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-fd-tables-t">File descriptors, the open file table and the inode</title>
+<desc id="dg-fd-tables-d">Process A&#x27;s file descriptor table maps small numbers to kernel objects. fd 0 and fd 1 point to the terminal. fd 3 points to an entry in the kernel&#x27;s open file table, which keeps the offset 4096 and the mode read. That entry points to the inode of notes.txt, which has the size, owner and block list.</desc>
+<defs>
+<marker id="dg-fd-tables-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-fd-tables-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="270" y="16" width="494" height="190" rx="14"/>
+<text class="dg-g" x="750" y="36" text-anchor="end">KERNEL</text>
+<rect class="dg-box" x="16" y="44" width="170" height="44" rx="0"/>
+<text class="dg-t" x="101" y="71" text-anchor="middle">fd 0: terminal</text>
+<rect class="dg-box" x="16" y="88" width="170" height="44" rx="0"/>
+<text class="dg-t" x="101" y="115" text-anchor="middle">fd 1: terminal</text>
+<rect class="dg-hl" x="16" y="132" width="170" height="44" rx="0"/>
+<text class="dg-t" x="101" y="159" text-anchor="middle">fd 3: notes.txt</text>
+<rect class="dg-hl-2" x="290" y="118" width="190" height="72" rx="10"/>
+<text class="dg-t" x="385" y="143" text-anchor="middle">Open file entry</text>
+<text class="dg-s" x="385" y="161" text-anchor="middle">offset: 4096</text>
+<text class="dg-s" x="385" y="177" text-anchor="middle">mode: read</text>
+<rect class="dg-hl-2" x="554" y="118" width="190" height="72" rx="10"/>
+<text class="dg-t" x="649" y="143" text-anchor="middle">inode</text>
+<text class="dg-s" x="649" y="161" text-anchor="middle">notes.txt: size,</text>
+<text class="dg-s" x="649" y="177" text-anchor="middle">owner, block list</text>
+<path class="dg-a" d="M186,154 L290,154" marker-end="url(#dg-fd-tables-h)"/>
+<path class="dg-a" d="M480,154 L554,154" marker-end="url(#dg-fd-tables-h)"/>
+<text class="dg-n" x="101" y="30" text-anchor="middle">process A&#x27;s fd table</text>
+</svg>
+</div>
+<figcaption>The offset lives in the open file entry, not in the inode. Two opens of one file get two offsets.</figcaption>
+</figure>
+<!-- diagram:fd-tables:end -->
     <p>The <strong>offset</strong> is the current position in the file. Each <code>read</code> starts there and moves it forward. Two programs that open the same file separately each have their own offset.</p>
     <h3>"Everything is a file"</h3>
     <p>On Linux, many things that are not files on disk still use file descriptors: network connections (sockets), pipes between programs, the terminal, and even timers. One set of calls (<code>read</code>, <code>write</code>, <code>close</code>) works on all of them. You can see a process's open fds in <code>/proc/&lt;pid&gt;/fd</code>.</p>
@@ -180,13 +238,39 @@ close(fd);                             // give the number back</code></pre>
       <li>where the data blocks are (section 6)</li>
     </ul>
     <p>Each inode has a number. A <strong>directory</strong> (folder) is just a special file whose content is a list of "name &rarr; inode number" pairs.</p>
-    <pre><code>  directory /home/asha            inode 553404                  data blocks
-  +-------------+--------+        +------------------------+      +-------+
-  | name        | inode  |        | size: 6 bytes          |      |hello\n|
-  | .           | 553390 |        | owner: asha, mode 0644 |-----&gt;+-------+
-  | ..          | 2048   |        | links: 1               |      block 81233
-  | notes.txt   | 553404 |-------&gt;| blocks: [81233]        |
-  +-------------+--------+        +------------------------+</code></pre>
+    <!-- diagram:inode-lookup:start -->
+<figure class="diagram" id="fig-inode-lookup">
+<div class="dg-scroll">
+<svg viewBox="0 0 780 210" width="780" height="210" role="img" aria-labelledby="dg-inode-lookup-t dg-inode-lookup-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-inode-lookup-t">From a file name to its data</title>
+<desc id="dg-inode-lookup-d">The directory /home/asha is a table of names and inode numbers: dot is 553390, dot dot is 2048, notes.txt is 553404. Inode 553404 holds the size 6 bytes, owner asha, mode 0644, 1 link and the block list 81233. Block 81233 holds the bytes hello and a newline.</desc>
+<defs>
+<marker id="dg-inode-lookup-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-inode-lookup-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="44" width="200" height="44" rx="0"/>
+<text class="dg-t" x="116" y="71" text-anchor="middle">.   553390</text>
+<rect class="dg-box" x="16" y="88" width="200" height="44" rx="0"/>
+<text class="dg-t" x="116" y="115" text-anchor="middle">..   2048</text>
+<rect class="dg-hl" x="16" y="132" width="200" height="44" rx="0"/>
+<text class="dg-t" x="116" y="159" text-anchor="middle">notes.txt   553404</text>
+<rect class="dg-hl-2" x="300" y="52" width="230" height="120" rx="10"/>
+<text class="dg-t" x="415" y="85" text-anchor="middle">inode 553404</text>
+<text class="dg-s" x="415" y="103" text-anchor="middle">size: 6 bytes</text>
+<text class="dg-s" x="415" y="119" text-anchor="middle">owner: asha, mode 0644</text>
+<text class="dg-s" x="415" y="135" text-anchor="middle">links: 1</text>
+<text class="dg-s" x="415" y="151" text-anchor="middle">blocks: [81233]</text>
+<rect class="dg-hl-3" x="610" y="80" width="150" height="64" rx="10"/>
+<text class="dg-t" x="685" y="109" text-anchor="middle">Block 81233</text>
+<text class="dg-s" x="685" y="127" text-anchor="middle">hello\n</text>
+<path class="dg-a" d="M216,154 L300,154" marker-end="url(#dg-inode-lookup-h)"/>
+<path class="dg-a" d="M530,112 L610,112" marker-end="url(#dg-inode-lookup-h)"/>
+<text class="dg-n" x="116" y="30" text-anchor="middle">directory /home/asha</text>
+</svg>
+</div>
+<figcaption>A name lives only in a directory. The inode holds everything else about the file.</figcaption>
+</figure>
+<!-- diagram:inode-lookup:end -->
     <h3>Looking up a path, step by step</h3>
     <p>To open <code>/home/asha/notes.txt</code>, the kernel does this:</p>
     <ol>
@@ -266,13 +350,65 @@ $ df -h --output=used /                          # used: 40G. The space is back.
       <li><strong>Slot 13: double indirect.</strong> Points to a block of pointers to blocks of pointers.</li>
       <li><strong>Slot 14: triple indirect.</strong> One more level.</li>
     </ul>
-    <pre><code>  inode
-  [0] ----------------------------&gt; data block 0
-  ...
-  [11] ---------------------------&gt; data block 11
-  [12] --&gt; [ptr block: 1024 ptrs] --&gt; data blocks 12 .. 1035
-  [13] --&gt; [1024 ptrs] --&gt; [1024 ptrs each] --&gt; data blocks 1036 .. 1,049,611
-  [14] --&gt; [1024] --&gt; [1024] --&gt; [1024] --&gt; data blocks ...</code></pre>
+    <!-- diagram:inode-pointers:start -->
+<figure class="diagram" id="fig-inode-pointers">
+<div class="dg-scroll">
+<svg viewBox="0 0 810 290" width="810" height="290" role="img" aria-labelledby="dg-inode-pointers-t dg-inode-pointers-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-inode-pointers-t">Direct and indirect block pointers in an inode</title>
+<desc id="dg-inode-pointers-d">Slots 0 to 11 of the inode point straight at data blocks 0 to 11. Slot 12 points to one block of 1024 pointers, which reach data blocks 12 to 1035. Slot 13 adds a second level and reaches up to block 1,049,611. Slot 14 adds a third level for very large files.</desc>
+<defs>
+<marker id="dg-inode-pointers-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-inode-pointers-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="44" width="180" height="56" rx="0"/>
+<text class="dg-t" x="106" y="69" text-anchor="middle">[0] to [11]</text>
+<text class="dg-s" x="106" y="87" text-anchor="middle">direct</text>
+<rect class="dg-box" x="16" y="100" width="180" height="56" rx="0"/>
+<text class="dg-t" x="106" y="125" text-anchor="middle">[12]</text>
+<text class="dg-s" x="106" y="143" text-anchor="middle">single indirect</text>
+<rect class="dg-box" x="16" y="156" width="180" height="56" rx="0"/>
+<text class="dg-t" x="106" y="181" text-anchor="middle">[13]</text>
+<text class="dg-s" x="106" y="199" text-anchor="middle">double indirect</text>
+<rect class="dg-box" x="16" y="212" width="180" height="56" rx="0"/>
+<text class="dg-t" x="106" y="237" text-anchor="middle">[14]</text>
+<text class="dg-s" x="106" y="255" text-anchor="middle">triple indirect</text>
+<rect class="dg-box-2" x="230" y="108" width="112" height="40" rx="10"/>
+<text class="dg-t" x="286" y="133" text-anchor="middle">1024 ptrs</text>
+<rect class="dg-hl-2" x="618" y="108" width="180" height="40" rx="10"/>
+<text class="dg-t" x="708" y="133" text-anchor="middle">blocks 12-1035</text>
+<rect class="dg-box-2" x="230" y="164" width="112" height="40" rx="10"/>
+<text class="dg-t" x="286" y="189" text-anchor="middle">1024 ptrs</text>
+<rect class="dg-box-2" x="358" y="164" width="112" height="40" rx="10"/>
+<text class="dg-t" x="414" y="189" text-anchor="middle">1024 ptrs</text>
+<rect class="dg-hl-2" x="618" y="164" width="180" height="40" rx="10"/>
+<text class="dg-t" x="708" y="189" text-anchor="middle">up to 1,049,611</text>
+<rect class="dg-box-2" x="230" y="220" width="112" height="40" rx="10"/>
+<text class="dg-t" x="286" y="245" text-anchor="middle">1024 ptrs</text>
+<rect class="dg-box-2" x="358" y="220" width="112" height="40" rx="10"/>
+<text class="dg-t" x="414" y="245" text-anchor="middle">1024 ptrs</text>
+<rect class="dg-box-2" x="486" y="220" width="112" height="40" rx="10"/>
+<text class="dg-t" x="542" y="245" text-anchor="middle">1024 ptrs</text>
+<rect class="dg-hl-2" x="618" y="220" width="180" height="40" rx="10"/>
+<text class="dg-t" x="708" y="245" text-anchor="middle">~1 billion more</text>
+<rect class="dg-hl-2" x="618" y="52" width="180" height="40" rx="10"/>
+<text class="dg-t" x="708" y="77" text-anchor="middle">blocks 0-11</text>
+<path class="dg-a" d="M196,128 L230,128" marker-end="url(#dg-inode-pointers-h)"/>
+<path class="dg-a" d="M342,128 L618,128" marker-end="url(#dg-inode-pointers-h)"/>
+<path class="dg-a" d="M196,184 L230,184" marker-end="url(#dg-inode-pointers-h)"/>
+<path class="dg-a" d="M342,184 L358,184" marker-end="url(#dg-inode-pointers-h)"/>
+<path class="dg-a" d="M470,184 L618,184" marker-end="url(#dg-inode-pointers-h)"/>
+<path class="dg-a" d="M196,240 L230,240" marker-end="url(#dg-inode-pointers-h)"/>
+<path class="dg-a" d="M342,240 L358,240" marker-end="url(#dg-inode-pointers-h)"/>
+<path class="dg-a" d="M470,240 L486,240" marker-end="url(#dg-inode-pointers-h)"/>
+<path class="dg-a" d="M598,240 L618,240" marker-end="url(#dg-inode-pointers-h)"/>
+<path class="dg-a" d="M196,72 L618,72" marker-end="url(#dg-inode-pointers-h)"/>
+<text class="dg-n" x="106" y="30" text-anchor="middle">inode</text>
+<text class="dg-s" x="16" y="284" text-anchor="start">Small files need only the direct slots. Each extra level multiplies the reach by 1024.</text>
+</svg>
+</div>
+<figcaption>Classic ext2 and ext3 layout with 4 KiB blocks. ext4 uses extents instead, but the idea of levels is the same.</figcaption>
+</figure>
+<!-- diagram:inode-pointers:end -->
     <h3>Worked example: the biggest possible file</h3>
     <p>Block size 4 KiB, block numbers 4 bytes. One pointer block holds 4,096 &divide; 4 = <strong>1,024</strong> pointers.</p>
     <div class="equation">\[ \begin{aligned}
@@ -424,12 +560,55 @@ def save_atomically(path, data: bytes):
   <section id="containers">
     <h2>11. File Systems in Containers</h2>
     <p>A container image is made of read-only <strong>layers</strong>, one for each build step (see <a href="../../../Docker-Kubernetes/learn/Docker/docker-fundamentals.html">Docker Fundamentals</a>). When a container starts, Linux's <strong>overlay file system</strong> (overlayfs) stacks them and adds one thin writable layer on top:</p>
-    <pre><code>  what the container sees:   /app/server.py   /etc/config.yml   /tmp/cache.db
-                                   |                |                 |
-  writable layer (per container)   |          config.yml (edited) cache.db (new)
-  image layer 3: COPY app          server.py        |
-  image layer 2: pip install       ...              |
-  image layer 1: base OS           ...          config.yml (original, now hidden)</code></pre>
+    <!-- diagram:overlay-files:start -->
+<figure class="diagram" id="fig-overlay-files">
+<div class="dg-scroll">
+<svg viewBox="0 0 800 356" width="800" height="356" role="img" aria-labelledby="dg-overlay-files-t dg-overlay-files-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-overlay-files-t">How overlayfs builds the file view a container sees</title>
+<desc id="dg-overlay-files-d">The container sees /app/server.py, /etc/config.yml and /tmp/cache.db. Each name comes from the top-most layer that has it. server.py comes from image layer 3. config.yml comes from the writable layer, where an edited copy hides the original in layer 1. cache.db is a new file in the writable layer.</desc>
+<defs>
+<marker id="dg-overlay-files-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-overlay-files-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl" x="16" y="16" width="220" height="52" rx="10"/>
+<text class="dg-t" x="126" y="47" text-anchor="middle">Container sees</text>
+<rect class="dg-hl-2" x="16" y="84" width="220" height="52" rx="10"/>
+<text class="dg-t" x="126" y="115" text-anchor="middle">Writable layer</text>
+<rect class="dg-box-2" x="16" y="152" width="220" height="52" rx="10"/>
+<text class="dg-t" x="126" y="183" text-anchor="middle">Layer 3: COPY app</text>
+<rect class="dg-box-2" x="16" y="220" width="220" height="52" rx="10"/>
+<text class="dg-t" x="126" y="251" text-anchor="middle">Layer 2: pip install</text>
+<rect class="dg-box-2" x="16" y="288" width="220" height="52" rx="10"/>
+<text class="dg-t" x="126" y="319" text-anchor="middle">Layer 1: base OS</text>
+<rect class="dg-hl" x="280" y="16" width="160" height="52" rx="10"/>
+<text class="dg-t" x="360" y="47" text-anchor="middle">/app/server.py</text>
+<rect class="dg-hl" x="452" y="16" width="160" height="52" rx="10"/>
+<text class="dg-t" x="532" y="47" text-anchor="middle">/etc/config.yml</text>
+<rect class="dg-hl" x="624" y="16" width="160" height="52" rx="10"/>
+<text class="dg-t" x="704" y="47" text-anchor="middle">/tmp/cache.db</text>
+<rect class="dg-hl-2" x="452" y="84" width="160" height="52" rx="10"/>
+<text class="dg-t" x="532" y="107" text-anchor="middle">config.yml</text>
+<text class="dg-s" x="532" y="125" text-anchor="middle">edited copy</text>
+<rect class="dg-hl-2" x="624" y="84" width="160" height="52" rx="10"/>
+<text class="dg-t" x="704" y="107" text-anchor="middle">cache.db</text>
+<text class="dg-s" x="704" y="125" text-anchor="middle">new file</text>
+<rect class="dg-box" x="280" y="152" width="160" height="52" rx="10"/>
+<text class="dg-t" x="360" y="175" text-anchor="middle">server.py</text>
+<text class="dg-s" x="360" y="193" text-anchor="middle">from the image</text>
+<rect class="dg-box-2" x="452" y="288" width="160" height="52" rx="10"/>
+<text class="dg-t" x="532" y="311" text-anchor="middle">config.yml</text>
+<text class="dg-s" x="532" y="329" text-anchor="middle">original, hidden</text>
+<path class="dg-a" d="M360,68 L360,152" marker-end="url(#dg-overlay-files-h)"/>
+<path class="dg-a" d="M532,68 L532,84" marker-end="url(#dg-overlay-files-h)"/>
+<path class="dg-a" d="M704,68 L704,84" marker-end="url(#dg-overlay-files-h)"/>
+<path class="dg-a dg-dash" d="M532,288 L532,136" marker-end="url(#dg-overlay-files-h)"/>
+<rect class="dg-lbg" x="460.4" y="203" width="143.2" height="18" rx="5"/>
+<text class="dg-l" x="532" y="216" text-anchor="middle">copied up on first write</text>
+</svg>
+</div>
+<figcaption>The top layer wins. The original config.yml is still in layer 1, just hidden.</figcaption>
+</figure>
+<!-- diagram:overlay-files:end -->
     <ul>
       <li><strong>Reading</strong> a file finds the top-most layer that has it.</li>
       <li><strong>Changing</strong> a file from a lower layer first copies the <em>whole</em> file up into the writable layer. This is called <strong>copy-up</strong>. Editing one byte of a 2 GiB file in an image copies 2 GiB.</li>

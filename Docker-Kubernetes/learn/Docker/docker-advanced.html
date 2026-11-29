@@ -74,15 +74,40 @@
   <section id="multi-stage">
     <h2>1. Multi-Stage Builds Deep Dive</h2>
     <p>A <strong>multi-stage build</strong> uses multiple <code>FROM</code> statements in one Dockerfile. Each stage is an independent build environment; you copy only the artifacts you need into the final image. The result: smaller images, no compiler toolchains in production, and faster deploys.</p>
-    <pre><code>┌─────────────────────────────────────────────────────────────────┐
-│  Stage: builder          Stage: production                      │
-│  ┌──────────────────┐    ┌──────────────────┐                  │
-│  │ golang:1.22      │    │ distroless/base  │                  │
-│  │ compile binary   │───▶│ COPY binary only │  final ~15 MB    │
-│  │ (500 MB tools)   │    │ no shell, no gcc │                  │
-│  └──────────────────┘    └──────────────────┘                  │
-│  intermediate layers discarded  -  not in final image           │
-└─────────────────────────────────────────────────────────────────┘</code></pre>
+    <!-- diagram:multi-stage:start -->
+<figure class="diagram" id="fig-multi-stage">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="dg-multi-stage-t dg-multi-stage-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-multi-stage-t">Multi-stage Docker build</title>
+<desc id="dg-multi-stage-d">Stage 1, the builder, starts from the full Go image with about 500 MB of tools and compiles one binary. Stage 2 starts from a tiny distroless image and copies only that binary from stage 1. The final image is about 15 MB and has no shell or compiler. The builder layers are thrown away.</desc>
+<defs>
+<marker id="dg-multi-stage-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-multi-stage-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="290" height="170" rx="14"/>
+<text class="dg-g" x="30" y="36">STAGE 1: BUILDER</text>
+<rect class="dg-group" x="454" y="16" width="290" height="170" rx="14"/>
+<text class="dg-g" x="468" y="36">STAGE 2: FINAL IMAGE</text>
+<rect class="dg-hl-3" x="32" y="56" width="258" height="106" rx="10"/>
+<text class="dg-t" x="161" y="90" text-anchor="middle">golang:1.22-alpine</text>
+<text class="dg-s" x="161" y="108" text-anchor="middle">Go compiler, git, build tools</text>
+<text class="dg-s" x="161" y="124" text-anchor="middle">go build -o /app</text>
+<text class="dg-s" x="161" y="140" text-anchor="middle">about 500 MB</text>
+<rect class="dg-hl" x="470" y="56" width="258" height="106" rx="10"/>
+<text class="dg-t" x="599" y="90" text-anchor="middle">distroless/static</text>
+<text class="dg-s" x="599" y="108" text-anchor="middle">only the /app binary</text>
+<text class="dg-s" x="599" y="124" text-anchor="middle">no shell, no compiler</text>
+<text class="dg-s" x="599" y="140" text-anchor="middle">about 15 MB</text>
+<path class="dg-a" d="M290,109 L470,109" marker-end="url(#dg-multi-stage-h)"/>
+<rect class="dg-lbg" x="315.1" y="100" width="129.7" height="18" rx="5"/>
+<text class="dg-l" x="380" y="113" text-anchor="middle">COPY --from=builder</text>
+<text class="dg-s" x="161" y="214" text-anchor="middle">thrown away, never shipped</text>
+<text class="dg-s" x="599" y="214" text-anchor="middle">this is what you push and run</text>
+</svg>
+</div>
+<figcaption>Only what you COPY into the last stage ends up in the image you ship.</figcaption>
+</figure>
+<!-- diagram:multi-stage:end -->
 
     <h3>Go application (distroless)</h3>
     <pre><code># syntax=docker/dockerfile:1
@@ -417,15 +442,55 @@ docker buildx imagetools create myregistry/myapp@$DIGEST --tag myregistry/myapp:
     <p><strong>Rootless mode</strong> runs the Docker daemon and containers as an unprivileged user. If a container escape occurs, the attacker gains user-level access, not root on the host. This significantly reduces blast radius on shared or multi-tenant hosts.</p>
 
     <h3>How it works</h3>
-    <pre><code>┌─────────────────────────────────────────────────────────────────┐
-│  Rootful Docker (default)                                       │
-│  dockerd runs as root  -  container escape = potential root     │
-│                                                                 │
-│  Rootless Docker                                                │
-│  rootlesskit + slirp4netns/vpnkit                               │
-│  dockerd runs as user  -  UID 0 in container maps to host user │
-│  no privileged ports (&lt;1024) without sysctl                     │
-└─────────────────────────────────────────────────────────────────┘</code></pre>
+    <!-- diagram:rootless:start -->
+<figure class="diagram" id="fig-rootless">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 336" width="760" height="336" role="img" aria-labelledby="dg-rootless-t dg-rootless-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-rootless-t">Rootful compared with rootless Docker</title>
+<desc id="dg-rootless-d">In rootful Docker, dockerd runs as root and UID 0 in a container is UID 0 on the host, so an escape can mean root. In rootless Docker, dockerd runs as your user inside a user namespace, and UID 0 in the container maps to your own unprivileged user, so an escape only gets your user&#x27;s rights.</desc>
+<defs>
+<marker id="dg-rootless-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-rootless-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="16" y="16" width="356" height="306" rx="14"/>
+<text class="dg-g" x="30" y="36">ROOTFUL (DEFAULT)</text>
+<rect class="dg-group" x="388" y="16" width="356" height="306" rx="14"/>
+<text class="dg-g" x="402" y="36">ROOTLESS</text>
+<rect class="dg-box" x="40" y="48" width="308" height="56" rx="10"/>
+<text class="dg-t" x="194" y="73" text-anchor="middle">dockerd</text>
+<text class="dg-s" x="194" y="91" text-anchor="middle">runs as root</text>
+<rect class="dg-box" x="40" y="148" width="308" height="56" rx="10"/>
+<text class="dg-t" x="194" y="173" text-anchor="middle">Container process</text>
+<text class="dg-s" x="194" y="191" text-anchor="middle">UID 0 inside</text>
+<rect class="dg-hl-3" x="40" y="248" width="308" height="56" rx="10"/>
+<text class="dg-t" x="194" y="273" text-anchor="middle">Host: UID 0 (root)</text>
+<text class="dg-s" x="194" y="291" text-anchor="middle">escape = full control</text>
+<rect class="dg-box" x="412" y="48" width="308" height="56" rx="10"/>
+<text class="dg-t" x="566" y="73" text-anchor="middle">dockerd + rootlesskit</text>
+<text class="dg-s" x="566" y="91" text-anchor="middle">runs as your user</text>
+<rect class="dg-box" x="412" y="148" width="308" height="56" rx="10"/>
+<text class="dg-t" x="566" y="173" text-anchor="middle">Container process</text>
+<text class="dg-s" x="566" y="191" text-anchor="middle">UID 0 inside</text>
+<rect class="dg-hl" x="412" y="248" width="308" height="56" rx="10"/>
+<text class="dg-t" x="566" y="273" text-anchor="middle">Host: UID 1000 (you)</text>
+<text class="dg-s" x="566" y="291" text-anchor="middle">escape = only your rights</text>
+<path class="dg-a" d="M194,104 L194,148" marker-end="url(#dg-rootless-h)"/>
+<rect class="dg-lbg" x="172.6" y="117" width="42.8" height="18" rx="5"/>
+<text class="dg-l" x="194" y="130" text-anchor="middle">starts</text>
+<path class="dg-a" d="M194,204 L194,248" marker-end="url(#dg-rootless-h)"/>
+<rect class="dg-lbg" x="166.6" y="217" width="54.9" height="18" rx="5"/>
+<text class="dg-l" x="194" y="230" text-anchor="middle">is really</text>
+<path class="dg-a" d="M566,104 L566,148" marker-end="url(#dg-rootless-h)"/>
+<rect class="dg-lbg" x="544.6" y="117" width="42.8" height="18" rx="5"/>
+<text class="dg-l" x="566" y="130" text-anchor="middle">starts</text>
+<path class="dg-a" d="M566,204 L566,248" marker-end="url(#dg-rootless-h)"/>
+<rect class="dg-lbg" x="537.6" y="217" width="56.7" height="18" rx="5"/>
+<text class="dg-l" x="566" y="230" text-anchor="middle">maps to</text>
+</svg>
+</div>
+<figcaption>Rootless mode uses a user namespace. Root inside the container is a normal user outside it. Ports below 1024 need extra setup.</figcaption>
+</figure>
+<!-- diagram:rootless:end -->
 
     <h3>Install rootless Docker (Linux)</h3>
     <pre><code># Prerequisites: uidmap, slirp4netns (or pasta in newer versions)

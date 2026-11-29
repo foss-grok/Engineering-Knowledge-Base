@@ -133,17 +133,91 @@ Check: 1786 / 38 = 47. Correct.</code></pre>
 
   <section id="three-ways">
     <h2>4. Three Ways to Spend Test-Time Compute</h2>
-    <pre><code>1. SEQUENTIAL: think longer in one chain
-   question -&gt; [step][step][check][oops, back up][step][check] -&gt; answer
-
-2. PARALLEL: many independent tries, then pick one
-                 /-&gt; try 1 -&gt; answer 42 \
-   question ----+--&gt; try 2 -&gt; answer 41 --+-&gt; pick: majority vote, or best verifier score
-                 \-&gt; try 3 -&gt; answer 42 /
-
-3. SEARCH: grow partial solutions step by step, keep only the promising ones
-   question -&gt; step 1 options (a)(b)(c) -&gt; score each -&gt; keep best 2
-            -&gt; step 2 options from each -&gt; score -&gt; keep best 2 -&gt; ... -&gt; answer</code></pre>
+    <!-- diagram:test-time-compute:start -->
+<figure class="diagram" id="fig-test-time-compute">
+<div class="dg-scroll">
+<svg viewBox="0 0 900 404" width="900" height="404" role="img" aria-labelledby="dg-test-time-compute-t dg-test-time-compute-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-test-time-compute-t">Three ways to spend more compute at answer time</title>
+<desc id="dg-test-time-compute-d">1, sequential: think longer in one chain: question, then step, step, check, oops back up, step, check, then the answer. 2, parallel: many independent tries, try 1 gives 42, try 2 gives 41, try 3 gives 42, then pick one by majority vote or the best verifier score. 3, search: grow partial solutions step by step and keep only the promising ones: step 1 options a, b and c, score each, keep the best 2, step 2 options from each, score, keep the best 2, and so on to the answer.</desc>
+<defs>
+<marker id="dg-test-time-compute-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-test-time-compute-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="16" y="40" width="110" height="44" rx="10"/>
+<text class="dg-t" x="71" y="67" text-anchor="middle">Question</text>
+<rect class="dg-box-2" x="166" y="40" width="70" height="44" rx="0"/>
+<text class="dg-t" x="201" y="67" text-anchor="middle">step</text>
+<rect class="dg-box-2" x="236" y="40" width="70" height="44" rx="0"/>
+<text class="dg-t" x="271" y="67" text-anchor="middle">step</text>
+<rect class="dg-box-2" x="306" y="40" width="76" height="44" rx="0"/>
+<text class="dg-t" x="344" y="67" text-anchor="middle">check</text>
+<rect class="dg-hl-3" x="382" y="40" width="140" height="44" rx="0"/>
+<text class="dg-t" x="452" y="67" text-anchor="middle">oops, back up</text>
+<rect class="dg-box-2" x="522" y="40" width="70" height="44" rx="0"/>
+<text class="dg-t" x="557" y="67" text-anchor="middle">step</text>
+<rect class="dg-box-2" x="592" y="40" width="76" height="44" rx="0"/>
+<text class="dg-t" x="630" y="67" text-anchor="middle">check</text>
+<rect class="dg-hl" x="698" y="40" width="110" height="44" rx="10"/>
+<text class="dg-t" x="753" y="67" text-anchor="middle">Answer</text>
+<rect class="dg-box" x="16" y="190" width="110" height="44" rx="10"/>
+<text class="dg-t" x="71" y="217" text-anchor="middle">Question</text>
+<rect class="dg-box-2" x="196" y="140" width="110" height="40" rx="10"/>
+<text class="dg-t" x="251" y="165" text-anchor="middle">Try 1</text>
+<rect class="dg-box" x="356" y="140" width="120" height="40" rx="10"/>
+<text class="dg-t" x="416" y="165" text-anchor="middle">answer 42</text>
+<rect class="dg-box-2" x="196" y="192" width="110" height="40" rx="10"/>
+<text class="dg-t" x="251" y="217" text-anchor="middle">Try 2</text>
+<rect class="dg-box" x="356" y="192" width="120" height="40" rx="10"/>
+<text class="dg-t" x="416" y="217" text-anchor="middle">answer 41</text>
+<rect class="dg-box-2" x="196" y="244" width="110" height="40" rx="10"/>
+<text class="dg-t" x="251" y="269" text-anchor="middle">Try 3</text>
+<rect class="dg-box" x="356" y="244" width="120" height="40" rx="10"/>
+<text class="dg-t" x="416" y="269" text-anchor="middle">answer 42</text>
+<rect class="dg-hl" x="546" y="178" width="262" height="68" rx="10"/>
+<text class="dg-t" x="677" y="201" text-anchor="middle">Pick one</text>
+<text class="dg-s" x="677" y="219" text-anchor="middle">majority vote, or</text>
+<text class="dg-s" x="677" y="235" text-anchor="middle">best verifier score</text>
+<rect class="dg-box" x="16" y="330" width="100" height="56" rx="10"/>
+<text class="dg-t" x="66" y="363" text-anchor="middle">Question</text>
+<rect class="dg-box-2" x="142" y="330" width="136" height="56" rx="10"/>
+<text class="dg-t" x="210" y="355" text-anchor="middle">Step 1</text>
+<text class="dg-s" x="210" y="373" text-anchor="middle">options a, b, c</text>
+<rect class="dg-hl-2" x="304" y="330" width="120" height="56" rx="10"/>
+<text class="dg-t" x="364" y="355" text-anchor="middle">Score each</text>
+<text class="dg-s" x="364" y="373" text-anchor="middle">keep best 2</text>
+<rect class="dg-box-2" x="450" y="330" width="140" height="56" rx="10"/>
+<text class="dg-t" x="520" y="355" text-anchor="middle">Step 2</text>
+<text class="dg-s" x="520" y="373" text-anchor="middle">options from each</text>
+<rect class="dg-hl-2" x="616" y="330" width="120" height="56" rx="10"/>
+<text class="dg-t" x="676" y="355" text-anchor="middle">Score</text>
+<text class="dg-s" x="676" y="373" text-anchor="middle">keep best 2</text>
+<rect class="dg-hl" x="762" y="330" width="130" height="56" rx="10"/>
+<text class="dg-t" x="827" y="355" text-anchor="middle">Answer</text>
+<text class="dg-s" x="827" y="373" text-anchor="middle">after more steps</text>
+<path class="dg-a" d="M126,62 L166,62" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M668,62 L698,62" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M126,212 L161,212 L161,160 L196,160" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M306,160 L356,160" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M476,160 L511,160 L511,212 L546,212" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M126,212 L196,212" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M306,212 L356,212" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M476,212 L546,212" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M126,212 L161,212 L161,264 L196,264" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M306,264 L356,264" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M476,264 L511,264 L511,212 L546,212" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M116,358 L142,358" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M278,358 L304,358" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M424,358 L450,358" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M590,358 L616,358" marker-end="url(#dg-test-time-compute-h)"/>
+<path class="dg-a" d="M736,358 L762,358" marker-end="url(#dg-test-time-compute-h)"/>
+<text class="dg-n" x="16" y="26" text-anchor="start">1. SEQUENTIAL: think longer in one chain</text>
+<text class="dg-n" x="16" y="126" text-anchor="start">2. PARALLEL: many independent tries, then pick one</text>
+<text class="dg-n" x="16" y="316" text-anchor="start">3. SEARCH: grow partial answers step by step, keep only the promising ones</text>
+</svg>
+</div>
+<figcaption>All three trade more compute at answer time for better answers. They can also be combined.</figcaption>
+</figure>
+<!-- diagram:test-time-compute:end -->
     <ul>
       <li><strong>Sequential</strong> is what a reasoning model does inside one response. It is good when later steps depend on earlier ones and the model can notice its own errors.</li>
       <li><strong>Parallel</strong> works with any model. It is easy to run at the same time on many GPUs, so it adds cost but little extra waiting time.</li>
