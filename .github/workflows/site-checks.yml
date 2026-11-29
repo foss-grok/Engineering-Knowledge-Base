@@ -44,3 +44,6 @@ jobs:
 
       - name: Page basics (title, description, viewport, one h1, unique ids)
         run: python3 scripts/check-pages.py
+
+      - name: Math is typeset with KaTeX (never in quotes, pre or code; no raw delimiters; KaTeX parses every formula)
+        run: python3 scripts/check-math.py

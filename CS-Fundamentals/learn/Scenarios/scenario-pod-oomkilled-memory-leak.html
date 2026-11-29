@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Scenarios/scenario-pod-oomkilled-memory-leak.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -202,8 +206,8 @@ after touching 200 MiB   VmSize: 1063116 kB   VmRSS: 213460 kB    &lt;- RAM used
       </tbody>
     </table>
     <p>The kernel's OOM killer adds <code>oom_score_adj</code> (from -1000 to 1000) to each process's score; a higher score is killed first. For Burstable pods the kubelet uses:</p>
-    <pre><code>oom_score_adj = min( max(2, 1000 - (1000 &times; memory request) / node memory), 999 )</code></pre>
-    <p><strong>Worked example:</strong> our pod requests 512 MiB on a 16 GiB node. 1000 &times; 0.5 / 16 = 31.25, so the value is 1000 - 31.25 &asymp; <strong>968</strong>. A pod requesting 8 GiB on the same node gets 1000 - 500 = <strong>500</strong>. The smaller the request, the closer to the front of the kill line.</p>
+    <div class="equation">\[ \texttt{oom\_score\_adj} = \min\!\left(\max\!\left(2,\; 1000 - \frac{1000 \times \text{memory request}}{\text{node memory}}\right),\; 999\right) \]</div>
+    <p><strong>Worked example:</strong> our pod requests 512 MiB on a 16 GiB node. \(1000 \times 0.5 / 16 = 31.25\); the kubelet uses whole numbers, so this becomes 31 and the value is \(1000 - 31 = \mathbf{969}\). A pod requesting 8 GiB on the same node gets \(1000 - 500 = \mathbf{500}\). The smaller the request, the closer to the front of the kill line.</p>
     <p>Our pod is Burstable: it may use up to 1Gi, but only 512Mi is reserved. If many pods on one node burst at once, the <em>node</em> runs short, and eviction or a node-level OOM picks the pods most above their requests. Setting requests = limits for memory removes that risk.</p>
     <div class="callout">
       <strong>Newer clusters:</strong> on cgroup v2, recent Kubernetes versions mark each container's cgroup with <code>memory.oom.group = 1</code>. If one process in the container is OOM-killed, all its processes are killed together, so you do not get a half-dead container where a helper process died and the main one kept running.
@@ -474,8 +478,8 @@ after 100000 requests: RSS = 20 MiB, cache size = 5000</code></pre>
         <tr><td>QoS class</td><td><code>kubectl get pod &lt;pod&gt; -o jsonpath='{.status.qosClass}'</code></td></tr>
         <tr><td>Exit codes</td><td>137 = SIGKILL (OOM or grace period ran out), 143 = SIGTERM</td></tr>
         <tr><td>Leak rate</td><td><code>(limit - start) / time to kill</code>; divide by requests per minute for per-request leak</td></tr>
-        <tr><td>Burstable <code>oom_score_adj</code></td><td><code>min(max(2, 1000 - 1000 &times; request / node memory), 999)</code></td></tr>
-        <tr><td>Sizing</td><td>limit &asymp; peak soak-test working set &times; 1.25; memory request = limit</td></tr>
+        <tr><td>Burstable <code>oom_score_adj</code></td><td>\(\min\!\big(\max(2,\; 1000 - 1000 \times \text{request} / \text{node memory}),\; 999\big)\)</td></tr>
+        <tr><td>Sizing</td><td>\(\text{limit} \approx 1.25 \times \text{peak soak-test working set}\); memory request = limit</td></tr>
         <tr><td>Runtime settings</td><td>JVM <code>-XX:MaxRAMPercentage=75</code>; Go <code>GOMEMLIMIT</code> &asymp; 90%; Node <code>--max-old-space-size</code> &asymp; 75%</td></tr>
         <tr><td>Key metrics</td><td><code>container_memory_working_set_bytes</code>, <code>container_oom_events_total</code>, <code>kube_pod_container_resource_limits</code></td></tr>
       </tbody>

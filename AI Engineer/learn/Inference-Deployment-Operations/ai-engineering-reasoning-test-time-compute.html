@@ -7,12 +7,15 @@
   <title>Reasoning Models &amp; Test-Time Compute | AI Engineering</title>
   <meta name="description" content="Reasoning models and test-time compute from zero, with real simulations: why thinking tokens add compute, chain of thought, self-consistency (majority voting) and when it fails, best-of-N with perfect and noisy verifiers, pass@k and its unbiased estimator worked by hand, process reward models and step-level beam search, how reasoning models are trained with RL on verifiable rewards (a GRPO advantage worked example), budget control and budget forcing, cost and latency math, and when to use a reasoning model.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-reasoning-test-time-compute.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -113,10 +116,10 @@
 
   <section id="why-tokens">
     <h2>3. Why Thinking Out Loud Helps</h2>
-    <p>A transformer does a <strong>fixed amount of work per token</strong>: one pass through all its layers. A rough rule is about $2 \times N$ floating-point operations per token for a model with $N$ parameters. For a 7-billion-parameter model:</p>
+    <p>A transformer does a <strong>fixed amount of work per token</strong>: one pass through all its layers. A rough rule is about \(2 \times N\) floating-point operations per token for a model with \(N\) parameters. For a 7-billion-parameter model:</p>
     <ul>
-      <li>Answer in 1 token: about $2 \times 7 \times 10^9 = 1.4 \times 10^{10}$ operations. That is all the "thinking" the model can do.</li>
-      <li>Think for 1,000 tokens first: about $1.4 \times 10^{13}$ operations, a thousand times more work on the same question.</li>
+      <li>Answer in 1 token: about \(2 \times 7 \times 10^9 = 1.4 \times 10^{10}\) operations. That is all the "thinking" the model can do.</li>
+      <li>Think for 1,000 tokens first: about \(1.4 \times 10^{13}\) operations, a thousand times more work on the same question.</li>
     </ul>
     <p>The written tokens also act as <strong>memory</strong>. Each new token can look back at everything already written, so the model can store partial results and build on them, the way you write down carries in long multiplication.</p>
     <h3>Worked example: 47 &times; 38</h3>
@@ -151,10 +154,10 @@ Check: 1786 / 38 = 47. Correct.</code></pre>
 
   <section id="self-consistency">
     <h2>5. Self-Consistency: Majority Voting, Measured</h2>
-    <p><strong>Self-consistency</strong> (Wang et al., 2022): sample $N$ chains of thought at a temperature above 0, take the final answer from each, and return the answer that appears most often. No verifier is needed, only a way to compare final answers (easy for a number, hard for an essay).</p>
+    <p><strong>Self-consistency</strong> (Wang et al., 2022): sample \(N\) chains of thought at a temperature above 0, take the final answer from each, and return the answer that appears most often. No verifier is needed, only a way to compare final answers (easy for a number, hard for an essay).</p>
     <p>Why should voting help? If the right answer is the <em>single most likely</em> answer, then with more samples its share in the vote gets closer to its true probability, and it wins more and more often. Wrong answers usually differ from each other, so they split the vote.</p>
     <h3>Simulation</h3>
-    <p>We model a question as a list of possible answers with probabilities, draw $N$ samples, take the plurality (ties broken at random), and repeat 20,000 times:</p>
+    <p>We model a question as a list of possible answers with probabilities, draw \(N\) samples, take the plurality (ties broken at random), and repeat 20,000 times:</p>
     <pre><code>import random
 from collections import Counter
 random.seed(0)
@@ -201,13 +204,13 @@ B = [("right", 0.3), ("trap", 0.45)] + [(f"wrong{i}", 0.05) for i in range(5)]  
 
   <section id="best-of-n">
     <h2>6. Best-of-N and Verifiers</h2>
-    <p><strong>Best-of-N</strong>: sample $N$ answers, score each with a verifier, return the highest-scoring one. How good this is depends almost entirely on the verifier.</p>
+    <p><strong>Best-of-N</strong>: sample \(N\) answers, score each with a verifier, return the highest-scoring one. How good this is depends almost entirely on the verifier.</p>
     <h3>Perfect verifier</h3>
-    <p>For code with good unit tests, or math with a known answer, the check is (almost) perfect. Then best-of-N succeeds if <em>any</em> of the $N$ samples is right. If each sample is right with probability $p$, independently:</p>
-    $$P(\text{at least one right}) = 1 - (1-p)^N$$
-    <p>With $p = 0.4$: $N=1$ gives 0.40, $N=2$ gives $1 - 0.6^2 = 0.64$, $N=4$ gives $1 - 0.6^4 = 0.87$, $N=8$ gives $1 - 0.6^8 = 0.983$.</p>
+    <p>For code with good unit tests, or math with a known answer, the check is (almost) perfect. Then best-of-N succeeds if <em>any</em> of the \(N\) samples is right. If each sample is right with probability \(p\), independently:</p>
+    \[P(\text{at least one right}) = 1 - (1-p)^N\]
+    <p>With \(p = 0.4\): \(N=1\) gives 0.40, \(N=2\) gives \(1 - 0.6^2 = 0.64\), \(N=4\) gives \(1 - 0.6^4 = 0.87\), \(N=8\) gives \(1 - 0.6^8 = 0.983\).</p>
     <h3>Noisy verifier</h3>
-    <p>A learned reward model makes mistakes. We simulate that: a right answer gets score $1 + \text{noise}$, a wrong one $0 + \text{noise}$, where the noise is Gaussian with spread $\sigma$, and we keep the sample with the top score.</p>
+    <p>A learned reward model makes mistakes. We simulate that: a right answer gets score \(1 + \text{noise}\), a wrong one \(0 + \text{noise}\), where the noise is Gaussian with spread \(\sigma\), and we keep the sample with the top score.</p>
     <pre><code>def best_of_n(p, n, sigma, trials=20000):
     ok = 0
     for _ in range(trials):
@@ -220,7 +223,7 @@ B = [("right", 0.3), ("trap", 0.45)] + [(f"wrong{i}", 0.05) for i in range(5)]  
         ok += best[1]
     return ok / trials</code></pre>
     <table>
-      <thead><tr><th>N</th><th>Perfect checker</th><th>Good verifier (&sigma; = 0.3)</th><th>Weak verifier (&sigma; = 1.0)</th></tr></thead>
+      <thead><tr><th>\(N\)</th><th>Perfect checker</th><th>Good verifier (\(\sigma = 0.3\))</th><th>Weak verifier (\(\sigma = 1.0\))</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>0.400</td><td>0.400</td><td>0.396</td></tr>
         <tr><td>4</td><td>0.870</td><td>0.858</td><td>0.636</td></tr>
@@ -236,16 +239,16 @@ B = [("right", 0.3), ("trap", 0.45)] + [(f"wrong{i}", 0.05) for i in range(5)]  
 
   <section id="pass-at-k">
     <h2>7. pass@k: Measuring "Right in k Tries"</h2>
-    <p>Benchmarks for code and math often report <strong>pass@k</strong>: the chance that at least one of $k$ samples is correct. pass@1 is plain accuracy. pass@k with large $k$ tells you what best-of-N with a perfect checker could reach.</p>
-    <p>The naive way (draw exactly $k$ samples, check, repeat) is noisy. The standard <strong>unbiased estimator</strong> (from the Codex paper, Chen et al., 2021) draws $n \ge k$ samples per problem, counts the $c$ correct ones, and computes:</p>
-    $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
-    <p>In words: the chance that a random group of $k$ out of the $n$ samples contains <em>no</em> correct one is (ways to choose $k$ from the $n-c$ wrong ones) / (ways to choose $k$ from all $n$). One minus that is the chance of at least one correct.</p>
+    <p>Benchmarks for code and math often report <strong>pass@k</strong>: the chance that at least one of \(k\) samples is correct. pass@1 is plain accuracy. pass@k with large \(k\) tells you what best-of-N with a perfect checker could reach.</p>
+    <p>The naive way (draw exactly \(k\) samples, check, repeat) is noisy. The standard <strong>unbiased estimator</strong> (from the Codex paper, Chen et al., 2021) draws \(n \ge k\) samples per problem, counts the \(c\) correct ones, and computes:</p>
+    \[\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}\]
+    <p>In words: the chance that a random group of \(k\) out of the \(n\) samples contains <em>no</em> correct one is (ways to choose \(k\) from the \(n-c\) wrong ones) / (ways to choose \(k\) from all \(n\)). One minus that is the chance of at least one correct.</p>
     <h3>Worked example</h3>
-    <p>You draw $n = 10$ samples for a problem and $c = 3$ pass the tests.</p>
+    <p>You draw \(n = 10\) samples for a problem and \(c = 3\) pass the tests.</p>
     <ul>
-      <li>pass@1 = $1 - \binom{7}{1} / \binom{10}{1} = 1 - 7/10 = \mathbf{0.30}$. (Same as 3/10.)</li>
-      <li>pass@3 = $1 - \binom{7}{3} / \binom{10}{3} = 1 - 35/120 = \mathbf{0.708}$.</li>
-      <li>pass@5 = $1 - \binom{7}{5} / \binom{10}{5} = 1 - 21/252 = \mathbf{0.917}$.</li>
+      <li>pass@1 = \(1 - \binom{7}{1} / \binom{10}{1} = 1 - 7/10 = \mathbf{0.30}\). (Same as 3/10.)</li>
+      <li>pass@3 = \(1 - \binom{7}{3} / \binom{10}{3} = 1 - 35/120 = \mathbf{0.708}\).</li>
+      <li>pass@5 = \(1 - \binom{7}{5} / \binom{10}{5} = 1 - 21/252 = \mathbf{0.917}\).</li>
     </ul>
     <p>Average this over all problems in the benchmark. When comparing two reasoning models, compare pass@1 averaged over several samples per problem; a single sample per problem gives noisy numbers.</p>
   </section>
@@ -282,13 +285,13 @@ Final: both kept paths say 50. Answer: $50.</code></pre>
     </ol>
     <p>DeepSeek-R1 (2025) showed this openly: its "R1-Zero" version, trained with RL on rule-checked rewards and no SFT warm-up, learned by itself to write longer and longer chains of thought, re-check its work, and change approach mid-answer. Its distilled small models (for example 7B and 32B versions) beat much larger normal models on math tests.</p>
     <h3>The GRPO advantage, worked by hand</h3>
-    <p>A popular RL algorithm here is <strong>GRPO</strong> (Group Relative Policy Optimization). For each problem it samples a group of $G$ answers and scores each one relative to the group:</p>
-    $$\hat{A}_i = \frac{r_i - \text{mean}(r_1, \dots, r_G)}{\text{std}(r_1, \dots, r_G)}$$
-    <p>The <strong>advantage</strong> $\hat{A}_i$ says how much better than average answer $i$ was. Positive means "do more of this", negative means "do less".</p>
+    <p>A popular RL algorithm here is <strong>GRPO</strong> (Group Relative Policy Optimization). For each problem it samples a group of \(G\) answers and scores each one relative to the group:</p>
+    \[\hat{A}_i = \frac{r_i - \text{mean}(r_1, \dots, r_G)}{\text{std}(r_1, \dots, r_G)}\]
+    <p>The <strong>advantage</strong> \(\hat{A}_i\) says how much better than average answer \(i\) was. Positive means "do more of this", negative means "do less".</p>
     <ul>
-      <li>Rewards $[1, 0, 0, 1]$: mean 0.5, standard deviation 0.5. Advantages $[+1, -1, -1, +1]$. The two correct answers are pushed up, the two wrong ones down, equally.</li>
-      <li>Rewards $[1, 0, 0, 0]$: mean 0.25, standard deviation 0.433. Advantages $[+1.73, -0.58, -0.58, -0.58]$. A rare success gets a <em>big</em> push: the model learns most from problems it can only sometimes solve.</li>
-      <li>Rewards $[0, 0, 0, 0]$ or $[1, 1, 1, 1]$: every answer equals the mean, so all advantages are 0 (in practice a tiny number is added to the standard deviation to avoid dividing by zero). <strong>No learning signal.</strong> Problems that are always failed or always solved are wasted compute, so training sets are filtered to problems of the right difficulty.</li>
+      <li>Rewards \([1, 0, 0, 1]\): mean 0.5, standard deviation 0.5. Advantages \([+1, -1, -1, +1]\). The two correct answers are pushed up, the two wrong ones down, equally.</li>
+      <li>Rewards \([1, 0, 0, 0]\): mean 0.25, standard deviation 0.433. Advantages \([+1.73, -0.58, -0.58, -0.58]\). A rare success gets a <em>big</em> push: the model learns most from problems it can only sometimes solve.</li>
+      <li>Rewards \([0, 0, 0, 0]\) or \([1, 1, 1, 1]\): every answer equals the mean, so all advantages are 0 (in practice a tiny number is added to the standard deviation to avoid dividing by zero). <strong>No learning signal.</strong> Problems that are always failed or always solved are wasted compute, so training sets are filtered to problems of the right difficulty.</li>
     </ul>
     <p>The full derivation of GRPO, PPO, RLOO, PRMs, and RLVR is in <a href="../Training-Pipeline/ai-engineering-reinforcement-learning.html#rl-llms">Reinforcement Learning: RL for LLMs</a>, and the bigger picture of alignment training is in <a href="../Training-Pipeline/ai-engineering-post-training.html">Post-Training</a>.</p>
   </section>
@@ -365,19 +368,19 @@ Final: both kept paths say 50. Answer: $50.</code></pre>
 
     <h3>Problem 1: perfect checker</h3>
     <p>A coding model passes the hidden tests 25% of the time per sample. You can run the tests on each sample. How many samples do you need to reach at least 90% success?</p>
-    <p><em>Answer:</em> Need $1 - 0.75^N \ge 0.9$, so $0.75^N \le 0.1$. $N \ge \ln 0.1 / \ln 0.75 = 2.303 / 0.288 \approx 8.0$. Check: $0.75^8 = 0.1001$, just above 0.1 (success 89.99%, a hair short), so you need <strong>N = 9</strong> ($0.75^9 = 0.075$, success 92.5%).</p>
+    <p><em>Answer:</em> Need \(1 - 0.75^N \ge 0.9\), so \(0.75^N \le 0.1\). \(N \ge \ln 0.1 / \ln 0.75 = 2.303 / 0.288 \approx 8.0\). Check: \(0.75^8 = 0.1001\), just above 0.1 (success 89.99%, a hair short), so you need <strong>N = 9</strong> (\(0.75^9 = 0.075\), success 92.5%).</p>
 
     <h3>Problem 2: pass@k by hand</h3>
-    <p>For one problem you drew $n = 8$ samples and $c = 2$ were correct. Compute pass@1 and pass@4.</p>
-    <p><em>Answer:</em> pass@1 = 2/8 = <strong>0.25</strong>. pass@4 = $1 - \binom{6}{4}/\binom{8}{4} = 1 - 15/70 = 1 - 0.214 = \mathbf{0.786}$.</p>
+    <p>For one problem you drew \(n = 8\) samples and \(c = 2\) were correct. Compute pass@1 and pass@4.</p>
+    <p><em>Answer:</em> pass@1 = 2/8 = <strong>0.25</strong>. pass@4 = \(1 - \binom{6}{4}/\binom{8}{4} = 1 - 15/70 = 1 - 0.214 = \mathbf{0.786}\).</p>
 
     <h3>Problem 3: will voting help?</h3>
     <p>For a question, a model gives answer X 35% of the time, Y 40% of the time, and scattered other answers 25% of the time. X is correct. What happens to accuracy as you add more votes?</p>
     <p><em>Answer:</em> Y is more common than the correct X, so with many votes Y wins almost always and accuracy goes <strong>toward 0</strong>, below the 35% of a single sample. Voting only helps when the correct answer is the most likely single answer. You need a verifier or a better model.</p>
 
     <h3>Problem 4: GRPO advantages</h3>
-    <p>A group of 4 samples gets rewards $[1, 1, 1, 0]$. Compute the advantages. Which sample gets the biggest push, and in which direction?</p>
-    <p><em>Answer:</em> Mean = 0.75. Population standard deviation = $\sqrt{(3 \times 0.0625 + 0.5625)/4} = \sqrt{0.1875} = 0.433$. Advantages: correct ones $(1 - 0.75)/0.433 = +0.58$ each; the wrong one $(0 - 0.75)/0.433 = \mathbf{-1.73}$. The single failure gets the biggest push, <em>down</em>: on a mostly-solved problem, the model learns most from the rare mistake.</p>
+    <p>A group of 4 samples gets rewards \([1, 1, 1, 0]\). Compute the advantages. Which sample gets the biggest push, and in which direction?</p>
+    <p><em>Answer:</em> Mean = 0.75. Population standard deviation = \(\sqrt{(3 \times 0.0625 + 0.5625)/4} = \sqrt{0.1875} = 0.433\). Advantages: correct ones \((1 - 0.75)/0.433 = +0.58\) each; the wrong one \((0 - 0.75)/0.433 = \mathbf{-1.73}\). The single failure gets the biggest push, <em>down</em>: on a mostly-solved problem, the model learns most from the rare mistake.</p>
 
     <h3>Problem 5: budget the feature</h3>
     <p>A support assistant gets 50,000 questions a day. 10% are hard. Reasoning uses 4,000 thinking tokens plus a 250-token answer; a direct answer is 250 tokens. Output costs $10 per million tokens. Compare (a) reasoning for everything, (b) a router that sends only the hard 10% to reasoning, assuming the router is free.</p>
@@ -402,13 +405,13 @@ Final: both kept paths say 50. Answer: $50.</code></pre>
     <table>
       <thead><tr><th>Item</th><th>Formula or fact</th></tr></thead>
       <tbody>
-        <tr><td>Compute per token</td><td>about $2N$ operations for an $N$-parameter model</td></tr>
+        <tr><td>Compute per token</td><td>about \(2N\) operations for an \(N\)-parameter model</td></tr>
         <tr><td>Three ways to spend it</td><td>Sequential (think longer), parallel (sample and pick), search (step-level with a PRM)</td></tr>
-        <tr><td>Self-consistency</td><td>Majority vote over $N$ samples; fixes random errors, not systematic ones</td></tr>
-        <tr><td>Best-of-N, perfect checker</td><td>$1 - (1-p)^N$</td></tr>
-        <tr><td>pass@k (unbiased)</td><td>$1 - \binom{n-c}{k} / \binom{n}{k}$</td></tr>
+        <tr><td>Self-consistency</td><td>Majority vote over \(N\) samples; fixes random errors, not systematic ones</td></tr>
+        <tr><td>Best-of-N, perfect checker</td><td>\(1 - (1-p)^N\)</td></tr>
+        <tr><td>pass@k (unbiased)</td><td>\(1 - \binom{n-c}{k} / \binom{n}{k}\)</td></tr>
         <tr><td>ORM vs PRM</td><td>Scores the final answer vs scores each step</td></tr>
-        <tr><td>GRPO advantage</td><td>$(r_i - \text{mean}) / \text{std}$ within a group; all-same rewards give no signal</td></tr>
+        <tr><td>GRPO advantage</td><td>\((r_i - \text{mean}) / \text{std}\) within a group; all-same rewards give no signal</td></tr>
         <tr><td>Training recipe</td><td>Pretrained model &rarr; optional SFT warm-up &rarr; RL with verifiable rewards &rarr; distill</td></tr>
         <tr><td>Budget forcing</td><td>Force the end marker to stop early; append "Wait" to think longer</td></tr>
         <tr><td>Cost</td><td>(thinking + answer tokens) &times; price &times; samples</td></tr>

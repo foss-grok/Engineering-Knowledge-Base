@@ -9,6 +9,8 @@ marker comments so it can run again safely:
            home page, TechArticle on article pages, BreadcrumbList everywhere)
   <body>   the sticky top bar: logo, main sections, menu button, theme toggle
   footer   the shared site footer (replaces the page's <footer>)
+  math     on pages that contain inline or display math (backslash-paren or
+           backslash-bracket delimiters), the self-hosted KaTeX files (assets/katex/, assets/math.js)
 
 Usage:
   python3 scripts/apply-layout.py           # write
@@ -54,6 +56,28 @@ SUN = ('<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentCol
        '<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>')
 MENU = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
         'aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>')
+
+
+MATH_SKIP = re.compile(r"<(pre|code|script|style|textarea)\b[\s\S]*?</\1>", re.I)
+
+
+def has_math(text: str) -> bool:
+    """True if the page has \\( ... \\) or \\[ ... \\] math outside code and scripts."""
+    body = text.split("<body", 1)[-1]
+    body = MATH_SKIP.sub("", body)
+    return "\\(" in body or "\\[" in body
+
+
+def math_tags(page: Path, text: str):
+    if not has_math(text):
+        return []
+    pre = prefix_for(page)
+    return [
+        f'  <link rel="stylesheet" href="{pre}assets/katex/katex.min.css">',
+        f'  <script defer src="{pre}assets/katex/katex.min.js"></script>',
+        f'  <script defer src="{pre}assets/katex/auto-render.min.js"></script>',
+        f'  <script defer src="{pre}assets/math.js"></script>',
+    ]
 
 
 def pages():
@@ -122,6 +146,7 @@ def head_block(page: Path, rel: str, text: str) -> str:
              '  <meta name="color-scheme" content="dark light">',
              '  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">',
              '  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">']
+    lines += math_tags(page, text)
     if page.name == "404.html":
         lines.append("  " + HEAD_E)
         return "\n".join(lines)

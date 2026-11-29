@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Scenarios/scenario-disk-full.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -325,11 +329,12 @@ FROM pg_stat_archiver;</code></pre>
   <section id="math">
     <h2>10. Time-to-Full Math</h2>
     <p>The night could have been a calm afternoon. Here is the simple math an alert can do.</p>
-    <pre><code>disk size            100 GB
-free right now        20 GB
-growth (last 6 h)      2 GB per hour
-
-time to full  =  free / growth  =  20 / 2  =  10 hours</code></pre>
+    <ul>
+      <li>Disk size: 100 GB</li>
+      <li>Free right now: 20 GB</li>
+      <li>Growth (last 6 h): 2 GB per hour</li>
+    </ul>
+    <div class="equation">\[ \text{time to full} = \frac{\text{free}}{\text{growth}} = \frac{20\ \text{GB}}{2\ \text{GB/h}} = 10\ \text{hours} \]</div>
     <p>A fixed threshold ("alert at 90%") is a poor fit for both slow and fast growth. On a disk that grows 1 GB a month, 90% might be a year away. On a disk filling at 10 GB an hour, 90% gives you one hour, at night. Alert on <em>time to full</em> instead. In Prometheus with node_exporter:</p>
     <pre><code># fire if, at the trend of the last 6 hours, the disk is full within 24 hours
 predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}[6h], 24 * 3600) &lt; 0

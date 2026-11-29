@@ -7,12 +7,15 @@
   <title>Representation &amp; Data Preparation | Graph Machine Learning</title>
   <meta name="description" content="How to turn raw data into a graph, engineer features, split correctly, and load into PyTorch Geometric - without leaking labels.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Graph%20ML/learn/Foundations/graph-ml-representation-data.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -75,14 +78,14 @@
 
   <section id="feature-types">
     <h2>1. Node, Edge, and Graph Features</h2>
-    <h3>Node features $\mathbf{x}_i$</h3>
+    <h3>Node features \(\mathbf{x}_i\)</h3>
     <ul>
       <li><strong>Raw attributes:</strong> age, price, atom symbol one-hot</li>
       <li><strong>Text embeddings:</strong> BERT/LLM encoding of node description (common in LLM+graph systems)</li>
       <li><strong>Structural features:</strong> degree, clustering coefficient, PageRank score</li>
       <li><strong>Positional:</strong> Laplacian eigenvector PE (used in graph transformers)</li>
     </ul>
-    <h3>Edge features $\mathbf{e}_{ij}$</h3>
+    <h3>Edge features \(\mathbf{e}_{ij}\)</h3>
     <ul>
       <li>Relation type (one-hot), bond order, distance, timestamp, edge weight</li>
     </ul>
@@ -111,9 +114,9 @@
       </tbody>
     </table>
     <h3>k-NN graphs from tabular data</h3>
-    <p>Sometimes you only have a feature table. Connect each point to its $k$ nearest neighbors in feature space. <strong>Warning:</strong> this invents structure  -  only do it if locality in feature space is meaningful.</p>
+    <p>Sometimes you only have a feature table. Connect each point to its \(k\) nearest neighbors in feature space. <strong>Warning:</strong> this invents structure  -  only do it if locality in feature space is meaningful.</p>
     <h3>Threshold graphs</h3>
-    <p>Connect nodes if similarity $> \tau$. Sensitive to $\tau$  -  too low creates noise; too high disconnects the graph.</p>
+    <p>Connect nodes if similarity \(&gt; \tau\). Sensitive to \(\tau\)  -  too low creates noise; too high disconnects the graph.</p>
   </section>
 
   <section id="graph-types">

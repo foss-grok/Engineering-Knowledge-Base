@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Operating-Systems/os-virtual-memory-paging.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -100,9 +104,8 @@
     </ul>
     <p>Because pages and frames are the same size, the position <em>inside</em> the page never changes during translation. So a virtual address splits in two parts:</p>
     <pre><code>  virtual address  =  [ virtual page number (VPN) | offset ]
-  physical address =  [ physical frame number (PFN) | offset ]   (same offset)
-
-  offset bits = log2(page size)      4 KiB = 2^12  -&gt;  12 offset bits</code></pre>
+  physical address =  [ physical frame number (PFN) | offset ]   (same offset)</code></pre>
+    <div class="equation">\[ \text{offset bits} = \log_2(\text{page size}), \qquad 4\ \text{KiB} = 2^{12}\ \text{bytes} \;\Rightarrow\; 12 \text{ offset bits} \]</div>
     <p>A PTE stores more than the frame number. It has flag bits: <strong>present</strong> (is the page in RAM?), <strong>writable</strong>, <strong>user/kernel</strong>, <strong>accessed</strong> (used recently), <strong>dirty</strong> (modified since loaded), and on x86-64 an <strong>NX</strong> (no-execute) bit.</p>
   </section>
 
@@ -132,9 +135,8 @@
     <h2>4. Page Table Size and Multi-Level Tables</h2>
     <h3>The problem with one flat table</h3>
     <p>32-bit addresses, 4 KiB pages, 4-byte PTEs:</p>
-    <pre><code>number of pages  = 2^32 / 2^12 = 2^20 = 1,048,576
-table size       = 2^20 * 4 bytes = 4 MiB   per process</code></pre>
-    <p>4 MiB for every process, even a tiny one, is wasteful. For 64-bit it is impossible: x86-64 uses 48-bit virtual addresses, so <code>2^48 / 2^12 = 2^36</code> pages times 8-byte PTEs = <strong>512 GiB</strong> of page table per process.</p>
+    <div class="equation">\[ \begin{aligned} \text{number of pages} &amp;= \frac{2^{32}}{2^{12}} = 2^{20} = 1{,}048{,}576 \\ \text{table size} &amp;= 2^{20} \times 4 \text{ bytes} = 4 \text{ MiB per process} \end{aligned} \]</div>
+    <p>4 MiB for every process, even a tiny one, is wasteful. For 64-bit it is impossible: x86-64 uses 48-bit virtual addresses, so \(2^{48} / 2^{12} = 2^{36}\) pages times 8-byte PTEs = <strong>512 GiB</strong> of page table per process.</p>
     <h3>The fix: a tree of tables</h3>
     <p>Most of the address space is unused. A <strong>multi-level page table</strong> only allocates the parts that are used. x86-64 with 4 levels splits a 48-bit address like this:</p>
     <pre><code> 47        39 38        30 29        21 20        12 11          0
@@ -208,12 +210,7 @@ Each level: 9 bits -&gt; 512 entries x 8 bytes = 4096 bytes = exactly one page.<
 <!-- diagram:vm-translate:end -->
     <h3>Worked example: effective access time</h3>
     <p>Memory access takes 100 ns. TLB lookup time is negligible. The TLB hit ratio is 98%. A miss needs a 4-level walk (4 memory reads) plus the real access.</p>
-    <pre><code>hit cost  = 100 ns                       (just the data access)
-miss cost = 4 * 100 + 100 = 500 ns      (walk + data access)
-
-EAT = 0.98 * 100 + 0.02 * 500
-    = 98 + 10
-    = 108 ns     -&gt; only 8% slower than no translation at all</code></pre>
+    <div class="equation">\[ \begin{aligned} \text{hit cost} &amp;= 100 \text{ ns} &amp;&amp; \text{(just the data access)} \\ \text{miss cost} &amp;= 4 \times 100 + 100 = 500 \text{ ns} &amp;&amp; \text{(walk + data access)} \\[4pt] \text{EAT} &amp;= 0.98 \times 100 + 0.02 \times 500 \\ &amp;= 98 + 10 = 108 \text{ ns} &amp;&amp; \text{(only 8\% slower than no translation at all)} \end{aligned} \]</div>
     <p>Drop the hit ratio to 90% and EAT = 90 + 50 = 140 ns, 40% slower. TLB hit rate really matters. (Real CPUs also cache page-table entries in the normal data caches, which shortens walks.)</p>
     <p><strong>Context switches and the TLB:</strong> translations belong to one address space. Old CPUs flushed the whole TLB on every process switch. Modern CPUs tag entries with an address-space ID (PCID on x86, ASID on ARM) so entries can survive switches.</p>
   </section>
@@ -240,10 +237,11 @@ EAT = 0.98 * 100 + 0.02 * 500
     <p>Copy-on-write (used by <code>fork()</code>, see <a href="os-processes-threads-scheduling.html#fork-exec">Processes</a>) is also built on faults: shared pages are read-only, and the first write faults, so the kernel copies just that page.</p>
     <h3>Worked example: how much does a fault rate hurt?</h3>
     <p>Memory access is 100 ns. A major fault costs 8 ms = 8,000,000 ns. Let <code>p</code> be the fault probability per access.</p>
-    <pre><code>EAT = (1 - p) * 100 + p * 8,000,000
-
-p = 1 in 1000:     EAT = 99.9 + 8000     = ~8100 ns  (81x slower!)
-For &lt;10% slowdown: 110 &gt; 100 + 7,999,900p  -&gt;  p &lt; 0.0000013  (about 1 in 800,000)</code></pre>
+    <div class="equation">\[ \text{EAT} = (1 - p) \times 100 + p \times 8{,}000{,}000 \text{ ns} \]</div>
+    <ul>
+      <li>\(p = 1/1000\): \(\text{EAT} = 99.9 + 8000 \approx 8100 \text{ ns}\), which is 81 times slower.</li>
+      <li>For less than a 10% slowdown: \(100 + 7{,}999{,}900\,p &lt; 110 \;\Rightarrow\; p &lt; 1.25 \times 10^{-6}\), about 1 fault in 800,000 accesses.</li>
+    </ul>
     <p>Lesson: the fault rate for hot data must be tiny. This is why running out of RAM feels like the machine freezing.</p>
     <pre><code>$ /usr/bin/time -v ./myprogram 2&gt;&amp;1 | grep -i fault
   Major (requiring I/O) page faults: 0
@@ -319,8 +317,7 @@ full avg10=18.40 avg60=11.73 avg300=4.02 total=31277120</code></pre>
     <h2>9. Linux in Practice: Huge Pages, Overcommit, OOM</h2>
     <h3>Huge pages and TLB reach</h3>
     <p><strong>TLB reach</strong> = number of TLB entries times page size. With 1536 entries:</p>
-    <pre><code>4 KiB pages:  1536 * 4 KiB = 6 MiB of memory covered
-2 MiB pages:  1536 * 2 MiB = 3 GiB of memory covered</code></pre>
+    <div class="equation">\[ \begin{aligned} \text{4 KiB pages:} &amp;\quad 1536 \times 4 \text{ KiB} = 6 \text{ MiB of memory covered} \\ \text{2 MiB pages:} &amp;\quad 1536 \times 2 \text{ MiB} = 3 \text{ GiB of memory covered} \end{aligned} \]</div>
     <p>A database with a 64 GiB buffer pool will miss the TLB constantly with 4 KiB pages. x86-64 supports 2 MiB and 1 GiB <strong>huge pages</strong>. Linux offers explicit <code>hugetlbfs</code> pages (reserved in advance; used by databases and DPDK) and <strong>Transparent Huge Pages (THP)</strong>, which merges pages automatically. THP helps many workloads but can cause latency spikes from background compaction, which is why some databases recommend <code>madvise</code> mode instead of <code>always</code>.</p>
     <h3>Overcommit</h3>
     <p><code>malloc(1 GB)</code> usually succeeds instantly even on a small machine. Linux hands out virtual memory optimistically and only assigns frames when pages are touched. This is <strong>overcommit</strong>. It works because programs often reserve more than they use. The risk: if everyone touches their memory, RAM runs out.</p>
@@ -370,7 +367,7 @@ full avg10=18.40 avg60=11.73 avg300=4.02 total=31277120</code></pre>
       <thead><tr><th>Item</th><th>Formula or fact</th></tr></thead>
       <tbody>
         <tr><td>Offset bits</td><td><code>log2(page size)</code>; 4 KiB = 12</td></tr>
-        <tr><td>Number of pages</td><td><code>2^(VA bits) / page size</code></td></tr>
+        <tr><td>Number of pages</td><td>\(2^{\text{VA bits}} / \text{page size}\)</td></tr>
         <tr><td>Flat table size</td><td><code>pages * PTE size</code></td></tr>
         <tr><td>Physical address</td><td><code>PFN * page size + offset</code></td></tr>
         <tr><td>EAT with TLB</td><td><code>h * mem + (1 - h) * (levels * mem + mem)</code></td></tr>

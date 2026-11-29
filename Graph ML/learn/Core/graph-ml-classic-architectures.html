@@ -7,12 +7,15 @@
   <title>Classic GNN Architectures | Graph Machine Learning</title>
   <meta name="description" content="GCN, GraphSAGE, GAT, GIN, and MPNN - the models you must understand cold. Math, intuition, code, and when to use each.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Graph%20ML/learn/Core/graph-ml-classic-architectures.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -76,10 +79,10 @@
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1609.02907" rel="noopener noreferrer">Kipf &amp; Welling, Semi-Supervised Classification with GCN (2017)</a></small></p>
 
     <h3>Update rule</h3>
-    $$\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i) \cup \{i\}} \frac{1}{\sqrt{d_i d_j}} \mathbf{h}_j^{(l)} \mathbf{W}^{(l)}\right)$$
+    \[\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i) \cup \{i\}} \frac{1}{\sqrt{d_i d_j}} \mathbf{h}_j^{(l)} \mathbf{W}^{(l)}\right)\]
 
     <h3>Derivation intuition</h3>
-    <p>GCN is a first-order approximation of spectral graph convolution (ChebNet with $K=1$). The factor $\frac{1}{\sqrt{d_i d_j}}$ prevents high-degree nodes from dominating the sum.</p>
+    <p>GCN is a first-order approximation of spectral graph convolution (ChebNet with \(K=1\)). The factor \(\frac{1}{\sqrt{d_i d_j}}\) prevents high-degree nodes from dominating the sum.</p>
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> Each node replaces itself with a weighted average of its neighbors' embeddings (plus itself), then applies a linear layer. Like a CNN's local filter, but on arbitrary graphs.
     </div>
@@ -109,11 +112,11 @@ class GCN(torch.nn.Module):
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1706.02216" rel="noopener noreferrer">Hamilton, Ying, Leskovec  -  Inductive Representation Learning on Large Graphs (2017)</a></small></p>
 
     <h3>Update rule</h3>
-    $$\mathbf{h}_i^{(l+1)} = \sigma\left(\mathbf{W}^{(l)} \cdot \text{CONCAT}\left(\mathbf{h}_i^{(l)}, \text{AGG}\left(\{\mathbf{h}_j^{(l)} : j \in \mathcal{N}(i)\}\right)\right)\right)$$
+    \[\mathbf{h}_i^{(l+1)} = \sigma\left(\mathbf{W}^{(l)} \cdot \text{CONCAT}\left(\mathbf{h}_i^{(l)}, \text{AGG}\left(\{\mathbf{h}_j^{(l)} : j \in \mathcal{N}(i)\}\right)\right)\right)\]
 
     <h3>Aggregators</h3>
     <ul>
-      <li><strong>Mean:</strong> $\frac{1}{|\mathcal{N}(i)|}\sum_{j} \mathbf{h}_j$</li>
+      <li><strong>Mean:</strong> \(\frac{1}{|\mathcal{N}(i)|}\sum_{j} \mathbf{h}_j\)</li>
       <li><strong>Max:</strong> element-wise max over neighbors</li>
       <li><strong>LSTM:</strong> run LSTM over random permutations of neighbors (not strictly permutation invariant but works)</li>
     </ul>
@@ -143,18 +146,18 @@ class GraphSAGE(torch.nn.Module):
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1710.10903" rel="noopener noreferrer">Veličković et al.  -  Graph Attention Networks (2018)</a></small></p>
 
     <h3>Attention coefficient</h3>
-    $$e_{ij} = \text{LeakyReLU}\left(\vec{a}^T [\mathbf{W}\mathbf{h}_i \| \mathbf{W}\mathbf{h}_j]\right)$$
-    $$\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_{k \in \mathcal{N}(i)} \exp(e_{ik})}$$
+    \[e_{ij} = \text{LeakyReLU}\left(\vec{a}^T [\mathbf{W}\mathbf{h}_i \| \mathbf{W}\mathbf{h}_j]\right)\]
+    \[\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_{k \in \mathcal{N}(i)} \exp(e_{ik})}\]
 
     <h3>Update</h3>
-    $$\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij} \mathbf{W}\mathbf{h}_j^{(l)}\right)$$
+    \[\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij} \mathbf{W}\mathbf{h}_j^{(l)}\right)\]
 
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> Not all neighbors matter equally. GAT learns attention weights  -  like Transformer attention but only over graph neighbors (sparse attention).
     </div>
 
     <h3>Multi-head attention</h3>
-    <p>Run $K$ independent attention heads, concatenate (or average) outputs  -  same idea as Transformer multi-head.</p>
+    <p>Run \(K\) independent attention heads, concatenate (or average) outputs  -  same idea as Transformer multi-head.</p>
 
     <h3>When to use</h3>
     <p>When neighbors are heterogeneous in importance. Slightly more expensive than GCN but often more accurate.</p>
@@ -177,7 +180,7 @@ class GAT(torch.nn.Module):
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1810.00826" rel="noopener noreferrer">Xu et al.  -  How Powerful are Graph Neural Networks? (2019)</a></small></p>
 
     <h3>Update rule</h3>
-    $$\mathbf{h}_i^{(l+1)} = \text{MLP}^{(l)}\left((1 + \epsilon^{(l)}) \cdot \mathbf{h}_i^{(l)} + \sum_{j \in \mathcal{N}(i)} \mathbf{h}_j^{(l)}\right)$$
+    \[\mathbf{h}_i^{(l+1)} = \text{MLP}^{(l)}\left((1 + \epsilon^{(l)}) \cdot \mathbf{h}_i^{(l)} + \sum_{j \in \mathcal{N}(i)} \mathbf{h}_j^{(l)}\right)\]
 
     <h3>Connection to Weisfeiler-Lehman (WL) test</h3>
     <p>The 1-WL test distinguishes graphs by repeatedly replacing each node's label with a hash of its own label + sorted neighbor labels. GIN with sum aggregation + injective MLP matches the power of 1-WL  -  the strongest expressiveness among standard MPNNs.</p>
@@ -210,7 +213,7 @@ class GIN(torch.nn.Module):
     <h2>5. MPNN</h2>
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1704.01212" rel="noopener noreferrer">Gilmer et al.  -  Neural Message Passing for Quantum Chemistry (2017)</a></small></p>
     <p>MPNN specializes message passing for molecules:</p>
-    $$\mathbf{m}_{ij} = \mathbf{M}(\mathbf{h}_i, \mathbf{h}_j, \mathbf{e}_{ij}) \quad \mathbf{h}_i' = \mathbf{U}(\mathbf{h}_i, \sum_j \mathbf{m}_{ij})$$
+    \[\mathbf{m}_{ij} = \mathbf{M}(\mathbf{h}_i, \mathbf{h}_j, \mathbf{e}_{ij}) \quad \mathbf{h}_i' = \mathbf{U}(\mathbf{h}_i, \sum_j \mathbf{m}_{ij})\]
     <p>Edge features (bond type, distance) are first-class citizens. This design powers molecular property prediction  -  atoms are nodes, bonds are edges with rich features.</p>
   </section>
 

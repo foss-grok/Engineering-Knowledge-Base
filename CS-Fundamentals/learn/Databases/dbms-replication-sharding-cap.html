@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Databases/dbms-replication-sharding-cap.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -378,7 +382,7 @@ hash mod 5 spread: min 19853, max 20320</code></pre>
     <pre><code>SELECT * FROM orders WHERE customer_id = 42;        -- one shard (good)
 SELECT * FROM orders WHERE product_id = 'P9';       -- every shard, then merge
 SELECT COUNT(*) FROM orders WHERE day = '2026-11-21';  -- every shard, add the counts</code></pre>
-    <p>Scatter-gather is only as fast as the <strong>slowest</strong> shard. If each shard is slow 1% of the time, a query that asks 50 shards hits at least one slow shard 1 - 0.99<sup>50</sup> = about 39.5% of the time.</p>
+    <p>Scatter-gather is only as fast as the <strong>slowest</strong> shard. If each shard is slow 1% of the time, a query that asks 50 shards hits at least one slow shard \(1 - 0.99^{50} \approx 39.5\%\) of the time.</p>
     <p>Writes that touch two shards (move money from a customer on shard 1 to one on shard 3) cannot use one normal transaction. They need <strong>two-phase commit</strong> (2PC): a coordinator first asks every shard "can you commit?" and only if all say yes, tells them all "commit". It works, but it is slow and blocks if the coordinator dies at the wrong moment. Good designs avoid most cross-shard writes by picking the shard key well.</p>
     <p>A global unique ID is also harder: one auto-increment counter would be a bottleneck. Common choices are random UUIDs, or IDs built from "time + shard number + a counter" (Twitter's Snowflake design), which stay roughly sorted by time.</p>
   </section>

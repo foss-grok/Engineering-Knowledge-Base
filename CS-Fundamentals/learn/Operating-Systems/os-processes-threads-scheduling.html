@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Operating-Systems/os-processes-threads-scheduling.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -243,7 +247,7 @@ parent: child 989356 exited with code 0</code></pre>
       <li>After fork #2: each of the 2 forks, so 4.</li>
       <li>After fork #3: 8.</li>
     </ul>
-    <p>So "hi" prints <strong>8 times</strong>. In general, <code>n</code> sequential forks give <code>2<sup>n</sup></code> processes, which means <code>2<sup>n</sup> - 1</code> new ones were created. (We ran this on Linux and counted 8 lines.)</p>
+    <p>So "hi" prints <strong>8 times</strong>. In general, \(n\) sequential forks give \(2^{n}\) processes, which means \(2^{n} - 1\) new ones were created. (We ran this on Linux and counted 8 lines.)</p>
 
     <h3>Zombies and orphans</h3>
     <ul>

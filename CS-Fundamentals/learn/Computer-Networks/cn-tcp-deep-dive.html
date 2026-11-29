@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Computer-Networks/cn-tcp-deep-dive.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -174,26 +178,24 @@ server ACKs: ack=2461, ack=3921, ack=4001</code></pre>
     <p>The receiving application might read slowly. TCP must not send more than the receiver's buffer can hold. Every segment advertises the <strong>receive window (rwnd)</strong>: free space in the receiver's buffer. The sender keeps the amount of unacknowledged data at most rwnd.</p>
     <p>If the app stops reading, the window shrinks to 0 and the sender stops (it sends small "window probes" to learn when space opens).</p>
     <h3>Window scaling and the bandwidth-delay product</h3>
-    <p>The header window field is 16 bits, so at most 65,535 bytes. That is too small for fast, long links. The <strong>window scale</strong> option, agreed in the handshake, multiplies it by 2<sup>shift</sup> (shift up to 14, so windows up to about 1 GiB).</p>
+    <p>The header window field is 16 bits, so at most 65,535 bytes. That is too small for fast, long links. The <strong>window scale</strong> option, agreed in the handshake, multiplies it by \(2^{\text{shift}}\) (shift up to 14, so windows up to about 1 GiB).</p>
     <p>How big must the window be? To keep a link full, you need enough data "in flight" to cover one round trip. That amount is the <strong>bandwidth-delay product (BDP)</strong>.</p>
     <h4>Worked example</h4>
-    <pre><code>Link: 100 Mbit/s, RTT 50 ms
-
-BDP = bandwidth * RTT
-    = 100,000,000 bit/s * 0.050 s
-    = 5,000,000 bits
-    = 625,000 bytes  (about 610 KiB)
-
-Max throughput with a 64 KiB window (no scaling):
-    window / RTT = 65,535 B / 0.050 s = 1,310,700 B/s  = about 10.5 Mbit/s</code></pre>
-    <p>Without window scaling you would use about 10% of the link no matter how fast it is. General rule: <strong>throughput &le; window / RTT</strong>.</p>
+    <p>Link: 100 Mbit/s, RTT 50 ms.</p>
+    <div class="equation">\[ \begin{aligned}
+\text{BDP} &amp;= \text{bandwidth} \times \text{RTT} = 100{,}000{,}000 \text{ bit/s} \times 0.050 \text{ s} \\
+&amp;= 5{,}000{,}000 \text{ bits} = 625{,}000 \text{ bytes} \;(\approx 610 \text{ KiB})
+\end{aligned} \]</div>
+    <p>Max throughput with a 64 KiB window (no scaling):</p>
+    <div class="equation">\[ \frac{\text{window}}{\text{RTT}} = \frac{65{,}535 \text{ B}}{0.050 \text{ s}} = 1{,}310{,}700 \text{ B/s} \approx 10.5 \text{ Mbit/s} \]</div>
+    <p>Without window scaling you would use about 10% of the link no matter how fast it is. General rule: \(\text{throughput} \le \dfrac{\text{window}}{\text{RTT}}\).</p>
   </section>
 
   <section id="congestion">
     <h2>7. Congestion Control: Don't Drown the Network</h2>
     <p>Flow control protects the receiver. <strong>Congestion control</strong> protects the network between. If every sender blasted at full speed, router queues would overflow, packets would drop, everyone would retransmit, and throughput would collapse. (This actually happened on the early Internet in 1986, leading to Van Jacobson's congestion control algorithms.)</p>
     <p>The sender keeps a second limit, the <strong>congestion window (cwnd)</strong>, its own guess of how much the network can handle. The real limit on data in flight is:</p>
-    <pre><code>in_flight &le; min(cwnd, rwnd)</code></pre>
+    <div class="equation">\[ \text{bytes in flight} \le \min(\text{cwnd}, \text{rwnd}) \]</div>
     <h3>Slow start</h3>
     <p>A new connection does not know the network's capacity. It starts small (modern stacks use an initial cwnd of <strong>10 segments</strong>, about 14.6 KB) and <strong>increases cwnd by one segment for every ACK</strong>. Since each full window of segments is acknowledged in one RTT, cwnd <strong>doubles every RTT</strong>. "Slow" only refers to the small start; the growth is exponential.</p>
     <h4>Worked example: how many round trips to send a 100 KB response?</h4>

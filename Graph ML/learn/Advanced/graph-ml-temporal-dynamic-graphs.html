@@ -7,12 +7,15 @@
   <title>Temporal &amp; Dynamic Graphs | Graph Machine Learning</title>
   <meta name="description" content="Graphs that change over time - snapshots, continuous-time models, and temporal link prediction.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Graph%20ML/learn/Advanced/graph-ml-temporal-dynamic-graphs.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -76,8 +79,8 @@
       <thead><tr><th>Type</th><th>Description</th><th>Example</th></tr></thead>
       <tbody>
         <tr><td><strong>Static</strong></td><td>Graph fixed in time</td><td>Cora citations (snapshot)</td></tr>
-        <tr><td><strong>Discrete-time</strong></td><td>Sequence of graph snapshots $G_1, G_2, \ldots$</td><td>Monthly co-purchase networks</td></tr>
-        <tr><td><strong>Continuous-time</strong></td><td>Edges arrive with timestamps $(u, v, t)$</td><td>Social interactions, payments</td></tr>
+        <tr><td><strong>Discrete-time</strong></td><td>Sequence of graph snapshots \(G_1, G_2, \ldots\)</td><td>Monthly co-purchase networks</td></tr>
+        <tr><td><strong>Continuous-time</strong></td><td>Edges arrive with timestamps \((u, v, t)\)</td><td>Social interactions, payments</td></tr>
       </tbody>
     </table>
     <div class="callout callout-intuition">
@@ -88,13 +91,13 @@
   <section id="snapshots">
     <h2>2. Snapshot Methods</h2>
     <p>Run a GNN on each snapshot independently, then aggregate over time with RNN/Transformer/attention.</p>
-    $$\mathbf{h}_i^{(t)} = \text{GNN}(G_t, \mathbf{X}_t)_i \quad \mathbf{z}_i = \text{TemporalAgg}(\{\mathbf{h}_i^{(t)}\}_{t=1}^T)$$
+    \[\mathbf{h}_i^{(t)} = \text{GNN}(G_t, \mathbf{X}_t)_i \quad \mathbf{z}_i = \text{TemporalAgg}(\{\mathbf{h}_i^{(t)}\}_{t=1}^T)\]
     <p>Simple but loses fine-grained event order within snapshots.</p>
   </section>
 
   <section id="evolvegcn">
     <h2>3. EvolveGCN &amp; DySAT</h2>
-    <p><strong>EvolveGCN:</strong> GCN weights evolve over time via RNN  -  parameters at step $t$ depend on $t-1$.</p>
+    <p><strong>EvolveGCN:</strong> GCN weights evolve over time via RNN  -  parameters at step \(t\) depend on \(t-1\).</p>
     <p><strong>DySAT:</strong> structural self-attention within each snapshot + temporal self-attention across snapshots.</p>
   </section>
 
@@ -103,8 +106,8 @@
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/2006.10637" rel="noopener noreferrer">Rossi et al.  -  Temporal Graph Networks (2020)</a></small></p>
     <p>TGN maintains a <strong>memory vector</strong> per node, updated when an interaction happens:</p>
     <ol>
-      <li>Event $(u, v, t)$ arrives</li>
-      <li>Fetch memory $\mathbf{s}_u, \mathbf{s}_v$</li>
+      <li>Event \((u, v, t)\) arrives</li>
+      <li>Fetch memory \(\mathbf{s}_u, \mathbf{s}_v\)</li>
       <li>Compute message from event + node states</li>
       <li>Update memories with GRU-like module</li>
       <li>Compute embedding for prediction</li>
@@ -114,7 +117,7 @@
 
   <section id="temporal-link">
     <h2>5. Temporal Link Prediction</h2>
-    <p>Predict whether edge $(u,v)$ will appear in window $[t, t+\Delta]$ given history before $t$.</p>
+    <p>Predict whether edge \((u,v)\) will appear in window \([t, t+\Delta]\) given history before \(t\).</p>
     <ul>
       <li><strong>Split:</strong> train on past edges, test on future edges only</li>
       <li><strong>Negative sampling:</strong> random non-edges in same time window</li>

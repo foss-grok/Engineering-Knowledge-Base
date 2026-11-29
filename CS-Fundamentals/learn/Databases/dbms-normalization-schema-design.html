@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Databases/dbms-normalization-schema-design.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -134,8 +138,8 @@
 
   <section id="fds">
     <h2>4. Functional Dependencies</h2>
-    <p>A <strong>functional dependency</strong> (FD) is a rule of the form <code>X &rarr; Y</code>. Read it as "X decides Y": whenever two rows have the same X, they must have the same Y.</p>
-    <p>Example: <code>customer_id &rarr; customer_name</code>. Any two rows with customer_id 7 must both say "Asha". If one said "Asha" and another said "Asha K", the rule would be broken.</p>
+    <p>A <strong>functional dependency</strong> (FD) is a rule of the form \(X \to Y\). Read it as \"\(X\) decides \(Y\)\": whenever two rows have the same \(X\), they must have the same \(Y\).</p>
+    <p>Example: \(\text{customer\_id} \to \text{customer\_name}\). Any two rows with customer_id 7 must both say "Asha". If one said "Asha" and another said "Asha K", the rule would be broken.</p>
     <p>The FDs in the shop are:</p>
     <pre><code>  F1:  order_id               -&gt;  order_date, customer_id
   F2:  customer_id            -&gt;  customer_name, customer_city
@@ -143,35 +147,35 @@
   F4:  order_id, product_id   -&gt;  qty</code></pre>
     <p>Three facts about FDs that you will use all the time:</p>
     <ul>
-      <li><strong>They chain.</strong> If <code>order_id &rarr; customer_id</code> and <code>customer_id &rarr; customer_city</code>, then <code>order_id &rarr; customer_city</code>. This kind of chained FD is called <strong>transitive</strong>.</li>
-      <li><strong>Adding columns on the left keeps it true.</strong> If <code>product_id &rarr; unit_price</code>, then <code>product_id, qty &rarr; unit_price</code> too.</li>
-      <li><strong>A key decides every column.</strong> That is really the definition of a key: <code>key &rarr; all columns</code>.</li>
+      <li><strong>They chain.</strong> If \(\text{order\_id} \to \text{customer\_id}\) and \(\text{customer\_id} \to \text{customer\_city}\), then \(\text{order\_id} \to \text{customer\_city}\). This kind of chained FD is called <strong>transitive</strong>.</li>
+      <li><strong>Adding columns on the left keeps it true.</strong> If \(\text{product\_id} \to \text{unit\_price}\), then \(\text{product\_id}, \text{qty} \to \text{unit\_price}\) too.</li>
+      <li><strong>A key decides every column.</strong> That is really the definition of a key: \(\text{key} \to \text{all}\,\text{columns}\).</li>
     </ul>
     <h3>Two special kinds</h3>
     <ul>
-      <li>A <strong>partial dependency</strong> is when a column depends on only <em>part</em> of a composite key. <code>product_id &rarr; product_name</code> is partial, because product_id is only half of the key (order_id, product_id).</li>
-      <li>A <strong>transitive dependency</strong> is when a non-key column depends on another non-key column. In the orders data, <code>customer_id &rarr; customer_city</code> is transitive, because customer_id is not the key; it is itself decided by order_id.</li>
+      <li>A <strong>partial dependency</strong> is when a column depends on only <em>part</em> of a composite key. \(\text{product\_id} \to \text{product\_name}\) is partial, because product_id is only half of the key (order_id, product_id).</li>
+      <li>A <strong>transitive dependency</strong> is when a non-key column depends on another non-key column. In the orders data, \(\text{customer\_id} \to \text{customer\_city}\) is transitive, because customer_id is not the key; it is itself decided by order_id.</li>
     </ul>
     <p>Most of normalization is: find the partial and transitive dependencies, and move them into their own tables.</p>
   </section>
 
   <section id="closure">
     <h2>5. Attribute Closure and Finding Keys by Hand</h2>
-    <p>The <strong>closure</strong> of a set of columns X, written X<sup>+</sup>, is every column that X decides, directly or through chains. If X<sup>+</sup> contains every column, X is a superkey.</p>
+    <p>The <strong>closure</strong> of a set of columns \(X\), written \(X^{+}\), is every column that \(X\) decides, directly or through chains. If \(X^{+}\) contains every column, \(X\) is a superkey.</p>
     <h3>The algorithm</h3>
     <ol>
       <li>Start with result = X.</li>
-      <li>Look for any FD <code>A &rarr; B</code> where all of A is already in the result. Add B to the result.</li>
+      <li>Look for any FD \(A \to B\) where all of A is already in the result. Add B to the result.</li>
       <li>Repeat step 2 until nothing new can be added.</li>
     </ol>
     <h3>Worked example 1</h3>
-    <p>Table R(A, B, C, D, E) with FDs: <code>A &rarr; B</code>, <code>B &rarr; C</code>, <code>C, D &rarr; E</code>. Find {A, D}<sup>+</sup>.</p>
+    <p>Table R(A, B, C, D, E) with FDs: \(A \to B\), \(B \to C\), \(C, D \to E\). Find \(\{A, D\}^{+}\).</p>
     <pre><code>  start:                       {A, D}
   A -&gt; B   (A is in)     add B  {A, B, D}
   B -&gt; C   (B is in)     add C  {A, B, C, D}
   C,D -&gt; E (C, D are in) add E  {A, B, C, D, E}   &lt;- every column
   nothing more to add.  So {A, D} is a superkey.</code></pre>
-    <p>Is it a <em>candidate</em> key? Check each smaller set: {A}<sup>+</sup> = {A, B, C} (no D, no E). {D}<sup>+</sup> = {D}. Neither is a superkey, so {A, D} is minimal: it is a candidate key.</p>
+    <p>Is it a <em>candidate</em> key? Check each smaller set: \(\{A\}^{+} = \{A, B, C\}\) (no D, no E). \(\{D\}^{+} = \{D\}\). Neither is a superkey, so {A, D} is minimal: it is a candidate key.</p>
     <h3>A shortcut for finding all candidate keys</h3>
     <p>Sort the columns into groups by where they appear in the FDs:</p>
     <ul>
@@ -179,7 +183,7 @@
       <li><strong>Only on right sides:</strong> they are always decided by something else, so they are <em>never</em> in a minimal key.</li>
       <li><strong>On both sides:</strong> try them.</li>
     </ul>
-    <p>In example 1: A and D never appear on a right side, so every key must contain both. {A, D}<sup>+</sup> is already everything, so <strong>{A, D} is the only candidate key</strong>.</p>
+    <p>In example 1: A and D never appear on a right side, so every key must contain both. \(\{A, D\}^{+}\) is already everything, so <strong>{A, D} is the only candidate key</strong>.</p>
     <h3>Worked example 2: the shop</h3>
     <p>Columns that never appear on a right side of F1&ndash;F4: <code>order_id</code> and <code>product_id</code>. So both must be in every key. Their closure:</p>
     <pre><code>  {order_id, product_id}
@@ -248,18 +252,18 @@
       <li>New product: insert into <code>products</code>. No order needed.</li>
       <li>Cancel an order: delete from <code>order_items</code> and <code>orders</code>. Products and customers stay.</li>
     </ul>
-    <p>The full formal definition is a little wider. A table is in 3NF if, for every non-trivial FD <code>X &rarr; A</code>, either X is a superkey, <em>or</em> A is a prime attribute (part of some candidate key). That "or" matters in the next section.</p>
+    <p>The full formal definition is a little wider. A table is in 3NF if, for every non-trivial FD \(X \to A\), either X is a superkey, <em>or</em> A is a prime attribute (part of some candidate key). That "or" matters in the next section.</p>
   </section>
 
   <section id="bcnf">
     <h2>9. Boyce-Codd Normal Form (BCNF)</h2>
-    <p><strong>Rule:</strong> for every non-trivial FD <code>X &rarr; Y</code>, X must be a superkey. No exceptions. (A <strong>trivial</strong> FD is one like <code>A, B &rarr; A</code>, where the right side is already part of the left. It is always true and tells you nothing.)</p>
+    <p><strong>Rule:</strong> for every non-trivial FD \(X \to Y\), X must be a superkey. No exceptions. (A <strong>trivial</strong> FD is one like \(A, B \to A\), where the right side is already part of the left. It is always true and tells you nothing.)</p>
     <p>BCNF is 3NF without the "or A is prime" escape. The two only differ when a table has several overlapping candidate keys. That is rare, but it does happen.</p>
     <h3>Worked example: tutoring sessions</h3>
     <p>A college runs tutoring. The rules:</p>
     <ul>
-      <li>Each tutor teaches exactly one subject: <code>tutor &rarr; subject</code>.</li>
-      <li>For each subject, a student has exactly one tutor: <code>student, subject &rarr; tutor</code>.</li>
+      <li>Each tutor teaches exactly one subject: \(\text{tutor} \to \text{subject}\).</li>
+      <li>For each subject, a student has exactly one tutor: \(\text{student}, \text{subject} \to \text{tutor}\).</li>
     </ul>
     <table>
       <thead><tr><th>student</th><th>subject</th><th>tutor</th></tr></thead>
@@ -270,10 +274,10 @@
         <tr><td>Zoya</td><td>DBMS</td><td>Arjun</td></tr>
       </tbody>
     </table>
-    <p><strong>Candidate keys:</strong> <code>student</code> never appears on a right side, so it is in every key. {student, subject}<sup>+</sup> = all (through the second rule). {student, tutor}<sup>+</sup> = all (tutor gives subject). So there are two keys: {student, subject} and {student, tutor}. Prime attributes: all three columns.</p>
-    <p><strong>3NF?</strong> The FD <code>tutor &rarr; subject</code> has a left side that is not a superkey, but subject is prime. So 3NF allows it. <strong>Yes, 3NF.</strong></p>
+    <p><strong>Candidate keys:</strong> <code>student</code> never appears on a right side, so it is in every key. \(\{\text{student}, \text{subject}\}^{+}\) = all (through the second rule). \(\{\text{student}, \text{tutor}\}^{+}\) = all (tutor gives subject). So there are two keys: {student, subject} and {student, tutor}. Prime attributes: all three columns.</p>
+    <p><strong>3NF?</strong> The FD \(\text{tutor} \to \text{subject}\) has a left side that is not a superkey, but subject is prime. So 3NF allows it. <strong>Yes, 3NF.</strong></p>
     <p><strong>BCNF?</strong> tutor is not a superkey. <strong>No.</strong> And you can see the repetition: "Meera teaches DBMS" is stored twice. If Meera switches to teaching OS and only one row is updated, the data contradicts itself.</p>
-    <p><strong>Fix:</strong> split on the bad FD. Put <code>tutor &rarr; subject</code> in its own table, and keep the rest:</p>
+    <p><strong>Fix:</strong> split on the bad FD. Put \(\text{tutor} \to \text{subject}\) in its own table, and keep the rest:</p>
     <pre><code>  tutors(tutor, subject)          key: tutor
   sessions(student, tutor)        key: (student, tutor)</code></pre>
     <p>Both tables are in BCNF. But there is a price: the rule "a student has one tutor per subject" now spans two tables. No single table can enforce it with a key. Asha could be booked with both Meera and Arjun, who both teach DBMS, and no key would stop it. You would need a trigger or app logic.</p>
@@ -301,15 +305,16 @@
   Ravi | OS   | A      real</code></pre>
     <p>We got <em>more</em> rows, but we lost information: we can no longer tell who took which course. ("Lossy" means information is lost, even though rows were added.)</p>
     <h3>The test for a split into two tables</h3>
-    <p>Split R into R1 and R2. The split is lossless if the <strong>shared columns</strong> (R1 &cap; R2) form a key of R1 or a key of R2.</p>
+    <p>Split \(R\) into \(R_1\) and \(R_2\). The split is lossless if the <strong>shared columns</strong> \(R_1 \cap R_2\) form a key of \(R_1\) or a key of \(R_2\):</p>
+    <div class="equation">\[ (R_1 \cap R_2) \to R_1 \quad\text{or}\quad (R_1 \cap R_2) \to R_2 \]</div>
     <ul>
       <li>Bad split above: shared column is <code>grade</code>. Grade is not a key of either piece. <strong>Lossy.</strong></li>
       <li>Our 3NF step: <code>orders</code> and <code>customers</code> share <code>customer_id</code>, which is the key of customers. <strong>Lossless.</strong></li>
       <li>Tutoring BCNF step: shared column <code>tutor</code> is the key of tutors. <strong>Lossless.</strong></li>
     </ul>
-    <p>The safe habit: when you split on a bad FD <code>X &rarr; Y</code>, make a new table (X, Y) with key X, and remove Y from the old table. X stays in both, and it is a key of the new table, so the split is always lossless.</p>
+    <p>The safe habit: when you split on a bad FD \(X \to Y\), make a new table (X, Y) with key X, and remove Y from the old table. X stays in both, and it is a key of the new table, so the split is always lossless.</p>
     <h3>Keeping rules (dependency preservation)</h3>
-    <p>A split <strong>preserves dependencies</strong> if each original FD can still be checked inside one table. The shop split keeps all four FDs (each lives in one table). The tutoring split loses <code>student, subject &rarr; tutor</code>, as we saw.</p>
+    <p>A split <strong>preserves dependencies</strong> if each original FD can still be checked inside one table. The shop split keeps all four FDs (each lives in one table). The tutoring split loses \(\text{student}, \text{subject} \to \text{tutor}\), as we saw.</p>
   </section>
 
   <section id="4nf">
@@ -435,16 +440,16 @@ Error: FOREIGN KEY constraint failed</code></pre>
     <p>Work these out on paper. Answers follow each one.</p>
 
     <h3>Problem 1: closure</h3>
-    <p>R(A, B, C, D, E, F) with FDs <code>A &rarr; B C</code>, <code>C D &rarr; E</code>, <code>B &rarr; D</code>, <code>E &rarr; A</code>. Find {A}<sup>+</sup> and {E}<sup>+</sup>. Is A a key?</p>
-    <p><em>Answer:</em> {A}<sup>+</sup>: A gives B, C &rarr; {A, B, C}; B gives D &rarr; {A, B, C, D}; C, D give E &rarr; {A, B, C, D, E}. F is never added. So A is <strong>not</strong> a key (F is missing). {E}<sup>+</sup>: E gives A, and then the same chain: {A, B, C, D, E}. Also not a key.</p>
+    <p>R(A, B, C, D, E, F) with FDs \(A \to B\,C\), \(C\,D \to E\), \(B \to D\), \(E \to A\). Find \(\{A\}^{+}\) and \(\{E\}^{+}\). Is A a key?</p>
+    <p><em>Answer:</em> \(\{A\}^{+}\): A gives B, C &rarr; {A, B, C}; B gives D &rarr; {A, B, C, D}; C, D give E &rarr; {A, B, C, D, E}. F is never added. So A is <strong>not</strong> a key (F is missing). \(\{E\}^{+}\): E gives A, and then the same chain: {A, B, C, D, E}. Also not a key.</p>
 
     <h3>Problem 2: all candidate keys</h3>
     <p>Same table and FDs as Problem 1. Find every candidate key.</p>
-    <p><em>Answer:</em> F appears on no right side, so F is in every key. {F}<sup>+</sup> = {F}. Try adding one column: {A, F}<sup>+</sup> = all, {E, F}<sup>+</sup> = all (E gives A). {B, F}<sup>+</sup> = {B, D, F}, no. {C, F}<sup>+</sup> = {C, F}, no. {D, F}<sup>+</sup> = {D, F}, no. Now try three columns without A or E: {C, D, F}<sup>+</sup>: C, D give E, E gives A, A gives B &rarr; all. {B, C, F}<sup>+</sup>: B gives D, then C, D give E &rarr; all. Each is minimal (no smaller part works). Candidate keys: <strong>{A, F}, {E, F}, {B, C, F}, {C, D, F}</strong>.</p>
+    <p><em>Answer:</em> F appears on no right side, so F is in every key. \(\{F\}^{+} = \{F\}\). Try adding one column: \(\{A, F\}^{+}\) = all, \(\{E, F\}^{+}\) = all (E gives A). \(\{B, F\}^{+} = \{B, D, F\}\), no. \(\{C, F\}^{+} = \{C, F\}\), no. \(\{D, F\}^{+} = \{D, F\}\), no. Now try three columns without A or E: \(\{C, D, F\}^{+}\): C, D give E, E gives A, A gives B &rarr; all. \(\{B, C, F\}^{+}\): B gives D, then C, D give E &rarr; all. Each is minimal (no smaller part works). Candidate keys: <strong>{A, F}, {E, F}, {B, C, F}, {C, D, F}</strong>.</p>
 
     <h3>Problem 3: name the normal form</h3>
-    <p>R(A, B, C, D) with FDs <code>A B &rarr; C</code>, <code>C &rarr; D</code>, <code>D &rarr; A</code>. Find the candidate keys and the highest normal form (up to BCNF).</p>
-    <p><em>Answer:</em> B is on no right side, so it is in every key. {B}<sup>+</sup> = {B}. {A, B}<sup>+</sup> = {A, B, C, D}. {B, C}<sup>+</sup> = {B, C, D, A}. {B, D}<sup>+</sup> = {B, D, A, C}. Keys: <strong>{A, B}, {B, C}, {B, D}</strong>. Every column is prime. 3NF: every FD's right side (C, D, A) is prime, so <strong>3NF holds</strong>. BCNF: <code>C &rarr; D</code> has C, which is not a superkey, so <strong>not BCNF</strong>. Highest form: 3NF.</p>
+    <p>R(A, B, C, D) with FDs \(A\,B \to C\), \(C \to D\), \(D \to A\). Find the candidate keys and the highest normal form (up to BCNF).</p>
+    <p><em>Answer:</em> B is on no right side, so it is in every key. \(\{B\}^{+} = \{B\}\). \(\{A, B\}^{+} = \{A, B, C, D\}\). \(\{B, C\}^{+} = \{B, C, D, A\}\). \(\{B, D\}^{+} = \{B, D, A, C\}\). Keys: <strong>{A, B}, {B, C}, {B, D}</strong>. Every column is prime. 3NF: every FD's right side (C, D, A) is prime, so <strong>3NF holds</strong>. BCNF: \(C \to D\) has C, which is not a superkey, so <strong>not BCNF</strong>. Highest form: 3NF.</p>
 
     <h3>Problem 4: normalize a library</h3>
     <p>loans(member_id, member_name, book_id, title, author, loan_date, due_date). One member can borrow the same book on different days. Rules: member_id decides member_name; book_id decides title and author; (member_id, book_id, loan_date) decides due_date. Give a BCNF design.</p>
@@ -455,8 +460,8 @@ Error: FOREIGN KEY constraint failed</code></pre>
     <p>Every FD now has a key on its left side, so all three tables are in BCNF. (In real life, <code>book_id</code> would be a physical copy, and title and author would move to a separate "titles" table, because a library has many copies of one book.)</p>
 
     <h3>Problem 5: lossless or not?</h3>
-    <p>R(A, B, C) with FD <code>B &rarr; C</code>. Is the split R1(A, B), R2(B, C) lossless? What about R1(A, C), R2(B, C)?</p>
-    <p><em>Answer:</em> First split: shared column B is a key of R2(B, C) because B &rarr; C. <strong>Lossless.</strong> Second split: shared column C. C does not decide A or B, so it is not a key of either piece. <strong>Lossy.</strong></p>
+    <p>R(A, B, C) with FD \(B \to C\). Is the split R1(A, B), R2(B, C) lossless? What about R1(A, C), R2(B, C)?</p>
+    <p><em>Answer:</em> First split: shared column B is a key of R2(B, C) because \(B \to C\). <strong>Lossless.</strong> Second split: shared column C. C does not decide A or B, so it is not a key of either piece. <strong>Lossy.</strong></p>
 
     <h3>Problem 6: denormalize or not?</h3>
     <p>A social app shows "1,204 likes" under every post. Counting rows in a <code>likes</code> table for every post on every screen is slow. What would you do, and what must you be careful about?</p>
@@ -484,17 +489,17 @@ Error: FOREIGN KEY constraint failed</code></pre>
       <tbody>
         <tr><td>1NF</td><td>One value per cell, no repeating column groups</td><td>Lists inside cells</td><td>One row per item, or a child table</td></tr>
         <tr><td>2NF</td><td>1NF + no non-key column depends on part of a composite key</td><td>Partial dependencies</td><td>Move those columns to a table keyed by that part</td></tr>
-        <tr><td>3NF</td><td>For each FD X &rarr; A: X is a superkey or A is prime</td><td>Transitive dependencies</td><td>Move non-key-decided columns to their own table</td></tr>
-        <tr><td>BCNF</td><td>For each FD X &rarr; Y: X is a superkey</td><td>All FD-based repetition</td><td>Split on the bad FD: (X, Y) plus the rest</td></tr>
+        <tr><td>3NF</td><td>For each FD \(X \to A\): \(X\) is a superkey or \(A\) is prime</td><td>Transitive dependencies</td><td>Move non-key-decided columns to their own table</td></tr>
+        <tr><td>BCNF</td><td>For each FD \(X \to Y\): \(X\) is a superkey</td><td>All FD-based repetition</td><td>Split on the bad FD: (X, Y) plus the rest</td></tr>
         <tr><td>4NF</td><td>BCNF + no independent multi-valued facts in one table</td><td>Cross-product rows</td><td>One table per independent list</td></tr>
       </tbody>
     </table>
     <table>
       <thead><tr><th>Task</th><th>How</th></tr></thead>
       <tbody>
-        <tr><td>Closure X<sup>+</sup></td><td>Start with X; add the right side of any FD whose left side is fully inside; repeat</td></tr>
+        <tr><td>Closure \(X^{+}\)</td><td>Start with X; add the right side of any FD whose left side is fully inside; repeat</td></tr>
         <tr><td>Find keys</td><td>Columns on no right side are in every key; grow from there and check closure</td></tr>
-        <tr><td>Lossless split of R into R1, R2</td><td>R1 &cap; R2 must be a key of R1 or R2</td></tr>
+        <tr><td>Lossless split of R into R1, R2</td><td>\(R_1 \cap R_2\) must be a key of \(R_1\) or \(R_2\)</td></tr>
         <tr><td>1:N relationship</td><td>Foreign key on the N side</td></tr>
         <tr><td>N:M relationship</td><td>Junction table with both foreign keys as the primary key</td></tr>
         <tr><td>Snapshot vs fact</td><td>"Price paid" and "shipped to" belong on the order, not looked up live</td></tr>

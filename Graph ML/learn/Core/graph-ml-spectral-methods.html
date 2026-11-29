@@ -7,12 +7,15 @@
   <title>Spectral Methods | Graph Machine Learning</title>
   <meta name="description" content="Where GCN really comes from - graph Fourier transform, spectral convolution, ChebNet, and why spatial methods won in practice.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Graph%20ML/learn/Core/graph-ml-spectral-methods.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -71,9 +74,9 @@
 
   <section id="fourier">
     <h2>1. Graph Fourier Transform</h2>
-    <p>On a regular grid, the Fourier transform uses sine/cosine eigenfunctions of the Laplacian. On a graph, the eigenvectors of the graph Laplacian $\mathbf{L}$ play the same role.</p>
-    <p>Eigendecomposition: $\mathbf{L} = \mathbf{U} \mathbf{\Lambda} \mathbf{U}^T$ where $\mathbf{U}$ are eigenvectors, $\mathbf{\Lambda}$ diagonal eigenvalues.</p>
-    <p><strong>Graph Fourier transform:</strong> $\hat{\mathbf{f}} = \mathbf{U}^T \mathbf{f}$. <strong>Inverse:</strong> $\mathbf{f} = \mathbf{U}\hat{\mathbf{f}}$.</p>
+    <p>On a regular grid, the Fourier transform uses sine/cosine eigenfunctions of the Laplacian. On a graph, the eigenvectors of the graph Laplacian \(\mathbf{L}\) play the same role.</p>
+    <p>Eigendecomposition: \(\mathbf{L} = \mathbf{U} \mathbf{\Lambda} \mathbf{U}^T\) where \(\mathbf{U}\) are eigenvectors, \(\mathbf{\Lambda}\) diagonal eigenvalues.</p>
+    <p><strong>Graph Fourier transform:</strong> \(\hat{\mathbf{f}} = \mathbf{U}^T \mathbf{f}\). <strong>Inverse:</strong> \(\mathbf{f} = \mathbf{U}\hat{\mathbf{f}}\).</p>
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> Low eigenvalue eigenvectors vary slowly across edges (smooth). High eigenvalue eigenvectors oscillate rapidly (local detail). Filtering = keeping some frequencies, dropping others.
     </div>
@@ -83,27 +86,27 @@
     <h2>2. Spectral Convolution</h2>
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1312.6203" rel="noopener noreferrer">Bruna et al.  -  Spectral Networks (2014)</a></small></p>
     <p>Convolution theorem on graphs: convolution in spatial domain = multiplication in spectral domain.</p>
-    $$\mathbf{g} * \mathbf{f} = \mathbf{U}\left((\mathbf{U}^T\mathbf{g}) \odot (\mathbf{U}^T\mathbf{f})\right)$$
-    <p>Learn a filter $\mathbf{g}_\theta = \text{diag}(\theta)$ in spectral domain:</p>
-    $$\mathbf{h}^{(l+1)} = \sigma\left(\mathbf{U}\, \mathbf{g}_\theta\, \mathbf{U}^T \mathbf{h}^{(l)}\right)$$
-    <p><strong>Problem:</strong> $\mathbf{U}$ is $O(n^3)$ to compute, not localized (one filter taps all nodes), and not transferable across graphs (different $\mathbf{U}$ per graph).</p>
+    \[\mathbf{g} * \mathbf{f} = \mathbf{U}\left((\mathbf{U}^T\mathbf{g}) \odot (\mathbf{U}^T\mathbf{f})\right)\]
+    <p>Learn a filter \(\mathbf{g}_\theta = \text{diag}(\theta)\) in spectral domain:</p>
+    \[\mathbf{h}^{(l+1)} = \sigma\left(\mathbf{U}\, \mathbf{g}_\theta\, \mathbf{U}^T \mathbf{h}^{(l)}\right)\]
+    <p><strong>Problem:</strong> \(\mathbf{U}\) is \(O(n^3)\) to compute, not localized (one filter taps all nodes), and not transferable across graphs (different \(\mathbf{U}\) per graph).</p>
   </section>
 
   <section id="chebnet">
     <h2>3. ChebNet</h2>
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1606.09375" rel="noopener noreferrer">Defferrard et al.  -  Convolutional Neural Networks on Graphs with Fast Localized Filtering (2016)</a></small></p>
-    <p>Approximate spectral filter with Chebyshev polynomials of order $K$:</p>
-    $$\mathbf{g}_\theta * \mathbf{f} \approx \sum_{k=0}^{K} \theta_k T_k(\tilde{\mathbf{L}})\mathbf{f}$$
-    <p>where $\tilde{\mathbf{L}} = 2\mathbf{L}/\lambda_{\max} - \mathbf{I}$ and $T_k$ are Chebyshev polynomials defined by $T_0(x)=1$, $T_1(x)=x$, $T_{k}(x) = 2xT_{k-1}(x) - T_{k-2}(x)$.</p>
+    <p>Approximate spectral filter with Chebyshev polynomials of order \(K\):</p>
+    \[\mathbf{g}_\theta * \mathbf{f} \approx \sum_{k=0}^{K} \theta_k T_k(\tilde{\mathbf{L}})\mathbf{f}\]
+    <p>where \(\tilde{\mathbf{L}} = 2\mathbf{L}/\lambda_{\max} - \mathbf{I}\) and \(T_k\) are Chebyshev polynomials defined by \(T_0(x)=1\), \(T_1(x)=x\), \(T_{k}(x) = 2xT_{k-1}(x) - T_{k-2}(x)\).</p>
     <div class="callout callout-intuition">
-      <strong>Key win:</strong> $T_k(\tilde{\mathbf{L}})\mathbf{f}$ only mixes nodes $k$ hops away  -  localized filters without computing $\mathbf{U}$. Complexity scales with edges, not $n^2$.
+      <strong>Key win:</strong> \(T_k(\tilde{\mathbf{L}})\mathbf{f}\) only mixes nodes \(k\) hops away  -  localized filters without computing \(\mathbf{U}\). Complexity scales with edges, not \(n^2\).
     </div>
   </section>
 
   <section id="gcn-link">
     <h2>4. GCN as First-Order ChebNet</h2>
-    <p>Kipf &amp; Welling set $K=1$, $\lambda_{\max} \approx 2$, and added renormalization trick:</p>
-    $$\mathbf{H}^{(l+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2}\tilde{\mathbf{A}}\tilde{\mathbf{D}}^{-1/2} \mathbf{H}^{(l)} \mathbf{W}^{(l)}\right)$$
+    <p>Kipf &amp; Welling set \(K=1\), \(\lambda_{\max} \approx 2\), and added renormalization trick:</p>
+    \[\mathbf{H}^{(l+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2}\tilde{\mathbf{A}}\tilde{\mathbf{D}}^{-1/2} \mathbf{H}^{(l)} \mathbf{W}^{(l)}\right)\]
     <p>This is the GCN you use daily  -  a simplified, fast spectral approximation.</p>
   </section>
 
@@ -112,7 +115,7 @@
     <table>
       <thead><tr><th></th><th>Spectral (ChebNet)</th><th>Spatial (GCN, GAT, GIN)</th></tr></thead>
       <tbody>
-        <tr><td>Localization</td><td>$K$-hop via polynomial order</td><td>Explicit neighbor aggregation</td></tr>
+        <tr><td>Localization</td><td>\(K\)-hop via polynomial order</td><td>Explicit neighbor aggregation</td></tr>
         <tr><td>Transferability</td><td>Same polynomial across graphs</td><td>Natural across graphs</td></tr>
         <tr><td>Speed</td><td>Good with sparse ops</td><td>Good, more flexible</td></tr>
         <tr><td>Adoption</td><td>Research heritage</td><td>Industry default</td></tr>

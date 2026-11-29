@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Docker-Kubernetes/learn/Kubernetes/kubernetes-autoscaling-probes-rollouts.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -228,8 +232,8 @@ kubectl rollout pause / resume deployment/checkout</code></pre>
   <section id="hpa">
     <h2>7. The Horizontal Pod Autoscaler (HPA)</h2>
     <p>The HPA changes a Deployment's replica count based on a measurement. About every 15 seconds it asks the metrics API for the current value, and computes:</p>
-    <pre><code>desired replicas = ceil( current replicas × current value / target value )</code></pre>
-    <p>"ceil" means "round up to a whole number". Then it clamps the result between <code>minReplicas</code> and <code>maxReplicas</code>. If the ratio <em>current / target</em> is within 10% of 1.0 (the default <strong>tolerance</strong>), it does nothing, so it does not flap up and down over tiny changes.</p>
+    <div class="equation">\[ \text{desired replicas} = \left\lceil \text{current replicas} \times \frac{\text{current value}}{\text{target value}} \right\rceil \]</div>
+    <p>"ceil" means "round up to a whole number". Then it clamps the result between <code>minReplicas</code> and <code>maxReplicas</code>. If the ratio \(\text{current} / \text{target}\) is within 10% of 1.0 (the default <strong>tolerance</strong>), it does nothing, so it does not flap up and down over tiny changes.</p>
     <h3>Worked examples, checked with code</h3>
     <p>This short Python function is the same formula. We ran it with <code>minReplicas = 4</code> and <code>maxReplicas = 20</code>:</p>
     <pre><code>import math
@@ -333,7 +337,7 @@ spec:
   <section id="spike">
     <h2>12. Putting It Together: a Traffic Spike, Minute by Minute</h2>
     <p>A shop's checkout service runs 4 pods. Each pod requests 500m CPU. The HPA target is 60%. Each node has 4 CPUs free for these pods, so 8 pods fit per node, and there is one node with room for 2 more. A sale starts at 12:00 IST and traffic triples.</p>
-    <pre><code>12:00:00  traffic ×3. CPU per pod jumps from 50% to about 150%.
+    <pre data-math="code"><code>12:00:00  traffic ×3. CPU per pod jumps from 50% to about 150%.
 12:00:15  HPA: 4 × 150 / 60 = 10 → policy allows ×2 per minute → 8 pods.
 12:00:20  2 new pods fit on the free space → start. 2 pods Pending.
 12:00:25  Cluster Autoscaler sees Pending pods → asks the cloud for a node.

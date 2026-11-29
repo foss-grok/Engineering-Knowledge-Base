@@ -7,12 +7,15 @@
   <title>Heterogeneous Graphs | Graph Machine Learning</title>
   <meta name="description" content="Multiple node and edge types, metapaths, R-GCN, HGT, and link prediction on knowledge graphs.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Graph%20ML/learn/Advanced/graph-ml-heterogeneous-graphs.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -88,22 +91,22 @@
   <section id="rgcn">
     <h2>3. R-GCN</h2>
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1703.00356" rel="noopener noreferrer">Schlichtkrull et al.  -  Modeling Relational Data with GCNs (2018)</a></small></p>
-    $$\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{r \in \mathcal{R}} \sum_{j \in \mathcal{N}_r(i)} \frac{1}{c_{i,r}} \mathbf{W}_r^{(l)} \mathbf{h}_j^{(l)} + \mathbf{W}_0^{(l)}\mathbf{h}_i^{(l)}\right)$$
-    <p>Separate weight matrix $\mathbf{W}_r$ per relation type $r$. $c_{i,r}$ normalizes by neighborhood size. Basis or block-diagonal decomposition reduces parameters when many relation types exist.</p>
+    \[\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{r \in \mathcal{R}} \sum_{j \in \mathcal{N}_r(i)} \frac{1}{c_{i,r}} \mathbf{W}_r^{(l)} \mathbf{h}_j^{(l)} + \mathbf{W}_0^{(l)}\mathbf{h}_i^{(l)}\right)\]
+    <p>Separate weight matrix \(\mathbf{W}_r\) per relation type \(r\). \(c_{i,r}\) normalizes by neighborhood size. Basis or block-diagonal decomposition reduces parameters when many relation types exist.</p>
   </section>
 
   <section id="hgt">
     <h2>4. HGT</h2>
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/2003.01332" rel="noopener noreferrer">Hu et al.  -  Heterogeneous Graph Transformer (2020)</a></small></p>
-    <p>Type-specific attention: meta-relation triple $(s, r, t)$ defines how source type $s$ sends message via relation $r$ to target type $t$. HGT scales to billion-edge graphs (Microsoft Academic Graph).</p>
+    <p>Type-specific attention: meta-relation triple \((s, r, t)\) defines how source type \(s\) sends message via relation \(r\) to target type \(t\). HGT scales to billion-edge graphs (Microsoft Academic Graph).</p>
   </section>
 
   <section id="kg-embeddings">
     <h2>5. Knowledge Graph Embeddings</h2>
-    <p>Knowledge graphs store facts as triples $(h, r, t)$  -  head entity, relation, tail entity.</p>
+    <p>Knowledge graphs store facts as triples \((h, r, t)\)  -  head entity, relation, tail entity.</p>
     <ul>
-      <li><strong>TransE:</strong> $\mathbf{h} + \mathbf{r} \approx \mathbf{t}$ (simple, fails on 1-to-N relations)</li>
-      <li><strong>DistMult:</strong> $\langle \mathbf{h}, \mathbf{r}, \mathbf{t} \rangle$ score (bilinear, symmetric)</li>
+      <li><strong>TransE:</strong> \(\mathbf{h} + \mathbf{r} \approx \mathbf{t}\) (simple, fails on 1-to-N relations)</li>
+      <li><strong>DistMult:</strong> \(\langle \mathbf{h}, \mathbf{r}, \mathbf{t} \rangle\) score (bilinear, symmetric)</li>
       <li><strong>ComplEx:</strong> complex-valued embeddings (handles asymmetric relations)</li>
       <li><strong>R-GCN + embeddings:</strong> combine structural GNN with translational scoring for link prediction</li>
     </ul>
@@ -111,9 +114,9 @@
 
   <section id="link-pred">
     <h2>6. Link Prediction</h2>
-    <p>Score candidate edge $(i, j)$:</p>
+    <p>Score candidate edge \((i, j)\):</p>
     <ul>
-      <li><strong>Decoder on embeddings:</strong> $\sigma(\mathbf{h}_i^T \mathbf{W} \mathbf{h}_j)$</li>
+      <li><strong>Decoder on embeddings:</strong> \(\sigma(\mathbf{h}_i^T \mathbf{W} \mathbf{h}_j)\)</li>
       <li><strong>DistMult/TransE score</strong> on final GNN embeddings</li>
       <li><strong>Negative sampling:</strong> corrupt true triples, train with BCE or margin ranking loss</li>
     </ul>

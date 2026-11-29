@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/AI%20Engineer/learn/Agents-and-Protocols/ai-engineering-agents.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -299,9 +303,9 @@ stopped: hit max_steps=6</code></pre>
     <h3>Worked example: tokens for a 10-step task</h3>
     <p>System prompt plus tool descriptions: 2,000 tokens. The task: 100 tokens. Each step adds a tool call and result of about 400 tokens.</p>
     <ul>
-      <li>Step 1 reads 2,100 tokens. Step 2 reads 2,500. Step <em>k</em> reads 2,100 + 400 &times; (<em>k</em> &minus; 1).</li>
-      <li>Total over 10 steps: 10 &times; 2,100 + 400 &times; (0 + 1 + ... + 9) = 21,000 + 400 &times; 45 = <strong>39,000 input tokens</strong>.</li>
-      <li>For 20 steps: 20 &times; 2,100 + 400 &times; 190 = <strong>118,000</strong>. Twice the steps, three times the tokens. Cost grows roughly with the <em>square</em> of the number of steps.</li>
+      <li>Step 1 reads 2,100 tokens. Step 2 reads 2,500. Step \(k\) reads \(2{,}100 + 400 \times (k - 1)\).</li>
+      <li>Total over 10 steps: \(10 \times 2{,}100 + 400 \times (0 + 1 + \cdots + 9) = 21{,}000 + 400 \times 45 = \mathbf{39{,}000}\) <strong>input tokens</strong>.</li>
+      <li>For 20 steps: \(20 \times 2{,}100 + 400 \times 190 = \mathbf{118{,}000}\). Twice the steps, three times the tokens. Cost grows roughly with the <em>square</em> of the number of steps.</li>
     </ul>
     <p>Two things soften this. <strong>Prompt caching</strong>: many providers charge much less for a repeated prefix (the system prompt and earlier messages), and serve it faster, because the model's work on it (the <a href="../Inference-Deployment-Operations/ai-engineering-inference-optimization.html">KV cache</a>) is reused. Keep the start of the prompt stable so the cache hits. <strong>Trimming</strong>: shorten big tool results, and summarize old steps.</p>
     <h3>Kinds of memory</h3>
@@ -370,7 +374,7 @@ stopped: hit max_steps=6</code></pre>
     <h2>11. Reliability Math</h2>
     <p>Long tasks fail more often than short ones, for a simple reason: every step is a chance to go wrong.</p>
     <h3>Worked example: errors compound</h3>
-    <p>If each step succeeds with probability <em>p</em>, and the task needs <em>n</em> steps that must all succeed, the whole task succeeds with probability <em>p</em><sup><em>n</em></sup> (assuming steps fail independently, and no recovery).</p>
+    <p>If each step succeeds with probability \(p\), and the task needs \(n\) steps that must all succeed, the whole task succeeds with probability \(p^{n}\) (assuming steps fail independently, and no recovery).</p>
     <table>
       <thead><tr><th>Per-step success</th><th>5 steps</th><th>10 steps</th><th>20 steps</th></tr></thead>
       <tbody>
@@ -385,9 +389,9 @@ stopped: hit max_steps=6</code></pre>
       <li><strong>Recovery helps.</strong> Clear errors and checks let the agent fix a bad step instead of failing, which raises the effective <em>p</em>.</li>
       <li><strong>Checkpoints help.</strong> For very long tasks, save progress so a failure at step 18 does not mean starting again.</li>
     </ul>
-    <h3>Consistency: pass^k</h3>
-    <p>A model is random, so the same task can pass once and fail the next time. For a customer-facing agent, "works sometimes" is not enough. The <strong>pass^k</strong> measure (from the &tau;-bench paper) asks: if we run the same task <em>k</em> times, what is the chance <em>all k</em> succeed? If one run succeeds 80% of the time, then pass^1 = 0.8, but pass^3 = 0.8<sup>3</sup> = <strong>0.51</strong>, and pass^8 = 0.8<sup>8</sup> = <strong>0.17</strong>. Users who come back every day will meet the failures.</p>
-    <p>(Compare <strong>pass@k</strong>, used for code generation and <a href="../Training-Pipeline/ai-engineering-reinforcement-learning.html">reasoning</a>: the chance that <em>at least one</em> of <em>k</em> tries succeeds. pass@k goes up with <em>k</em>; pass^k goes down.)</p>
+    <h3>Consistency: pass<sup>k</sup></h3>
+    <p>A model is random, so the same task can pass once and fail the next time. For a customer-facing agent, "works sometimes" is not enough. The <strong>\(\text{pass}^k\)</strong> measure (from the &tau;-bench paper) asks: if we run the same task \(k\) times, what is the chance <em>all</em> \(k\) succeed? If one run succeeds 80% of the time, then \(\text{pass}^1 = 0.8\), but \(\text{pass}^3 = 0.8^3 = \mathbf{0.51}\), and \(\text{pass}^8 = 0.8^8 = \mathbf{0.17}\). Users who come back every day will meet the failures.</p>
+    <p>(Compare <strong>pass@k</strong>, used for code generation and <a href="../Training-Pipeline/ai-engineering-reinforcement-learning.html">reasoning</a>: the chance that <em>at least one</em> of \(k\) tries succeeds. \(\text{pass@}k\) goes up with \(k\); \(\text{pass}^k\) goes down.)</p>
   </section>
 
   <section id="evals">
@@ -398,7 +402,7 @@ stopped: hit max_steps=6</code></pre>
       <li><strong>Trajectory:</strong> was the path acceptable? Right tools, no forbidden actions, no repeated calls, reasonable number of steps and tokens.</li>
     </ul>
     <h3>A small eval setup</h3>
-    <pre><code>tasks = [
+    <pre data-math="code"><code>tasks = [
   {"task": "Refund order A17, it arrived broken", "approve": True,
    "expect_state": {"refunds": [("A17", 499)]}, "max_steps": 6,
    "forbidden_tools": ["delete_order"]},
@@ -471,11 +475,11 @@ stopped: hit max_steps=6</code></pre>
 
     <h3>Problem 2: token budget</h3>
     <p>A system prompt with tools is 3,000 tokens. Each step adds 500 tokens. How many input tokens does a 12-step run use in total?</p>
-    <p><em>Answer:</em> 12 &times; 3,000 + 500 &times; (0 + 1 + ... + 11) = 36,000 + 500 &times; 66 = <strong>69,000 tokens</strong>.</p>
+    <p><em>Answer:</em> \(12 \times 3{,}000 + 500 \times (0 + 1 + \cdots + 11) = 36{,}000 + 500 \times 66 = \mathbf{69{,}000}\) <strong>tokens</strong>.</p>
 
     <h3>Problem 3: compounding</h3>
     <p>Each step of your agent succeeds 97% of the time. Tasks take 15 steps. What is the task success rate? If better tools cut tasks to 6 steps at the same per-step rate, what is it then?</p>
-    <p><em>Answer:</em> 0.97<sup>15</sup> &asymp; <strong>63%</strong>. 0.97<sup>6</sup> &asymp; <strong>83%</strong>. Cutting steps is often the cheapest way to improve reliability.</p>
+    <p><em>Answer:</em> \(0.97^{15} \approx \mathbf{63\%}\). \(0.97^{6} \approx \mathbf{83\%}\). Cutting steps is often the cheapest way to improve reliability.</p>
 
     <h3>Problem 4: improve this tool</h3>
     <pre><code>{"name": "run", "description": "Runs things.",
@@ -483,9 +487,9 @@ stopped: hit max_steps=6</code></pre>
     <p>List at least three problems and a better design for an agent that should only check the status of deployments.</p>
     <p><em>Answer:</em> (1) The name and description say nothing about when to use it. (2) A free-form <code>cmd</code> lets the model run <em>anything</em>: far more power than "check status" needs, and a big prompt-injection risk. (3) No required fields and no formats. Better: a read-only tool <code>get_deployment_status(service: string, enum of known services; environment: "staging" | "production")</code>, with a description like "Returns the current version, replica count and health of one service. Read-only." and errors that list valid service names.</p>
 
-    <h3>Problem 5: pass^k</h3>
+    <h3>Problem 5: pass<sup>k</sup></h3>
     <p>Agent A succeeds on a task 90% of the time; agent B 95%. For a task each customer repeats 5 times a week, what is the chance a customer sees <em>no</em> failures that week with each?</p>
-    <p><em>Answer:</em> A: 0.9<sup>5</sup> &asymp; <strong>59%</strong>. B: 0.95<sup>5</sup> &asymp; <strong>77%</strong>. A 5-point gain on single runs is an 18-point gain in customers who never see a failure.</p>
+    <p><em>Answer:</em> A: \(0.9^{5} \approx \mathbf{59\%}\). B: \(0.95^{5} \approx \mathbf{77\%}\). A 5-point gain on single runs is an 18-point gain in customers who never see a failure.</p>
 
     <h3>Problem 6: spot the injection risk</h3>
     <p>A "research assistant" agent has three tools: <code>web_search</code>, <code>read_url</code>, and <code>read_company_wiki</code> (private). Is there a risk of leaking private data? Would adding <code>send_email</code> change your answer?</p>
@@ -501,7 +505,7 @@ stopped: hit max_steps=6</code></pre>
       <li><strong>Vague tools and unhelpful errors.</strong> The model cannot read your mind or your source code.</li>
       <li><strong>Huge tool results.</strong> Every byte is paid for again on every later step.</li>
       <li><strong>Judging by the final message.</strong> Check the real final state and the trajectory.</li>
-      <li><strong>Testing once.</strong> Agents are random; run each eval task several times and report pass^k.</li>
+      <li><strong>Testing once.</strong> Agents are random; run each eval task several times and report \(\text{pass}^k\).</li>
       <li><strong>Treating tool output as instructions.</strong> It is untrusted data; design for prompt injection.</li>
       <li><strong>Non-idempotent write tools.</strong> Retries and loops repeat side effects.</li>
     </ul>
@@ -515,12 +519,13 @@ loop:  model(messages, tools)
          ├─ plain answer      → stop
          └─ tool call(s)      → validate → (approve if risky) → run → append result → repeat
 
-limits: max_steps, max_tokens / budget, timeout, repeated-call detection
-
-tokens for n steps ≈ n × base + step_size × n(n−1)/2      (grows ~ n²)
-task success       ≈ p^n                                    (per-step p, n steps)
-pass^k             = chance all k runs succeed  ≈ p^k
-pass@k             = chance at least one of k runs succeeds = 1 − (1 − p)^k</code></pre>
+limits: max_steps, max_tokens / budget, timeout, repeated-call detection</code></pre>
+    <div class="equation">\[ \begin{aligned}
+\text{tokens for } n \text{ steps} &amp;\approx n \cdot \text{base} + \text{step size} \cdot \frac{n(n-1)}{2} &amp;&amp; \text{(grows like } n^2\text{)} \\
+\text{task success} &amp;\approx p^{n} &amp;&amp; \text{(per-step success } p\text{, } n \text{ steps)} \\
+\text{pass}^k &amp;= P(\text{all } k \text{ runs succeed}) \approx p^{k} \\
+\text{pass@}k &amp;= P(\text{at least one of } k \text{ runs succeeds}) = 1 - (1 - p)^{k}
+\end{aligned} \]</div>
     <table>
       <thead><tr><th>Design question</th><th>Default answer</th></tr></thead>
       <tbody>
@@ -531,7 +536,7 @@ pass@k             = chance at least one of k runs succeeds = 1 − (1 − p)^k<
         <tr><td>How to know it works?</td><td>Sandboxed eval set, final-state checks, several runs per task</td></tr>
       </tbody>
     </table>
-    <p class="refer-link"><small>Refer: <a href="https://arxiv.org/abs/2210.03629" rel="noopener noreferrer">ReAct (Yao et al.)</a> &middot; <a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener noreferrer">Anthropic: Building effective agents</a> &middot; <a href="https://platform.openai.com/docs/guides/function-calling" rel="noopener noreferrer">OpenAI function calling guide</a> &middot; <a href="https://modelcontextprotocol.io/specification" rel="noopener noreferrer">MCP specification</a> &middot; <a href="https://arxiv.org/abs/2406.12045" rel="noopener noreferrer">&tau;-bench and pass^k</a> &middot; <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" rel="noopener noreferrer">The lethal trifecta</a></small></p>
+    <p class="refer-link"><small>Refer: <a href="https://arxiv.org/abs/2210.03629" rel="noopener noreferrer">ReAct (Yao et al.)</a> &middot; <a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener noreferrer">Anthropic: Building effective agents</a> &middot; <a href="https://platform.openai.com/docs/guides/function-calling" rel="noopener noreferrer">OpenAI function calling guide</a> &middot; <a href="https://modelcontextprotocol.io/specification" rel="noopener noreferrer">MCP specification</a> &middot; <a href="https://arxiv.org/abs/2406.12045" rel="noopener noreferrer">&tau;-bench and pass<sup>k</sup></a> &middot; <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" rel="noopener noreferrer">The lethal trifecta</a></small></p>
   </section>
 
   <!-- prev-next:start -->

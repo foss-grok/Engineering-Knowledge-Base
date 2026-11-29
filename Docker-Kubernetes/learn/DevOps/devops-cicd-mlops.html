@@ -7,12 +7,15 @@
   <title>CI/CD and MLOps on Kubernetes | Docker &amp; Kubernetes</title>
   <meta name="description" content="CI/CD and MLOps from zero: pipelines, GitHub Actions, building and tagging images, GitOps with Argo CD, rolling, blue-green and canary releases, rollbacks, pipeline secrets, data and model versioning, model registries, model quality gates, drift monitoring with PSI, and a real walkthrough of a model that quietly got worse.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -564,7 +567,7 @@ print(psi(m.predict_proba(Xtr)[:, 1], m.predict_proba(Xprod)[:, 1]))</code></pre
     <p>A feature has 3 bins. Training shares: 0.2, 0.5, 0.3. Today's shares: 0.1, 0.5, 0.4. Compute PSI and say whether to worry.</p>
     <details>
       <summary>Solution</summary>
-      <p>Bin 1: (0.1 - 0.2) &times; ln(0.1/0.2) = (-0.1) &times; (-0.693) = 0.0693. Bin 2: 0 (no change). Bin 3: (0.4 - 0.3) &times; ln(0.4/0.3) = 0.1 &times; 0.2877 = 0.0288. Total = 0.098. Under the 0.1 rule of thumb: a small change. Keep watching, especially if it keeps growing day after day.</p>
+      <p>Bin 1: \((0.1 - 0.2) \times \ln\frac{0.1}{0.2} = (-0.1) \times (-0.693) = 0.0693\). Bin 2: 0 (no change). Bin 3: \((0.4 - 0.3) \times \ln\frac{0.4}{0.3} = 0.1 \times 0.2877 = 0.0288\). Total \(= 0.098\). Under the 0.1 rule of thumb: a small change. Keep watching, especially if it keeps growing day after day.</p>
     </details>
     <h3>Problem 3: the bad rollback</h3>
     <p>Your cluster uses Argo CD with self-heal. A release breaks production, so an engineer runs <code>kubectl rollout undo deployment/api</code>. Two minutes later the broken version is back. Why, and what should they do?</p>

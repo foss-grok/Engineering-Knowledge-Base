@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/CS-Fundamentals/learn/Scenarios/scenario-slow-api-debugging.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -105,17 +109,17 @@
     <p>Here are 20 real-looking request times in milliseconds, sorted:</p>
     <pre><code>45 48 50 52 52 55 58 60 61 63 65 70 72 75 80 90 110 150 900 2400</code></pre>
     <p>The <strong>average</strong> (mean) is 4,556 / 20 = <strong>227.8 ms</strong>. But no request actually took about 228 ms. Most were around 60 ms, and two were terrible.</p>
-    <p>A <strong>percentile</strong> answers "how slow is the request that is slower than X% of all requests?" Using the simple <em>nearest-rank</em> rule: sort the values, and the p-th percentile is the value at position <code>ceil(p/100 &times; n)</code>.</p>
+    <p>A <strong>percentile</strong> answers "how slow is the request that is slower than X% of all requests?" Using the simple <em>nearest-rank</em> rule: sort the values, and the \(p\)-th percentile is the value at position \(\left\lceil \frac{p}{100} \times n \right\rceil\).</p>
     <table>
       <thead><tr><th>Name</th><th>Position (n = 20)</th><th>Value</th><th>Plain meaning</th></tr></thead>
       <tbody>
-        <tr><td>p50 (median)</td><td>ceil(0.50 &times; 20) = 10th</td><td>63 ms</td><td>A typical request</td></tr>
-        <tr><td>p90</td><td>ceil(0.90 &times; 20) = 18th</td><td>150 ms</td><td>1 in 10 is slower than this</td></tr>
-        <tr><td>p95</td><td>ceil(0.95 &times; 20) = 19th</td><td>900 ms</td><td>1 in 20 is slower than this</td></tr>
-        <tr><td>p99</td><td>ceil(0.99 &times; 20) = 20th</td><td>2,400 ms</td><td>The "tail": 1 in 100 is slower</td></tr>
+        <tr><td>p50 (median)</td><td>\(\lceil 0.50 \times 20 \rceil = 10\)th</td><td>63 ms</td><td>A typical request</td></tr>
+        <tr><td>p90</td><td>\(\lceil 0.90 \times 20 \rceil = 18\)th</td><td>150 ms</td><td>1 in 10 is slower than this</td></tr>
+        <tr><td>p95</td><td>\(\lceil 0.95 \times 20 \rceil = 19\)th</td><td>900 ms</td><td>1 in 20 is slower than this</td></tr>
+        <tr><td>p99</td><td>\(\lceil 0.99 \times 20 \rceil = 20\)th</td><td>2,400 ms</td><td>The "tail": 1 in 100 is slower</td></tr>
       </tbody>
     </table>
-    <p>Why care about the tail? A single screen often makes many API calls. If a page makes 10 calls and each one has a 1% chance of being slow, the chance that <em>at least one</em> is slow is 1 - 0.99<sup>10</sup> &asymp; <strong>9.6%</strong>. Rare slowness per call becomes common slowness per user. That is why teams set goals on p95 or p99, not on the average.</p>
+    <p>Why care about the tail? A single screen often makes many API calls. If a page makes 10 calls and each one has a 1% chance of being slow, the chance that <em>at least one</em> is slow is \(1 - 0.99^{10} \approx \mathbf{9.6\%}\). Rare slowness per call becomes common slowness per user. That is why teams set goals on p95 or p99, not on the average.</p>
     <p>A <strong>service level objective (SLO)</strong> is such a goal written down, for example: "99% of <code>/api/orders</code> requests finish within 300 ms, measured over 30 days."</p>
   </section>
 
@@ -242,11 +246,12 @@ db_pool_acquire_seconds_p99    2.9</code></pre>
   <section id="littles-law">
     <h2>8. Step 4: Little's Law and the Connection Pool</h2>
     <p><strong>Little's law</strong> is one of the most useful formulas in all of systems work. For any stable system:</p>
-    <pre><code>  L  =  &lambda;  &times;  W
-
-  L = average number of items inside the system (busy connections, people in a shop)
-  &lambda; = arrival rate (items per second)                         &lambda; is the Greek letter "lambda"
-  W = average time each item spends inside (seconds)</code></pre>
+    <div class="equation">\[ L = \lambda \times W \]</div>
+    <ul>
+      <li>\(L\) = average number of items inside the system (busy connections, people in a shop)</li>
+      <li>\(\lambda\) = arrival rate (items per second). \(\lambda\) is the Greek letter "lambda".</li>
+      <li>\(W\) = average time each item spends inside (seconds)</li>
+    </ul>
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> a coffee shop gets 2 customers per minute, and each one stays 10 minutes. On average, 2 &times; 10 = 20 customers are inside. If they start staying 30 minutes, you need room for 60, even though no more people are arriving.
     </div>
@@ -255,9 +260,9 @@ db_pool_acquire_seconds_p99    2.9</code></pre>
     <table>
       <thead><tr><th></th><th>Normal day</th><th>Sale day</th></tr></thead>
       <tbody>
-        <tr><td>Arrival rate per server, &lambda;</td><td>200 / 4 = 50 per s</td><td>400 / 4 = 100 per s</td></tr>
+        <tr><td>Arrival rate per server, \(\lambda\)</td><td>200 / 4 = 50 per s</td><td>400 / 4 = 100 per s</td></tr>
         <tr><td>Time a connection is held, W</td><td>0.020 s</td><td>0.100 s</td></tr>
-        <tr><td>Busy connections needed, L = &lambda; &times; W</td><td>50 &times; 0.020 = <strong>1</strong></td><td>100 &times; 0.100 = <strong>10</strong></td></tr>
+        <tr><td>Busy connections needed, \(L = \lambda \times W\)</td><td>\(50 \times 0.020 = \mathbf{1}\)</td><td>\(100 \times 0.100 = \mathbf{10}\)</td></tr>
         <tr><td>Pool size</td><td>10</td><td>10</td></tr>
       </tbody>
     </table>
@@ -269,11 +274,14 @@ db_pool_acquire_seconds_p99    2.9</code></pre>
     <p>Little's law multiplies them: 2 &times; 5 = 10 times more busy connections. Neither change alone would have filled the pool.</p>
     <p>Real traffic is also <strong>bursty</strong>. 100 per second on average can mean 180 in one second and 20 in the next. As a resource gets close to 100% busy, waiting time does not grow gently; it shoots up. In the simplest queue model, a single server that is 80% busy already has about 4 requests in line or being served on average; at 95% busy, about 19.</p>
     <h3>Capacity: the other way to use the law</h3>
-    <p>Rearranged, Little's law gives the most a pool can handle: <code>max rate = pool size / W</code>.</p>
-    <pre><code>  one server, normal day, W = 0.020 s:   10 / 0.020 = 500 requests per second
-  one server, sale day,   W = 0.100 s:   10 / 0.100 = 100 requests per second
-  four servers on sale day:              4 &times; 100   = 400 per second = exactly today's traffic
-  add a few ms per borrow (W = 0.105 s): 4 &times; 10 / 0.105 &asymp; 381 per second</code></pre>
+    <p>Rearranged, Little's law gives the most a pool can handle:</p>
+    <div class="equation">\[ \text{max rate} = \frac{\text{pool size}}{W} \]</div>
+    <div class="equation">\[ \begin{aligned}
+\text{one server, normal day } (W = 0.020\text{ s}): &amp;\quad 10 / 0.020 = 500 \text{ requests per second} \\
+\text{one server, sale day } (W = 0.100\text{ s}): &amp;\quad 10 / 0.100 = 100 \text{ requests per second} \\
+\text{four servers on sale day}: &amp;\quad 4 \times 100 = 400 \text{ per second (exactly today's traffic)} \\
+\text{a few ms more per borrow } (W = 0.105\text{ s}): &amp;\quad 4 \times 10 / 0.105 \approx 381 \text{ per second}
+\end{aligned} \]</div>
     <p>That last line matches the ~380 queries per second the database was completing. And this is the trap. Once requests arrive faster than they can be served, the line does not stay a fixed length. It <strong>grows every second</strong>. With 400 arriving and about 380 served, the line grows by about 20 every second. After 100 seconds, about 2,000 are waiting, and a new arrival must wait about 2,000 / 380 &asymp; 5 seconds. The load balancer gives up at 3 seconds, which produces the 504s we saw.</p>
     <div class="callout">
       <strong>Why not just make the pool bigger?</strong> It may help a little, but the pool is protecting the database. 4 servers &times; 50 connections = 200 connections, each one a process on the database server, all fighting for the same CPU and disk. The queries get even slower, so W goes up and L goes up with it. A bigger pool often moves the queue from the app into the database, where it is harder to see. Fix the <em>W</em> first.
@@ -323,15 +331,14 @@ WHERE customer_id = 4242 ORDER BY created_at DESC LIMIT 20;
     <pre><code>CREATE INDEX CONCURRENTLY orders_customer_recent_idx
   ON orders (customer_id, created_at DESC) INCLUDE (status, amount);</code></pre>
     <p><code>CONCURRENTLY</code> matters here: a normal <code>CREATE INDEX</code> would block writes to <code>orders</code> while it builds, in the middle of a sale. After the build, the plan becomes <code>Limit -&gt; Index Only Scan</code> and the query takes about 0.1 ms.</p>
-    <p>Run Little's law again: L = 100 &times; 0.0001 = <strong>0.01</strong> busy connections per server. The pool goes from full to almost empty.</p>
+    <p>Run Little's law again: \(L = 100 \times 0.0001 = \mathbf{0.01}\) busy connections per server. The pool goes from full to almost empty.</p>
   </section>
 
   <section id="retries">
     <h2>10. Step 6: Why It Got Worse: Retry Storms</h2>
     <p>One more detail from the RED numbers: at 18:20 the API was receiving <strong>more than 400</strong> requests per second, even though the number of users had stopped growing. The mobile app retried failed requests up to 3 times, right away.</p>
     <p>Do the math. If most requests time out and each is tried up to 4 times in total (1 + 3 retries):</p>
-    <pre><code>  real user demand:            400 requests/s
-  worst case with retries:     400 &times; 4 = 1,600 requests/s</code></pre>
+    <div class="equation">\[ \begin{aligned} \text{real user demand} &amp;= 400 \text{ requests/s} \\ \text{worst case with retries} &amp;= 400 \times 4 = 1{,}600 \text{ requests/s} \end{aligned} \]</div>
     <p>The system was already over capacity at 400. Retries pushed even more work onto the busiest part, which made more requests fail, which caused more retries. This loop is called a <strong>retry storm</strong>. It can keep a system down even after the original cause is gone. The <a href="scenario-retry-storm.html">retry-storm scenario</a> runs this loop in a lab, with measured success rates for backoff, jitter, and load shedding.</p>
     <p>Safe retries follow four rules:</p>
     <ol>
@@ -407,7 +414,7 @@ Actions:    [x] Add index                           (done)
     <p><em>Answer:</em> sum = 1,790, so the mean is 179 ms. p50 = position ceil(5) = 5th = 36 ms. p90 = position ceil(9) = 9th = 300 ms. The mean is five times the median because of two outliers.</p>
     <h3>Problem 2: pool size</h3>
     <p>A service gets 300 requests per second. Each holds a database connection for 15 ms. What is the average number of busy connections? If you want them to be at most 50% busy on average, how big should the pool be?</p>
-    <p><em>Answer:</em> L = 300 &times; 0.015 = 4.5 busy connections. For 50% utilization, pool = 4.5 / 0.5 = 9, so about 9 or 10 connections.</p>
+    <p><em>Answer:</em> \(L = 300 \times 0.015 = 4.5\) busy connections. For 50% utilization, \(\text{pool} = 4.5 / 0.5 = 9\), so about 9 or 10 connections.</p>
     <h3>Problem 3: where is the time?</h3>
     <p>curl prints dns 0.120, connect 0.150, tls 0.185, ttfb 0.230, total 0.240. Which phase is slowest, and what would you check?</p>
     <p><em>Answer:</em> DNS takes 120 ms, while the server only takes about 45 ms (0.230 - 0.185) including one round trip. Check DNS: is the resolver slow or far away, is the answer not cached (low TTL), or is a Kubernetes <a href="../Computer-Networks/cn-dns-http.html#dns-ops">ndots</a> search list causing several lookups?</p>
@@ -441,11 +448,11 @@ Actions:    [x] Add index                           (done)
         <tr><td>Network or server?</td><td><code>curl -w</code>: dns, connect, tls, ttfb, total (cumulative)</td></tr>
         <tr><td>Is the machine struggling?</td><td><code>uptime</code> (load vs cores), <code>vmstat 1</code> (r, si/so, wa, st), cgroup <code>cpu.stat</code></td></tr>
         <tr><td>Where inside the request?</td><td>Distributed tracing spans; pool metrics</td></tr>
-        <tr><td>How many in flight?</td><td>Little's law: L = &lambda; &times; W</td></tr>
+        <tr><td>How many in flight?</td><td>Little's law: \(L = \lambda \times W\)</td></tr>
         <tr><td>Max throughput of a pool</td><td>pool size / W</td></tr>
         <tr><td>What is the database doing?</td><td><code>pg_stat_activity</code> (wait events), <code>pg_stat_statements</code>, <code>EXPLAIN ANALYZE</code></td></tr>
-        <tr><td>Retry load, k retries, failure rate f</td><td>demand &times; (1 + f + f&sup2; + ... + f<sup>k</sup>)</td></tr>
-        <tr><td>Chance a page with n calls hits a slow one</td><td>1 - (1 - p)<sup>n</sup></td></tr>
+        <tr><td>Retry load, \(k\) retries, failure rate \(f\)</td><td>\(\text{demand} \times (1 + f + f^2 + \cdots + f^{k})\)</td></tr>
+        <tr><td>Chance a page with \(n\) calls hits a slow one</td><td>\(1 - (1 - p)^{n}\)</td></tr>
       </tbody>
     </table>
     <p class="refer-link"><small>Refer: <a href="https://www.brendangregg.com/usemethod.html" rel="noopener noreferrer">Brendan Gregg: The USE Method</a> &middot; <a href="https://grafana.com/blog/2018/08/02/the-red-method-how-to-instrument-your-services/" rel="noopener noreferrer">Grafana: The RED Method</a> &middot; <a href="https://sre.google/sre-book/addressing-cascading-failures/" rel="noopener noreferrer">Google SRE book: Addressing Cascading Failures</a> &middot; <a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">Google SRE book: Postmortem Culture</a> &middot; <a href="https://opentelemetry.io/docs/concepts/signals/traces/" rel="noopener noreferrer">OpenTelemetry: Traces</a></small></p>

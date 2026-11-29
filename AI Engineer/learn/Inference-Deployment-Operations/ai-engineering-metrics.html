@@ -7,12 +7,15 @@
   <title>LLM Metrics and Observability | AI Engineering</title>
   <meta name="description" content="From metric taxonomy and trace schemas through quality, retrieval, latency, cost, safety, drift, SLOs, Prometheus/Grafana, alerting, and production Python pipelines for LLM systems.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-metrics.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -169,7 +172,7 @@
 
     <h3>Regression detection</h3>
     <p>Store eval results keyed by <code>config_hash</code> (model + prompt + tools + retrieval settings). Alert when:</p>
-    $$|\text{score}_{\text{new}} - \text{score}_{\text{baseline}}| &gt; \delta$$
+    \[|\text{score}_{\text{new}} - \text{score}_{\text{baseline}}| &gt; \delta\]
     <p>for any stratified slice (language, task type, tenant). Aggregate averages hide regressions on minority slices that carry legal or revenue risk.</p>
 
     <h3>Quality SLO examples</h3>
@@ -287,7 +290,7 @@
         <tr><td>TTFT</td><td>Request accepted → first token streamed</td><td>&lt; 500 ms (small model) to 2 s (large)</td></tr>
         <tr><td>TPOT</td><td>Time per output token after first</td><td>20-80 ms/token depending on hardware</td></tr>
         <tr><td>E2E latency</td><td>Full response ready (non-streaming)</td><td>Task-dependent</td></tr>
-        <tr><td>Prefill latency</td><td>Process prompt tokens (often ∝ input length)</td><td>Monitor separately from decode</td></tr>
+        <tr><td>Prefill latency</td><td>Process prompt tokens (often \(\propto\) input length)</td><td>Monitor separately from decode</td></tr>
         <tr><td>Queue wait</td><td>Time in scheduler before GPU work starts</td><td>Should be &lt; 5% of E2E at normal load</td></tr>
       </tbody>
     </table>
@@ -342,7 +345,7 @@
     </table>
 
     <h3>Cost estimation</h3>
-    $$C_{\text{request}} = \frac{N_{\text{in}} \cdot p_{\text{in}} + N_{\text{out}} \cdot p_{\text{out}}}{10^6} + C_{\text{embed}} + C_{\text{tools}}$$
+    \[C_{\text{request}} = \frac{N_{\text{in}} \cdot p_{\text{in}} + N_{\text{out}} \cdot p_{\text{out}}}{10^6} + C_{\text{embed}} + C_{\text{tools}}\]
     <p>Store price tables per model version. Providers change rates; version your pricing config.</p>
 
     <h3>Efficiency ratios</h3>
@@ -528,7 +531,7 @@
 
     <h3>Population Stability Index (PSI)</h3>
     <p>Compare binned distributions of a feature (e.g., query length, retrieval score) between reference and current windows:</p>
-    $$\text{PSI} = \sum_i (A_i - E_i) \ln\frac{A_i}{E_i}$$
+    \[\text{PSI} = \sum_i (A_i - E_i) \ln\frac{A_i}{E_i}\]
     <p>PSI &lt; 0.1 stable; 0.1-0.25 moderate shift; &gt; 0.25 investigate.</p>
 
     <h3>Operational drift dashboard</h3>
@@ -801,8 +804,8 @@ sum(rate(llm_tokens_total{direction="output"}[5m])) by (model)</code></pre>
       <li><strong>High error rate:</strong> &gt; 1% 5xx for 10m (adjust to traffic volume).</li>
       <li><strong>Latency burn:</strong> p95 &gt; SLO threshold for 30m with multi-window confirm.</li>
       <li><strong>Provider degradation:</strong> upstream timeout rate &gt; 5%.</li>
-      <li><strong>Eval regression:</strong> nightly job score &lt; baseline − δ.</li>
-      <li><strong>Feedback anomaly:</strong> thumbs-down rate &gt; 3σ above 7-day mean.</li>
+      <li><strong>Eval regression:</strong> nightly job score \(&lt; \text{baseline} - \delta\).</li>
+      <li><strong>Feedback anomaly:</strong> thumbs-down rate more than \(3\sigma\) above the 7-day mean.</li>
       <li><strong>Cost runaway:</strong> hourly spend &gt; 2x trailing average (agent loops).</li>
       <li><strong>Queue saturation:</strong> wait time p95 &gt; 10s for 15m.</li>
       <li><strong>Safety:</strong> confirmed PII leakage &gt; 0 in any 1h window.</li>

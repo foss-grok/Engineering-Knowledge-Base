@@ -7,12 +7,15 @@
   <title>Classical ML from Zero | AI Engineering</title>
   <meta name="description" content="Machine learning basics from zero with real runs: features and labels, linear regression with gradient descent, logistic regression, train/validation/test splits, overfitting, cross-validation, confusion matrix, precision, recall, F1, ROC-AUC, feature scaling, and data leakage, with practice problems.">
   <link rel="stylesheet" href="../../../styles.css">
-  <script src="../../../assets/mathjax.js"></script>
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -171,7 +174,7 @@ print(w, b)   # 2.0 1.0 (rounded)</code></pre>
       <tbody>
         <tr><td>0.01</td><td>0.0075</td><td>Too careful. Still walking downhill.</td></tr>
         <tr><td>0.05</td><td>0.00067</td><td>Good.</td></tr>
-        <tr><td>0.2</td><td>2.9 &times; 10<sup>75</sup></td><td>Too big. Each step jumps over the valley and lands higher. The loss explodes (this is called <strong>divergence</strong>).</td></tr>
+        <tr><td>0.2</td><td>\(2.9 \times 10^{75}\)</td><td>Too big. Each step jumps over the valley and lands higher. The loss explodes (this is called <strong>divergence</strong>).</td></tr>
       </tbody>
     </table>
     <div class="callout">

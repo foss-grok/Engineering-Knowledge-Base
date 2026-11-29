@@ -153,49 +153,6 @@
   }
 })();
 
-// Inline MathJax formulas wider than their paragraph (common on phones) get the
-// "math-wide" class (see styles.css), so they scroll sideways inside their own box
-// instead of widening the whole page. Works with both the CHTML and SVG MathJax builds.
-(function () {
-  'use strict';
-
-  function markWideMath(root) {
-    (root || document).querySelectorAll('mjx-container:not([display="true"])').forEach(function (c) {
-      var parent = c.parentElement;
-      if (!parent) return;
-      c.classList.remove('math-wide');
-      if (c.getBoundingClientRect().width > parent.clientWidth + 1) {
-        c.classList.add('math-wide');
-      }
-    });
-  }
-
-  function whenTypeset() {
-    var mj = window.MathJax;
-    if (!mj || !mj.startup || !mj.startup.promise) return;
-    mj.startup.promise.then(function () {
-      markWideMath();
-      var timer;
-      window.addEventListener('resize', function () {
-        clearTimeout(timer);
-        timer = setTimeout(function () { markWideMath(); }, 150);
-      });
-      document.querySelectorAll('details').forEach(function (el) {
-        el.addEventListener('toggle', function () {
-          // details content is typeset lazily when opened
-          setTimeout(function () { markWideMath(el); }, 300);
-        });
-      });
-    });
-  }
-
-  if (document.readyState === 'complete') {
-    whenTypeset();
-  } else {
-    window.addEventListener('load', whenTypeset);
-  }
-})();
-
 // Learn pages: a "#" link next to each section heading (so a reader can copy a
 // direct link to that section), and a "Back to top" button on long pages.
 (function () {

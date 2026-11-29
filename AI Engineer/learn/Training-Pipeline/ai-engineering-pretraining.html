@@ -12,6 +12,10 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
   <link rel="canonical" href="https://engineering.msaqlain.com/AI%20Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html">
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="article">
@@ -57,9 +61,9 @@
 
   <section>
     <h2>1. Objective and Mathematical Formulation</h2>
-    <p>Pretraining fits an autoregressive language model to a next-token prediction objective. Given a token sequence t<sub>1</sub>, t<sub>2</sub>, ..., t<sub>n</sub> drawn from a corpus, the model parameterizes a conditional distribution P<sub>&theta;</sub>(t<sub>i</sub> | t<sub>1</sub>...t<sub>i-1</sub>) and is trained to maximize the likelihood of the true continuation. The loss minimized is the average cross-entropy over the sequence:</p>
-    <pre><code>L(&theta;) = -(1/N) &sum;_{i=1}^{N} log P_&theta;(t_i | t_1 ... t_{i-1})</code></pre>
-    <p>This is equivalent to minimizing the Kullback-Leibler divergence between the empirical data distribution and the model's distribution, and it is reported in practice as <strong>perplexity</strong>, PPL = exp(L), the exponential of the average cross-entropy in nats (or 2<sup>L</sup> if bits). Lower perplexity means the model assigns higher probability mass to the true next token on average. Perplexity is corpus-dependent and not directly comparable across tokenizers or domains, which is a common evaluation pitfall.</p>
+    <p>Pretraining fits an autoregressive language model to a next-token prediction objective. Given a token sequence \(t_1, t_2, \ldots, t_n\) drawn from a corpus, the model parameterizes a conditional distribution \(P_\theta(t_i \mid t_1, \ldots, t_{i-1})\) and is trained to maximize the likelihood of the true continuation. The loss minimized is the average cross-entropy over the sequence:</p>
+    <div class="equation">\[ L(\theta) = -\frac{1}{N} \sum_{i=1}^{N} \log P_\theta(t_i \mid t_1, \ldots, t_{i-1}) \]</div>
+    <p>This is equivalent to minimizing the Kullback-Leibler divergence between the empirical data distribution and the model's distribution, and it is reported in practice as <strong>perplexity</strong>, \(\text{PPL} = \exp(L)\), the exponential of the average cross-entropy in nats (or \(2^{L}\) if the loss is in bits). Lower perplexity means the model assigns higher probability mass to the true next token on average. Perplexity is corpus-dependent and not directly comparable across tokenizers or domains, which is a common evaluation pitfall.</p>
     <p>Because every token in a sequence supplies a training signal (teacher forcing), a single forward pass produces N loss terms per sequence of length N, which is what makes next-token prediction so sample-efficient compared to objectives that only supervise a final output. This density of supervision, combined with the near-unlimited availability of unlabeled text, is the central reason self-supervised pretraining scales better than any purely supervised alternative.</p>
     <p>Pretraining is distinct from post-training in the objective, not just the data: pretraining has no notion of "correct answer" or "preference" - it purely models the statistics of the training distribution. This means a well-trained base model is a compressed simulator of its training corpus, not an agent aligned to a goal. All the instruction-following, refusal, and persona behavior seen in a deployed assistant is layered on afterward via supervised fine-tuning (SFT), reinforcement learning from human feedback (RLHF), or similar post-training procedures; pretraining sets the ceiling on world knowledge, linguistic competence, and latent reasoning circuitry that those later stages can only elicit and shape, not create from nothing.</p>
   </section>
@@ -89,9 +93,9 @@
     <p>Nearly all modern pretrained language models are decoder-only Transformers using causal (autoregressive) self-attention, but the specific sub-layer choices vary and materially affect training stability, throughput, and downstream quality.</p>
 
     <h3>3.1 Causal self-attention</h3>
-    <p>For each layer, input representations X &isin; R<sup>n&times;d</sup> are projected into queries Q, keys K, and values V. Attention weights are computed as:</p>
-    <pre><code>Attention(Q, K, V) = softmax( (Q K^T) / sqrt(d_k) + M ) V</code></pre>
-    <p>where M is a causal mask (upper-triangular set to -&infin;) that prevents position i from attending to positions j &gt; i, preserving the autoregressive property required for next-token prediction. Multi-head attention runs h parallel attention computations with independently learned projections of size d_k = d_model / h, then concatenates and linearly projects the result, allowing different heads to specialize in different relational patterns (syntax, coreference, positional offsets, induction).</p>
+    <p>For each layer, input representations \(X \in \mathbb{R}^{n \times d}\) are projected into queries \(Q\), keys \(K\), and values \(V\). Attention weights are computed as:</p>
+    <div class="equation">\[ \operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^{\top}}{\sqrt{d_k}} + M\right) V \]</div>
+    <p>where \(M\) is a causal mask (entries above the diagonal set to \(-\infty\)) that prevents position \(i\) from attending to positions \(j &gt; i\), preserving the autoregressive property required for next-token prediction. Multi-head attention runs \(h\) parallel attention computations with independently learned projections of size \(d_k = d_{\text{model}} / h\), then concatenates and linearly projects the result, allowing different heads to specialize in different relational patterns (syntax, coreference, positional offsets, induction).</p>
 
     <h3>3.2 Attention variants for efficiency</h3>
     <ul>
@@ -184,10 +188,12 @@
 
     <h3>5.1 Optimizer</h3>
     <p><strong>AdamW</strong> (Adam with decoupled weight decay) is the near-universal optimizer for large language model pretraining. It maintains per-parameter first-moment (mean) and second-moment (variance) estimates of the gradient:</p>
-    <pre><code>m_t = &beta;1 m_{t-1} + (1-&beta;1) g_t
-v_t = &beta;2 v_{t-1} + (1-&beta;2) g_t^2
-&theta;_t = &theta;_{t-1} - &eta; ( m_t_hat / (sqrt(v_t_hat) + &epsilon;) + &lambda; &theta;_{t-1} )</code></pre>
-    <p>Typical settings for large-scale runs: &beta;1 &asymp; 0.9, &beta;2 &asymp; 0.95 (lower than the default 0.999, which improves stability for LLM training by making the optimizer more responsive to recent gradient statistics), &epsilon; &asymp; 1e-8 to 1e-5, and weight decay &lambda; &asymp; 0.1 applied only to matrix (non-bias, non-norm) parameters. AdamW's memory footprint (two extra states per parameter, in FP32) is itself a major systems constraint at scale - for a model with P parameters, optimizer state alone requires roughly 8P bytes in naive FP32 Adam, which is why memory-efficient variants (8-bit Adam, Adafactor's factored second moments, or sharded optimizer states) are used at the largest scales.</p>
+    <div class="equation">\[ \begin{aligned}
+m_t &amp;= \beta_1 m_{t-1} + (1 - \beta_1)\, g_t \\
+v_t &amp;= \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2 \\
+\theta_t &amp;= \theta_{t-1} - \eta \left(\frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \varepsilon} + \lambda\, \theta_{t-1}\right), \qquad \hat{m}_t = \frac{m_t}{1 - \beta_1^{t}},\;\; \hat{v}_t = \frac{v_t}{1 - \beta_2^{t}}
+\end{aligned} \]</div>
+    <p>Typical settings for large-scale runs: \(\beta_1 \approx 0.9\), \(\beta_2 \approx 0.95\) (lower than the default 0.999, which improves stability for LLM training by making the optimizer more responsive to recent gradient statistics), \(\varepsilon \approx 10^{-8}\) to \(10^{-5}\), and weight decay \(\lambda \approx 0.1\) applied only to matrix (non-bias, non-norm) parameters. AdamW's memory footprint (two extra states per parameter, in FP32) is itself a major systems constraint at scale - for a model with \(P\) parameters, optimizer state alone requires roughly \(8P\) bytes in naive FP32 Adam, which is why memory-efficient variants (8-bit Adam, Adafactor's factored second moments, or sharded optimizer states) are used at the largest scales.</p>
 
     <h3>5.2 Learning rate schedule</h3>
     <p>A short linear (or sometimes exponential) <strong>warmup</strong> phase (hundreds to a few thousand steps) ramps the learning rate from near zero to its peak value, preventing early large, poorly-conditioned gradients from destabilizing training before the Adam moment estimates have "burned in." After warmup, the rate decays - most commonly following a <strong>cosine schedule</strong> down to some fraction (often 10%) of the peak by the end of training, though linear decay and, increasingly, warmup-stable-decay schedules (a long constant plateau followed by a short decay, which allows flexible training-length extension without re-deriving the whole schedule) are also used. Peak learning rate itself typically scales down as model size increases, following rough empirical rules of thumb refined per model family.</p>
@@ -201,7 +207,7 @@ v_t = &beta;2 v_{t-1} + (1-&beta;2) g_t^2
       <li><strong>Gradient clipping</strong> - global-norm clipping (commonly to a norm of 1.0) prevents any single anomalous batch or bad data shard from producing a destabilizing update; a spike in the pre-clip gradient norm is also a key diagnostic signal for data or numerical issues.</li>
       <li><strong>Dropout</strong> - rarely used in modern large-scale pretraining (0 dropout is now common) because with data far exceeding parameters, overfitting is not the binding constraint, and dropout reduces effective training signal per step.</li>
       <li><strong>Z-loss</strong> - an auxiliary loss term that penalizes the log-sum-exp of the final logits from drifting too far from zero, which stabilizes softmax/cross-entropy computation in low precision and reduces the incidence of loss spikes tied to logit magnitude blow-up.</li>
-      <li><strong>Initialization scaling</strong> - output projection weights of each residual sub-block are commonly scaled by a factor depending on depth (e.g., 1/sqrt(2 &middot; num_layers)) so that the variance contributed by each residual branch does not compound uncontrollably as depth grows - a key ingredient for training very deep pre-norm Transformers stably.</li>
+      <li><strong>Initialization scaling</strong> - output projection weights of each residual sub-block are commonly scaled by a factor depending on depth (e.g., \(1/\sqrt{2 \cdot n_{\text{layers}}}\)) so that the variance contributed by each residual branch does not compound uncontrollably as depth grows - a key ingredient for training very deep pre-norm Transformers stably.</li>
     </ul>
 
     <h3>5.5 Mixed precision and numerics</h3>
@@ -251,7 +257,7 @@ v_t = &beta;2 v_{t-1} + (1-&beta;2) g_t^2
     <p>Empirical scaling laws describe how pretraining loss falls as a smooth, predictable power-law function of model size N (parameters), dataset size D (tokens), and compute C, over many orders of magnitude - enabling teams to extrapolate from small, cheap experiments to plan large, expensive runs before committing the full budget.</p>
 
     <h3>7.1 The Kaplan et al. scaling laws</h3>
-    <p>Early large-scale scaling studies found that test loss follows separate power laws in N, D, and C when the other factors are not the bottleneck, of the rough form L(N) &asymp; (N<sub>c</sub>/N)<sup>&alpha;</sup>, and similarly for D and C, with exponents empirically around 0.05–0.095 depending on the factor and setup. A key early-era conclusion drawn from these laws was that, at a fixed compute budget, it was more efficient to train very large models on comparatively fewer tokens than to fully "use up" available data on a smaller model - which shaped a generation of models trained on relatively few tokens per parameter.</p>
+    <p>Early large-scale scaling studies found that test loss follows separate power laws in N, D, and C when the other factors are not the bottleneck, of the rough form \(L(N) \approx (N_c / N)^{\alpha_N}\), and similarly for D and C, with exponents empirically around 0.05–0.095 depending on the factor and setup. A key early-era conclusion drawn from these laws was that, at a fixed compute budget, it was more efficient to train very large models on comparatively fewer tokens than to fully "use up" available data on a smaller model - which shaped a generation of models trained on relatively few tokens per parameter.</p>
 
     <h3>7.2 Chinchilla / compute-optimal scaling</h3>
     <p>Subsequent work (the "Chinchilla" study) revisited this with a more careful experimental protocol - sweeping model size and token count independently at many fixed compute budgets (an "IsoFLOP" analysis) rather than extrapolating a single fixed-token-count curve - and found that many earlier large models were significantly <strong>undertrained relative to their parameter count</strong>. The compute-optimal finding is that model size and training tokens should scale roughly in tandem: doubling the compute budget should roughly double both parameters and training tokens, rather than overwhelmingly favoring parameters. This produced the widely cited compute-optimal rule of thumb of training on roughly 20 tokens per parameter for compute-optimal loss at a given budget - e.g., a 70-billion-parameter compute-optimal model would be trained on roughly 1.4 trillion tokens.</p>
