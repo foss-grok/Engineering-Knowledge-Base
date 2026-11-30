@@ -554,7 +554,7 @@ spec:
       <div><dt>\(\ln\)</dt><dd>the natural logarithm</dd></div>
     </dl>
     <p><strong>Worked example</strong> with 2 bins. Reference shares 0.5 and 0.5; current shares 0.8 and 0.2.</p>
-    <p data-legend="none">\[ (0.8-0.5)\ln\frac{0.8}{0.5} + (0.2-0.5)\ln\frac{0.2}{0.5} = 0.3 \times 0.470 + (-0.3)\times(-0.916) = 0.141 + 0.275 = 0.416 \]</p>
+    <p data-legend="none">\[ \begin{aligned} \text{PSI} &amp;= (0.8-0.5)\ln\frac{0.8}{0.5} + (0.2-0.5)\ln\frac{0.2}{0.5} \\ &amp;= 0.3 \times 0.470 + (-0.3)\times(-0.916) \\ &amp;= 0.141 + 0.275 = 0.416 \end{aligned} \]</p>
     <p>A common rule of thumb: below 0.1 means little change, 0.1 to 0.25 moderate, above 0.25 a big shift worth investigating. Treat these as starting points: with small samples, PSI is noisy (you will see this below).</p>
     <p>Other tools: the <strong>KS test</strong> (Kolmogorov-Smirnov, a statistical test for "are these two samples from the same distribution?") and simple checks like "share of nulls" or "value outside the training range".</p>
   </section>

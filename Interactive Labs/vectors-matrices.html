@@ -134,7 +134,7 @@
         <label class="field">
           <span>Rotation angle <output id="m-rot-out">30°</output></span>
           <input type="range" id="m-rot" min="-180" max="180" step="5" value="30">
-          <small>Press "rotate" to load the rotation matrix for this angle.</small>
+          <small>Moving the slider (or pressing "rotate") loads the rotation matrix for this angle.</small>
         </label>
         <div class="field">
           <span class="field-label">Presets</span>
@@ -184,7 +184,7 @@
       <li>Load "unit vectors". Both arrows have length 1, so the dot product and the cosine are the same number, 0.96. Now drag b to make it longer: the dot product grows, but the cosine does not. That is why search over embeddings normalizes them first.</li>
       <li>In Part 2, load "squash". The determinant is 0, and many points land on the same spot, so no matrix can undo it.</li>
       <li>Load "mirror". The determinant is −1: area is kept but the plane is flipped over.</li>
-      <li>Set the angle and press "rotate". The determinant stays 1 and the length of v never changes.</li>
+      <li>Move the rotation slider. The determinant stays 1 and the length of v never changes.</li>
     </ul>
     <h2>Read more</h2>
     <ul>
@@ -398,10 +398,12 @@
     arrow(g, 'ml', [0, 0], e2, 2);
     arrow(g, 'ml', [0, 0], v, 0);
     arrow(g, 'ml', [0, 0], Av, 3);
-    if (Math.abs(e1[0]) < R && Math.abs(e1[1]) < R) label(g, e1, 'Ae₁', 'dg-c1', 14, 16);
+    if (Math.abs(e1[0]) < R && Math.abs(e1[1]) < R) label(g, e1, 'Ae₁', 'dg-c1', 16, 32);
     if (Math.abs(e2[0]) < R && Math.abs(e2[1]) < R) label(g, e2, 'Ae₂', 'dg-c2', -16, -8);
     if (Math.abs(Av[0]) < R && Math.abs(Av[1]) < R) label(g, Av, 'Av', 'dg-c3', 14, -8);
-    label(g, v, 'v', 'dg-n', -12, -8);
+    // keep the v label clear of the Ae2 label when v sits on (or near) the image of e2
+    var nearE2 = Math.hypot(v[0] - e2[0], v[1] - e2[1]) < 0.8;
+    label(g, v, 'v', 'dg-n', nearE2 ? 14 : -12, nearE2 ? 18 : -8);
     updV();
     var det = M[0] * M[3] - M[1] * M[2];
     var what = Math.abs(det) < 1e-9 ? 'squashed: no inverse' : det < 0 ? 'flipped over, areas × ' + f2(-det) : 'areas × ' + f2(det);
@@ -416,14 +418,18 @@
   }
   var updV = handle(msvg, mhandles, getV, setMV, 'vm-tip-3', 'v');
   ['m-a', 'm-b', 'm-c', 'm-d', 'mv-x', 'mv-y'].forEach(function (id) { $(id).addEventListener('input', drawM); });
-  $('m-rot').addEventListener('input', function () { $('m-rot-out').textContent = $('m-rot').value + '°'; });
+  function loadRot() {
+    var t = +$('m-rot').value * Math.PI / 180;
+    var m = [Math.cos(t), -Math.sin(t), Math.sin(t), Math.cos(t)].map(function (x) { return Math.round(x * 1000) / 1000 || 0; });
+    $('m-a').value = m[0]; $('m-b').value = m[1]; $('m-c').value = m[2]; $('m-d').value = m[3];
+    drawM();
+  }
+  $('m-rot').addEventListener('input', function () { $('m-rot-out').textContent = $('m-rot').value + '°'; loadRot(); });
   $('m-presets').addEventListener('click', function (ev) {
     var btn = ev.target.closest('button'); if (!btn) return;
     var d = btn.getAttribute('data-m'), m;
-    if (d === 'rot') {
-      var t = +$('m-rot').value * Math.PI / 180;
-      m = [Math.cos(t), -Math.sin(t), Math.sin(t), Math.cos(t)].map(function (x) { return Math.round(x * 1000) / 1000; });
-    } else m = d.split(',').map(Number);
+    if (d === 'rot') { loadRot(); return; }
+    m = d.split(',').map(Number);
     $('m-a').value = m[0]; $('m-b').value = m[1]; $('m-c').value = m[2]; $('m-d').value = m[3];
     drawM();
   });

@@ -39,6 +39,8 @@ class Figure:
         self.items = []      # (z, svg) drawn in z order
         self.labels = []     # (rect, text)
         self.segs = []       # pixel segments a label must not cover
+        self.ticks = []      # (rect, text) of axis tick numbers; labels must not cover them
+        self.axis_segs = []  # axis lines; labels must not sit on them either
         self.points = []     # pixel points that must be inside the canvas
         self.errors = []
 
@@ -81,7 +83,7 @@ class Figure:
         self.add(5, f'<circle class="{cls}" cx="{fmt(p[0])}" cy="{fmt(p[1])}" r="{r}"/>',
                  [(p[0] - r, p[1] - r), (p[0] + r, p[1] + r)])
 
-    def text(self, x, y, s, cls="dg-n", anchor="middle", px=None, check=True):
+    def text(self, x, y, s, cls="dg-n", anchor="middle", px=None, check=True, tick=False):
         """One line of text. y is the baseline."""
         size = px or {"dg-t": 14, "dg-c1": 13, "dg-c2": 13, "dg-c3": 13, "dg-tick": 11}.get(cls, 12)
         bold = cls in ("dg-t", "dg-n", "dg-g", "dg-c1", "dg-c2", "dg-c3")
@@ -92,6 +94,8 @@ class Figure:
                  [(r[0], r[1]), (r[2], r[3])])
         if check:
             self.labels.append((r, s))
+        if tick:
+            self.ticks.append((r, s))
 
     def axes(self, box, xr, yr):
         return Axes(self, box, xr, yr)
@@ -112,6 +116,13 @@ class Figure:
                 if overlap(r1, r2):
                     E.append(f"labels {t1!r} and {t2!r} overlap")
         for r, t in self.labels:
+            for r2, t2 in self.ticks:
+                if overlap(r, r2):
+                    E.append(f"label {t!r} covers the tick number {t2!r}")
+            for p, q in self.axis_segs:
+                if seg_rect(p, q, r, 0.5):
+                    E.append(f"label {t!r} sits on an axis line")
+                    break
             for p, q in self.segs:
                 if seg_rect(p, q, r, 1.5):
                     E.append(f"label {t!r} sits on a line")
@@ -174,20 +185,22 @@ class Axes:
             y += step
         if self.yr[0] <= 0 <= self.yr[1]:
             f.line(self.px(self.xr[0], 0), self.px(self.xr[1], 0), "dg-axis", guard=False, z=0)
+            f.axis_segs.append((self.px(self.xr[0], 0), self.px(self.xr[1], 0)))
         if self.xr[0] <= 0 <= self.xr[1]:
             f.line(self.px(0, self.yr[0]), self.px(0, self.yr[1]), "dg-axis", guard=False, z=0)
+            f.axis_segs.append((self.px(0, self.yr[0]), self.px(0, self.yr[1])))
         if ticks:
             k = math.ceil(self.xr[0] / tick_every) * tick_every
             while k <= self.xr[1] + 1e-9:
                 if abs(k) > 1e-9 and self.yr[0] <= 0 <= self.yr[1]:
                     X, Y = self.px(k, 0)
-                    f.text(X, Y + 14, fmt(k), "dg-tick", check=False)
+                    f.text(X, Y + 14, fmt(k), "dg-tick", check=False, tick=True)
                 k += tick_every
             k = math.ceil(self.yr[0] / tick_every) * tick_every
             while k <= self.yr[1] + 1e-9:
                 if abs(k) > 1e-9 and self.xr[0] <= 0 <= self.xr[1]:
                     X, Y = self.px(0, k)
-                    f.text(X - 6, Y + 4, fmt(k), "dg-tick", anchor="end", check=False)
+                    f.text(X - 6, Y + 4, fmt(k), "dg-tick", anchor="end", check=False, tick=True)
                 k += tick_every
 
     def vec(self, a, b, c=1, dash=False, guard=True):
@@ -277,13 +290,13 @@ def plots_explog():
     a.grid(1)
     a.curve(math.exp, -3, 2.5, "dg-plot")
     a.dot((0, 1), "dg-dot")
-    a.label((0, 1), "(0, 1)", "dg-n", "end", dx=-10, dy=-6)
+    a.label((0, 1), "(0, 1)", "dg-n", "start", dx=8, dy=16)
     a.label((-2.2, 5.6), "y = eˣ", "dg-c1", "start")
     b = f.axes((390, 30, 280, 260), (-0.5, 6), (-3, 2.5))
     b.grid(1)
     b.curve(lambda x: math.log(x) if x > 0 else -99, 0.04, 6, "dg-plot-2")
     b.dot((1, 0), "dg-dot")
-    b.label((1, 0), "(1, 0)", "dg-n", "start", dx=8, dy=18)
+    b.label((1, 0), "(1, 0)", "dg-n", "start", dx=6, dy=32)
     b.label((3.0, 2.0), "y = ln x", "dg-c2", "start")
     f.text(180, 322, "eˣ is always above 0", "dg-s")
     f.text(530, 322, "ln x exists only for x > 0", "dg-s")
@@ -302,7 +315,7 @@ def plots_act():
     a.curve(lambda x: max(0.0, x), -4, 3, "dg-plot-3")
     a.label((-3.9, 0.35), "sigmoid: 0 to 1", "dg-c1", "start")
     a.label((-3.9, -1.25), "tanh: −1 to 1", "dg-c2", "start")
-    a.label((1.6, 2.6), "ReLU = max(0, x)", "dg-c3", "end")
+    a.label((0, 2.6), "ReLU = max(0, x)", "dg-c3", "start", dx=8)
     f.text(350, 322, "All three are applied to each number on its own (element-wise).", "dg-s")
     return f, FO + "math-notation-sets-functions.html", \
         "Sigmoid squashes any number into (0, 1), tanh into (−1, 1). ReLU keeps positive numbers and zeroes the rest."
@@ -360,7 +373,7 @@ def vec_add():
     a.vec((1, 2), (4, 3), 1, dash=True)
     a.vec((0, 0), (4, 3), 3)
     a.label((1.9, 0.3), "a = (3, 1)", "dg-c1", "start")
-    a.label((0.45, 1.4), "b = (1, 2)", "dg-c2", "end", dx=-6)
+    a.label((0, 1.5), "b = (1, 2)", "dg-c2", "end", dx=-8)
     a.label((4, 3), "a + b = (4, 3)", "dg-c3", "start", dx=8, dy=4)
     f.text(320, 322, "Add the matching numbers: (3 + 1, 1 + 2) = (4, 3).", "dg-s")
     return f, V, "Tip to tail in either order lands on the same point, so a + b = b + a."
@@ -376,7 +389,7 @@ def norm_balls():
     pts = [(math.cos(t * math.pi / 60), math.sin(t * math.pi / 60)) for t in range(121)]
     f.polyline([a.px(*p) for p in pts], "dg-plot-2", guard=False)
     a.polygon([(1, 0), (0, 1), (-1, 0), (0, -1)], "dg-fill-1")
-    a.label((0, 0.45), "L1", "dg-c1")
+    a.label((0.25, 0.4), "L1", "dg-c1")
     a.label((0.5, 0.97), "L2", "dg-c2", dy=-7)
     a.label((1.04, 1.1), "L∞", "dg-c3", "start")
     a.label((1, 0), "1", "dg-tick", "start", dx=4, dy=14)
@@ -399,8 +412,8 @@ def dot_proj():
     f.polyline(arc, "dg-plot-3", guard=False)
     a.label((0.9, 0.35), "θ", "dg-n", "start")
     a.label((0.9, 1.9), "a = (2, 3)", "dg-c1", "end", dx=-4)
-    a.label((4, 0), "b = (4, 0)", "dg-c2", "end", dy=22)
-    a.label((1.0, 0), "proj = (2, 0)", "dg-c3", dy=22)
+    a.label((4, 0), "b = (4, 0)", "dg-c2", "end", dx=-14, dy=-10)
+    a.label((1.0, 0), "proj = (2, 0)", "dg-c3", dy=34)
     a.label((2, 1.5), "right angle", "dg-s", "start", dx=8)
     f.text(320, 330, "a · b = 2·4 + 3·0 = 8,  ‖b‖ = 4,  so the shadow of a on b has length 8 / 4 = 2.", "dg-s")
     return f, V, "The dot product measures how much of a lies along b. Here the shadow of a on b has length 2."
@@ -473,8 +486,8 @@ def lin_map():
     b.polygon([(0, 0), (2, 0), (3, 1), (1, 1)], "dg-fill-3")
     b.vec((0, 0), (2, 0), 1)
     b.vec((0, 0), (1, 1), 2)
-    b.label((2, 0), "Ae₁ = (2, 0)", "dg-c1", "start", dx=4, dy=18)
-    b.label((1, 1), "Ae₂ = (1, 1)", "dg-c2", "end", dx=-4, dy=-10)
+    b.label((2, 0), "Ae₁ = (2, 0)", "dg-c1", "middle", dy=36)
+    b.label((1, 1), "Ae₂ = (1, 1)", "dg-c2", "start", dx=4, dy=-10)
     f.text(540, 26, "after A = [2 1; 0 1]", "dg-t")
     f.text(360, 318, "The columns of A are where e₁ and e₂ land. Area 1 becomes area 2 = det A.", "dg-s")
     return f, M, "A linear map is fully decided by where it sends the basis vectors, and those images are the columns of its matrix."
