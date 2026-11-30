@@ -137,6 +137,13 @@
     </ol>
     <p>All five steps in one line, where \(M\) is the causal mask (0 for allowed positions, \(-\infty\) for future ones):</p>
     <div class="equation">\[ \operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^{\top}}{\sqrt{d_k}} + M\right) V \]</div>
+    <dl class="math-legend">
+      <div><dt>\(Q, K, V\)</dt><dd>queries, keys and values: one row per word</dd></div>
+      <div><dt>\(K^{\top}\)</dt><dd>\(K\) transposed, so \(QK^{\top}\) is the table of query-key scores</dd></div>
+      <div><dt>\(d_k\)</dt><dd>the length of each key vector</dd></div>
+      <div><dt>\(M\)</dt><dd>the causal mask: 0 for allowed positions, \(-\infty\) for future ones</dd></div>
+      <div><dt>\(\operatorname{softmax}\)</dt><dd>turns each row of scores into weights that add up to 1</dd></div>
+    </dl>
     <p>The numbers here are small random toy vectors, so the pattern is not what a trained model would learn. The math is exactly the same. Real models run many heads in parallel (for example 32 or more) and stack dozens of layers.</p>
     <h2>Things to try</h2>
     <ul>

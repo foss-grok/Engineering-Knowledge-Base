@@ -151,6 +151,14 @@
     <h2>6. LoRA and QLoRA</h2>
     <p><strong>LoRA</strong> (low-rank adaptation) freezes the original weight matrix \(W\) and learns a small change made of two thin matrices:</p>
     <div class="equation">\[ W' = W + \frac{\alpha}{r}\, B A, \qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(W\)</dt><dd>the frozen original weight matrix, of shape \(d \times k\)</dd></div>
+      <div><dt>\(W'\)</dt><dd>the weight matrix the fine-tuned model uses</dd></div>
+      <div><dt>\(B, A\)</dt><dd>the two small trained matrices; their product \(BA\) has the same shape as \(W\)</dd></div>
+      <div><dt>\(r\)</dt><dd>the rank: the inner size of \(B\) and \(A\), much smaller than \(d\) and \(k\)</dd></div>
+      <div><dt>\(\alpha\)</dt><dd>a scaling constant; \(\alpha / r\) sets how strongly the update counts</dd></div>
+      <div><dt>\(\mathbb{R}^{d \times r}\)</dt><dd>the set of real matrices with \(d\) rows and \(r\) columns</dd></div>
+    </dl>
     <p>The rank \(r\) is small, like 8 to 64, and \(\alpha\) is a scaling knob. \(B\) starts at zero, so training starts from the original model exactly.</p>
     <h3>Worked numbers</h3>
     <p>One \(4096 \times 4096\) projection has \(16{,}777{,}216\) weights. LoRA with \(r = 16\) adds \(4096 \times 16 + 16 \times 4096 = 131{,}072\) trainable weights, about 0.78% of that matrix. Only those get gradients and optimizer state, so memory drops to roughly the frozen 16-bit weights plus a small extra. After training you can merge \(BA\) into \(W\) (no extra latency) or keep adapters separate and swap them per customer on one shared base model.</p>
@@ -167,6 +175,14 @@
       <li>Train the policy with <strong>PPO</strong> to get high reward while staying close to the reference model:</li>
     </ol>
     <div class="equation">\[ \max_{\pi_\theta}\; \mathbb{E}_{x,\, y \sim \pi_\theta}\big[r(x, y)\big] - \beta\, \mathrm{KL}\big(\pi_\theta \,\|\, \pi_{\text{ref}}\big) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\pi_\theta\)</dt><dd>the policy: the model being trained, with weights \(\theta\)</dd></div>
+      <div><dt>\(x, y \sim \pi_\theta\)</dt><dd>a prompt \(x\) from the data and an answer \(y\) sampled from the policy</dd></div>
+      <div><dt>\(r(x, y)\)</dt><dd>the reward model's score for that answer</dd></div>
+      <div><dt>\(\mathbb{E}\)</dt><dd>the average (expected value) over prompts and sampled answers</dd></div>
+      <div><dt>\(\beta\)</dt><dd>how strongly to penalize drifting away</dd></div>
+      <div><dt>\(\mathrm{KL}(\pi_\theta \,\|\, \pi_{\text{ref}})\)</dt><dd>how far the policy has moved from the frozen reference model \(\pi_{\text{ref}}\)</dd></div>
+    </dl>
     <p>The KL term is the leash: without it, the policy finds strange outputs that fool the reward model (<strong>reward hacking</strong>). The cost of PPO: four models in memory (policy, reference, reward model, and a value model or "critic" that estimates expected reward), on-line sampling, and many sensitive hyperparameters.</p>
   </section>
 
@@ -174,6 +190,13 @@
     <h2>8. DPO: Preferences Without RL</h2>
     <p><strong>Direct Preference Optimization</strong> (Rafailov et al., 2023) showed that the RLHF objective above has a closed-form best policy, which lets you skip the reward model and RL entirely and train on preference pairs with one classification-style loss:</p>
     <div class="equation">\[ \mathcal{L}_{\text{DPO}} = -\log \sigma\!\left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(x\)</dt><dd>the prompt</dd></div>
+      <div><dt>\(y_w, y_l\)</dt><dd>the preferred (winning) and rejected (losing) answers</dd></div>
+      <div><dt>\(\pi_\theta, \pi_{\text{ref}}\)</dt><dd>the model being trained and the frozen reference copy</dd></div>
+      <div><dt>\(\beta\)</dt><dd>how far the policy may move from the reference</dd></div>
+      <div><dt>\(\sigma\)</dt><dd>the sigmoid function, which maps any number to between 0 and 1</dd></div>
+    </dl>
     <p>In words: raise the probability of the chosen answer and lower the rejected one, each measured relative to the frozen reference, with \(\beta\) controlling how far it may move. Only two models are needed (policy and reference) and no sampling during training, so it is much simpler and cheaper than PPO.</p>
     <p>The trade-off: DPO learns only from the fixed pairs you collected (offline). PPO and GRPO sample fresh answers from the current model (online), which can explore and improve beyond the dataset, and they can use any reward, including a program. Many teams use DPO for style and safety preferences and online RL for reasoning.</p>
   </section>
@@ -182,6 +205,12 @@
     <h2>9. GRPO and RL with Verifiable Rewards</h2>
     <p><strong>GRPO</strong> (Group Relative Policy Optimization) was introduced in the DeepSeekMath paper (2024) and became famous with DeepSeek-R1 (January 2025). It removes PPO's value model. For each prompt it samples a <strong>group</strong> of \(G\) answers, scores each, and uses how each answer compares with its own group as the advantage:</p>
     <div class="equation">\[ A_i = \frac{r_i - \mathrm{mean}(r_1, \dots, r_G)}{\mathrm{std}(r_1, \dots, r_G)} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(A_i\)</dt><dd>the advantage of answer \(i\): how much better it did than its group</dd></div>
+      <div><dt>\(r_i\)</dt><dd>the reward of answer \(i\)</dd></div>
+      <div><dt>\(G\)</dt><dd>the group size: answers sampled for the same prompt</dd></div>
+      <div><dt>\(\mathrm{mean}, \mathrm{std}\)</dt><dd>the average and standard deviation of the group's rewards</dd></div>
+    </dl>
     <!-- diagram:ig-grpo:start -->
 <figure class="diagram" id="fig-ig-grpo">
 <div class="dg-scroll">

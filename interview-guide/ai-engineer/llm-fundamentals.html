@@ -142,6 +142,13 @@
     </ul>
     <p>The match score between token \(i\) and token \(j\) is the dot product \(q_i \cdot k_j\). Scores become weights with softmax, and the output for token \(i\) is the weighted sum of all values. For all tokens at once, with the keys stacked as rows of \(K\):</p>
     <div class="equation">\[ \mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^{\top}}{\sqrt{d_k}} + M\right) V \]</div>
+    <dl class="math-legend">
+      <div><dt>\(Q, K, V\)</dt><dd>the query, key and value matrices: one row per token</dd></div>
+      <div><dt>\(K^{\top}\)</dt><dd>\(K\) transposed, so \(QK^{\top}\) holds every query-key dot product</dd></div>
+      <div><dt>\(d_k\)</dt><dd>the length of each key vector; dividing by \(\sqrt{d_k}\) keeps scores from growing with it</dd></div>
+      <div><dt>\(M\)</dt><dd>the mask: 0 where a token may look, \(-\infty\) where it may not</dd></div>
+      <div><dt>\(\mathrm{softmax}\)</dt><dd>turns each row of scores into weights that are positive and add up to 1</dd></div>
+    </dl>
     <p>\(d_k\) is the length of each key vector and \(M\) is the <strong>mask</strong>. In a decoder (GPT-style) model, \(M\) puts \(-\infty\) above the diagonal so token \(i\) cannot see later tokens. That is the <strong>causal mask</strong>; without it the model could cheat during training by reading the next word.</p>
     <h3>Why divide by the square root of the key size</h3>
     <p>If the numbers in \(q\) and \(k\) are random with mean 0 and variance 1, their dot product is a sum of \(d_k\) such products, so its variance is \(d_k\). With \(d_k = 128\), scores have a spread of about 11. Softmax of numbers that far apart puts almost all weight on one token, and its gradient becomes tiny. Dividing by \(\sqrt{d_k}\) brings the variance back to 1, so training stays stable.</p>
@@ -160,6 +167,13 @@
     </ol>
     <p>Before each part, a <strong>normalization</strong> step rescales the vector so numbers stay in a healthy range. Most current models use <strong>RMSNorm</strong> (divide by the root mean square; cheaper than LayerNorm because it skips the mean) and put it <em>before</em> each sub-layer (<strong>pre-norm</strong>):</p>
     <div class="equation">\[ h = x + \mathrm{Attn}(\mathrm{Norm}(x)), \qquad y = h + \mathrm{FFN}(\mathrm{Norm}(h)) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(x\)</dt><dd>the input to the block: one vector per token</dd></div>
+      <div><dt>\(\mathrm{Norm}\)</dt><dd>the normalization step, usually RMSNorm</dd></div>
+      <div><dt>\(\mathrm{Attn}, \mathrm{FFN}\)</dt><dd>the attention sub-layer and the feed-forward sub-layer</dd></div>
+      <div><dt>\(h\)</dt><dd>the vector after the attention half, input to the second half</dd></div>
+      <div><dt>\(y\)</dt><dd>the block's output, passed to the next block</dd></div>
+    </dl>
     <p>Pre-norm keeps a clean "residual highway" from the input to the output, so gradients flow through 80+ layers and training is more stable than with the original post-norm design. A 2025 Mistral candidate was asked to fix a bug in exactly this wiring in a pair programming round.</p>
     <h3>Where the parameters are</h3>
     <p>Per block, attention has about \(4 d^2\) weights (Q, K, V and output matrices, with full multi-head attention) and a standard FFN with width \(4d\) has about \(8 d^2\). That gives the rule of thumb of about \(12 d^2\) per layer. For \(d = 4096\) and 32 layers: \(12 \times 4096^2 \times 32 \approx 6.4\) billion, plus the embeddings. Real models differ a little (GQA makes K and V smaller, SwiGLU changes the FFN), but the estimate lands in the right range, which is all an interview needs.</p>
@@ -176,6 +190,13 @@
     <h3>RoPE in plain words</h3>
     <p>Split the query and key vectors into pairs of numbers. Treat each pair as a point on a plane and <strong>rotate</strong> it by an angle that grows with the token's position \(m\). Pair \(i\) turns at its own speed:</p>
     <div class="equation">\[ \theta_i = b^{-2i/d}, \qquad \text{angle for pair } i \text{ at position } m = m\,\theta_i \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\theta_i\)</dt><dd>the turning speed of pair \(i\): radians per position</dd></div>
+      <div><dt>\(b\)</dt><dd>the base, a fixed number like 10,000</dd></div>
+      <div><dt>\(i\)</dt><dd>which pair of numbers, from 0 to \(d/2 - 1\)</dd></div>
+      <div><dt>\(d\)</dt><dd>the length of the query or key vector</dd></div>
+      <div><dt>\(m\)</dt><dd>the token's position in the sequence</dd></div>
+    </dl>
     <p>Here \(b\) is the base (10,000 in the RoPE paper; Llama 3 uses 500,000). The trick: when you take the dot product of a query rotated by \(m\theta\) and a key rotated by \(n\theta\), the result depends only on the <em>difference</em> \(m - n\). So attention scores see <strong>relative</strong> distance, which is what language needs, and nothing is added to the values.</p>
     <h3>Stretching the context window</h3>
     <p>A model trained on 8k tokens sees angles at 100k that it never saw. Methods such as position interpolation, NTK-aware scaling and YaRN rescale the rotation speeds so long positions map into the trained range, usually followed by a short fine-tune on long documents. In an interview, the key line is: "RoPE encodes relative position by rotation, and long-context extension rescales those rotation frequencies."</p>
@@ -186,6 +207,13 @@
     <p>Text is generated one token at a time. To make token 1,001, the new token needs to attend to the keys and values of tokens 1 to 1,000. Those did not change, so the model saves them: that store is the <strong>KV cache</strong>. Each step then computes only the new token's query, key and value. Generation becomes much cheaper in compute, but the cache uses memory.</p>
     <p>For every token, every layer stores one key and one value per KV head:</p>
     <div class="equation">\[ \text{KV bytes per token} = 2 \times n_{\text{layers}} \times n_{\text{kv heads}} \times d_{\text{head}} \times \text{bytes per number} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(2\)</dt><dd>one key and one value</dd></div>
+      <div><dt>\(n_{\text{layers}}\)</dt><dd>the number of transformer layers</dd></div>
+      <div><dt>\(n_{\text{kv heads}}\)</dt><dd>key-value heads per layer</dd></div>
+      <div><dt>\(d_{\text{head}}\)</dt><dd>the length of each head's key or value vector</dd></div>
+      <div><dt>\(\text{bytes per number}\)</dt><dd>2 for FP16 or BF16, 1 for FP8</dd></div>
+    </dl>
     <h3>Worked example: Llama 3 8B</h3>
     <p>32 layers, 8 KV heads, head size 128, 16-bit numbers (2 bytes):</p>
     <ul>
@@ -226,6 +254,14 @@
     <h2>10. Training Objective and Decoding</h2>
     <p>Pretraining teaches one skill: predict the next token. The loss is <strong>cross-entropy</strong>, the negative log of the probability the model gave the true next token, averaged over all positions. <strong>Perplexity</strong> is the exponential of that average loss:</p>
     <div class="equation">\[ \mathrm{PPL} = \exp\!\left(-\frac{1}{N}\sum_{t=1}^{N} \log p_\theta(x_t \mid x_{&lt;t})\right) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathrm{PPL}\)</dt><dd>perplexity</dd></div>
+      <div><dt>\(N\)</dt><dd>the number of token positions averaged over</dd></div>
+      <div><dt>\(x_t\)</dt><dd>the true token at position \(t\)</dd></div>
+      <div><dt>\(x_{&lt;t}\)</dt><dd>all tokens before position \(t\)</dd></div>
+      <div><dt>\(p_\theta(x_t \mid x_{&lt;t})\)</dt><dd>the probability the model, with weights \(\theta\), gave the true next token</dd></div>
+      <div><dt>\(\exp\)</dt><dd>\(e\) to the power of; it undoes the log</dd></div>
+    </dl>
     <p>A perplexity of 10 means the model is, on average, as unsure as if it were choosing uniformly among 10 tokens. Lower is better, but perplexity is only comparable between models with the same tokenizer, and it does not measure helpfulness. That is why chat models then go through <a href="post-training.html">post-training</a>.</p>
     <p>At answer time, the model gives logits; <strong>decoding</strong> turns them into a token: greedy (take the top one), or sample after temperature, top-k, top-p or min-p. Full detail in the <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html">decoding guide</a> and the <a href="../../Interactive Labs/sampling.html">sampling lab</a>; you will code a sampler on the <a href="ml-coding.html#sampling">ML coding page</a>.</p>
   </section>

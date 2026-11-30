@@ -36,6 +36,12 @@ Interview questions and model answers belong only in `interview-guide/`. Each ro
 - Add the page to its pack's `index.html` learning path and to the pack's list in `scripts/update-prev-next.py`, then run the usual scripts. `check-links.py` fails if a pack page is not linked from its `index.html`.
 - Diagrams go in `scripts/diagrams_interview.py`.
 
+## Math for ML & DL
+
+The subject lives in `Math-for-ML/`: a hub with the full syllabus (`math-for-ml.html`), a learn hub (`learn/math-for-ml-learn.html`) and one folder per part (`learn/Foundations/`, `learn/Linear-Algebra/`, and later `learn/Calculus/`, `learn/Probability/` and so on). Each page has: Words You Need, worked numbers, diagrams, code that was run, Common Mistakes, Practice Problems with answers, and a Cheat Sheet. Mark a topic that explains a 2025 to 2026 method (such as GRPO or RoPE scaling) with a `chip-trend` chip on the hub, inside its own subject. When a page is done, change its syllabus chip to `chip-done`, add it to the learn hub's reading order and to `TRACKS` in `scripts/update-prev-next.py`. Diagrams go in `scripts/diagrams_math.py`.
+
+Every display formula needs a "where" legend (`<dl class="math-legend">`) right after it, with one row per symbol. See "Writing math" in the README. `scripts/check-math.py` enforces it.
+
 ## Relative paths
 
 | From | `styles.css` | `index.html` |

@@ -168,6 +168,11 @@
     </ul>
     <p>End-to-end latency for one request:</p>
     <div class="equation">\[ \text{latency} \approx \text{TTFT} + \text{TPOT} \times (n_{\text{out}} - 1) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{TTFT}\)</dt><dd>time to first token: queueing plus prefill of the whole prompt</dd></div>
+      <div><dt>\(\text{TPOT}\)</dt><dd>time per output token after the first, one decode step</dd></div>
+      <div><dt>\(n_{\text{out}}\)</dt><dd>the number of output tokens; the first one is already counted in TTFT, hence the minus 1</dd></div>
+    </dl>
     <p>Example: TTFT 300 ms, TPOT 20 ms, 500 output tokens: \(0.3 + 0.02 \times 499 \approx 10.3\) seconds. Output length dominates, which is why "ask for shorter answers" is a real latency fix, and why streaming makes it feel fast.</p>
   </section>
 
@@ -175,6 +180,11 @@
     <h2>4. Why Decode Is Memory Bound</h2>
     <p>At batch size 1, each decode step must read every weight once. So the best possible speed for one sequence is about:</p>
     <div class="equation">\[ \text{tokens per second} \lesssim \frac{\text{memory bandwidth}}{\text{bytes of weights}} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\lesssim\)</dt><dd>"is at most about": an upper bound before any overhead</dd></div>
+      <div><dt>\(\text{memory bandwidth}\)</dt><dd>bytes per second the GPU can read from its memory (HBM)</dd></div>
+      <div><dt>\(\text{bytes of weights}\)</dt><dd>the model's size in memory: parameters times bytes per parameter</dd></div>
+    </dl>
     <p>Worked numbers: an 8B model in 16-bit is about 16 GB. An H100 SXM has about 3.35 TB/s of bandwidth. \(3.35 \times 10^{12} / (16 \times 10^9) \approx 209\) tokens per second at most, around 5 ms per token, before any overhead. Two lessons follow:</p>
     <ol>
       <li>Fewer bytes means faster decode: 8-bit or 4-bit weights help speed, not only memory.</li>
@@ -187,6 +197,13 @@
     <p><strong>Static batching</strong> waits for a batch to fill and for its longest answer to finish. Short answers sit idle. <strong>Continuous batching</strong> (iteration-level scheduling, from the Orca paper) adds and removes requests at every decode step, so the GPU stays full. Every modern engine does this.</p>
     <p>The batch is then limited by KV cache memory. Each token in flight needs (see <a href="llm-fundamentals.html">LLM fundamentals</a> for the formula):</p>
     <div class="equation">\[ \text{KV bytes per token} = 2 \times L \times H_{kv} \times d_{\text{head}} \times b \]</div>
+    <dl class="math-legend">
+      <div><dt>\(2\)</dt><dd>one key and one value</dd></div>
+      <div><dt>\(L\)</dt><dd>the number of layers</dd></div>
+      <div><dt>\(H_{kv}\)</dt><dd>the number of key-value heads (fewer than query heads with GQA)</dd></div>
+      <div><dt>\(d_{\text{head}}\)</dt><dd>the length of each head's key or value vector</dd></div>
+      <div><dt>\(b\)</dt><dd>bytes per number: 2 for 16-bit, 1 for 8-bit</dd></div>
+    </dl>
     <p>For Llama 3 8B: \(2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\) bytes, 128 KiB. On an 80 GB GPU with about 16 GB of weights, suppose 60 GiB is left for KV cache. That holds \(60 \times 2^{30} / 131{,}072 = 491{,}520\) tokens: about 60 concurrent requests at 8k tokens each, or 480 at 1k. Long contexts cut concurrency directly, which is why GQA, KV quantization and prefix sharing matter so much.</p>
     <p><strong>Chunked prefill</strong> splits a long prompt into pieces mixed with decode steps, so one big prompt does not freeze everyone's token stream.</p>
   </section>
@@ -234,6 +251,12 @@
     <h3>API example</h3>
     <p>1 million requests per day, 2,000 input and 300 output tokens each, at an assumed $1 per million input tokens and $4 per million output tokens:</p>
     <div class="equation">\[ 2000 \times \$1 + 300 \times \$4 = \$3{,}200 \text{ per day} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(2000\)</dt><dd>million input tokens per day (1 million requests times 2,000 tokens)</dd></div>
+      <div><dt>\(\$1\)</dt><dd>the assumed price per million input tokens</dd></div>
+      <div><dt>\(300\)</dt><dd>million output tokens per day (1 million requests times 300 tokens)</dd></div>
+      <div><dt>\(\$4\)</dt><dd>the assumed price per million output tokens</dd></div>
+    </dl>
     <p>(2,000 million input tokens and 300 million output tokens.) Input dominates here, so prompt caching, shorter context, and better retrieval are the first levers; routing easy requests to a cheaper model is the next.</p>
     <h3>Self-hosting example</h3>
     <p>Assume one GPU at $3 per hour sustains 2,000 output tokens per second with batching, and peak traffic is 3 times the average. Average output demand: \(300 \times 10^6 / 86{,}400 \approx 3{,}472\) tokens per second. Peak: about 10,400, so about \(10{,}400 / 2{,}000 \approx 5.2\), round up to 6 GPUs plus one for failover. Then check that prefill for 2,000-token prompts and the KV cache budget also fit, measure with a load test, and compare: self-hosting wins with steady high volume and a team to run it; APIs win for spiky or small traffic.</p>

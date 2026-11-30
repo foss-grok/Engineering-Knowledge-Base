@@ -232,6 +232,12 @@ after touching 200 MiB   VmSize: 1063116 kB   VmRSS: 213460 kB    &lt;- RAM used
     </table>
     <p>The kernel's OOM killer adds <code>oom_score_adj</code> (from -1000 to 1000) to each process's score; a higher score is killed first. For Burstable pods the kubelet uses:</p>
     <div class="equation">\[ \texttt{oom\_score\_adj} = \min\!\left(\max\!\left(2,\; 1000 - \frac{1000 \times \text{memory request}}{\text{node memory}}\right),\; 999\right) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\texttt{oom\_score\_adj}\)</dt><dd>the value added to the process's OOM score; higher is killed first</dd></div>
+      <div><dt>\(\text{memory request}\)</dt><dd>the pod's memory request</dd></div>
+      <div><dt>\(\text{node memory}\)</dt><dd>the node's total memory capacity</dd></div>
+      <div><dt>\(\min, \max\)</dt><dd>keep the result between 2 and 999, so Burstable pods always sit between Guaranteed (-997) and BestEffort (1000)</dd></div>
+    </dl>
     <p><strong>Worked example:</strong> our pod requests 512 MiB on a 16 GiB node. \(1000 \times 0.5 / 16 = 31.25\); the kubelet uses whole numbers, so this becomes 31 and the value is \(1000 - 31 = \mathbf{969}\). A pod requesting 8 GiB on the same node gets \(1000 - 500 = \mathbf{500}\). The smaller the request, the closer to the front of the kill line.</p>
     <p>Our pod is Burstable: it may use up to 1Gi, but only 512Mi is reserved. If many pods on one node burst at once, the <em>node</em> runs short, and eviction or a node-level OOM picks the pods most above their requests. Setting requests = limits for memory removes that risk.</p>
     <div class="callout">

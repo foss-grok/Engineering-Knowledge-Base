@@ -274,6 +274,12 @@
     <h3>Height for N rows</h3>
     <p>With fanout \(f\), a tree of height \(h\) can reach about \(f^{h}\) leaf entries. So:</p>
     <div class="equation">\[ f^{h} \ge N \;\Rightarrow\; h \approx \log_f(N) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(f\)</dt><dd>fanout: how many children one tree page points to</dd></div>
+      <div><dt>\(h\)</dt><dd>the height of the tree, the number of page reads from root to leaf</dd></div>
+      <div><dt>\(N\)</dt><dd>the number of entries the index must hold</dd></div>
+      <div><dt>\(\log_f(N)\)</dt><dd>the power you must raise \(f\) to in order to reach \(N\)</dd></div>
+    </dl>
     <table>
       <thead><tr><th>Levels</th><th>Entries reachable (f = 400)</th></tr></thead>
       <tbody>

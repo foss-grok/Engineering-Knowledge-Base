@@ -235,12 +235,21 @@ Formulas are typeset with KaTeX, self-hosted in `assets/katex/`. `apply-layout.p
 
 - Inline, inside a sentence: `\( \sigma(z) = 1 / (1 + e^{-z}) \)`.
 - Display, centered in its own box (it scrolls sideways on small screens): `<div class="equation">\[ \mathrm{softmax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}} \]</div>`.
+- Under every display formula, add a "where" legend that explains each symbol in plain words, one row per symbol:
+  ```html
+  <div class="equation">\[ \|\mathbf{x}\|_2 = \sqrt{\sum_i x_i^2} \]</div>
+  <dl class="math-legend">
+    <div><dt>\(\|\mathbf{x}\|_2\)</dt><dd>the length of the vector \(\mathbf{x}\)</dd></div>
+    <div><dt>\(x_i\)</dt><dd>its component number \(i\)</dd></div>
+  </dl>
+  ```
+  Pure arithmetic whose every number is explained in the sentence before it may opt out with `data-legend="none"` on its block. Older pages without legends are listed in `scripts/math-legend-allowlist.txt` and are being retrofitted a batch at a time; the list only shrinks.
 - `$` is not a math delimiter, so prices like $10 are safe.
 - Never put a formula in a `<blockquote>`, `<pre>` or `<code>`. Real code stays in `<pre><code>`; if code trips the checker, mark it `<pre data-math="code">`.
 - Escape `<`, `>` and `&` as `&lt;`, `&gt;` and `&amp;` inside math, like anywhere else in HTML.
 
 ```bash
-python3 scripts/check-math.py   # fails on math in quotes/pre/code, unbalanced or raw delimiters, and any formula KaTeX cannot parse (needs node)
+python3 scripts/check-math.py   # fails on math in quotes/pre/code, unbalanced or raw delimiters, any formula KaTeX cannot parse (needs node), and a display formula with no legend
 ```
 
 All of these checks, plus `check-math.py`, `update-prev-next.py --check`, `apply-layout.py --check`, `diagrams.py --check`, `check-ascii-diagrams.py`, and a stale generated-files check, run automatically on every pull request (`.github/workflows/site-checks.yml`).

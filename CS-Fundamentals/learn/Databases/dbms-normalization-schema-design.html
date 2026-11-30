@@ -309,6 +309,12 @@
     <h3>The test for a split into two tables</h3>
     <p>Split \(R\) into \(R_1\) and \(R_2\). The split is lossless if the <strong>shared columns</strong> \(R_1 \cap R_2\) form a key of \(R_1\) or a key of \(R_2\):</p>
     <div class="equation">\[ (R_1 \cap R_2) \to R_1 \quad\text{or}\quad (R_1 \cap R_2) \to R_2 \]</div>
+    <dl class="math-legend">
+      <div><dt>\(R\)</dt><dd>the original table (its set of columns)</dd></div>
+      <div><dt>\(R_1, R_2\)</dt><dd>the two smaller tables after the split</dd></div>
+      <div><dt>\(\cap\)</dt><dd>intersection: the columns both tables share</dd></div>
+      <div><dt>\(\to\)</dt><dd>"functionally determines": the shared columns fix every other column of that table, so they are its key</dd></div>
+    </dl>
     <ul>
       <li>Bad split above: shared column is <code>grade</code>. Grade is not a key of either piece. <strong>Lossy.</strong></li>
       <li>Our 3NF step: <code>orders</code> and <code>customers</code> share <code>customer_id</code>, which is the key of customers. <strong>Lossless.</strong></li>

@@ -269,6 +269,11 @@ kubectl debug -it &lt;pod&gt; --image=busybox:1.36 --target=&lt;container&gt;</c
     <h3>How long the waits are</h3>
     <p>With the default <code>restartPolicy: Always</code>, the kubelet restarts a container that exits. After each crash it waits: 10 s, then 20 s, 40 s, 80 s, 160 s, and then 300 s (5 minutes, the cap) for every later crash. If a container then runs fine for 10 minutes, the wait resets to 10 s. (Newer Kubernetes versions have optional settings to shorten these waits; check your cluster version.)</p>
     <div class="equation">\[ \text{wait before restart } n = \min\!\left(10\,\text{s} \times 2^{\,n-1},\; 300\,\text{s}\right) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(n\)</dt><dd>which restart this is: 1 for the first</dd></div>
+      <div><dt>\(10\,\text{s} \times 2^{\,n-1}\)</dt><dd>the wait doubles after each crash, starting at 10 seconds</dd></div>
+      <div><dt>\(\min(\ldots, 300\,\text{s})\)</dt><dd>but never more than 5 minutes</dd></div>
+    </dl>
     <p><strong>Worked example.</strong> An app crashes 2 seconds after it starts. Times since the first start:</p>
     <table>
       <thead><tr><th>Event</th><th>Time</th><th>RESTARTS shown</th></tr></thead>
