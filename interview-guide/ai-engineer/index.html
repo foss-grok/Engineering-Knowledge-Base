@@ -163,12 +163,12 @@
       <tbody>
         <tr><td><strong>Recruiter or hiring manager screen</strong> (20 to 45 min)</td><td>Your background, one or two projects, why this team</td><td>A clear two-minute story with one number (impact, latency, cost)</td><td>Overview, project deep dive (coming later)</td></tr>
         <tr><td><strong>DSA coding</strong> (45 to 60 min)</td><td>One or two LeetCode-style problems, often medium. Reported in 2026: task scheduler, binary search, LRU cache</td><td>Correct, clean code; complexity; tests</td><td>DSA patterns (coming later)</td></tr>
-        <tr><td><strong>Practical or AI-API coding</strong> (45 to 60 min)</td><td>Write Python against a model API or a stub: a tool-calling loop, structured output with validation, a small RAG step, or a FastAPI service with retries and timeouts</td><td>Working code with step limits, error handling and tests</td><td><a href="agents-mcp.html">Agents</a>, <a href="rag.html">RAG</a></td></tr>
+        <tr><td><strong>Practical or AI-API coding</strong> (45 to 60 min)</td><td>Write Python against a model API or a stub: a tool-calling loop, structured output with validation, a small RAG step, or a FastAPI service with retries and timeouts</td><td>Working code with step limits, error handling and tests</td><td><a href="agents-mcp.html">Agents</a>, <a href="rag.html">RAG</a>, <a href="prompting-structured-outputs.html">structured outputs</a></td></tr>
         <tr><td><strong>ML coding from scratch</strong> (45 to 60 min)</td><td>Implement attention with a causal mask, multi-head or grouped-query attention, a KV cache, BPE, or a sampler, in NumPy or PyTorch</td><td>Correct shapes, stable softmax, clear explanation</td><td><a href="ml-coding.html">ML coding</a></td></tr>
-        <tr><td><strong>LLM fundamentals quiz</strong> (30 to 60 min)</td><td>Rapid questions: attention, tokenization, positional encoding, KV cache, GQA, decoding, scaling, fine-tuning</td><td>The "why" behind each idea, with numbers</td><td><a href="llm-fundamentals.html">LLM fundamentals</a></td></tr>
+        <tr><td><strong>LLM fundamentals quiz</strong> (30 to 60 min)</td><td>Rapid questions: attention, tokenization, positional encoding, KV cache, GQA, decoding, scaling, fine-tuning, prompting</td><td>The "why" behind each idea, with numbers</td><td><a href="llm-fundamentals.html">LLM fundamentals</a>, <a href="prompting-structured-outputs.html">prompting</a></td></tr>
         <tr><td><strong>RAG and agents deep dive</strong> (45 to 60 min)</td><td>Whiteboard a retrieval system or an agent; MCP host, client and server; tool design; failure handling</td><td>Trade-offs, failure modes, how you measure it</td><td><a href="rag.html">RAG</a>, <a href="agents-mcp.html">Agents and MCP</a></td></tr>
         <tr><td><strong>GenAI system design</strong> (45 to 60 min)</td><td>"Design a chatbot over company documents", "design a support assistant", "design ChatGPT for many users"</td><td>Clear components, numbers (tokens, cost, latency), access control, evals and monitoring</td><td><a href="system-design.html">System design</a>, <a href="inference-serving.html">Serving</a></td></tr>
-        <tr><td><strong>Evals, cost and safety</strong> (30 to 60 min)</td><td>How you know a change made things better; LLM judges; hallucination; prompt injection; cost per request</td><td>Treating the LLM system like software: test sets, metrics per stage, CI gates</td><td><a href="evaluation.html">Evaluation</a></td></tr>
+        <tr><td><strong>Evals, cost and safety</strong> (30 to 60 min)</td><td>How you know a change made things better; LLM judges; hallucination; prompt injection; cost per request</td><td>Treating the LLM system like software: test sets, metrics per stage, CI gates</td><td><a href="evaluation.html">Evaluation</a>, <a href="llmops-guardrails-security.html">LLMOps and security</a></td></tr>
         <tr><td><strong>Post-training and fine-tuning</strong> (part of a quiz or deep dive)</td><td>When to fine-tune; LoRA and QLoRA; RLHF, DPO, GRPO and RLVR</td><td>Choosing prompt vs RAG vs fine-tune, and knowing what each method optimizes</td><td><a href="post-training.html">Post-training</a></td></tr>
         <tr><td><strong>Project deep dive, take-home or work trial</strong></td><td>Present something you built; defend every choice. Some companies give a take-home or a paid work trial</td><td>Ownership, depth, honest trade-offs, measured results</td><td>Project deep dive (coming later)</td></tr>
         <tr><td><strong>Behavioral or managerial</strong> (30 to 60 min)</td><td>Conflict, priorities, tight deadlines, a failure, why this company. Often mixed with technical questions about your projects</td><td>Ownership, judgment, honesty; at Amazon, the Leadership Principles</td><td>Behavioral (coming later)</td></tr>
@@ -209,8 +209,8 @@
       <thead><tr><th>Week</th><th>Theme</th><th>Do this</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>Fundamentals and ML coding</td><td><a href="llm-fundamentals.html">LLM fundamentals</a> and <a href="ml-coding.html">ML coding</a>. Write attention with a causal mask and a KV cache from memory twice.</td></tr>
-        <tr><td>2</td><td>RAG and agents</td><td><a href="rag.html">RAG</a> and <a href="agents-mcp.html">agents and MCP</a>. Build a tiny tool-calling loop with a step limit and one RAG pipeline with an eval of 20 questions.</td></tr>
-        <tr><td>3</td><td>Evals, serving, post-training</td><td><a href="evaluation.html">Evaluation</a>, <a href="inference-serving.html">inference and serving</a>, <a href="post-training.html">post-training</a>. Do the KV cache math in the <a href="../../Interactive Labs/llm-memory.html">LLM memory lab</a>.</td></tr>
+        <tr><td>2</td><td>Prompting, RAG and agents</td><td><a href="prompting-structured-outputs.html">Prompting and structured outputs</a>, <a href="rag.html">RAG</a> and <a href="agents-mcp.html">agents and MCP</a>. Build a tiny tool-calling loop with a step limit and one RAG pipeline with an eval of 20 questions.</td></tr>
+        <tr><td>3</td><td>Evals, serving, operations</td><td><a href="evaluation.html">Evaluation</a>, <a href="inference-serving.html">inference and serving</a>, <a href="llmops-guardrails-security.html">LLMOps and security</a>, <a href="post-training.html">post-training</a>. Do the KV cache math in the <a href="../../Interactive Labs/llm-memory.html">LLM memory lab</a>.</td></tr>
         <tr><td>4</td><td>System design and stories</td><td><a href="system-design.html">System design</a>: do each worked design out loud in 40 minutes. Write three project stories with numbers. Two mock interviews.</td></tr>
       </tbody>
     </table>
@@ -220,10 +220,10 @@
       <tbody>
         <tr><td>1 to 2</td><td>Foundations</td><td>Read the site's <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">classical ML</a>, <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">transformers</a> and <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html">tokenization</a> guides, then <a href="llm-fundamentals.html">LLM fundamentals</a>. Play with the <a href="../../Interactive Labs/attention.html">attention lab</a>.</td></tr>
         <tr><td>3</td><td>ML coding</td><td><a href="ml-coding.html">ML coding</a>: attention, multi-head attention, sampling, BPE. Time yourself.</td></tr>
-        <tr><td>4</td><td>RAG</td><td><a href="rag.html">RAG</a>. Build one small RAG app and measure recall@5 on 20 labeled questions.</td></tr>
+        <tr><td>4</td><td>Prompting and RAG</td><td><a href="prompting-structured-outputs.html">Prompting and structured outputs</a>, then <a href="rag.html">RAG</a>. Build one small RAG app and measure recall@5 on 20 labeled questions.</td></tr>
         <tr><td>5</td><td>Agents and MCP</td><td><a href="agents-mcp.html">Agents and MCP</a>. Write a tool loop by hand without a framework.</td></tr>
         <tr><td>6</td><td>Evals and post-training</td><td><a href="evaluation.html">Evaluation</a> and <a href="post-training.html">post-training</a>.</td></tr>
-        <tr><td>7</td><td>Serving and design</td><td><a href="inference-serving.html">Inference and serving</a>, then <a href="system-design.html">system design</a>.</td></tr>
+        <tr><td>7</td><td>Serving, operations and design</td><td><a href="inference-serving.html">Inference and serving</a>, <a href="llmops-guardrails-security.html">LLMOps and security</a>, then <a href="system-design.html">system design</a>.</td></tr>
         <tr><td>8</td><td>Mocks</td><td>Three mock interviews (one coding, one design, one project deep dive). Fix the weakest area.</td></tr>
       </tbody>
     </table>
@@ -236,17 +236,17 @@
     <ol class="learning-path">
       <li><a href="llm-fundamentals.html">LLM Fundamentals</a>: attention, tokens, embeddings, RoPE, KV cache, GQA, MoE</li>
       <li><a href="ml-coding.html">ML Coding from Scratch</a>: attention, multi-head and GQA, KV cache, sampling, BPE, tested code</li>
+      <li><a href="prompting-structured-outputs.html">Prompting, Context Engineering and Structured Outputs</a>: system prompts, few-shot traps, context budgets, prompt caching, JSON schemas, validate and retry</li>
       <li><a href="rag.html">RAG End to End</a>: chunking, hybrid search, reranking, access control, evals, debugging</li>
       <li><a href="agents-mcp.html">Agents, Tool Use and MCP</a>: the loop, tool design, workflows vs agents, MCP, multi-agent, safety</li>
       <li><a href="post-training.html">Fine-Tuning and Post-Training</a>: LoRA, QLoRA, RLHF, DPO, GRPO, RLVR</li>
       <li><a href="evaluation.html">Evaluation and Hallucination</a>: golden sets, LLM-as-judge, RAG and agent evals, CI gates</li>
       <li><a href="inference-serving.html">Inference and Serving</a>: prefill and decode, batching, quantization, vLLM, cost math</li>
+      <li><a href="llmops-guardrails-security.html">LLMOps, Guardrails, Safety and Security</a>: tracing, cost incidents, retries and fallbacks, guardrails, prompt injection, OWASP, safe releases</li>
       <li><a href="system-design.html">GenAI System Design</a>: a method and three worked designs</li>
     </ol>
     <h3>Coming in later updates</h3>
     <ul>
-      <li>Prompting, context engineering and structured outputs</li>
-      <li>LLMOps, guardrails, safety and security (prompt injection in depth)</li>
       <li>Classic ML fundamentals for AI engineers</li>
       <li>DSA patterns that show up in AI engineer loops</li>
       <li>Behavioral rounds and the project deep dive</li>

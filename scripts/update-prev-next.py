@@ -98,11 +98,13 @@ TRACKS = {
     "interview-guide/ai-engineer": ("index.html", [
         "llm-fundamentals.html",
         "ml-coding.html",
+        "prompting-structured-outputs.html",
         "rag.html",
         "agents-mcp.html",
         "post-training.html",
         "evaluation.html",
         "inference-serving.html",
+        "llmops-guardrails-security.html",
         "system-design.html",
     ]),
 }

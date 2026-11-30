@@ -103,7 +103,7 @@ Prep packs for technical interviews, one per role. Each pack has an overview (th
 | Pack | Path | Pages |
 |------|------|-------|
 | Hub | [`interview-guide/index.html`](interview-guide/index.html) | 1 |
-| AI Engineer | [`interview-guide/ai-engineer/`](interview-guide/ai-engineer/) | 9 (overview + 8 topics) |
+| AI Engineer | [`interview-guide/ai-engineer/`](interview-guide/ai-engineer/) | 11 (overview + 10 topics) |
 | ML Engineer, Backend, MLOps, Research Engineer | planned | |
 
 To add a pack, follow [`interview-guide/ROLE-PACK-TEMPLATE.md`](interview-guide/ROLE-PACK-TEMPLATE.md). Pack diagrams live in `scripts/diagrams_interview.py` (`python3 scripts/diagrams_interview.py`, `--check` in CI), pack styles in `assets/interview-guide.css`, and `check-links.py` fails if a pack page is missing from its pack's `index.html`.
