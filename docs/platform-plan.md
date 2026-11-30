@@ -66,4 +66,4 @@ Formats: roadmaps (priority C); practice problem sets per subject; end-to-end pr
 
 | Date | PR | Picked | Why |
 |------|----|--------|-----|
-| 30 Nov 2026 | Math for ML & DL start, two interview pages, legend batch | Priority A start; priority B (prompting and structured outputs; LLMOps, guardrails and security); 31 legends retrofitted | Explicit priorities A and B; legends were asked for on every formula |
+| 30 Nov 2026 | #18: Math for ML & DL start, two interview pages, legend batch | Priority A start; priority B (prompting and structured outputs; LLMOps, guardrails and security); 31 legends retrofitted | Explicit priorities A and B; legends were asked for on every formula |
