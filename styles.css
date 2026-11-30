@@ -780,6 +780,57 @@ section li::marker {
   background: var(--bg-soft);
 }
 
+/* Status chips on syllabus lists (Math for ML hub) */
+.chip-done { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+.chip-next { color: var(--accent-2); border-color: var(--accent-2); }
+.chip-trend { color: var(--accent-3); border-color: var(--accent-3); }
+
+.syllabus {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.syllabus > li {
+  padding: 1rem 1.15rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.syllabus h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.syllabus > li > p {
+  margin: 0 0 0.6rem;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.syllabus ol {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.syllabus ol li {
+  margin: 0.3rem 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.syllabus .chip {
+  margin-left: 0.3rem;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.7rem;
+  vertical-align: 0.08em;
+  white-space: nowrap;
+}
+
 .card-go {
   margin-top: auto;
   padding-top: 0.6rem;
@@ -1394,6 +1445,77 @@ td .katex-display,
   padding: 0.6rem 0.75rem;
 }
 
+/* "Where" legend under a display formula: one row per symbol, the symbol in
+   KaTeX on the left and its plain-words meaning on the right. On phones the
+   rows stack. Written as <dl class="math-legend"><div><dt>..</dt><dd>..</dd></div></dl>
+   right after the formula's block (scripts/check-math.py checks this). */
+.math-legend {
+  display: grid;
+  grid-template-columns: minmax(2.5rem, max-content) minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.4rem;
+  align-items: baseline;
+  margin: -0.35rem 0 1.4rem;
+  padding: 0.7rem 1rem 0.8rem;
+  border: 1px solid var(--math-border);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 10px;
+  background: var(--math-bg);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.math-legend::before {
+  content: "where";
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.math-legend > div {
+  display: contents;
+}
+
+.math-legend dt {
+  margin: 0;
+  font-weight: 400;
+  text-align: right;
+  color: var(--text-strong);
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 14rem;
+}
+
+.math-legend dd {
+  margin: 0;
+  color: var(--text);
+  min-width: 0;
+}
+
+li .math-legend,
+.callout .math-legend {
+  margin-top: -0.2rem;
+}
+
+@media (max-width: 600px) {
+  .math-legend {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.15rem;
+    padding: 0.65rem 0.8rem 0.75rem;
+  }
+  .math-legend dt {
+    text-align: left;
+    max-width: 100%;
+    margin-top: 0.35rem;
+  }
+  .math-legend dd {
+    padding-left: 0.9rem;
+  }
+}
+
 /* Inline math that is wider than its line (common on phones). */
 .katex.math-wide {
   display: inline-block;
@@ -1797,6 +1919,26 @@ figure.diagram figcaption {
 .dg-plot-3 { stroke: var(--dg-accent-3); stroke-width: 2; fill: none; stroke-dasharray: 5 4; }
 .dg-dot { fill: var(--dg-accent-3); }
 .dg-dot-2 { fill: var(--dg-accent-2); }
+/* Coordinate-plane drawings for the Math for ML pages (scripts/diagrams_math.py) */
+.dg-grid { stroke: var(--dg-stroke); stroke-width: 0.6; opacity: 0.45; }
+.dg-axis { stroke: var(--dg-muted); stroke-width: 1.4; }
+.dg-tick { fill: var(--dg-muted); font-size: 11px; }
+.dg-v1 { stroke: var(--dg-accent); stroke-width: 2.6; fill: none; }
+.dg-v2 { stroke: var(--dg-accent-2); stroke-width: 2.6; fill: none; }
+.dg-v3 { stroke: var(--dg-accent-3); stroke-width: 2.6; fill: none; }
+.dg-v0 { stroke: var(--dg-arrow); stroke-width: 1.8; fill: none; }
+.dg-head-1 { fill: var(--dg-accent); }
+.dg-head-2 { fill: var(--dg-accent-2); }
+.dg-head-3 { fill: var(--dg-accent-3); }
+.dg-head-0 { fill: var(--dg-arrow); }
+.dg-fill-1 { fill: var(--dg-accent); fill-opacity: 0.14; stroke: var(--dg-accent); stroke-width: 1.6; }
+.dg-fill-2 { fill: var(--dg-accent-2); fill-opacity: 0.14; stroke: var(--dg-accent-2); stroke-width: 1.6; }
+.dg-fill-3 { fill: var(--dg-accent-3); fill-opacity: 0.12; stroke: var(--dg-accent-3); stroke-width: 1.6; }
+.dg-fill-0 { fill: var(--dg-box); stroke: var(--dg-stroke); stroke-width: 1.5; }
+.dg-c1 { fill: var(--dg-accent); font-size: 13px; font-weight: 700; }
+.dg-c2 { fill: var(--dg-accent-2); font-size: 13px; font-weight: 700; }
+.dg-c3 { fill: var(--dg-accent-3); font-size: 13px; font-weight: 700; }
+.dg-dot-1 { fill: var(--dg-accent); }
 
 /* ── Labs hub teaser on articles ── */
 

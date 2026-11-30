@@ -1,0 +1,567 @@
+#!/usr/bin/env python3
+"""Diagrams for the Math for ML & DL pages (Math-for-ML/), as inline SVG.
+
+Math pictures are mostly coordinate planes: arrows for vectors, shaded
+shapes, plotted curves and short labels. This file has a small Figure/Axes
+helper for those, plus the box-and-arrow Diagram from scripts/diagram_core.py
+for flow pictures. Before anything is written, every figure is checked:
+
+  - every shape, arrow, curve and label stays inside the canvas
+  - no two labels overlap
+  - no label sits on top of a vector, a segment or a plotted curve
+
+Colors come from CSS variables (figure.diagram and the dg-* classes in
+styles.css), so each figure works in the light and the dark theme.
+
+Usage:
+  python3 scripts/diagrams_math.py           # check layouts and write pages
+  python3 scripts/diagrams_math.py --check   # CI: fail on a bad layout or a stale page
+"""
+import html
+import math
+import sys
+
+from diagram_core import ROOT, Diagram, figure, place, text_w
+
+LA = "Math-for-ML/learn/Linear-Algebra/"
+FO = "Math-for-ML/learn/Foundations/"
+
+
+def fmt(v):
+    return (f"{v:.1f}").rstrip("0").rstrip(".")
+
+
+class Figure:
+    """A canvas in pixels. Axes objects map math coordinates onto part of it."""
+
+    def __init__(self, name, W, H, title, desc):
+        self.name, self.W, self.H, self.title, self.desc = name, W, H, title, desc
+        self.items = []      # (z, svg) drawn in z order
+        self.labels = []     # (rect, text)
+        self.segs = []       # pixel segments a label must not cover
+        self.points = []     # pixel points that must be inside the canvas
+        self.errors = []
+
+    # ---- pixel primitives ----
+    def add(self, z, svg, pts=()):
+        self.items.append((z, svg))
+        self.points.extend(pts)
+
+    def line(self, p, q, cls="dg-v0", dash=False, guard=True, z=2):
+        extra = ' stroke-dasharray="5 4"' if dash else ""
+        self.add(z, f'<line class="{cls}" x1="{fmt(p[0])}" y1="{fmt(p[1])}" x2="{fmt(q[0])}" y2="{fmt(q[1])}"{extra}/>', [p, q])
+        if guard:
+            self.segs.append((p, q))
+
+    def arrow(self, p, q, c=0, dash=False, guard=True, width=None):
+        extra = ' stroke-dasharray="6 4"' if dash else ""
+        sw = f' stroke-width="{width}"' if width else ""
+        self.add(4, f'<line class="dg-v{c}" x1="{fmt(p[0])}" y1="{fmt(p[1])}" x2="{fmt(q[0])}" y2="{fmt(q[1])}"{extra}{sw} '
+                    f'marker-end="url(#dg-{self.name}-h{c})"/>', [p, q])
+        if guard:
+            self.segs.append((p, q))
+
+    def polyline(self, pts, cls="dg-plot", guard=True):
+        self.add(3, f'<polyline class="{cls}" points="' + " ".join(f"{fmt(x)},{fmt(y)}" for x, y in pts) + '"/>', pts)
+        if guard:
+            self.segs.extend(zip(pts, pts[1:]))
+
+    def polygon(self, pts, cls="dg-fill-1"):
+        self.add(1, f'<polygon class="{cls}" points="' + " ".join(f"{fmt(x)},{fmt(y)}" for x, y in pts) + '"/>', pts)
+
+    def rect(self, x, y, w, h, cls="dg-fill-0", rx=4):
+        self.add(1, f'<rect class="{cls}" x="{fmt(x)}" y="{fmt(y)}" width="{fmt(w)}" height="{fmt(h)}" rx="{rx}"/>',
+                 [(x, y), (x + w, y + h)])
+
+    def ellipse(self, cx, cy, rx, ry, cls="dg-fill-1"):
+        self.add(1, f'<ellipse class="{cls}" cx="{fmt(cx)}" cy="{fmt(cy)}" rx="{fmt(rx)}" ry="{fmt(ry)}"/>',
+                 [(cx - rx, cy - ry), (cx + rx, cy + ry)])
+
+    def dot(self, p, cls="dg-dot", r=4):
+        self.add(5, f'<circle class="{cls}" cx="{fmt(p[0])}" cy="{fmt(p[1])}" r="{r}"/>',
+                 [(p[0] - r, p[1] - r), (p[0] + r, p[1] + r)])
+
+    def text(self, x, y, s, cls="dg-n", anchor="middle", px=None, check=True):
+        """One line of text. y is the baseline."""
+        size = px or {"dg-t": 14, "dg-c1": 13, "dg-c2": 13, "dg-c3": 13, "dg-tick": 11}.get(cls, 12)
+        bold = cls in ("dg-t", "dg-n", "dg-g", "dg-c1", "dg-c2", "dg-c3")
+        w = text_w(s, bold, size)
+        x0 = x - w / 2 if anchor == "middle" else x - w if anchor == "end" else x
+        r = (x0, y - size * 0.82, x0 + w, y + size * 0.25)
+        self.add(6, f'<text class="{cls}" x="{fmt(x)}" y="{fmt(y)}" text-anchor="{anchor}">{html.escape(s)}</text>',
+                 [(r[0], r[1]), (r[2], r[3])])
+        if check:
+            self.labels.append((r, s))
+
+    def axes(self, box, xr, yr):
+        return Axes(self, box, xr, yr)
+
+    # ---- checking and output ----
+    def check(self):
+        E = self.errors
+        for (x, y) in self.points:
+            if x < -0.5 or y < -0.5 or x > self.W + 0.5 or y > self.H + 0.5:
+                E.append(f"something at ({x:.0f}, {y:.0f}) is outside the {self.W}x{self.H} canvas")
+                break
+
+        def overlap(a, b, gap=1):
+            return a[0] < b[2] + gap and b[0] < a[2] + gap and a[1] < b[3] + gap and b[1] < a[3] + gap
+
+        for i, (r1, t1) in enumerate(self.labels):
+            for r2, t2 in self.labels[i + 1:]:
+                if overlap(r1, r2):
+                    E.append(f"labels {t1!r} and {t2!r} overlap")
+        for r, t in self.labels:
+            for p, q in self.segs:
+                if seg_rect(p, q, r, 1.5):
+                    E.append(f"label {t!r} sits on a line")
+                    break
+        return E
+
+    def svg(self):
+        n = self.name
+        o = [f'<svg viewBox="0 0 {self.W} {self.H}" width="{self.W}" height="{self.H}" role="img" '
+             f'aria-labelledby="dg-{n}-t dg-{n}-d" xmlns="http://www.w3.org/2000/svg">',
+             f'<title id="dg-{n}-t">{html.escape(self.title)}</title>',
+             f'<desc id="dg-{n}-d">{html.escape(self.desc)}</desc>', '<defs>']
+        for c in range(4):
+            o.append(f'<marker id="dg-{n}-h{c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" '
+                     f'markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-{c}" d="M0,0 L10,5 L0,10 z"/></marker>')
+        o.append('</defs>')
+        o += [s for _, s in sorted(self.items, key=lambda t: t[0])]
+        o.append('</svg>')
+        return "\n".join(o)
+
+
+def seg_rect(p, q, r, pad=0):
+    """True if segment p-q passes through rectangle r (x0, y0, x1, y1) grown by pad."""
+    x0, y0, x1, y1 = r[0] - pad, r[1] - pad, r[2] + pad, r[3] + pad
+    # Liang-Barsky clipping
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    t0, t1 = 0.0, 1.0
+    for pp, qq in ((-dx, p[0] - x0), (dx, x1 - p[0]), (-dy, p[1] - y0), (dy, y1 - p[1])):
+        if pp == 0:
+            if qq < 0:
+                return False
+        else:
+            t = qq / pp
+            if pp < 0:
+                t0 = max(t0, t)
+            else:
+                t1 = min(t1, t)
+            if t0 > t1:
+                return False
+    return True
+
+
+class Axes:
+    def __init__(self, fig, box, xr, yr):
+        self.f, (self.X, self.Y, self.Wd, self.Ht), self.xr, self.yr = fig, box, xr, yr
+
+    def px(self, x, y):
+        return (self.X + (x - self.xr[0]) / (self.xr[1] - self.xr[0]) * self.Wd,
+                self.Y + (self.yr[1] - y) / (self.yr[1] - self.yr[0]) * self.Ht)
+
+    def grid(self, step=1, ticks=True, tick_every=1):
+        f = self.f
+        x = math.ceil(self.xr[0] / step) * step
+        while x <= self.xr[1] + 1e-9:
+            f.line(self.px(x, self.yr[0]), self.px(x, self.yr[1]), "dg-grid", guard=False, z=0)
+            x += step
+        y = math.ceil(self.yr[0] / step) * step
+        while y <= self.yr[1] + 1e-9:
+            f.line(self.px(self.xr[0], y), self.px(self.xr[1], y), "dg-grid", guard=False, z=0)
+            y += step
+        if self.yr[0] <= 0 <= self.yr[1]:
+            f.line(self.px(self.xr[0], 0), self.px(self.xr[1], 0), "dg-axis", guard=False, z=0)
+        if self.xr[0] <= 0 <= self.xr[1]:
+            f.line(self.px(0, self.yr[0]), self.px(0, self.yr[1]), "dg-axis", guard=False, z=0)
+        if ticks:
+            k = math.ceil(self.xr[0] / tick_every) * tick_every
+            while k <= self.xr[1] + 1e-9:
+                if abs(k) > 1e-9 and self.yr[0] <= 0 <= self.yr[1]:
+                    X, Y = self.px(k, 0)
+                    f.text(X, Y + 14, fmt(k), "dg-tick", check=False)
+                k += tick_every
+            k = math.ceil(self.yr[0] / tick_every) * tick_every
+            while k <= self.yr[1] + 1e-9:
+                if abs(k) > 1e-9 and self.xr[0] <= 0 <= self.xr[1]:
+                    X, Y = self.px(0, k)
+                    f.text(X - 6, Y + 4, fmt(k), "dg-tick", anchor="end", check=False)
+                k += tick_every
+
+    def vec(self, a, b, c=1, dash=False, guard=True):
+        self.f.arrow(self.px(*a), self.px(*b), c, dash, guard)
+
+    def seg(self, a, b, cls="dg-v0", dash=True, guard=True):
+        self.f.line(self.px(*a), self.px(*b), cls, dash, guard)
+
+    def label(self, at, s, cls="dg-n", anchor="middle", dx=0, dy=0):
+        X, Y = self.px(*at)
+        self.f.text(X + dx, Y + dy, s, cls, anchor)
+
+    def polygon(self, pts, cls="dg-fill-1"):
+        self.f.polygon([self.px(*p) for p in pts], cls)
+
+    def curve(self, fn, x0, x1, cls="dg-plot", n=120, clip=True, guard=True):
+        pts = []
+        for i in range(n + 1):
+            x = x0 + (x1 - x0) * i / n
+            y = fn(x)
+            if clip and not (self.yr[0] <= y <= self.yr[1]):
+                if pts:
+                    self.f.polyline(pts, cls, guard)
+                    pts = []
+                continue
+            pts.append(self.px(x, y))
+        if len(pts) > 1:
+            self.f.polyline(pts, cls, guard)
+
+    def dot(self, p, cls="dg-dot", r=4):
+        self.f.dot(self.px(*p), cls, r)
+
+
+# ───────────────────────── Foundations: notation, sets, functions ─────────────────────────
+
+def venn():
+    f = Figure("m-venn", 640, 300, "Two sets, their union and their intersection",
+               "Set A holds the words of sentence 1: the, cat, sat, on, mat. Set B holds the words of sentence 2: the, dog, sat, down. "
+               "The overlap, A intersect B, is the, sat. The union A union B is all seven different words.")
+    f.ellipse(250, 150, 150, 110, "dg-fill-1")
+    f.ellipse(390, 150, 150, 110, "dg-fill-2")
+    f.text(170, 32, "A = words in sentence 1", "dg-c1")
+    f.text(470, 32, "B = words in sentence 2", "dg-c2")
+    for i, w in enumerate(("cat", "on", "mat")):
+        f.text(185, 120 + i * 30, w, "dg-n")
+    for i, w in enumerate(("the", "sat")):
+        f.text(320, 135 + i * 30, w, "dg-n")
+    for i, w in enumerate(("dog", "down")):
+        f.text(455, 135 + i * 30, w, "dg-n")
+    f.text(320, 95, "A ∩ B", "dg-c3")
+    f.text(320, 290, "A ∪ B = everything inside either circle (7 words)", "dg-s")
+    return f, FO + "math-notation-sets-functions.html", \
+        "The overlap holds words in both sentences. The union holds every word that appears in at least one."
+
+
+def fmap():
+    f = Figure("m-function-map", 700, 300, "A function maps every input to exactly one output",
+               "Domain on the left holds -2, -1, 0, 1, 2. The function f of x equals x squared sends -2 and 2 to 4, -1 and 1 to 1, and 0 to 0. "
+               "The codomain on the right holds 0, 1, 2, 3, 4. The range is only 0, 1 and 4: nothing maps to 2 or 3.")
+    f.ellipse(150, 160, 85, 120, "dg-fill-1")
+    f.ellipse(550, 160, 85, 120, "dg-fill-2")
+    f.text(150, 24, "domain A", "dg-c1")
+    f.text(550, 24, "codomain B", "dg-c2")
+    f.text(350, 24, "f(x) = x²", "dg-t")
+    xs = [-2, -1, 0, 1, 2]
+    ys = [0, 1, 2, 3, 4]
+    pa = {x: (150, 80 + i * 40) for i, x in enumerate(xs)}
+    pb = {y: (550, 80 + i * 40) for i, y in enumerate(ys)}
+    for x in xs:
+        f.dot(pa[x], "dg-dot-1")
+        f.text(pa[x][0] - 14, pa[x][1] + 4, str(x).replace("-", "−"), "dg-n", anchor="end")
+    for y in ys:
+        f.dot(pb[y], "dg-dot-2" if y in (0, 1, 4) else "dg-dot")
+        f.text(pb[y][0] + 14, pb[y][1] + 4, str(y) + ("" if y in (0, 1, 4) else "  (not hit)"), "dg-n", anchor="start")
+    for x in xs:
+        a, b = pa[x], pb[x * x]
+        f.arrow((a[0] + 8, a[1]), (b[0] - 9, b[1]), 0)
+    return f, FO + "math-notation-sets-functions.html", \
+        "Two inputs may share an output (−1 and 1 both give 1), but one input never has two outputs. The range {0, 1, 4} is smaller than the codomain."
+
+
+def plots_explog():
+    f = Figure("m-exp-log", 700, 330, "The exponential and the logarithm",
+               "Left: e to the x grows fast for positive x and gets close to 0 for negative x, but never below 0. It passes through (0, 1). "
+               "Right: the natural log is only defined for x greater than 0. It passes through (1, 0), is negative between 0 and 1, and grows slowly.")
+    a = f.axes((40, 30, 280, 260), (-3, 2.5), (-1, 7))
+    a.grid(1)
+    a.curve(math.exp, -3, 2.5, "dg-plot")
+    a.dot((0, 1), "dg-dot")
+    a.label((0, 1), "(0, 1)", "dg-n", "end", dx=-10, dy=-6)
+    a.label((-2.2, 5.6), "y = eˣ", "dg-c1", "start")
+    b = f.axes((390, 30, 280, 260), (-0.5, 6), (-3, 2.5))
+    b.grid(1)
+    b.curve(lambda x: math.log(x) if x > 0 else -99, 0.04, 6, "dg-plot-2")
+    b.dot((1, 0), "dg-dot")
+    b.label((1, 0), "(1, 0)", "dg-n", "start", dx=8, dy=18)
+    b.label((3.0, 2.0), "y = ln x", "dg-c2", "start")
+    f.text(180, 322, "eˣ is always above 0", "dg-s")
+    f.text(530, 322, "ln x exists only for x > 0", "dg-s")
+    return f, FO + "math-notation-sets-functions.html", \
+        "The two curves are mirror images across the line y = x, because ln undoes exp."
+
+
+def plots_act():
+    f = Figure("m-activations", 700, 330, "Sigmoid, tanh and ReLU",
+               "Three activation functions on x from -4 to 4. Sigmoid rises from 0 to 1 and equals 0.5 at x = 0. "
+               "Tanh rises from -1 to 1 and equals 0 at x = 0. ReLU is 0 for negative x and equals x for positive x.")
+    a = f.axes((60, 20, 580, 270), (-4, 4), (-1.5, 3))
+    a.grid(1)
+    a.curve(lambda x: 1 / (1 + math.exp(-x)), -4, 4, "dg-plot")
+    a.curve(math.tanh, -4, 4, "dg-plot-2")
+    a.curve(lambda x: max(0.0, x), -4, 3, "dg-plot-3")
+    a.label((-3.9, 0.35), "sigmoid: 0 to 1", "dg-c1", "start")
+    a.label((-3.9, -1.25), "tanh: −1 to 1", "dg-c2", "start")
+    a.label((1.6, 2.6), "ReLU = max(0, x)", "dg-c3", "end")
+    f.text(350, 322, "All three are applied to each number on its own (element-wise).", "dg-s")
+    return f, FO + "math-notation-sets-functions.html", \
+        "Sigmoid squashes any number into (0, 1), tanh into (−1, 1). ReLU keeps positive numbers and zeroes the rest."
+
+
+def compose():
+    d = Diagram("m-compose", 760, 150, "A neural network is a composition of functions",
+                "The input x goes into layer 1, f1. Its output goes into layer 2, f2. Its output goes into the loss function L, "
+                "together with the true label y. The whole chain is L of f2 of f1 of x.")
+    d.box("x", 20, 40, 110, 60, "input x", "a vector")
+    d.box("f1", 180, 40, 140, 60, "layer 1: f₁", "h = f₁(x)", cls="dg-hl")
+    d.box("f2", 370, 40, 140, 60, "layer 2: f₂", "ŷ = f₂(h)", cls="dg-hl")
+    d.box("L", 560, 40, 180, 60, "loss L(ŷ, y)", "one number", cls="dg-hl-2")
+    d.arrow("x", "f1")
+    d.arrow("f1", "f2")
+    d.arrow("f2", "L")
+    d.note(380, 136, "Whole model: ŷ = (f₂ ∘ f₁)(x) = f₂(f₁(x)). Read ∘ as \"after\".")
+    return d, FO + "math-notation-sets-functions.html", \
+        "Each box is a function. Feeding one function's output into the next is composition."
+
+
+# ───────────────────────── Vectors, norms, dot product ─────────────────────────
+
+V = LA + "math-vectors-norms-dot-product.html"
+
+
+def vec_arrow():
+    f = Figure("m-vector", 640, 330, "A vector as an arrow and as a list of numbers",
+               "The vector a = (3, 2) drawn from the origin to the point (3, 2). A dashed line shows 3 steps along x, "
+               "then 2 steps up along y. The same arrow moved to start at (-3, -1) is the same vector.")
+    a = f.axes((40, 20, 560, 280), (-4, 4), (-2, 3))
+    a.grid(1)
+    a.vec((0, 0), (3, 2), 1)
+    a.seg((0, 0), (3, 0), "dg-v0", True)
+    a.seg((3, 0), (3, 2), "dg-v0", True)
+    a.label((1.5, 0), "3 along x", "dg-s", dy=-8)
+    a.label((3, 1), "2 up", "dg-s", "start", dx=8)
+    a.label((1.45, 1.35), "a = (3, 2)", "dg-c1", "end", dx=-10)
+    a.vec((-3, -1), (0, 1), 2, dash=True)
+    a.label((-3, -1), "same vector, moved", "dg-c2", "start", dx=6, dy=18)
+    f.text(320, 322, "A vector is a direction and a length. Where it starts does not change it.", "dg-s")
+    return f, V, "The numbers in a vector are its steps along each axis."
+
+
+def vec_add():
+    f = Figure("m-vector-add", 640, 330, "Adding vectors tip to tail",
+               "a = (3, 1) and b = (1, 2). Put b's tail on a's tip; the sum a + b = (4, 3) runs from the origin to b's new tip. "
+               "Doing b first then a gives the same point, which makes a parallelogram.")
+    a = f.axes((40, 20, 560, 280), (-1, 5), (-0.5, 3.5))
+    a.grid(1)
+    a.polygon([(0, 0), (3, 1), (4, 3), (1, 2)], "dg-fill-0")
+    a.vec((0, 0), (3, 1), 1)
+    a.vec((3, 1), (4, 3), 2, dash=True)
+    a.vec((0, 0), (1, 2), 2)
+    a.vec((1, 2), (4, 3), 1, dash=True)
+    a.vec((0, 0), (4, 3), 3)
+    a.label((1.9, 0.3), "a = (3, 1)", "dg-c1", "start")
+    a.label((0.45, 1.4), "b = (1, 2)", "dg-c2", "end", dx=-6)
+    a.label((4, 3), "a + b = (4, 3)", "dg-c3", "start", dx=8, dy=4)
+    f.text(320, 322, "Add the matching numbers: (3 + 1, 1 + 2) = (4, 3).", "dg-s")
+    return f, V, "Tip to tail in either order lands on the same point, so a + b = b + a."
+
+
+def norm_balls():
+    f = Figure("m-norm-balls", 640, 360, "Unit balls of the L1, L2 and L-infinity norms",
+               "All points with norm exactly 1. For the L1 norm this is a diamond with corners on the axes. "
+               "For the L2 norm it is the unit circle. For the L-infinity norm it is a square with corners at (1, 1) and (-1, -1).")
+    a = f.axes((150, 20, 340, 300), (-1.4, 1.4), (-1.25, 1.25))
+    a.grid(0.5, ticks=False)
+    a.polygon([(1, 1), (-1, 1), (-1, -1), (1, -1)], "dg-fill-3")
+    pts = [(math.cos(t * math.pi / 60), math.sin(t * math.pi / 60)) for t in range(121)]
+    f.polyline([a.px(*p) for p in pts], "dg-plot-2", guard=False)
+    a.polygon([(1, 0), (0, 1), (-1, 0), (0, -1)], "dg-fill-1")
+    a.label((0, 0.45), "L1", "dg-c1")
+    a.label((0.5, 0.97), "L2", "dg-c2", dy=-7)
+    a.label((1.04, 1.1), "L∞", "dg-c3", "start")
+    a.label((1, 0), "1", "dg-tick", "start", dx=4, dy=14)
+    a.label((0, 1), "1", "dg-tick", "end", dx=-6, dy=-4)
+    f.text(320, 340, "Each shape is every point at distance 1 from the origin, measured a different way.", "dg-s")
+    return f, V, "L1 has sharp corners on the axes, which is why an L1 penalty pushes weights to exactly zero."
+
+
+def dot_proj():
+    f = Figure("m-dot-projection", 640, 340, "Angle between two vectors and the projection of a onto b",
+               "a = (2, 3) and b = (4, 0). The angle between them is theta. Dropping a perpendicular from a's tip onto b "
+               "meets b at (2, 0). The projection of a onto b is the vector (2, 0), of length 2, which equals a dot b divided by the length of b.")
+    a = f.axes((40, 20, 560, 280), (-0.5, 5), (-0.7, 3.5))
+    a.grid(1)
+    a.vec((0, 0), (2, 3), 1)
+    a.vec((0, 0), (4, 0), 2)
+    a.seg((2, 3), (2, 0), "dg-v0", True)
+    a.vec((0, 0), (2, 0), 3)
+    arc = [a.px(0.7 * math.cos(t), 0.7 * math.sin(t)) for t in [i * math.atan2(3, 2) / 20 for i in range(21)]]
+    f.polyline(arc, "dg-plot-3", guard=False)
+    a.label((0.9, 0.35), "θ", "dg-n", "start")
+    a.label((0.9, 1.9), "a = (2, 3)", "dg-c1", "end", dx=-4)
+    a.label((4, 0), "b = (4, 0)", "dg-c2", "end", dy=22)
+    a.label((1.0, 0), "proj = (2, 0)", "dg-c3", dy=22)
+    a.label((2, 1.5), "right angle", "dg-s", "start", dx=8)
+    f.text(320, 330, "a · b = 2·4 + 3·0 = 8,  ‖b‖ = 4,  so the shadow of a on b has length 8 / 4 = 2.", "dg-s")
+    return f, V, "The dot product measures how much of a lies along b. Here the shadow of a on b has length 2."
+
+
+def cos_cases():
+    f = Figure("m-cosine-cases", 720, 250, "Three angles, three signs of the dot product",
+               "Left: two vectors pointing almost the same way, cosine near 1, dot product positive. "
+               "Middle: two vectors at a right angle, cosine 0, dot product 0. Right: two vectors pointing opposite ways, cosine -1, dot product negative.")
+    cases = [("same way: a · b > 0", (2, 1), (2, 2), "cos θ ≈ 0.95"),
+             ("right angle: a · b = 0", (2, 1), (-1, 2), "cos θ = 0"),
+             ("opposite: a · b < 0", (2, 1), (-2, -1), "cos θ = −1")]
+    for i, (t, va, vb, c) in enumerate(cases):
+        x0 = 20 + i * 235
+        a = f.axes((x0, 40, 210, 160), (-2.6, 2.6), (-2.2, 2.4))
+        a.grid(1, ticks=False)
+        a.vec((0, 0), va, 1)
+        a.vec((0, 0), vb, 2)
+        f.text(x0 + 105, 26, t, "dg-n")
+        f.text(x0 + 105, 226, c, "dg-s")
+    return f, V, "The sign of a · b tells you whether two vectors agree, are unrelated, or disagree."
+
+
+# ───────────────────────── Matrices and linear maps ─────────────────────────
+
+M = LA + "math-matrices-linear-maps.html"
+
+
+def matmul_shapes():
+    f = Figure("m-matmul-shapes", 720, 290, "Shapes in matrix multiplication",
+               "A is 3 by 4, B is 4 by 2, and the product C = AB is 3 by 2. The inner sizes, 4 and 4, must match and disappear. "
+               "Entry C at row 2, column 1 is the dot product of row 2 of A with column 1 of B.")
+    cell = 34
+    ax, ay = 30, 70
+    f.rect(ax, ay, 4 * cell, 3 * cell, "dg-fill-0")
+    f.rect(ax, ay + cell, 4 * cell, cell, "dg-fill-1", rx=2)
+    bx, by = 250, 36
+    f.rect(bx, by, 2 * cell, 4 * cell, "dg-fill-0")
+    f.rect(bx, by, cell, 4 * cell, "dg-fill-2", rx=2)
+    cx, cy = 470, 70
+    f.rect(cx, cy, 2 * cell, 3 * cell, "dg-fill-0")
+    f.rect(cx, cy + cell, cell, cell, "dg-fill-3", rx=2)
+    f.text(ax + 2 * cell, ay - 14, "A: 3 × 4", "dg-t")
+    f.text(bx + cell, by + 4 * cell + 22, "B: 4 × 2", "dg-t")
+    f.text(cx + cell, cy - 14, "C = AB: 3 × 2", "dg-t")
+    f.text(210, ay + 1.5 * cell + 6, "×", "dg-t", px=18)
+    f.text(400, ay + 1.5 * cell + 6, "=", "dg-t", px=18)
+    f.text(ax + 2 * cell, ay + 3 * cell + 24, "row 2 of A", "dg-c1")
+    f.text(bx + 0.5 * cell, by + 4 * cell + 44, "column 1 of B", "dg-c2")
+    f.text(cx + 0.5 * cell, cy + 3 * cell + 24, "entry C₂₁", "dg-c3", anchor="start")
+    f.text(360, 250, "(3 × 4) times (4 × 2): the inner 4s must match and vanish, the outer 3 and 2 stay.", "dg-s")
+    f.text(360, 274, "C₂₁ = (row 2 of A) · (column 1 of B), a dot product of two length-4 vectors.", "dg-s")
+    return f, M, "Each entry of the product is one dot product: a row of the left matrix with a column of the right one."
+
+
+def lin_map():
+    f = Figure("m-linear-map", 720, 330, "A matrix moves the whole grid",
+               "Left: the unit square with basis vectors e1 = (1, 0) and e2 = (0, 1). Right: after the matrix A with columns (2, 0) and (1, 1), "
+               "e1 goes to (2, 0), e2 goes to (1, 1), and the square becomes a parallelogram of area 2.")
+    a = f.axes((30, 40, 300, 240), (-1, 3.2), (-0.8, 2.4))
+    a.grid(1)
+    a.polygon([(0, 0), (1, 0), (1, 1), (0, 1)], "dg-fill-0")
+    a.vec((0, 0), (1, 0), 1)
+    a.vec((0, 0), (0, 1), 2)
+    a.label((1, 0), "e₁ = (1, 0)", "dg-c1", "start", dx=4, dy=-8)
+    a.label((0, 1), "e₂ = (0, 1)", "dg-c2", "start", dx=6, dy=-8)
+    f.text(180, 26, "before", "dg-t")
+    b = f.axes((390, 40, 300, 240), (-1, 3.2), (-0.8, 2.4))
+    b.grid(1)
+    b.polygon([(0, 0), (2, 0), (3, 1), (1, 1)], "dg-fill-3")
+    b.vec((0, 0), (2, 0), 1)
+    b.vec((0, 0), (1, 1), 2)
+    b.label((2, 0), "Ae₁ = (2, 0)", "dg-c1", "start", dx=4, dy=18)
+    b.label((1, 1), "Ae₂ = (1, 1)", "dg-c2", "end", dx=-4, dy=-10)
+    f.text(540, 26, "after A = [2 1; 0 1]", "dg-t")
+    f.text(360, 318, "The columns of A are where e₁ and e₂ land. Area 1 becomes area 2 = det A.", "dg-s")
+    return f, M, "A linear map is fully decided by where it sends the basis vectors, and those images are the columns of its matrix."
+
+
+def rotation():
+    f = Figure("m-rotation", 640, 340, "Rotating the basis vectors by an angle theta",
+               "e1 = (1, 0) rotates to (cos theta, sin theta). e2 = (0, 1) rotates to (-sin theta, cos theta). "
+               "These two images are the columns of the rotation matrix. The picture uses theta = 30 degrees.")
+    a = f.axes((140, 20, 360, 300), (-1.3, 1.5), (-0.4, 1.4))
+    a.grid(0.5, ticks=False)
+    th = math.radians(30)
+    c, s = math.cos(th), math.sin(th)
+    a.vec((0, 0), (1, 0), 0, dash=True)
+    a.vec((0, 0), (0, 1), 0, dash=True)
+    a.vec((0, 0), (c, s), 1)
+    a.vec((0, 0), (-s, c), 2)
+    a.label((1, 0), "e₁", "dg-n", "start", dx=6, dy=14)
+    a.label((0, 1), "e₂", "dg-n", "start", dx=6, dy=-6)
+    a.label((c, s), "(cos θ, sin θ)", "dg-c1", "start", dx=6, dy=-2)
+    a.label((-s, c), "(−sin θ, cos θ)", "dg-c2", "end", dx=-4, dy=-6)
+    arc = [a.px(0.35 * math.cos(t), 0.35 * math.sin(t)) for t in [i * th / 12 for i in range(13)]]
+    f.polyline(arc, "dg-plot-3", guard=False)
+    a.label((0.42, 0.1), "θ", "dg-n", "start")
+    f.text(320, 332, "θ = 30°: cos θ ≈ 0.866, sin θ = 0.5", "dg-s")
+    return f, M, "Each basis vector turns by θ. Their new positions are the two columns of the rotation matrix."
+
+
+def order_matters():
+    f = Figure("m-order", 720, 330, "Order matters: rotate then shear is not shear then rotate",
+               "The unit square under two compositions. Left: first rotate by 90 degrees, then shear; the square lands on the parallelogram with corners (0,0), (1,1), (0,1), (-1,0). "
+               "Right: first shear, then rotate by 90 degrees; it lands on the parallelogram with corners (0,0), (0,1), (-1,2), (-1,1). Different shapes, so SR is not RS.")
+    R = ((0, -1), (1, 0))
+    S = ((1, 1), (0, 1))
+
+    def mul(A, B):
+        return tuple(tuple(sum(A[i][k] * B[k][j] for k in range(2)) for j in range(2)) for i in range(2))
+
+    def app(A, p):
+        return (A[0][0] * p[0] + A[0][1] * p[1], A[1][0] * p[0] + A[1][1] * p[1])
+    sq = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    for i, (Mx, title, cls) in enumerate(((mul(S, R), "rotate, then shear: S R", "dg-fill-1"),
+                                           (mul(R, S), "shear, then rotate: R S", "dg-fill-2"))):
+        a = f.axes((30 + i * 360, 40, 300, 240), (-1.8, 1.8), (-0.6, 2.4))
+        a.grid(1)
+        a.polygon(sq, "dg-fill-0")
+        a.polygon([app(Mx, p) for p in sq], cls)
+        f.text(180 + i * 360, 26, title, "dg-t")
+    f.text(360, 318, "Grey: the unit square before. Color: after both steps. Matrix products are not commutative.", "dg-s")
+    return f, M, "Applying the same two maps in a different order gives a different result, so SR and RS are different matrices."
+
+
+DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
+            vec_arrow, vec_add, norm_balls, dot_proj, cos_cases,
+            matmul_shapes, lin_map, rotation, order_matters]
+
+
+def main():
+    check = "--check" in sys.argv
+    bad, stale = 0, []
+    for fn in DIAGRAMS:
+        d, page, caption = fn()
+        errs = d.check()
+        for e in errs:
+            print(f"LAYOUT {d.name}: {e}")
+        bad += len(errs)
+        path = ROOT / page
+        if not path.exists():
+            print(f"MISSING page {page} for diagram {d.name}")
+            bad += 1
+            continue
+        text = path.read_text(encoding="utf-8")
+        if f"<!-- diagram:{d.name}:start -->" not in text:
+            print(f"page {page} has no <!-- diagram:{d.name}:start --> marker")
+            bad += 1
+            continue
+        new = place(text, d.name, None, None, figure(d.name, d.svg(), caption))
+        if new != text:
+            stale.append(page)
+            if not check and not errs:
+                path.write_text(new, encoding="utf-8")
+    if check:
+        for s in sorted(set(stale)):
+            print("stale diagram in", s)
+    print(f"{len(DIAGRAMS)} math diagrams, {bad} problem(s), {len(set(stale))} page(s) {'stale' if check else 'updated'}")
+    return 1 if bad or (check and stale) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -19,6 +19,7 @@ TITLE_SUFFIXES = [
     r"\s*\|\s*Docker & Kubernetes\s*$",
     r"\s*\|\s*Docker &amp; Kubernetes\s*$",
     r"\s*\|\s*Graph Machine Learning\s*$",
+    r"\s*\|\s*Math for ML &amp; DL\s*$",
     r"\s*\|\s*CS Fundamentals\s*$",
     r"\s*-\s*AI Engineering\s*$",
     r"\s*\|\s*Interactive Labs\s*$",
@@ -28,7 +29,7 @@ TITLE_SUFFIXES = [
 ]
 
 HUB_PATTERNS = [
-    r"index\.html$", r"ai-engineering\.html$", r"docker-kubernetes\.html$", r"graph-ml\.html$",
+    r"index\.html$", r"ai-engineering\.html$", r"docker-kubernetes\.html$", r"graph-ml\.html$", r"math-for-ml\.html$",
     r"cs-fundamentals\.html$", r"research-hub\.html$", r"papers-hub\.html$",
     r"docker-kubernetes-cheatsheets\.html$", r"graph-ml-formulas\.html$",
 ]
@@ -56,6 +57,16 @@ KEYWORDS = [
                                                    "RAG chatbot", "support assistant", "capacity estimate", "guardrails"]),
     (r"^interview-guide/ai-engineer/ml-coding", ["ML coding", "attention from scratch", "multi-head attention", "causal mask",
                                                "BPE", "tokenizer", "top-p", "top-k", "softmax", "KV cache", "PyTorch", "NumPy"]),
+    (r"^Math-for-ML/", ["math for machine learning", "math for deep learning", "linear algebra", "formulas",
+                        "notation"]),
+    (r"^Math-for-ML/.*vectors", ["vector", "norm", "L2 norm", "dot product", "cosine similarity", "projection",
+                                 "Cauchy-Schwarz", "RMSNorm"]),
+    (r"^Math-for-ML/.*matrices", ["matrix", "matrix multiplication", "linear map", "transpose", "FLOPs", "rotation",
+                                  "RoPE", "LoRA"]),
+    (r"^Math-for-ML/.*notation", ["sigma notation", "sum", "set", "function", "logarithm", "exponential", "sigmoid",
+                                  "ReLU", "argmax"]),
+    (r"^Interactive Labs/vectors-matrices", ["vector lab", "dot product", "cosine similarity", "matrix transform",
+                                             "linear algebra visual"]),
     (r"reinforcement", ["RL", "reinforcement learning", "PPO", "DPO", "GRPO", "policy gradient", "reward"]),
     (r"-rag\.html$", ["retrieval", "augmented generation", "RAG"]),
     (r"transformer", ["attention", "transformer", "self-attention"]),
@@ -260,7 +271,7 @@ def write_sitemap_and_robots(pages: list) -> None:
 
 
 LLMS_SECTIONS = [
-    ("Start here", lambda r: r in ("index.html", "Interactive Labs/index.html", "interview-guide/index.html") or r.endswith(("ai-engineering.html", "cs-fundamentals.html", "docker-kubernetes.html", "graph-ml.html"))),
+    ("Start here", lambda r: r in ("index.html", "Interactive Labs/index.html", "interview-guide/index.html") or r.endswith(("ai-engineering.html", "cs-fundamentals.html", "docker-kubernetes.html", "graph-ml.html", "math-for-ml.html"))),
     ("Interactive labs", lambda r: r.startswith("Interactive Labs/")),
     ("Interview Guide", lambda r: r.startswith("interview-guide/")),
     ("AI Engineering", lambda r: r.startswith("AI Engineer/") and "/research/" not in r),
@@ -268,6 +279,7 @@ LLMS_SECTIONS = [
     ("CS Fundamentals", lambda r: r.startswith("CS-Fundamentals/")),
     ("Docker and Kubernetes", lambda r: r.startswith("Docker-Kubernetes/")),
     ("Graph Machine Learning", lambda r: r.startswith("Graph ML/")),
+    ("Math for ML & DL", lambda r: r.startswith("Math-for-ML/")),
     ("Other", lambda r: True),
 ]
 

@@ -90,6 +90,11 @@ TRACKS = {
         "Inference-Deployment-Operations/ai-engineering-inference-optimization.html",
         "Inference-Deployment-Operations/ai-engineering-evaluation.html",
     ]),
+    "Math-for-ML/learn": ("math-for-ml-learn.html", [
+        "Foundations/math-notation-sets-functions.html",
+        "Linear-Algebra/math-vectors-norms-dot-product.html",
+        "Linear-Algebra/math-matrices-linear-maps.html",
+    ]),
     "interview-guide/ai-engineer": ("index.html", [
         "llm-fundamentals.html",
         "ml-coding.html",

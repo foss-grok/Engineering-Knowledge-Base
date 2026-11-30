@@ -63,6 +63,7 @@ LEARN_HUBS = [
     "CS-Fundamentals/learn/cs-fundamentals-learn.html",
     "Docker-Kubernetes/learn/docker-kubernetes-learn.html",
     "Graph ML/learn/graph-ml-learn.html",
+    "Math-for-ML/learn/math-for-ml-learn.html",
 ]
 unlisted = []
 for hub_rel in LEARN_HUBS:

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
   <title>Interactive Labs: Learn AI, OS and Networking by Playing | Engineering Knowledge Base</title>
-  <meta name="description" content="Free interactive labs that run in your browser: self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea.">
+  <meta name="description" content="Free interactive labs that run in your browser: vectors and matrices, self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea.">
   <link rel="stylesheet" href="../styles.css">
   <!-- layout:head:start -->
   <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
@@ -16,16 +16,16 @@
   <meta property="og:site_name" content="Engineering Knowledge Base">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Interactive Labs: Learn AI, OS and Networking by Playing | Engineering Knowledge Base">
-  <meta property="og:description" content="Free interactive labs that run in your browser: self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea.">
+  <meta property="og:description" content="Free interactive labs that run in your browser: vectors and matrices, self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea.">
   <meta property="og:url" content="https://engineering.msaqlain.com/Interactive%20Labs/index.html">
   <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Interactive Labs: Learn AI, OS and Networking by Playing | Engineering Knowledge Base">
-  <meta name="twitter:description" content="Free interactive labs that run in your browser: self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea.">
+  <meta name="twitter:description" content="Free interactive labs that run in your browser: vectors and matrices, self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea.">
   <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Interactive Labs: Learn AI, OS and Networking by Playing | Engineering Knowledge Base","description":"Free interactive labs that run in your browser: self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea.","url":"https://engineering.msaqlain.com/Interactive%20Labs/index.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Interactive Labs","item":"https://engineering.msaqlain.com/Interactive%20Labs/index.html"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Interactive Labs: Learn AI, OS and Networking by Playing | Engineering Knowledge Base","description":"Free interactive labs that run in your browser: vectors and matrices, self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea.","url":"https://engineering.msaqlain.com/Interactive%20Labs/index.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Interactive Labs","item":"https://engineering.msaqlain.com/Interactive%20Labs/index.html"}]}]}</script>
   <!-- layout:head:end -->
 </head>
 <body>
@@ -39,6 +39,7 @@
       <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
       <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../interview-guide/index.html">Interview Guide</a>
       <a href="../Interactive Labs/index.html" aria-current="page">Labs</a>
       <a href="../AI Engineer/research/research-hub.html">Research</a>
@@ -57,6 +58,19 @@
 </header>
 
 <main class="wide">
+  <section id="math-labs">
+    <p class="section-kicker">Math for ML</p>
+    <h2>See the linear algebra</h2>
+    <ul class="card-grid">
+      <li><a class="card" href="vectors-matrices.html">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L17 7"/><path d="M11 6h7v7"/><path d="M4 20h15"/><path d="M17 18l2 2-2 2"/></svg></span>
+        <span class="card-title">Vectors &amp; Matrices, Hands On</span>
+        <span class="card-text">Drag two arrows and watch norms, the dot product, cosine, angle and projection update. Then type a 2 by 2 matrix and watch it bend the plane.</span>
+        <span class="card-meta"><span class="chip">Dot product</span><span class="chip">Linear maps</span></span>
+      </a></li>
+    </ul>
+  </section>
+
   <section id="ai-labs">
     <p class="section-kicker">AI engineering</p>
     <h2>How language models think</h2>
@@ -140,6 +154,7 @@
       <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>

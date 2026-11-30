@@ -87,6 +87,15 @@ Docker, Kubernetes (architecture, workloads, scheduling, autoscaling, networking
 | Formulas | [`Graph ML/formulas/`](Graph%20ML/formulas/) | 1 |
 | Papers hub | [`Graph ML/research/`](Graph%20ML/research/) | 1 |
 
+### Math for ML & DL
+
+| Track | Path | Pages |
+|-------|------|------:|
+| Hub (with the full syllabus) | [`Math-for-ML/math-for-ml.html`](Math-for-ML/math-for-ml.html) | 1 |
+| Learn | [`Math-for-ML/learn/`](Math-for-ML/learn/) | 4 |
+
+The math of ML and deep learning from zero, grouped by part (`Foundations/`, `Linear-Algebra/`, and later `Calculus/`, `Probability/`, and so on). Every display formula has a "where" legend that explains each symbol. Diagrams live in `scripts/diagrams_math.py` (`python3 scripts/diagrams_math.py`, `--check` in CI).
+
 ### Interview Guide
 
 Prep packs for technical interviews, one per role. Each pack has an overview (the loop, the round types, study plans) and deep topic pages: concepts from scratch, real question patterns with sources, worked model answers, follow-ups, common mistakes and a revision checklist. Packs link to the learn guides and labs instead of repeating them. Interview Q&A lives only in this section.
@@ -104,6 +113,7 @@ To add a pack, follow [`interview-guide/ROLE-PACK-TEMPLATE.md`](interview-guide/
 | Lab | Path |
 |-----|------|
 | Hub | [`Interactive Labs/index.html`](Interactive%20Labs/index.html) |
+| Vectors and matrices (dot product, projection, 2-D transforms) | [`Interactive Labs/vectors-matrices.html`](Interactive%20Labs/vectors-matrices.html) |
 | Self-attention, step by step | [`Interactive Labs/attention.html`](Interactive%20Labs/attention.html) |
 | LLM sampling (temperature, top-k, top-p, min-p) | [`Interactive Labs/sampling.html`](Interactive%20Labs/sampling.html) |
 | LLM GPU memory (weights, KV cache, context length) | [`Interactive Labs/llm-memory.html`](Interactive%20Labs/llm-memory.html) |

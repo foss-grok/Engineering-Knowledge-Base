@@ -2821,15 +2821,16 @@
       "path": "Interactive Labs/index.html",
       "title": "Interactive Labs: Learn AI, OS and Networking by Playing",
       "type": "hub",
-      "description": "Free interactive labs that run in your browser: self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea.",
+      "description": "Free interactive labs that run in your browser: vectors and matrices, self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea.",
       "headings": [
+        "See the linear algebra",
         "How language models think",
         "Inside the kernel",
         "Traffic and addresses",
         "How the labs are built"
       ],
       "keywords": [],
-      "text": "Interactive Labs: Learn AI, OS and Networking by Playing Free interactive labs that run in your browser: self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea. How language models think Inside the kernel Traffic and addresses How the labs are built AI engineering How language models think Self-Attention, Step by Step Pick a word and follow it through query-key scores, scaling, the causal mask, softmax and the weighted sum. Includes a live attention heatmap. Transformers Q, K, V How an LLM Picks the Next Token Move temperature, top-k, top-p and min-p. See which tokens survive, how the odds shift, and sample 500 times to check. Decoding Sampling Will This LLM Fit on My GPU? Pick a model, precision, context length and number of users. See weights versus KV cache memory, and how many requests one GPU can hold. KV cache Serving Operating systems Inside the kernel CPU Scheduling Simulator Edit processes and compare FCFS, SJF, SRTF, Round Robin and Priority with a Gantt chart and waiting times. Gantt chart Round Robin Page Replacement: FIFO vs LRU vs OPT Step through page requests with three policies side by side, read why each victim was chosen, and find Belady's anomaly. Virtual memory LRU Networks and systems Traffic and addresses Load Balancing Simulator Add a slow server and compare round robin, random, least connections and power of two choices on p99 latency. p99 Queues Subnet Calculator, Bit by Bit See the network, broadcast and host range of any IPv4 address, bit by bit, and split a network into smaller subnets. CIDR IPv4 How the labs are built Every lab is one plain HTML page with a little JavaScript. Nothing is sent to a server, and the math is checked against the worked examples in the guides (for example, the classic 20-request page string gives 15, 12 and 9 faults for FIFO, LRU and OPT with 3 frames). Each lab works on phones and in both light and dark themes. Want a lab on another topic? Open an issue on GitHub ."
+      "text": "Interactive Labs: Learn AI, OS and Networking by Playing Free interactive labs that run in your browser: vectors and matrices, self-attention, LLM sampling, LLM GPU memory, CPU scheduling, page replacement, load balancing and subnetting. Move a slider, see the idea. See the linear algebra How language models think Inside the kernel Traffic and addresses How the labs are built Math for ML See the linear algebra Vectors and Matrices, Hands On Drag two arrows and watch norms, the dot product, cosine, angle and projection update. Then type a 2 by 2 matrix and watch it bend the plane. Dot product Linear maps AI engineering How language models think Self-Attention, Step by Step Pick a word and follow it through query-key scores, scaling, the causal mask, softmax and the weighted sum. Includes a live attention heatmap. Transformers Q, K, V How an LLM Picks the Next Token Move temperature, top-k, top-p and min-p. See which tokens survive, how the odds shift, and sample 500 times to check. Decoding Sampling Will This LLM Fit on My GPU? Pick a model, precision, context length and number of users. See weights versus KV cache memory, and how many requests one GPU can hold. KV cache Serving Operating systems Inside the kernel CPU Scheduling Simulator Edit processes and compare FCFS, SJF, SRTF, Round Robin and Priority with a Gantt chart and waiting times. Gantt chart Round Robin Page Replacement: FIFO vs LRU vs OPT Step through page requests with three policies side by side, read why each victim was chosen, and find Belady's anomaly. Virtual memory LRU Networks and systems Traffic and addresses Load Balancing Simulator Add a slow server and compare round robin, random, least connections and power of two choices on p99 latency. p99 Queues Subnet Calculator, Bit by Bit See the network, broadcast and host range of any IPv4 address, bit by bit, and split a network into smaller subnets. CIDR IPv4 How the labs are built Every lab is one plain HTML page with a little JavaScript. Nothing is sent to a server, and the math is checked against the worked examples in the guides (for example, the classic 20-request page string gives 15, 12 and 9 faults for FIFO, LRU and OPT with 3 frames). Each lab works on phones and in both light and dark themes. Want a lab on another topic? Open an issue on GitHub ."
     },
     {
       "path": "Interactive Labs/llm-memory.html",
@@ -2926,6 +2927,201 @@
       "text": "Subnet Calculator Lab: CIDR, Masks and Bits Explained Interactive subnet calculator that shows its work. Type an IPv4 address and prefix to see the network, broadcast, host range and mask, bit by bit, and split a network into smaller subnets. Input Split it Result The bits Subnets How it works Things to try Read more Input IPv4 address Prefix length /24 Examples Home /24 Cloud /20 Link /30 Split it New prefix /26 Borrow host bits to make smaller subnets. Result The bits Network bits are colored . Host bits are plain. The network address keeps the network bits and sets every host bit to 0. The broadcast address sets every host bit to 1. Subnets # Network Usable hosts Broadcast How it works The mask has 1s for network bits and 0s for host bits. A /24 mask is 255.255.255.0. Network address = address AND mask. Broadcast = network OR (NOT mask). Usable hosts \\(= 2^{\\text{host bits}} - 2\\), because the network and broadcast addresses are reserved. A /31 is a special case (RFC 3021): both addresses are usable on a point-to-point link. A /32 is one single host. Cloud providers reserve more. AWS keeps 5 addresses in every VPC subnet, so a /24 gives 251 usable addresses there, not 254. Things to try Move the prefix from /24 to /25. Half the hosts disappear, and one more bit turns colored. Load \"Cloud /20\" and split it into /24s. You get 16 subnets of 254 hosts each. Load \"Link /30\". Only 2 usable hosts: perfect for a router-to-router link. Read more IP Addressing, Subnetting and Routing Scenario: a service cannot reach its database Lab: load balancing"
     },
     {
+      "path": "Interactive Labs/vectors-matrices.html",
+      "title": "Vectors & Matrices Lab: Dot Product, Projection and 2-D Transforms",
+      "type": "lab",
+      "description": "Interactive linear algebra lab. Drag two vectors and watch their lengths, dot product, cosine, angle and projection update live. Then type a 2 by 2 matrix and see it move the grid, the unit square and a test vector...",
+      "headings": [
+        "Part 1: two vectors",
+        "Vectors",
+        "The plane",
+        "Numbers",
+        "Part 2: a matrix moves the plane",
+        "Matrix A",
+        "Test vector v",
+        "Before (grey grid) and after (colored)",
+        "Numbers",
+        "How it works",
+        "Things to try",
+        "Read more"
+      ],
+      "keywords": [
+        "vector lab",
+        "dot product",
+        "cosine similarity",
+        "matrix transform",
+        "linear algebra visual"
+      ],
+      "text": "Vectors & Matrices Lab: Dot Product, Projection and 2-D Transforms Interactive linear algebra lab. Drag two vectors and watch their lengths, dot product, cosine, angle and projection update live. Then type a 2 by 2 matrix and see it move the grid, the unit square and a test vector... Part 1: two vectors Vectors The plane Numbers Part 2: a matrix moves the plane Matrix A Test vector v Before (grey grid) and after (colored) Numbers How it works Things to try Read more Part 1: two vectors Vectors x y a b Or drag the dots at the arrow tips. Arrow keys move a focused tip. Snap to half steps Show the projection of a onto b Show a + b Try these page example right angle same way opposite unit vectors The plane Two vectors a and b on a grid from -6 to 6 Numbers Part 2: a matrix moves the plane Matrix A Column 1 is where (1, 0) lands. Column 2 is where (0, 1) lands. Rotation angle 30° Press \"rotate\" to load the rotation matrix for this angle. Presets identity page example scale shear mirror squash rotate Test vector v v Before (grey grid) and after (colored) The plane before and after the matrix A Numbers How it works Lengths use the L2 norm: the square root of the sum of squared components. The L1 norm adds the sizes of the components. The dot product multiplies matching components and adds. Its sign tells you whether the arrows lean the same way (positive), are at a right angle (zero) or lean apart (negative). Cosine is the dot product divided by both lengths. The angle is its arccosine. The projection of a onto b is (a · b / b · b) times b. The dashed leftover from its tip to a's tip is always at a right angle to b. The matrix sends each point (x, y) to x times column 1 plus y times column 2. Grid lines stay straight and evenly spaced. The determinant ad − bc is how much areas grow. A negative determinant means the plane was flipped, and 0 means it was squashed onto a line or a point. Things to try Load \"right angle\". The dot product is exactly 0 and the projection shrinks to nothing. Load \"unit vectors\". Both arrows have length 1, so the dot product and the cosine are the same number, 0.96. Now drag b to make it longer: the dot product grows, but the cosine does not. That is why search over embeddings normalizes them first. In Part 2, load \"squash\". The determinant is 0, and many points land on the same spot, so no matrix can undo it. Load \"mirror\". The determinant is −1: area is kept but the plane is flipped over. Set the angle and press \"rotate\". The determinant stays 1 and the length of v never changes. Read more Vectors, Norms and the Dot Product: the full guide Matrices, Matrix Multiplication and Linear Maps: the full guide Lab: self-attention, which is dot products and matrix products"
+    },
+    {
+      "path": "Math-for-ML/learn/Foundations/math-notation-sets-functions.html",
+      "title": "Math Notation, Sets & Functions for Machine Learning",
+      "type": "learn",
+      "description": "Read ML math from zero: number sets, set notation, sums and products, logic symbols, functions, domain and range, composition, exp and log, sigmoid, tanh, ReLU, argmax and the typography of papers. Worked numbers...",
+      "headings": [
+        "Contents",
+        "Why This Matters",
+        "Words You Need",
+        "Kinds of Numbers",
+        "Sets",
+        "Logic Shorthand",
+        "Sums and Products",
+        "Functions",
+        "The Functions ML Uses Most",
+        "How Papers Write Things",
+        "Reading a Real 2025 Formula",
+        "Where This Shows Up in ML",
+        "Common Mistakes",
+        "Practice Problems",
+        "Cheat Sheet"
+      ],
+      "keywords": [
+        "math for machine learning",
+        "math for deep learning",
+        "linear algebra",
+        "formulas",
+        "notation",
+        "sigma notation",
+        "sum",
+        "set",
+        "function",
+        "logarithm",
+        "exponential",
+        "sigmoid",
+        "ReLU",
+        "argmax"
+      ],
+      "text": "Math Notation, Sets & Functions for Machine Learning Read ML math from zero: number sets, set notation, sums and products, logic symbols, functions, domain and range, composition, exp and log, sigmoid, tanh, ReLU, argmax and the typography of papers. Worked numbers... Contents Why This Matters Words You Need Kinds of Numbers Sets Logic Shorthand Sums and Products Functions The Functions ML Uses Most How Papers Write Things Reading a Real 2025 Formula Where This Shows Up in ML Common Mistakes Practice Problems Cheat Sheet Solution Solution Solution Solution Solution Solution Solution 1. Why This Matters A model is a function. A dataset is a set of examples. A loss is a sum over those examples. Training picks the parameters that make that sum small. So the four ideas on this page (numbers, sets, sums and functions) already describe almost all of machine learning. Papers write these ideas in a compact code. For example, \"the average loss over the training set\" becomes one short line. If you can read that code, you can read papers, follow derivations, and spot when a formula does not match the code. This page teaches the code, one symbol at a time. Intuition. Math notation is like a keyboard shortcut. It does not add new ideas. It just lets you say a long sentence in a few marks. Every time you see a formula on this site, the \"where\" box under it tells you what each mark means. 2. Words You Need Scalar : one single number, like 3 or 0.5. Variable : a letter that stands for a number we may not know yet, like \\(x\\). Set : a collection of things with no order and no repeats. Element (or member): one thing inside a set. Function : a rule that turns each input into exactly one output. Index : a small number that says which item you mean, like the 3 in \"item 3\". Parameter : a number inside a model that training changes, like a weight. 3. Kinds of Numbers Math groups numbers into families. Each family has a symbol written in a \"double-struck\" letter. Symbol Name What is inside Where ML uses it \\(\\mathbb{N}\\) natural numbers 0, 1, 2, 3, ... (some books start at 1) counts: number of tokens, layers, steps \\(\\mathbb{Z}\\) integers ..., −2, −1, 0, 1, 2, ... token IDs, class labels, INT8 weights \\(\\mathbb{Q}\\) rational numbers fractions like 1/3 or −7/2 rarely named in ML \\(\\mathbb{R}\\) real numbers every point on the number line, including \\(\\sqrt{2}\\) and \\(\\pi\\) weights, activations, losses Each family sits inside the next one: every natural number is an integer, every integer is a fraction, and every fraction is a real number. Intervals An interval is a stretch of the real line. A square bracket means \"include this end\". A round bracket means \"leave this end out\". So \\([0, 1]\\) is every number from 0 to 1, with 0 and 1 included. And \\((0, 1)\\) is the same stretch with both ends left out. A sigmoid output always lands in \\((0, 1)\\): it gets very close to 0 and 1 but never reaches them. Spaces of lists: \\(\\mathbb{R}^n\\) \\(\\mathbb{R}^n\\) means \"lists of \\(n\\) real numbers\". The small \\(n\\) on top is not a power here. It counts how many numbers are in the list. So \\((0.2, -1.5, 3)\\) lives in \\(\\mathbb{R}^3\\). A word embedding with 768 numbers lives in \\(\\mathbb{R}^{768}\\). A grid of numbers with \\(m\\) rows and \\(n\\) columns lives in \\(\\mathbb{R}^{m \\times n}\\) (read \"R m by n\"). Computers do not store real numbers. A computer stores a float with a fixed number of bits, so most real numbers are rounded. For example, 0.1 + 0.2 gives 0.30000000000000004 in Python. Math pages use \\(\\mathbb{R}\\) and ignore rounding. A later page in this subject, on numerical stability, covers what rounding does to training. 4. Sets A set is a bag of distinct things. We list its elements inside curly braces. Order does not matter, and repeats count once. So \\(\\{1, 2, 3\\}\\) and \\(\\{3, 1, 2, 2\\}\\) are the same set. Membership \\(x \\in A\\) means \"\\(x\\) is an element of \\(A\\)\". The symbol \\(\\in\\) looks like a small \"e\" for \"element\". And \\(x \\notin A\\) means \"\\(x\\) is not"
+    },
+    {
+      "path": "Math-for-ML/learn/Linear-Algebra/math-matrices-linear-maps.html",
+      "title": "Matrices, Matrix Multiplication & Linear Maps for Machine Learning",
+      "type": "learn",
+      "description": "Matrices from zero for ML: shapes, transpose, special matrices, matrix-vector products as dot products and as column mixes, matrix multiplication four ways, why AB is not BA, FLOP counts and the 6ND rule, linear maps...",
+      "headings": [
+        "Contents",
+        "Why This Matters",
+        "Words You Need",
+        "What Is a Matrix?",
+        "Adding, Scaling and Transposing",
+        "Special Matrices",
+        "Matrix Times Vector, Two Ways",
+        "Matrix Times Matrix",
+        "The Rules (and AB Is Not BA)",
+        "What It Costs: FLOPs",
+        "Matrices Are Linear Maps",
+        "A Gallery of 2-D Maps",
+        "Multiplying Means Composing",
+        "Affine Maps and Why Depth Needs Activations",
+        "Matrices Inside Models",
+        "In Code",
+        "Common Mistakes",
+        "Practice Problems",
+        "Cheat Sheet"
+      ],
+      "keywords": [
+        "math for machine learning",
+        "math for deep learning",
+        "linear algebra",
+        "formulas",
+        "notation",
+        "matrix",
+        "matrix multiplication",
+        "linear map",
+        "transpose",
+        "FLOPs",
+        "rotation",
+        "RoPE",
+        "LoRA"
+      ],
+      "text": "Matrices, Matrix Multiplication & Linear Maps for Machine Learning Matrices from zero for ML: shapes, transpose, special matrices, matrix-vector products as dot products and as column mixes, matrix multiplication four ways, why AB is not BA, FLOP counts and the 6ND rule, linear maps... Contents Why This Matters Words You Need What Is a Matrix? Adding, Scaling and Transposing Special Matrices Matrix Times Vector, Two Ways Matrix Times Matrix The Rules (and AB Is Not BA) What It Costs: FLOPs Matrices Are Linear Maps A Gallery of 2-D Maps Multiplying Means Composing Affine Maps and Why Depth Needs Activations Matrices Inside Models In Code Common Mistakes Practice Problems Cheat Sheet Solution Solution Solution Solution Solution Solution Solution Solution 1. Why This Matters A linear layer is a matrix times a vector. Attention is three matrix products and a softmax. A batch of data is a matrix with one row per example. When people say a model has 8 billion parameters, almost all of them sit in a few hundred weight matrices. GPUs are, at heart, machines for multiplying matrices fast. So two skills pay off forever: knowing the shape of every product (most bugs are shape bugs), and knowing what a matrix does to space (most intuition comes from that). This page builds both. To see a matrix move the plane as you type numbers, open the matrix part of the Vectors and Matrices lab . 2. Words You Need Matrix : a rectangular grid of numbers. Shape : rows by columns. A 3 by 4 matrix has 3 rows and 4 columns. Entry : one number in the grid, named by its row and column. Square matrix : same number of rows and columns. Transpose : the matrix flipped over its diagonal, so rows become columns. Linear map : a function on vectors that keeps straight lines straight and the origin fixed. Every matrix is one. Basis vectors : the arrows \\((1, 0)\\) and \\((0, 1)\\) in 2-D, one step along each axis. FLOP : one floating-point operation, such as one multiply or one add. 3. What Is a Matrix? A matrix with \\(m\\) rows and \\(n\\) columns holds \\(m \\times n\\) numbers: \\[ A = \\begin{bmatrix} a_{11} and a_{12} and \\cdots and a_{1n} \\\\ a_{21} and a_{22} and \\cdots and a_{2n} \\\\ \\vdots and \\vdots and \\ddots and \\vdots \\\\ a_{m1} and a_{m2} and \\cdots and a_{mn} \\end{bmatrix} \\in \\mathbb{R}^{m \\times n} \\] \\(A\\) the matrix; capital letters (often bold) are matrices \\(a_{ij}\\) the entry in row \\(i\\), column \\(j\\); the row always comes first \\(m,\\ n\\) the number of rows and the number of columns \\(\\cdots,\\ \\vdots,\\ \\ddots\\) \"and so on\" across, down and along the diagonal \\(\\mathbb{R}^{m \\times n}\\) the set of all real \\(m\\) by \\(n\\) matrices Example: \\(A = \\begin{bmatrix} 1 and 2 and 3 \\\\ 4 and 5 and 6 \\end{bmatrix}\\) has shape \\(2 \\times 3\\). Its entry \\(a_{23}\\) (row 2, column 3) is 6. Its first column is \\((1, 4)\\). Its second row is \\((4, 5, 6)\\). In ML, two kinds of matrices show up everywhere: A data matrix \\(X \\in \\mathbb{R}^{N \\times d}\\): one row per example, one column per feature. 1,000 houses with 5 features each make a \\(1000 \\times 5\\) matrix. In an LLM, the hidden states of a sequence of \\(T\\) tokens make a \\(T \\times d\\) matrix. A weight matrix \\(W\\): the learned numbers of a layer. A layer from 4,096 inputs to 11,008 outputs stores a \\(11008 \\times 4096\\) matrix, which is about 45 million numbers. A vector is a matrix with one column (a column vector, shape \\(n \\times 1\\)) or one row (a row vector, shape \\(1 \\times n\\)). 4. Adding, Scaling and Transposing Adding two matrices of the same shape adds matching entries. Scaling by a number multiplies every entry. For example, \\(\\begin{bmatrix} 1 and 2 \\\\ 3 and 4 \\end{bmatrix} + 10 \\begin{bmatrix} 1 and 0 \\\\ 0 and 1 \\end{bmatrix} = \\begin{bmatrix} 11 and 2 \\\\ 3 and 14 \\end{bmatrix}\\). Here the 10 multiplies each entry of the second matrix before the addition. The transpose \\(A^\\top\\) swaps rows and columns: \\[ (A^\\top)_{ij} = a_{ji}, \\qquad \\begin{bmatrix} 1 and 2 and 3 \\\\ 4 and 5 and 6 \\end{bmatrix}^\\top = \\b"
+    },
+    {
+      "path": "Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html",
+      "title": "Vectors, Norms & the Dot Product for Machine Learning",
+      "type": "learn",
+      "description": "Vectors from zero for ML: arrows and lists, adding and scaling, L1, L2 and L-infinity norms, unit vectors, distance, the dot product derived from the law of cosines, cosine similarity, projection, Cauchy-Schwarz, why...",
+      "headings": [
+        "Contents",
+        "Why This Matters",
+        "Words You Need",
+        "What Is a Vector?",
+        "Adding, Scaling and Combining",
+        "Length: Norms",
+        "Distance and Unit Vectors",
+        "The Dot Product",
+        "Dot Product and Angle, Derived",
+        "Cosine Similarity",
+        "Projection",
+        "Why Attention Divides by the Square Root of d",
+        "Norms Inside Training",
+        "In Code",
+        "Where This Shows Up in ML",
+        "Common Mistakes",
+        "Practice Problems",
+        "Cheat Sheet"
+      ],
+      "keywords": [
+        "math for machine learning",
+        "math for deep learning",
+        "linear algebra",
+        "formulas",
+        "notation",
+        "vector",
+        "norm",
+        "L2 norm",
+        "dot product",
+        "cosine similarity",
+        "projection",
+        "Cauchy-Schwarz",
+        "RMSNorm"
+      ],
+      "text": "Vectors, Norms & the Dot Product for Machine Learning Vectors from zero for ML: arrows and lists, adding and scaling, L1, L2 and L-infinity norms, unit vectors, distance, the dot product derived from the law of cosines, cosine similarity, projection, Cauchy-Schwarz, why... Contents Why This Matters Words You Need What Is a Vector? Adding, Scaling and Combining Length: Norms Distance and Unit Vectors The Dot Product Dot Product and Angle, Derived Cosine Similarity Projection Why Attention Divides by the Square Root of d Norms Inside Training In Code Where This Shows Up in ML Common Mistakes Practice Problems Cheat Sheet Solution Solution Solution Solution Solution Solution Solution Solution 1. Why This Matters A neural network never sees words or pixels. It sees vectors. A token becomes an embedding vector. A layer multiplies vectors by weights. The gradient that training follows is a vector too. Three questions come up again and again: How big is this vector? (Is the gradient exploding? Are the activations growing?) That is a norm . How far apart are two vectors? (Which document is closest to my query?) That is a distance . How much do two vectors point the same way? (How much should this token attend to that one?) That is the dot product . This page answers all three, with numbers you can check by hand. When you want to poke at them, open the Vectors and Matrices lab . 2. Words You Need Vector : an ordered list of numbers, like \\((3, 2)\\). It can also be drawn as an arrow. Component (or entry): one number in the list. In \\((3, 2)\\), the first component is 3. Dimension : how many components a vector has. \\((3, 2)\\) is 2-dimensional. Scalar : a single number. It \"scales\" vectors, which is where the name comes from. Norm : a way to measure the length (size) of a vector. Orthogonal : at a right angle (90 degrees). For vectors, it means their dot product is 0. Embedding : a vector that a model learned to represent a token, word, image or document. 3. What Is a Vector? A vector in \\(\\mathbb{R}^n\\) is a list of \\(n\\) real numbers. We write it as a column, or as a row in round brackets to save space: \\[ \\mathbf{a} = \\begin{bmatrix} a_1 \\\\ a_2 \\\\ \\vdots \\\\ a_n \\end{bmatrix} \\in \\mathbb{R}^n \\] \\(\\mathbf{a}\\) the vector; bold lowercase letters are vectors \\(a_1, a_2, \\dots, a_n\\) its components, top to bottom \\(\\vdots\\) \"and so on, downwards\" \\(\\in \\mathbb{R}^n\\) it is a list of \\(n\\) real numbers There are three ways to picture the same vector. All three are useful: A list of numbers. A house described by (rooms, area in hundreds of square meters, age in decades) = \\((3, 1.2, 4)\\). This is how code stores it. A point in space. \\((3, 2)\\) is the spot 3 steps right and 2 steps up from the origin. An arrow. The arrow from the origin to that point. It has a direction and a length. Moving the arrow somewhere else does not change it. A vector as an arrow and as a list of numbers The vector a = (3, 2) drawn from the origin to the point (3, 2). A dashed line shows 3 steps along x, then 2 steps up along y. The same arrow moved to start at (-3, -1) is the same vector. -4 -3 -2 -1 1 2 3 4 -2 -1 1 2 3 3 along x 2 up a = (3, 2) same vector, moved A vector is a direction and a length. Where it starts does not change it. The numbers in a vector are its steps along each axis. We draw 2-D vectors because paper is flat. But everything on this page works the same way in 768 or 4,096 dimensions, the sizes of real LLM embeddings. You cannot picture 768 axes, but the formulas do not care. A column vector stands up. A row vector lies down. Turning one into the other is called the transpose , written with a small T: if \\(\\mathbf{a}\\) is a column, then \\(\\mathbf{a}^\\top\\) is the same numbers as a row. The difference matters once we multiply by matrices (next page). 4. Adding, Scaling and Combining Addition Add two vectors of the same size by adding matching components: \\[ \\mathbf{a} + \\mathbf{b} = (a_1 + b_1,\\ a_2 + b_2,\\ \\dots,\\ a_n + b_n) \\] \\(\\mathbf{a}, \\"
+    },
+    {
+      "path": "Math-for-ML/learn/math-for-ml-learn.html",
+      "title": "Math for ML & DL Learn: Pages in Reading Order",
+      "type": "learn",
+      "description": "Math for machine learning and deep learning, page by page in reading order: notation, sets and functions, vectors, norms and the dot product, matrices and linear maps, with worked numbers, diagrams, code and practice...",
+      "headings": [
+        "Suggested reading order",
+        "Part 0: Foundations",
+        "Part 1: Linear Algebra",
+        "Practice in the browser"
+      ],
+      "keywords": [
+        "math for machine learning",
+        "math for deep learning",
+        "linear algebra",
+        "formulas",
+        "notation"
+      ],
+      "text": "Math for ML & DL Learn: Pages in Reading Order Math for machine learning and deep learning, page by page in reading order: notation, sets and functions, vectors, norms and the dot product, matrices and linear maps, with worked numbers, diagrams, code and practice... Suggested reading order Part 0: Foundations Part 1: Linear Algebra Practice in the browser Suggested reading order New to math for ML? This order builds each idea on the one before it. Every page also stands on its own. Math Notation, Sets and Functions : the alphabet you need to read any formula Vectors, Norms and the Dot Product : length, distance and similarity Matrices, Matrix Multiplication and Linear Maps : how every layer transforms its input Part 0: Foundations Math Notation, Sets and Functions : number sets, set notation, sums and products, logic symbols, functions, domain and range, composition, exp and log, sigmoid, tanh, ReLU, argmax, and how papers typeset vectors and matrices Part 1: Linear Algebra Vectors, Norms and the Dot Product : vectors as lists and arrows, L1, L2 and L-infinity norms, distance, the dot product derived from the law of cosines, cosine similarity, projection, Cauchy-Schwarz, why attention divides by the square root of d, gradient clipping, RMSNorm, QK-norm trending Matrices, Matrix Multiplication and Linear Maps : shapes, transpose, matrix-vector products two ways, matrix multiplication four ways, FLOP counts, why AB is not BA, rotations, RoPE, nn.Linear shapes, LoRA as a low-rank product trending Next in this part: span, basis and rank; solving linear systems; inverse and determinant; eigenvalues; SVD. See the syllabus . Practice in the browser Vectors and Matrices lab : drag two vectors and watch norms, the dot product, the angle and the projection update; type a 2 by 2 matrix and watch it bend the grid"
+    },
+    {
+      "path": "Math-for-ML/math-for-ml.html",
+      "title": "Math for Machine Learning & Deep Learning, from Zero to Expert",
+      "type": "hub",
+      "description": "The full math syllabus for machine learning and deep learning, from reading notation to the math of transformers, GRPO and scaling laws: linear algebra, calculus, probability, statistics, information theory...",
+      "headings": [
+        "Learn",
+        "Try it",
+        "Pages ready now",
+        "How to use this subject",
+        "Everything this subject will cover",
+        "Books and courses this subject follows"
+      ],
+      "keywords": [
+        "math for machine learning",
+        "math for deep learning",
+        "linear algebra",
+        "formulas",
+        "notation"
+      ],
+      "text": "Math for Machine Learning & Deep Learning, from Zero to Expert The full math syllabus for machine learning and deep learning, from reading notation to the math of transformers, GRPO and scaling laws: linear algebra, calculus, probability, statistics, information theory... Learn Try it Pages ready now How to use this subject Everything this subject will cover Books and courses this subject follows Learn Deep pages in reading order. Each one has worked numbers, diagrams, code, practice problems with answers and a cheat sheet. Open Learn section Try it Drag vectors, change a matrix and watch the plane bend, all in your browser. Open the Vectors and Matrices lab Start here Pages ready now Notation, Sets and Functions Read any formula in a paper: sets, sums, logic symbols, functions, exp, log, sigmoid and ReLU. Read guide Vectors, Norms and the Dot Product Length, distance, cosine similarity, projection, and why attention divides by the square root of d. Read guide Matrices and Linear Maps Matrix multiplication four ways, FLOP counts, rotations, RoPE, layer shapes and LoRA. Read guide How to use this subject New to math, or rusty? Start at part 0 and read in order. Each page only uses ideas from the pages before it. Know the basics? Jump to any page. Each one starts with a \"Words You Need\" list, so you can check what it assumes. Preparing for interviews? Read the cheat sheet at the end of each page, then the AI Engineer interview pack . Each formula is typeset properly. Under each one, a box labeled \"where\" explains every symbol in plain words. Pages are tagged trending when they cover math behind a 2025 to 2026 method, such as GRPO, RoPE scaling or the Muon optimizer. Those methods sit inside the topic they belong to, not on a separate news page. Full syllabus Everything this subject will cover Eleven parts, from reading notation to the math of today's models. done pages are live. coming next pages are being written now. The rest follow in order. 0. Foundations The alphabet: read any formula in a paper. Notation, sets and functions done Reading proofs and derivations: how to follow a chain of equalities 1. Linear algebra Vectors and matrices: the data structures and the compute of every model. Vectors, norms and the dot product (cosine similarity, projection, attention scaling, RMSNorm, QK-norm) done trending Matrices, matrix multiplication and linear maps (FLOPs, rotation, RoPE, nn.Linear shapes, LoRA) done trending Span, linear independence, basis and dimension coming next Rank, column space and null space coming next Systems of linear equations and Gaussian elimination coming next Inverse and determinant coming next Orthogonality, projections, Gram-Schmidt and least squares Eigenvalues and eigenvectors, diagonalization, power iteration Symmetric and positive definite matrices, quadratic forms Singular value decomposition and low-rank approximation (Eckart-Young) trending PCA derived from scratch LU, QR and Cholesky decompositions Tensors, einsum and broadcasting 2. Calculus How a tiny change in a weight changes the loss: the engine of training. Limits, continuity and derivatives Derivative rules and the chain rule Partial derivatives and gradients Jacobians and Hessians Taylor series: linear and quadratic approximation Matrix calculus: gradients of common expressions Backpropagation by hand Automatic differentiation: forward and reverse mode Integrals for ML: areas, densities and expectations 3. Probability Uncertainty in data, in sampling, and in every model output. Random variables, events and the rules of probability Discrete distributions: Bernoulli, binomial, categorical, Poisson Continuous distributions: uniform, Gaussian, exponential Expectation, variance and covariance Joint, marginal and conditional distributions; independence Bayes' rule The multivariate Gaussian The exponential family Law of large numbers and central limit theorem Sampling, Monte Carlo and importance sampling (the ratio inside PPO and GRPO) trending "
+    },
+    {
       "path": "index.html",
       "title": "Engineering Knowledge Base: Free Guides to AI, Kubernetes and CS Fundamentals",
       "type": "hub",
@@ -2939,7 +3135,7 @@
         "Contribute"
       ],
       "keywords": [],
-      "text": "Engineering Knowledge Base: Free Guides to AI, Kubernetes and CS Fundamentals Free, beginner-friendly guides to AI engineering, LLMs, Docker and Kubernetes, operating systems, databases, networks and graph ML, with worked examples, diagrams and interactive labs. Pick a subject Prepare for AI engineering interviews Don't just read it. Play with it. Built to make things click Post-Training Mastery Contribute Learning tracks Pick a subject AI Engineering Classical ML, trees and clustering, transformers, LLMs, pretraining, fine-tuning, RAG, inference and quantization, evaluation, and agents. 34 guides CS Fundamentals Operating systems, databases and networks from zero, plus seven real debugging scenarios like retry storms, lock waits and full disks. 27 guides Docker and Kubernetes Containers under the hood, Compose, cluster architecture, scheduling, autoscaling, networking, storage, security, operators, GPUs, IaC and MLOps. 18 guides + cheat sheets Graph Machine Learning Graphs, message passing, GCN, GraphSAGE, GAT, graph transformers, training at scale, GNNs with LLMs, and recent research. 13 guides Interview guide Prepare for AI engineering interviews Role-by-role prep packs built from real interview reports: what each round tests, concepts from scratch, worked model answers, follow-ups and checklists. The AI Engineer pack is ready; more roles are coming. AI Engineer Interview Pack The loop, a study plan, and 8 deep topic pages: LLM fundamentals, ML coding, RAG, agents and MCP, post-training, evals, serving and GenAI system design. 9 pages All Interview Packs ML engineer, backend, MLOps and research engineer packs are planned, built with the same template. Interview guide hub Interactive labs Don't just read it. Play with it. Move a slider and watch attention weights, sampling odds, Gantt charts and p99 latency change in real time. Every lab runs in your browser. Self-Attention Q, K, V and softmax, one step at a time. Open lab LLM Sampling Temperature, top-k, top-p and min-p. Open lab CPU Scheduling FCFS, SJF, SRTF, Round Robin, Priority. Open lab Load Balancing Why least connections beats round robin. Open lab See all 7 labs How the guides are written Built to make things click From zero Every term is defined in plain words before it is used. Short sentences. No hand-waving. Worked by hand Scheduling charts, address translations, attention scores and latency budgets are solved step by step and checked with code. Measured, not guessed Numbers come from real labs: timings, fault counts and p99s you can reproduce on your own machine. Kept current Pages are checked against recent releases, from Kubernetes versions to new LLM serving tricks. Featured book Post-Training Mastery RLHF, DPO, reward modeling and alignment in one place. Read it in the browser or download the PDF (about 600 pages, by Mohammed Saqlain). Read the book Open source Contribute The whole site is plain HTML, CSS and a little JavaScript, with no build step. Fixes, new pages and new labs are welcome through a GitHub pull request. Read the contributing guide to get started, or open an issue if you spot a mistake."
+      "text": "Engineering Knowledge Base: Free Guides to AI, Kubernetes and CS Fundamentals Free, beginner-friendly guides to AI engineering, LLMs, Docker and Kubernetes, operating systems, databases, networks and graph ML, with worked examples, diagrams and interactive labs. Pick a subject Prepare for AI engineering interviews Don't just read it. Play with it. Built to make things click Post-Training Mastery Contribute Learning tracks Pick a subject AI Engineering Classical ML, trees and clustering, transformers, LLMs, pretraining, fine-tuning, RAG, inference and quantization, evaluation, and agents. 34 guides CS Fundamentals Operating systems, databases and networks from zero, plus seven real debugging scenarios like retry storms, lock waits and full disks. 27 guides Docker and Kubernetes Containers under the hood, Compose, cluster architecture, scheduling, autoscaling, networking, storage, security, operators, GPUs, IaC and MLOps. 18 guides + cheat sheets Math for ML and DL The full math behind ML, from reading notation to linear algebra, calculus, probability, optimization and the math of transformers and GRPO. Every symbol explained. 3 guides + full syllabus Graph Machine Learning Graphs, message passing, GCN, GraphSAGE, GAT, graph transformers, training at scale, GNNs with LLMs, and recent research. 13 guides Interview guide Prepare for AI engineering interviews Role-by-role prep packs built from real interview reports: what each round tests, concepts from scratch, worked model answers, follow-ups and checklists. The AI Engineer pack is ready; more roles are coming. AI Engineer Interview Pack The loop, a study plan, and 8 deep topic pages: LLM fundamentals, ML coding, RAG, agents and MCP, post-training, evals, serving and GenAI system design. 9 pages All Interview Packs ML engineer, backend, MLOps and research engineer packs are planned, built with the same template. Interview guide hub Interactive labs Don't just read it. Play with it. Move a slider and watch attention weights, sampling odds, Gantt charts and p99 latency change in real time. Every lab runs in your browser. Self-Attention Q, K, V and softmax, one step at a time. Open lab LLM Sampling Temperature, top-k, top-p and min-p. Open lab CPU Scheduling FCFS, SJF, SRTF, Round Robin, Priority. Open lab Load Balancing Why least connections beats round robin. Open lab See all 8 labs How the guides are written Built to make things click From zero Every term is defined in plain words before it is used. Short sentences. No hand-waving. Worked by hand Scheduling charts, address translations, attention scores and latency budgets are solved step by step and checked with code. Measured, not guessed Numbers come from real labs: timings, fault counts and p99s you can reproduce on your own machine. Kept current Pages are checked against recent releases, from Kubernetes versions to new LLM serving tricks. Featured book Post-Training Mastery RLHF, DPO, reward modeling and alignment in one place. Read it in the browser or download the PDF (about 600 pages, by Mohammed Saqlain). Read the book Open source Contribute The whole site is plain HTML, CSS and a little JavaScript, with no build step. Fixes, new pages and new labs are welcome through a GitHub pull request. Read the contributing guide to get started, or open an issue if you spot a mistake."
     },
     {
       "path": "interview-guide/ai-engineer/agents-mcp.html",
