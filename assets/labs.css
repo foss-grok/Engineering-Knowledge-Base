@@ -58,14 +58,14 @@
   gap: 0.5rem;
   margin-bottom: 0.35rem;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
 }
 
 .field output,
 .field .val {
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 
@@ -123,7 +123,7 @@
   color: var(--text);
   font: inherit;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
 }
@@ -197,7 +197,7 @@
 .stat b {
   display: block;
   font-size: 1.35rem;
-  font-weight: 800;
+  font-weight: 650;
   letter-spacing: -0.02em;
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
@@ -433,7 +433,7 @@
   min-width: 0;
   border-right: 1px solid var(--bg);
   color: #0b1220;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.85rem;
   overflow: hidden;
   animation: grow 0.4s var(--ease) both;
@@ -496,14 +496,14 @@
 .frame-cell.ref {
   border: 0;
   background: none;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-strong);
 }
 
 .frame-cell.new {
   border-color: var(--accent);
   color: var(--accent);
-  font-weight: 800;
+  font-weight: 700;
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
@@ -517,7 +517,7 @@
   border: 0;
   background: none;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .frame-cell.fault-mark { color: var(--bad); }
@@ -549,7 +549,7 @@
   padding: 0.12rem 0.6rem;
   border-radius: 999px;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   border: 1px solid var(--border-strong);
   font-variant-numeric: tabular-nums;
 }
