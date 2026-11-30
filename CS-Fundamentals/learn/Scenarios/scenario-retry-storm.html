@@ -43,6 +43,7 @@
       <a href="../../../CS-Fundamentals/cs-fundamentals.html" aria-current="true">CS Fundamentals</a>
       <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../../interview-guide/index.html">Interview Guide</a>
       <a href="../../../Interactive Labs/index.html">Labs</a>
       <a href="../../../AI Engineer/research/research-hub.html">Research</a>
@@ -114,7 +115,7 @@
     <h2>3. How Retries Amplify Load</h2>
     <p>Write the amplification out before you look at a graph.</p>
     <p>Each user request may become 1 original attempt plus up to \(R\) retries. If every attempt times out, the load the dependency sees is:</p>
-    <div class="equation">\[ \text{offered load} = (1 + R) \times \text{user traffic} = (1 + 3) \times 400 = 1{,}600 \text{ req/s} \qquad (R = 3 \text{ immediate retries}) \]</div>
+    <div class="equation">\[ \begin{aligned} \text{offered load} &amp;= (1 + R) \times \text{user traffic} \\ &amp;= (1 + 3) \times 400 = 1{,}600 \text{ req/s} \qquad (R = 3 \text{ immediate retries}) \end{aligned} \]</div>
     <p>The dependency's capacity after the slowdown is only:</p>
     <div class="equation">\[ 50 \text{ workers} \times \frac{1000 \text{ ms}}{150 \text{ ms}} \approx 333 \text{ req/s} \]</div>
     <p>1,600 into a 333-capacity service cannot recover. Even 400 into 333 was only a mild overflow. The retries are what turn a queue into a stampede.</p>
@@ -160,8 +161,8 @@
     <p>If a request will not finish inside the 200 ms timeout, it is kinder (and cheaper) to refuse it at the door. The door is a maximum queue length. A rough budget:</p>
     <p>The timeout is 200 ms and the service takes 150 ms, so a request can wait at most about 50 ms in the queue. With 50 workers at 150 ms each:</p>
     <div class="equation">\[ \begin{aligned}
-\text{queue of 10:} &amp;\quad \tfrac{10}{50} \times 150 \text{ ms} = 30 \text{ ms of wait}, &amp;&amp; 30 + 150 = 180 \text{ ms} \le 200 \text{ ms (fits)} \\
-\text{queue of 20:} &amp;\quad \tfrac{20}{50} \times 150 \text{ ms} = 60 \text{ ms of wait}, &amp;&amp; 60 + 150 = 210 \text{ ms} &gt; 200 \text{ ms (does not fit)}
+\text{queue of 10:} &amp;\quad \tfrac{10}{50} \times 150 = 30 \text{ ms wait}; \quad 30 + 150 = 180 \le 200 \text{ (fits)} \\
+\text{queue of 20:} &amp;\quad \tfrac{20}{50} \times 150 = 60 \text{ ms wait}; \quad 60 + 150 = 210 &gt; 200 \text{ (does not fit)}
 \end{aligned} \]</div>
     <table>
       <thead>
@@ -330,6 +331,7 @@
       <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>

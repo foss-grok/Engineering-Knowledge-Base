@@ -43,6 +43,7 @@
       <a href="../../../CS-Fundamentals/cs-fundamentals.html" aria-current="true">CS Fundamentals</a>
       <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../../interview-guide/index.html">Interview Guide</a>
       <a href="../../../Interactive Labs/index.html">Labs</a>
       <a href="../../../AI Engineer/research/research-hub.html">Research</a>
@@ -374,6 +375,11 @@ FROM pg_stat_archiver;</code></pre>
       <li>Growth (last 6 h): 2 GB per hour</li>
     </ul>
     <div class="equation">\[ \text{time to full} = \frac{\text{free}}{\text{growth}} = \frac{20\ \text{GB}}{2\ \text{GB/h}} = 10\ \text{hours} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{free}\)</dt><dd>free space left on the disk now</dd></div>
+      <div><dt>\(\text{growth}\)</dt><dd>how fast used space grows, measured over a recent window</dd></div>
+      <div><dt>\(\text{time to full}\)</dt><dd>how long until the disk fills if that growth continues</dd></div>
+    </dl>
     <p>A fixed threshold ("alert at 90%") is a poor fit for both slow and fast growth. On a disk that grows 1 GB a month, 90% might be a year away. On a disk filling at 10 GB an hour, 90% gives you one hour, at night. Alert on <em>time to full</em> instead. In Prometheus with node_exporter:</p>
     <pre><code># fire if, at the trend of the last 6 hours, the disk is full within 24 hours
 predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}[6h], 24 * 3600) &lt; 0
@@ -517,6 +523,7 @@ predict_linear(node_filesystem_avail_bytes[6h], 24*3600) &lt; 0</code></pre>
       <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>

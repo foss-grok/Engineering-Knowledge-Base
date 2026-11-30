@@ -43,6 +43,7 @@
       <a href="../../../CS-Fundamentals/cs-fundamentals.html" aria-current="true">CS Fundamentals</a>
       <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../../interview-guide/index.html">Interview Guide</a>
       <a href="../../../Interactive Labs/index.html">Labs</a>
       <a href="../../../AI Engineer/research/research-hub.html">Research</a>
@@ -298,12 +299,12 @@ db_pool_acquire_seconds_p99    2.9</code></pre>
     <p>Rearranged, Little's law gives the most a pool can handle:</p>
     <div class="equation">\[ \text{max rate} = \frac{\text{pool size}}{W} \]</div>
     <div class="equation">\[ \begin{aligned}
-\text{one server, normal day } (W = 0.020\text{ s}): &amp;\quad 10 / 0.020 = 500 \text{ requests per second} \\
-\text{one server, sale day } (W = 0.100\text{ s}): &amp;\quad 10 / 0.100 = 100 \text{ requests per second} \\
-\text{four servers on sale day}: &amp;\quad 4 \times 100 = 400 \text{ per second (exactly today's traffic)} \\
-\text{a few ms more per borrow } (W = 0.105\text{ s}): &amp;\quad 4 \times 10 / 0.105 \approx 381 \text{ per second}
+\text{1 server, normal day } (W = 0.020\text{ s}): &amp;\quad 10 / 0.020 = 500 \text{ req/s} \\
+\text{1 server, sale day } (W = 0.100\text{ s}): &amp;\quad 10 / 0.100 = 100 \text{ req/s} \\
+\text{4 servers, sale day}: &amp;\quad 4 \times 100 = 400 \text{ req/s} \\
+\text{5 ms more per borrow } (W = 0.105\text{ s}): &amp;\quad 4 \times 10 / 0.105 \approx 381 \text{ req/s}
 \end{aligned} \]</div>
-    <p>That last line matches the ~380 queries per second the database was completing. And this is the trap. Once requests arrive faster than they can be served, the line does not stay a fixed length. It <strong>grows every second</strong>. With 400 arriving and about 380 served, the line grows by about 20 every second. After 100 seconds, about 2,000 are waiting, and a new arrival must wait about 2,000 / 380 &asymp; 5 seconds. The load balancer gives up at 3 seconds, which produces the 504s we saw.</p>
+    <p>400 requests per second is exactly today's traffic, so four servers have no room to spare. That last line matches the ~380 queries per second the database was completing. And this is the trap. Once requests arrive faster than they can be served, the line does not stay a fixed length. It <strong>grows every second</strong>. With 400 arriving and about 380 served, the line grows by about 20 every second. After 100 seconds, about 2,000 are waiting, and a new arrival must wait about 2,000 / 380 &asymp; 5 seconds. The load balancer gives up at 3 seconds, which produces the 504s we saw.</p>
     <div class="callout">
       <strong>Why not just make the pool bigger?</strong> It may help a little, but the pool is protecting the database. 4 servers &times; 50 connections = 200 connections, each one a process on the database server, all fighting for the same CPU and disk. The queries get even slower, so W goes up and L goes up with it. A bigger pool often moves the queue from the app into the database, where it is harder to see. Fix the <em>W</em> first.
     </div>
@@ -504,6 +505,7 @@ Actions:    [x] Add index                           (done)
       <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>

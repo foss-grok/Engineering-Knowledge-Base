@@ -43,6 +43,7 @@
       <a href="../../../CS-Fundamentals/cs-fundamentals.html" aria-current="true">CS Fundamentals</a>
       <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../../interview-guide/index.html">Interview Guide</a>
       <a href="../../../Interactive Labs/index.html">Labs</a>
       <a href="../../../AI Engineer/research/research-hub.html">Research</a>
@@ -273,6 +274,12 @@
     <h3>Height for N rows</h3>
     <p>With fanout \(f\), a tree of height \(h\) can reach about \(f^{h}\) leaf entries. So:</p>
     <div class="equation">\[ f^{h} \ge N \;\Rightarrow\; h \approx \log_f(N) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(f\)</dt><dd>fanout: how many children one tree page points to</dd></div>
+      <div><dt>\(h\)</dt><dd>the height of the tree, the number of page reads from root to leaf</dd></div>
+      <div><dt>\(N\)</dt><dd>the number of entries the index must hold</dd></div>
+      <div><dt>\(\log_f(N)\)</dt><dd>the power you must raise \(f\) to in order to reach \(N\)</dd></div>
+    </dl>
     <table>
       <thead><tr><th>Levels</th><th>Entries reachable (f = 400)</th></tr></thead>
       <tbody>
@@ -694,6 +701,7 @@ FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5;</code></pre>
       <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>

@@ -43,6 +43,7 @@
       <a href="../../../CS-Fundamentals/cs-fundamentals.html" aria-current="true">CS Fundamentals</a>
       <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../../interview-guide/index.html">Interview Guide</a>
       <a href="../../../Interactive Labs/index.html">Labs</a>
       <a href="../../../AI Engineer/research/research-hub.html">Research</a>
@@ -278,6 +279,12 @@ int main(){
     <h3>Average memory access time (AMAT)</h3>
     <p>To judge a cache with one number, we use the <strong>average memory access time</strong>:</p>
     <div class="equation">\[ \text{AMAT} = \text{hit time} + \text{miss rate} \times \text{miss penalty} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{AMAT}\)</dt><dd>average memory access time</dd></div>
+      <div><dt>\(\text{hit time}\)</dt><dd>how long a lookup takes when the data is in this cache</dd></div>
+      <div><dt>\(\text{miss rate}\)</dt><dd>the share of lookups that do not find the data here, between 0 and 1</dd></div>
+      <div><dt>\(\text{miss penalty}\)</dt><dd>the extra time to fetch the data from the next level down</dd></div>
+    </dl>
     <p>The miss penalty of one level is the AMAT of the next level down, so the formula nests.</p>
     <p><strong>Worked example.</strong> L1 hit time is 1 ns and 5% of accesses miss L1. L2 hit time is 4 ns and 20% of the accesses that reach L2 also miss there. RAM takes 80 ns.</p>
     <ol>
@@ -558,6 +565,7 @@ one thread alone:         0.23 s</code></pre>
       <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>

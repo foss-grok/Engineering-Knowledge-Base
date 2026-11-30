@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+  <title>Math Notation, Sets &amp; Functions for Machine Learning | Math for ML &amp; DL</title>
+  <meta name="description" content="Read ML math from zero: number sets, set notation, sums and products, logic symbols, functions, domain and range, composition, exp and log, sigmoid, tanh, ReLU, argmax and the typography of papers. Worked numbers, diagrams, a real GRPO formula read symbol by symbol, and practice problems with solutions.">
+  <link rel="stylesheet" href="../../../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/learn/Foundations/math-notation-sets-functions.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Math Notation, Sets &amp; Functions for Machine Learning | Math for ML &amp; DL">
+  <meta property="og:description" content="Read ML math from zero: number sets, set notation, sums and products, logic symbols, functions, domain and range, composition, exp and log, sigmoid, tanh, ReLU, argmax and the typography of papers. Worked numbers, diagrams, a real GRPO formula read symbol by symbol, and practice problems with solutions.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/learn/Foundations/math-notation-sets-functions.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Math Notation, Sets &amp; Functions for Machine Learning | Math for ML &amp; DL">
+  <meta name="twitter:description" content="Read ML math from zero: number sets, set notation, sums and products, logic symbols, functions, domain and range, composition, exp and log, sigmoid, tanh, ReLU, argmax and the typography of papers. Worked numbers, diagrams, a real GRPO formula read symbol by symbol, and practice problems with solutions.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Math Notation, Sets & Functions","name":"Math Notation, Sets & Functions for Machine Learning | Math for ML & DL","description":"Read ML math from zero: number sets, set notation, sums and products, logic symbols, functions, domain and range, composition, exp and log, sigmoid, tanh, ReLU, argmax and the typography of papers. Worked numbers, diagrams, a real GRPO formula read symbol by symbol, and practice problems with solutions.","url":"https://engineering.msaqlain.com/Math-for-ML/learn/Foundations/math-notation-sets-functions.html","mainEntityOfPage":"https://engineering.msaqlain.com/Math-for-ML/learn/Foundations/math-notation-sets-functions.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"},{"@type":"ListItem","position":3,"name":"Learn","item":"https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html"},{"@type":"ListItem","position":4,"name":"Notation, Sets & Functions","item":"https://engineering.msaqlain.com/Math-for-ML/learn/Foundations/math-notation-sets-functions.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html" aria-current="true">Math for ML</a>
+      <a href="../../../interview-guide/index.html">Interview Guide</a>
+      <a href="../../../Interactive Labs/index.html">Labs</a>
+      <a href="../../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../../index.html">Home</a> &rsaquo; <a href="../../math-for-ml.html">Math for ML &amp; DL</a> &rsaquo; <a href="../math-for-ml-learn.html">Learn</a> &rsaquo; Notation, Sets &amp; Functions</p>
+  </nav>
+  <h1>Math Notation, Sets &amp; Functions</h1>
+  <p>Math in machine learning papers looks scary mostly because of its symbols. Once you can read the symbols, most formulas turn into short, plain sentences. This page teaches the alphabet: numbers, sets, sums, logic shorthand and functions. Every later page in this subject uses it. No background is needed.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why This Matters</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#numbers">Kinds of Numbers</a></li>
+    <li><a href="#sets">Sets</a></li>
+    <li><a href="#logic">Logic Shorthand</a></li>
+    <li><a href="#sums">Sums and Products</a></li>
+    <li><a href="#functions">Functions</a></li>
+    <li><a href="#ml-functions">The Functions ML Uses Most</a></li>
+    <li><a href="#paper-style">How Papers Write Things</a></li>
+    <li><a href="#read-grpo">Reading a Real 2025 Formula</a></li>
+    <li><a href="#in-ml">Where This Shows Up in ML</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#practice">Practice Problems</a></li>
+    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="why">
+    <h2>1. Why This Matters</h2>
+    <p>A model is a function. A dataset is a set of examples. A loss is a sum over those examples. Training picks the parameters that make that sum small. So the four ideas on this page (numbers, sets, sums and functions) already describe almost all of machine learning.</p>
+    <p>Papers write these ideas in a compact code. For example, "the average loss over the training set" becomes one short line. If you can read that code, you can read papers, follow derivations, and spot when a formula does not match the code. This page teaches the code, one symbol at a time.</p>
+    <div class="callout callout-intuition">
+      <p><strong>Intuition.</strong> Math notation is like a keyboard shortcut. It does not add new ideas. It just lets you say a long sentence in a few marks. Every time you see a formula on this site, the "where" box under it tells you what each mark means.</p>
+    </div>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <ul>
+      <li><strong>Scalar</strong>: one single number, like 3 or 0.5.</li>
+      <li><strong>Variable</strong>: a letter that stands for a number we may not know yet, like \(x\).</li>
+      <li><strong>Set</strong>: a collection of things with no order and no repeats.</li>
+      <li><strong>Element</strong> (or member): one thing inside a set.</li>
+      <li><strong>Function</strong>: a rule that turns each input into exactly one output.</li>
+      <li><strong>Index</strong>: a small number that says which item you mean, like the 3 in "item 3".</li>
+      <li><strong>Parameter</strong>: a number inside a model that training changes, like a weight.</li>
+    </ul>
+  </section>
+
+  <section id="numbers">
+    <h2>3. Kinds of Numbers</h2>
+    <p>Math groups numbers into families. Each family has a symbol written in a "double-struck" letter.</p>
+    <table>
+      <thead><tr><th>Symbol</th><th>Name</th><th>What is inside</th><th>Where ML uses it</th></tr></thead>
+      <tbody>
+        <tr><td>\(\mathbb{N}\)</td><td>natural numbers</td><td>0, 1, 2, 3, ... (some books start at 1)</td><td>counts: number of tokens, layers, steps</td></tr>
+        <tr><td>\(\mathbb{Z}\)</td><td>integers</td><td>..., −2, −1, 0, 1, 2, ...</td><td>token IDs, class labels, INT8 weights</td></tr>
+        <tr><td>\(\mathbb{Q}\)</td><td>rational numbers</td><td>fractions like 1/3 or −7/2</td><td>rarely named in ML</td></tr>
+        <tr><td>\(\mathbb{R}\)</td><td>real numbers</td><td>every point on the number line, including \(\sqrt{2}\) and \(\pi\)</td><td>weights, activations, losses</td></tr>
+      </tbody>
+    </table>
+    <p>Each family sits inside the next one: every natural number is an integer, every integer is a fraction, and every fraction is a real number.</p>
+    <h3>Intervals</h3>
+    <p>An <strong>interval</strong> is a stretch of the real line. A square bracket means "include this end". A round bracket means "leave this end out". So \([0, 1]\) is every number from 0 to 1, with 0 and 1 included. And \((0, 1)\) is the same stretch with both ends left out. A sigmoid output always lands in \((0, 1)\): it gets very close to 0 and 1 but never reaches them.</p>
+    <h3>Spaces of lists: \(\mathbb{R}^n\)</h3>
+    <p>\(\mathbb{R}^n\) means "lists of \(n\) real numbers". The small \(n\) on top is not a power here. It counts how many numbers are in the list. So \((0.2, -1.5, 3)\) lives in \(\mathbb{R}^3\). A word embedding with 768 numbers lives in \(\mathbb{R}^{768}\). A grid of numbers with \(m\) rows and \(n\) columns lives in \(\mathbb{R}^{m \times n}\) (read "R m by n").</p>
+    <div class="callout">
+      <p><strong>Computers do not store real numbers.</strong> A computer stores a float with a fixed number of bits, so most real numbers are rounded. For example, 0.1 + 0.2 gives 0.30000000000000004 in Python. Math pages use \(\mathbb{R}\) and ignore rounding. A later page in this subject, on numerical stability, covers what rounding does to training.</p>
+    </div>
+  </section>
+
+  <section id="sets">
+    <h2>4. Sets</h2>
+    <p>A <strong>set</strong> is a bag of distinct things. We list its elements inside curly braces. Order does not matter, and repeats count once. So \(\{1, 2, 3\}\) and \(\{3, 1, 2, 2\}\) are the same set.</p>
+    <h3>Membership</h3>
+    <p>\(x \in A\) means "\(x\) is an element of \(A\)". The symbol \(\in\) looks like a small "e" for "element". And \(x \notin A\) means "\(x\) is not in \(A\)". For example, with \(A = \{\text{cat}, \text{dog}\}\), we have \(\text{cat} \in A\) and \(\text{cow} \notin A\).</p>
+    <h3>Set-builder notation</h3>
+    <p>Long or endless sets are described by a rule instead of a list:</p>
+    <p>\[ S = \{\, x \in \mathbb{R} : x > 0 \,\} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(S\)</dt><dd>the name we give the new set</dd></div>
+      <div><dt>\(\{\ \}\)</dt><dd>"the set of"</dd></div>
+      <div><dt>\(x \in \mathbb{R}\)</dt><dd>take every real number \(x\) ...</dd></div>
+      <div><dt>\(:\)</dt><dd>"such that" (some books write a vertical bar \(\mid\) instead)</dd></div>
+      <div><dt>\(x > 0\)</dt><dd>... and keep it only if it is greater than 0</dd></div>
+    </dl>
+    <p>Read it out loud: "\(S\) is the set of real numbers \(x\) such that \(x\) is greater than 0". That is all the positive numbers.</p>
+    <h3>Combining sets</h3>
+    <!-- diagram:m-venn:start -->
+<figure class="diagram" id="fig-m-venn">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 300" width="640" height="300" role="img" aria-labelledby="dg-m-venn-t dg-m-venn-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-venn-t">Two sets, their union and their intersection</title>
+<desc id="dg-m-venn-d">Set A holds the words of sentence 1: the, cat, sat, on, mat. Set B holds the words of sentence 2: the, dog, sat, down. The overlap, A intersect B, is the, sat. The union A union B is all seven different words.</desc>
+<defs>
+<marker id="dg-m-venn-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-venn-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-venn-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-venn-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<ellipse class="dg-fill-1" cx="250" cy="150" rx="150" ry="110"/>
+<ellipse class="dg-fill-2" cx="390" cy="150" rx="150" ry="110"/>
+<text class="dg-c1" x="170" y="32" text-anchor="middle">A = words in sentence 1</text>
+<text class="dg-c2" x="470" y="32" text-anchor="middle">B = words in sentence 2</text>
+<text class="dg-n" x="185" y="120" text-anchor="middle">cat</text>
+<text class="dg-n" x="185" y="150" text-anchor="middle">on</text>
+<text class="dg-n" x="185" y="180" text-anchor="middle">mat</text>
+<text class="dg-n" x="320" y="135" text-anchor="middle">the</text>
+<text class="dg-n" x="320" y="165" text-anchor="middle">sat</text>
+<text class="dg-n" x="455" y="135" text-anchor="middle">dog</text>
+<text class="dg-n" x="455" y="165" text-anchor="middle">down</text>
+<text class="dg-c3" x="320" y="95" text-anchor="middle">A ∩ B</text>
+<text class="dg-s" x="320" y="290" text-anchor="middle">A ∪ B = everything inside either circle (7 words)</text>
+</svg>
+</div>
+<figcaption>The overlap holds words in both sentences. The union holds every word that appears in at least one.</figcaption>
+</figure>
+<!-- diagram:m-venn:end -->
+    <table>
+      <thead><tr><th>Write</th><th>Read</th><th>Means</th><th>Example with A = {the, cat, sat, on, mat}, B = {the, dog, sat, down}</th></tr></thead>
+      <tbody>
+        <tr><td>\(A \cup B\)</td><td>A union B</td><td>in A or in B (or both)</td><td>{the, cat, sat, on, mat, dog, down}</td></tr>
+        <tr><td>\(A \cap B\)</td><td>A intersect B</td><td>in both A and B</td><td>{the, sat}</td></tr>
+        <tr><td>\(A \setminus B\)</td><td>A minus B</td><td>in A but not in B</td><td>{cat, on, mat}</td></tr>
+        <tr><td>\(A \subseteq B\)</td><td>A is a subset of B</td><td>every element of A is also in B</td><td>{the, sat} is a subset of A</td></tr>
+        <tr><td>\(\varnothing\)</td><td>the empty set</td><td>the set with nothing in it</td><td>{cat} intersect {dog}</td></tr>
+        <tr><td>\(|A|\)</td><td>size of A</td><td>how many elements A has</td><td>\(|A| = 5\), \(|B| = 4\)</td></tr>
+      </tbody>
+    </table>
+    <p>Check the sizes: \(|A \cup B| = 7\). A quick rule gives the same answer. Add the sizes and remove the double count of the overlap:</p>
+    <p>\[ |A \cup B| = |A| + |B| - |A \cap B| = 5 + 4 - 2 = 7 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(|A \cup B|\)</dt><dd>number of words in at least one sentence</dd></div>
+      <div><dt>\(|A|,\ |B|\)</dt><dd>number of different words in sentence 1 (5) and in sentence 2 (4)</dd></div>
+      <div><dt>\(|A \cap B|\)</dt><dd>number of words in both (2: "the" and "sat"); they were counted twice, so we subtract them once</dd></div>
+    </dl>
+    <p>This exact idea measures overlap between two texts or two sets of retrieved documents. The <strong>Jaccard similarity</strong> is the overlap divided by the union. Here it is \(2/7 \approx 0.29\).</p>
+    <h3>Pairs and the Cartesian product</h3>
+    <p>Order matters in a <strong>pair</strong>: \((2, 5)\) is not \((5, 2)\). The <strong>Cartesian product</strong> \(A \times B\) is the set of all pairs whose first item comes from \(A\) and second item comes from \(B\). If \(A = \{1, 2\}\) and \(B = \{x, y\}\), then \(A \times B = \{(1,x), (1,y), (2,x), (2,y)\}\). It has \(2 \times 2 = 4\) pairs. This is where \(\mathbb{R}^2\) gets its name: it is \(\mathbb{R} \times \mathbb{R}\), all pairs of real numbers. A labeled dataset is a set of pairs \((x, y)\): an input and its label.</p>
+  </section>
+
+  <section id="logic">
+    <h2>5. Logic Shorthand</h2>
+    <p>Papers use a few symbols for common words. You will see them in definitions and proofs.</p>
+    <table>
+      <thead><tr><th>Symbol</th><th>Read it as</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>\(\forall\)</td><td>for all, for every</td><td>\(\forall x \in \mathbb{R}: x^2 \ge 0\) says every real number squared is at least 0</td></tr>
+        <tr><td>\(\exists\)</td><td>there exists, there is at least one</td><td>\(\exists x: x^2 = 4\) is true, because \(x = 2\) works</td></tr>
+        <tr><td>\(\Rightarrow\)</td><td>implies, "if ... then ..."</td><td>\(x > 2 \Rightarrow x > 1\)</td></tr>
+        <tr><td>\(\iff\)</td><td>if and only if (often written "iff")</td><td>\(x^2 = 0 \iff x = 0\): each side forces the other</td></tr>
+        <tr><td>\(:=\)</td><td>is defined as</td><td>\(\bar{x} := \tfrac{1}{n}\sum_i x_i\) makes up a new name for the average</td></tr>
+        <tr><td>\(\approx\)</td><td>is roughly equal to</td><td>\(\pi \approx 3.14\)</td></tr>
+        <tr><td>\(\propto\)</td><td>is proportional to (equal up to a constant factor)</td><td>\(p(x) \propto e^{s(x)}\): softmax before dividing by the total</td></tr>
+        <tr><td>\(\sim\)</td><td>is drawn from, is distributed as</td><td>\(x \sim \mathcal{N}(0, 1)\): \(x\) is a random draw from a standard bell curve</td></tr>
+      </tbody>
+    </table>
+    <p>A common trap: \(\Rightarrow\) only goes one way. "If it rains, the ground is wet" does not mean "if the ground is wet, it rained". Someone may have watered the garden.</p>
+  </section>
+
+  <section id="sums">
+    <h2>6. Sums and Products</h2>
+    <h3>Indexes</h3>
+    <p>When we have many numbers of the same kind, we give them one letter and a small index at the bottom right. So \(x_1, x_2, x_3\) are three different numbers, and \(x_i\) means "the \(i\)-th one". The index is a label, not a multiplication.</p>
+    <h3>The sum sign</h3>
+    <p>The big Greek letter sigma, \(\Sigma\), means "add up". It saves writing long rows of plus signs:</p>
+    <p>\[ \sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\sum\)</dt><dd>add up everything to its right</dd></div>
+      <div><dt>\(i\)</dt><dd>the index; it takes the values 1, 2, 3, ... one at a time</dd></div>
+      <div><dt>\(i=1\)</dt><dd>(under the sign) start counting at 1</dd></div>
+      <div><dt>\(n\)</dt><dd>(on top of the sign) stop after \(n\)</dd></div>
+      <div><dt>\(x_i\)</dt><dd>the term to add for each value of \(i\)</dd></div>
+      <div><dt>\(\dots\)</dt><dd>"and so on, in the same pattern"</dd></div>
+    </dl>
+    <p><strong>Worked example.</strong> Let \(x = (2, 5, 1, 4)\), so \(n = 4\). Then the sum is \(2 + 5 + 1 + 4 = 12\). The <strong>mean</strong> (average) divides by the count:</p>
+    <p>\[ \bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i = \frac{12}{4} = 3 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\bar{x}\)</dt><dd>the mean of the numbers; a bar on top usually means "average"</dd></div>
+      <div><dt>\(\frac{1}{n}\)</dt><dd>divide by how many numbers there are (here 4)</dd></div>
+      <div><dt>\(\sum_{i=1}^{n} x_i\)</dt><dd>the total, 12</dd></div>
+    </dl>
+    <p>The term after the sum sign can be any formula in \(i\). For example, \(\sum_{i=1}^{3} i^2 = 1 + 4 + 9 = 14\). You plug in \(i = 1, 2, 3\) and add the results.</p>
+    <h3>Three rules that make sums easy</h3>
+    <ol>
+      <li><strong>Constants come out.</strong> \(\sum_i c\,x_i = c \sum_i x_i\). With \(c = 10\) and \(x = (2, 5, 1, 4)\): both sides give 120.</li>
+      <li><strong>Sums split.</strong> \(\sum_i (x_i + y_i) = \sum_i x_i + \sum_i y_i\). You can add in any grouping.</li>
+      <li><strong>Adding a constant \(n\) times.</strong> \(\sum_{i=1}^{n} c = n\,c\). A sum of four 3s is 12.</li>
+    </ol>
+    <p>These rules are why the loss of a batch can be split across GPUs: each GPU sums its own part, then the parts are added.</p>
+    <h3>Double sums</h3>
+    <p>Two sum signs mean "add over every pair of indexes". Picture a grid of numbers \(a_{ij}\) with row \(i\) and column \(j\):</p>
+    <p>\[ \sum_{i=1}^{2}\sum_{j=1}^{3} a_{ij} = a_{11} + a_{12} + a_{13} + a_{21} + a_{22} + a_{23} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(a_{ij}\)</dt><dd>the number in row \(i\), column \(j\) of a grid</dd></div>
+      <div><dt>\(\sum_{i=1}^{2}\)</dt><dd>the outer sum walks over the 2 rows</dd></div>
+      <div><dt>\(\sum_{j=1}^{3}\)</dt><dd>the inner sum walks over the 3 columns of each row</dd></div>
+    </dl>
+    <p>Finite sums can be swapped: adding row by row or column by column gives the same total. A loss averaged over a batch of sequences is a double sum: over examples, then over tokens in each example.</p>
+    <h3>The product sign</h3>
+    <p>The big Greek letter pi, \(\Pi\), means "multiply together":</p>
+    <p>\[ \prod_{i=1}^{n} p_i = p_1 \times p_2 \times \dots \times p_n \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\prod\)</dt><dd>multiply everything to its right</dd></div>
+      <div><dt>\(p_i\)</dt><dd>the \(i\)-th number, for example the probability of the \(i\)-th token</dd></div>
+      <div><dt>\(i=1,\ n\)</dt><dd>start at 1 and stop at \(n\), just like the sum sign</dd></div>
+    </dl>
+    <p><strong>Why ML takes logs of products.</strong> A language model gives the probability of a sentence as a product of per-token probabilities. Say three tokens get 0.5, 0.2 and 0.1. The product is \(0.5 \times 0.2 \times 0.1 = 0.01\). With 1,000 tokens, the product gets so small that a computer rounds it to 0. The fix is the logarithm, which turns a product into a sum:</p>
+    <p>\[ \log \prod_{i=1}^{n} p_i = \sum_{i=1}^{n} \log p_i \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\log\)</dt><dd>the natural logarithm (base \(e \approx 2.718\)); section 8 explains it</dd></div>
+      <div><dt>\(\prod_{i=1}^{n} p_i\)</dt><dd>the probability of the whole sentence</dd></div>
+      <div><dt>\(\sum_{i=1}^{n} \log p_i\)</dt><dd>the same information as a sum of small negative numbers, which never rounds to 0</dd></div>
+    </dl>
+    <p>With the numbers above: \(\log 0.5 + \log 0.2 + \log 0.1 \approx -0.693 - 1.609 - 2.303 = -4.605\), and \(e^{-4.605} \approx 0.01\). Same answer, no underflow. This is why training uses the <strong>log-likelihood</strong>, and why the loss is a sum of \(-\log p\) terms (see <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">cross-entropy loss</a>).</p>
+  </section>
+
+  <section id="functions">
+    <h2>7. Functions</h2>
+    <p>A <strong>function</strong> is a rule that takes an input and gives back exactly one output. We write it like this:</p>
+    <p>\[ f : A \to B, \qquad x \mapsto f(x) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(f\)</dt><dd>the name of the function</dd></div>
+      <div><dt>\(A\)</dt><dd>the <strong>domain</strong>: the set of allowed inputs</dd></div>
+      <div><dt>\(\to\)</dt><dd>"goes to"; it points from the input set to the output set</dd></div>
+      <div><dt>\(B\)</dt><dd>the <strong>codomain</strong>: the set where outputs are allowed to land</dd></div>
+      <div><dt>\(x \mapsto f(x)\)</dt><dd>"the input \(x\) is sent to the output \(f(x)\)"</dd></div>
+    </dl>
+    <p>For example, \(f : \mathbb{R} \to \mathbb{R}\) with \(f(x) = x^2\) takes any real number and squares it. So \(f(3) = 9\) and \(f(-3) = 9\).</p>
+    <!-- diagram:m-function-map:start -->
+<figure class="diagram" id="fig-m-function-map">
+<div class="dg-scroll">
+<svg viewBox="0 0 700 300" width="700" height="300" role="img" aria-labelledby="dg-m-function-map-t dg-m-function-map-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-function-map-t">A function maps every input to exactly one output</title>
+<desc id="dg-m-function-map-d">Domain on the left holds -2, -1, 0, 1, 2. The function f of x equals x squared sends -2 and 2 to 4, -1 and 1 to 1, and 0 to 0. The codomain on the right holds 0, 1, 2, 3, 4. The range is only 0, 1 and 4: nothing maps to 2 or 3.</desc>
+<defs>
+<marker id="dg-m-function-map-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-function-map-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-function-map-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-function-map-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<ellipse class="dg-fill-1" cx="150" cy="160" rx="85" ry="120"/>
+<ellipse class="dg-fill-2" cx="550" cy="160" rx="85" ry="120"/>
+<line class="dg-v0" x1="158" y1="80" x2="541" y2="240" marker-end="url(#dg-m-function-map-h0)"/>
+<line class="dg-v0" x1="158" y1="120" x2="541" y2="120" marker-end="url(#dg-m-function-map-h0)"/>
+<line class="dg-v0" x1="158" y1="160" x2="541" y2="80" marker-end="url(#dg-m-function-map-h0)"/>
+<line class="dg-v0" x1="158" y1="200" x2="541" y2="120" marker-end="url(#dg-m-function-map-h0)"/>
+<line class="dg-v0" x1="158" y1="240" x2="541" y2="240" marker-end="url(#dg-m-function-map-h0)"/>
+<circle class="dg-dot-1" cx="150" cy="80" r="4"/>
+<circle class="dg-dot-1" cx="150" cy="120" r="4"/>
+<circle class="dg-dot-1" cx="150" cy="160" r="4"/>
+<circle class="dg-dot-1" cx="150" cy="200" r="4"/>
+<circle class="dg-dot-1" cx="150" cy="240" r="4"/>
+<circle class="dg-dot-2" cx="550" cy="80" r="4"/>
+<circle class="dg-dot-2" cx="550" cy="120" r="4"/>
+<circle class="dg-dot" cx="550" cy="160" r="4"/>
+<circle class="dg-dot" cx="550" cy="200" r="4"/>
+<circle class="dg-dot-2" cx="550" cy="240" r="4"/>
+<text class="dg-c1" x="150" y="24" text-anchor="middle">domain A</text>
+<text class="dg-c2" x="550" y="24" text-anchor="middle">codomain B</text>
+<text class="dg-t" x="350" y="24" text-anchor="middle">f(x) = x²</text>
+<text class="dg-n" x="136" y="84" text-anchor="end">−2</text>
+<text class="dg-n" x="136" y="124" text-anchor="end">−1</text>
+<text class="dg-n" x="136" y="164" text-anchor="end">0</text>
+<text class="dg-n" x="136" y="204" text-anchor="end">1</text>
+<text class="dg-n" x="136" y="244" text-anchor="end">2</text>
+<text class="dg-n" x="564" y="84" text-anchor="start">0</text>
+<text class="dg-n" x="564" y="124" text-anchor="start">1</text>
+<text class="dg-n" x="564" y="164" text-anchor="start">2  (not hit)</text>
+<text class="dg-n" x="564" y="204" text-anchor="start">3  (not hit)</text>
+<text class="dg-n" x="564" y="244" text-anchor="start">4</text>
+</svg>
+</div>
+<figcaption>Two inputs may share an output (−1 and 1 both give 1), but one input never has two outputs. The range {0, 1, 4} is smaller than the codomain.</figcaption>
+</figure>
+<!-- diagram:m-function-map:end -->
+    <h3>Domain, codomain and range</h3>
+    <p>The <strong>range</strong> (or image) is the set of outputs the function really produces. It can be smaller than the codomain. In the picture, the codomain is \(\{0, 1, 2, 3, 4\}\) but the range is only \(\{0, 1, 4\}\). In ML, softmax has codomain \(\mathbb{R}^n\), but its range is only lists of positive numbers that add up to 1.</p>
+    <h3>Three properties</h3>
+    <ul>
+      <li><strong>One-to-one</strong> (injective): different inputs always give different outputs. \(x^2\) on all of \(\mathbb{R}\) is not one-to-one, because \(-1\) and \(1\) both give 1. But \(e^x\) is one-to-one.</li>
+      <li><strong>Onto</strong> (surjective): every element of the codomain is hit. \(e^x\) from \(\mathbb{R}\) to \(\mathbb{R}\) is not onto, because it never gives 0 or a negative number.</li>
+      <li><strong>Bijective</strong>: both. Then every output comes from exactly one input, so the function has an <strong>inverse</strong> \(f^{-1}\) that undoes it. Here \(-1\) is not a power. It is the name for "the inverse function". For example, \(e^x\) from \(\mathbb{R}\) onto the positive numbers has the inverse \(\ln x\).</li>
+    </ul>
+    <h3>Functions with many inputs and outputs</h3>
+    <p>The input or output can be a list. A model that reads a 3-number feature vector and outputs 2 class scores is a function \(f : \mathbb{R}^3 \to \mathbb{R}^2\). A loss reads a prediction and a label and gives one number: \(L : \mathbb{R}^2 \times \mathbb{R}^2 \to \mathbb{R}\).</p>
+    <p>When a function also depends on parameters, papers put them in the subscript or after a semicolon: \(f_\theta(x)\) or \(f(x; \theta)\). Both mean "the model with parameters \(\theta\), applied to input \(x\)". Here \(\theta\) (the Greek letter theta) is the usual name for all the weights of a model together.</p>
+    <h3>Composition: one function after another</h3>
+    <p>If \(f\) turns \(x\) into \(f(x)\), and \(g\) works on that result, then \(g(f(x))\) runs \(f\) first and \(g\) second. This is written with a small circle:</p>
+    <p>\[ (g \circ f)(x) = g\big(f(x)\big) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(g \circ f\)</dt><dd>"\(g\) after \(f\)": a new function that runs \(f\), then \(g\)</dd></div>
+      <div><dt>\(f(x)\)</dt><dd>the result of the first step</dd></div>
+      <div><dt>\(g\big(f(x)\big)\)</dt><dd>the second step applied to that result</dd></div>
+    </dl>
+    <p><strong>Worked example.</strong> Let \(f(x) = 2x + 1\) and \(g(u) = u^2\). Then \((g \circ f)(3) = g(7) = 49\). But \((f \circ g)(3) = f(9) = 19\). The order matters. Read the circle right to left: the function next to \(x\) runs first.</p>
+    <!-- diagram:m-compose:start -->
+<figure class="diagram" id="fig-m-compose">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 150" width="760" height="150" role="img" aria-labelledby="dg-m-compose-t dg-m-compose-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-compose-t">A neural network is a composition of functions</title>
+<desc id="dg-m-compose-d">The input x goes into layer 1, f1. Its output goes into layer 2, f2. Its output goes into the loss function L, together with the true label y. The whole chain is L of f2 of f1 of x.</desc>
+<defs>
+<marker id="dg-m-compose-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-compose-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="20" y="40" width="110" height="60" rx="10"/>
+<text class="dg-t" x="75" y="67" text-anchor="middle">input x</text>
+<text class="dg-s" x="75" y="85" text-anchor="middle">a vector</text>
+<rect class="dg-hl" x="180" y="40" width="140" height="60" rx="10"/>
+<text class="dg-t" x="250" y="67" text-anchor="middle">layer 1: f₁</text>
+<text class="dg-s" x="250" y="85" text-anchor="middle">h = f₁(x)</text>
+<rect class="dg-hl" x="370" y="40" width="140" height="60" rx="10"/>
+<text class="dg-t" x="440" y="67" text-anchor="middle">layer 2: f₂</text>
+<text class="dg-s" x="440" y="85" text-anchor="middle">ŷ = f₂(h)</text>
+<rect class="dg-hl-2" x="560" y="40" width="180" height="60" rx="10"/>
+<text class="dg-t" x="650" y="67" text-anchor="middle">loss L(ŷ, y)</text>
+<text class="dg-s" x="650" y="85" text-anchor="middle">one number</text>
+<path class="dg-a" d="M130,70 L180,70" marker-end="url(#dg-m-compose-h)"/>
+<path class="dg-a" d="M320,70 L370,70" marker-end="url(#dg-m-compose-h)"/>
+<path class="dg-a" d="M510,70 L560,70" marker-end="url(#dg-m-compose-h)"/>
+<text class="dg-s" x="380" y="136" text-anchor="middle">Whole model: ŷ = (f₂ ∘ f₁)(x) = f₂(f₁(x)). Read ∘ as &quot;after&quot;.</text>
+</svg>
+</div>
+<figcaption>Each box is a function. Feeding one function&#x27;s output into the next is composition.</figcaption>
+</figure>
+<!-- diagram:m-compose:end -->
+    <p>A deep network is exactly this: many layers composed. The chain rule of calculus (a later page) tells us how to take the derivative of a composition. That is what backpropagation computes.</p>
+  </section>
+
+  <section id="ml-functions">
+    <h2>8. The Functions ML Uses Most</h2>
+    <h3>Linear and affine functions</h3>
+    <p>A <strong>linear</strong> function of one number scales it: \(f(x) = w x\). An <strong>affine</strong> function also shifts it: \(f(x) = w x + b\). Here \(w\) is the slope (the "weight") and \(b\) is the shift (the "bias"). People often say "linear layer" for the affine \(Wx + b\). The matrices page explains the difference in detail.</p>
+    <h3>The exponential and the logarithm</h3>
+    <p>The number \(e \approx 2.718\) is a special constant. The <strong>exponential</strong> \(e^x\) (also written \(\exp(x)\)) is \(e\) raised to the power \(x\). It is always positive. The <strong>natural logarithm</strong> \(\ln x\) (in ML papers usually written \(\log x\)) undoes it: \(\ln(e^x) = x\), and \(\ln x\) only exists for \(x > 0\).</p>
+    <!-- diagram:m-exp-log:start -->
+<figure class="diagram" id="fig-m-exp-log">
+<div class="dg-scroll">
+<svg viewBox="0 0 700 330" width="700" height="330" role="img" aria-labelledby="dg-m-exp-log-t dg-m-exp-log-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-exp-log-t">The exponential and the logarithm</title>
+<desc id="dg-m-exp-log-d">Left: e to the x grows fast for positive x and gets close to 0 for negative x, but never below 0. It passes through (0, 1). Right: the natural log is only defined for x greater than 0. It passes through (1, 0), is negative between 0 and 1, and grows slowly.</desc>
+<defs>
+<marker id="dg-m-exp-log-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-exp-log-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-exp-log-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-exp-log-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="40" y1="290" x2="40" y2="30"/>
+<line class="dg-grid" x1="90.9" y1="290" x2="90.9" y2="30"/>
+<line class="dg-grid" x1="141.8" y1="290" x2="141.8" y2="30"/>
+<line class="dg-grid" x1="192.7" y1="290" x2="192.7" y2="30"/>
+<line class="dg-grid" x1="243.6" y1="290" x2="243.6" y2="30"/>
+<line class="dg-grid" x1="294.5" y1="290" x2="294.5" y2="30"/>
+<line class="dg-grid" x1="40" y1="290" x2="320" y2="290"/>
+<line class="dg-grid" x1="40" y1="257.5" x2="320" y2="257.5"/>
+<line class="dg-grid" x1="40" y1="225" x2="320" y2="225"/>
+<line class="dg-grid" x1="40" y1="192.5" x2="320" y2="192.5"/>
+<line class="dg-grid" x1="40" y1="160" x2="320" y2="160"/>
+<line class="dg-grid" x1="40" y1="127.5" x2="320" y2="127.5"/>
+<line class="dg-grid" x1="40" y1="95" x2="320" y2="95"/>
+<line class="dg-grid" x1="40" y1="62.5" x2="320" y2="62.5"/>
+<line class="dg-grid" x1="40" y1="30" x2="320" y2="30"/>
+<line class="dg-axis" x1="40" y1="257.5" x2="320" y2="257.5"/>
+<line class="dg-axis" x1="192.7" y1="290" x2="192.7" y2="30"/>
+<line class="dg-grid" x1="411.5" y1="290" x2="411.5" y2="30"/>
+<line class="dg-grid" x1="454.6" y1="290" x2="454.6" y2="30"/>
+<line class="dg-grid" x1="497.7" y1="290" x2="497.7" y2="30"/>
+<line class="dg-grid" x1="540.8" y1="290" x2="540.8" y2="30"/>
+<line class="dg-grid" x1="583.8" y1="290" x2="583.8" y2="30"/>
+<line class="dg-grid" x1="626.9" y1="290" x2="626.9" y2="30"/>
+<line class="dg-grid" x1="670" y1="290" x2="670" y2="30"/>
+<line class="dg-grid" x1="390" y1="290" x2="670" y2="290"/>
+<line class="dg-grid" x1="390" y1="242.7" x2="670" y2="242.7"/>
+<line class="dg-grid" x1="390" y1="195.5" x2="670" y2="195.5"/>
+<line class="dg-grid" x1="390" y1="148.2" x2="670" y2="148.2"/>
+<line class="dg-grid" x1="390" y1="100.9" x2="670" y2="100.9"/>
+<line class="dg-grid" x1="390" y1="53.6" x2="670" y2="53.6"/>
+<line class="dg-axis" x1="390" y1="148.2" x2="670" y2="148.2"/>
+<line class="dg-axis" x1="411.5" y1="290" x2="411.5" y2="30"/>
+<polyline class="dg-plot" points="40,255.9 42.3,255.8 44.7,255.7 47,255.6 49.3,255.6 51.7,255.5 54,255.4 56.3,255.3 58.7,255.2 61,255.1 63.3,254.9 65.7,254.8 68,254.7 70.3,254.6 72.7,254.4 75,254.3 77.3,254.1 79.7,254 82,253.8 84.3,253.6 86.7,253.5 89,253.3 91.3,253.1 93.7,252.9 96,252.6 98.3,252.4 100.7,252.2 103,251.9 105.3,251.7 107.7,251.4 110,251.1 112.3,250.8 114.7,250.5 117,250.2 119.3,249.8 121.7,249.5 124,249.1 126.3,248.7 128.7,248.3 131,247.8 133.3,247.4 135.7,246.9 138,246.4 140.3,245.9 142.7,245.3 145,244.8 147.3,244.2 149.7,243.6 152,242.9 154.3,242.2 156.7,241.5 159,240.7 161.3,240 163.7,239.1 166,238.3 168.3,237.4 170.7,236.4 173,235.4 175.3,234.4 177.7,233.3 180,232.2 182.3,231 184.7,229.8 187,228.5 189.3,227.1 191.7,225.7 194,224.2 196.3,222.6 198.7,221 201,219.3 203.3,217.5 205.7,215.6 208,213.6 210.3,211.6 212.7,209.4 215,207.2 217.3,204.8 219.7,202.3 222,199.7 224.3,197 226.7,194.2 229,191.2 231.3,188.1 233.7,184.9 236,181.5 238.3,177.9 240.7,174.2 243,170.3 245.3,166.2 247.7,161.9 250,157.4 252.3,152.7 254.7,147.8 257,142.6 259.3,137.2 261.7,131.6 264,125.7 266.3,119.5 268.7,113.1 271,106.3 273.3,99.2 275.7,91.8 278,84 280.3,75.9 282.7,67.3 285,58.4 287.3,49.1 289.7,39.3"/>
+<polyline class="dg-plot-2" points="415.4,262.2 417.5,241.4 419.7,226.9 421.8,215.9 424,207 426.1,199.5 428.2,193 430.4,187.3 432.5,182.2 434.7,177.6 436.8,173.4 438.9,169.6 441.1,166 443.2,162.7 445.4,159.6 447.5,156.7 449.6,154 451.8,151.4 453.9,149 456.1,146.6 458.2,144.4 460.3,142.3 462.5,140.3 464.6,138.3 466.7,136.5 468.9,134.7 471,132.9 473.2,131.3 475.3,129.6 477.4,128.1 479.6,126.6 481.7,125.1 483.9,123.7 486,122.3 488.1,121 490.3,119.7 492.4,118.4 494.6,117.2 496.7,116 498.8,114.8 501,113.6 503.1,112.5 505.3,111.4 507.4,110.4 509.5,109.3 511.7,108.3 513.8,107.3 516,106.3 518.1,105.4 520.2,104.4 522.4,103.5 524.5,102.6 526.7,101.7 528.8,100.8 530.9,100 533.1,99.2 535.2,98.3 537.4,97.5 539.5,96.7 541.6,95.9 543.8,95.2 545.9,94.4 548,93.7 550.2,92.9 552.3,92.2 554.5,91.5 556.6,90.8 558.7,90.1 560.9,89.4 563,88.7 565.2,88.1 567.3,87.4 569.4,86.8 571.6,86.1 573.7,85.5 575.9,84.9 578,84.3 580.1,83.7 582.3,83.1 584.4,82.5 586.6,81.9 588.7,81.3 590.8,80.8 593,80.2 595.1,79.7 597.3,79.1 599.4,78.6 601.5,78 603.7,77.5 605.8,77 608,76.5 610.1,75.9 612.2,75.4 614.4,74.9 616.5,74.4 618.7,74 620.8,73.5 622.9,73 625.1,72.5 627.2,72 629.3,71.6 631.5,71.1 633.6,70.6 635.8,70.2 637.9,69.7 640,69.3 642.2,68.9 644.3,68.4 646.5,68 648.6,67.6 650.7,67.1 652.9,66.7 655,66.3 657.2,65.9 659.3,65.5 661.4,65.1 663.6,64.7 665.7,64.3 667.9,63.9 670,63.5"/>
+<circle class="dg-dot" cx="192.7" cy="225" r="4"/>
+<circle class="dg-dot" cx="454.6" cy="148.2" r="4"/>
+<text class="dg-tick" x="40" y="271.5" text-anchor="middle">-3</text>
+<text class="dg-tick" x="90.9" y="271.5" text-anchor="middle">-2</text>
+<text class="dg-tick" x="141.8" y="271.5" text-anchor="middle">-1</text>
+<text class="dg-tick" x="243.6" y="271.5" text-anchor="middle">1</text>
+<text class="dg-tick" x="294.5" y="271.5" text-anchor="middle">2</text>
+<text class="dg-tick" x="186.7" y="294" text-anchor="end">-1</text>
+<text class="dg-tick" x="186.7" y="229" text-anchor="end">1</text>
+<text class="dg-tick" x="186.7" y="196.5" text-anchor="end">2</text>
+<text class="dg-tick" x="186.7" y="164" text-anchor="end">3</text>
+<text class="dg-tick" x="186.7" y="131.5" text-anchor="end">4</text>
+<text class="dg-tick" x="186.7" y="99" text-anchor="end">5</text>
+<text class="dg-tick" x="186.7" y="66.5" text-anchor="end">6</text>
+<text class="dg-tick" x="186.7" y="34" text-anchor="end">7</text>
+<text class="dg-n" x="200.7" y="241" text-anchor="start">(0, 1)</text>
+<text class="dg-c1" x="80.7" y="75.5" text-anchor="start">y = eˣ</text>
+<text class="dg-tick" x="454.6" y="162.2" text-anchor="middle">1</text>
+<text class="dg-tick" x="497.7" y="162.2" text-anchor="middle">2</text>
+<text class="dg-tick" x="540.8" y="162.2" text-anchor="middle">3</text>
+<text class="dg-tick" x="583.8" y="162.2" text-anchor="middle">4</text>
+<text class="dg-tick" x="626.9" y="162.2" text-anchor="middle">5</text>
+<text class="dg-tick" x="670" y="162.2" text-anchor="middle">6</text>
+<text class="dg-tick" x="405.5" y="294" text-anchor="end">-3</text>
+<text class="dg-tick" x="405.5" y="246.7" text-anchor="end">-2</text>
+<text class="dg-tick" x="405.5" y="199.5" text-anchor="end">-1</text>
+<text class="dg-tick" x="405.5" y="104.9" text-anchor="end">1</text>
+<text class="dg-tick" x="405.5" y="57.6" text-anchor="end">2</text>
+<text class="dg-n" x="460.6" y="180.2" text-anchor="start">(1, 0)</text>
+<text class="dg-c2" x="540.8" y="53.6" text-anchor="start">y = ln x</text>
+<text class="dg-s" x="180" y="322" text-anchor="middle">eˣ is always above 0</text>
+<text class="dg-s" x="530" y="322" text-anchor="middle">ln x exists only for x &gt; 0</text>
+</svg>
+</div>
+<figcaption>The two curves are mirror images across the line y = x, because ln undoes exp.</figcaption>
+</figure>
+<!-- diagram:m-exp-log:end -->
+    <p>The rules you will use all the time:</p>
+    <p>\[ e^{a+b} = e^a e^b, \qquad \log(ab) = \log a + \log b, \qquad \log a^k = k \log a, \qquad \log 1 = 0 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(a,\ b\)</dt><dd>any numbers (positive ones inside a \(\log\))</dd></div>
+      <div><dt>\(k\)</dt><dd>any power</dd></div>
+      <div><dt>\(e^a e^b\)</dt><dd>\(e^a\) times \(e^b\); writing two things side by side means multiply</dd></div>
+      <div><dt>\(\log\)</dt><dd>natural log; it turns multiplying into adding and powers into multiplying</dd></div>
+    </dl>
+    <p>Check with numbers: \(\log 6 \approx 1.792\), and \(\log 2 + \log 3 \approx 0.693 + 1.099 = 1.792\). Base-2 logs, written \(\log_2\), measure information in bits. To switch bases, divide: \(\log_2 x = \ln x / \ln 2\).</p>
+    <h3>Sigmoid, tanh and ReLU</h3>
+    <p>These are <strong>activation functions</strong>. A network applies one to each number after a linear layer, so the model can bend and is not just a straight line.</p>
+    <p>\[ \sigma(x) = \frac{1}{1 + e^{-x}}, \qquad \tanh(x) = \frac{e^{x} - e^{-x}}{e^{x} + e^{-x}}, \qquad \mathrm{ReLU}(x) = \max(0, x) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\sigma(x)\)</dt><dd>the sigmoid (Greek letter sigma); squashes any number into \((0, 1)\), so it can act as a probability</dd></div>
+      <div><dt>\(e^{-x}\)</dt><dd>\(e\) to the power minus \(x\); large when \(x\) is very negative, tiny when \(x\) is large</dd></div>
+      <div><dt>\(\tanh(x)\)</dt><dd>"hyperbolic tangent"; an S-curve from −1 to 1</dd></div>
+      <div><dt>\(\max(0, x)\)</dt><dd>the larger of 0 and \(x\): keeps positive numbers, turns negative ones into 0</dd></div>
+    </dl>
+    <!-- diagram:m-activations:start -->
+<figure class="diagram" id="fig-m-activations">
+<div class="dg-scroll">
+<svg viewBox="0 0 700 330" width="700" height="330" role="img" aria-labelledby="dg-m-activations-t dg-m-activations-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-activations-t">Sigmoid, tanh and ReLU</title>
+<desc id="dg-m-activations-d">Three activation functions on x from -4 to 4. Sigmoid rises from 0 to 1 and equals 0.5 at x = 0. Tanh rises from -1 to 1 and equals 0 at x = 0. ReLU is 0 for negative x and equals x for positive x.</desc>
+<defs>
+<marker id="dg-m-activations-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-activations-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-activations-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-activations-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="60" y1="290" x2="60" y2="20"/>
+<line class="dg-grid" x1="132.5" y1="290" x2="132.5" y2="20"/>
+<line class="dg-grid" x1="205" y1="290" x2="205" y2="20"/>
+<line class="dg-grid" x1="277.5" y1="290" x2="277.5" y2="20"/>
+<line class="dg-grid" x1="350" y1="290" x2="350" y2="20"/>
+<line class="dg-grid" x1="422.5" y1="290" x2="422.5" y2="20"/>
+<line class="dg-grid" x1="495" y1="290" x2="495" y2="20"/>
+<line class="dg-grid" x1="567.5" y1="290" x2="567.5" y2="20"/>
+<line class="dg-grid" x1="640" y1="290" x2="640" y2="20"/>
+<line class="dg-grid" x1="60" y1="260" x2="640" y2="260"/>
+<line class="dg-grid" x1="60" y1="200" x2="640" y2="200"/>
+<line class="dg-grid" x1="60" y1="140" x2="640" y2="140"/>
+<line class="dg-grid" x1="60" y1="80" x2="640" y2="80"/>
+<line class="dg-grid" x1="60" y1="20" x2="640" y2="20"/>
+<line class="dg-axis" x1="60" y1="200" x2="640" y2="200"/>
+<line class="dg-axis" x1="350" y1="290" x2="350" y2="20"/>
+<polyline class="dg-plot" points="60,198.9 64.8,198.8 69.7,198.8 74.5,198.7 79.3,198.6 84.2,198.5 89,198.4 93.8,198.3 98.7,198.2 103.5,198.1 108.3,197.9 113.2,197.8 118,197.7 122.8,197.5 127.7,197.3 132.5,197.2 137.3,197 142.2,196.8 147,196.6 151.8,196.3 156.7,196.1 161.5,195.9 166.3,195.6 171.2,195.3 176,195 180.8,194.7 185.7,194.4 190.5,194 195.3,193.6 200.2,193.3 205,192.8 209.8,192.4 214.7,192 219.5,191.5 224.3,191 229.2,190.5 234,189.9 238.8,189.3 243.7,188.8 248.5,188.1 253.3,187.5 258.2,186.8 263,186.1 267.8,185.4 272.7,184.6 277.5,183.9 282.3,183.1 287.2,182.2 292,181.4 296.8,180.5 301.7,179.6 306.5,178.7 311.3,177.8 316.2,176.9 321,175.9 325.8,175 330.7,174 335.5,173 340.3,172 345.2,171 350,170 354.8,169 359.7,168 364.5,167 369.3,166 374.2,165 379,164.1 383.8,163.1 388.7,162.2 393.5,161.3 398.3,160.4 403.2,159.5 408,158.6 412.8,157.8 417.7,156.9 422.5,156.1 427.3,155.4 432.2,154.6 437,153.9 441.8,153.2 446.7,152.5 451.5,151.9 456.3,151.2 461.2,150.7 466,150.1 470.8,149.5 475.7,149 480.5,148.5 485.3,148 490.2,147.6 495,147.2 499.8,146.7 504.7,146.4 509.5,146 514.3,145.6 519.2,145.3 524,145 528.8,144.7 533.7,144.4 538.5,144.1 543.3,143.9 548.2,143.7 553,143.4 557.8,143.2 562.7,143 567.5,142.8 572.3,142.7 577.2,142.5 582,142.3 586.8,142.2 591.7,142.1 596.5,141.9 601.3,141.8 606.2,141.7 611,141.6 615.8,141.5 620.7,141.4 625.5,141.3 630.3,141.2 635.2,141.2 640,141.1"/>
+<polyline class="dg-plot-2" points="60,260 64.8,260 69.7,259.9 74.5,259.9 79.3,259.9 84.2,259.9 89,259.9 93.8,259.9 98.7,259.9 103.5,259.9 108.3,259.8 113.2,259.8 118,259.8 122.8,259.8 127.7,259.7 132.5,259.7 137.3,259.7 142.2,259.6 147,259.6 151.8,259.5 156.7,259.4 161.5,259.3 166.3,259.2 171.2,259.1 176,259 180.8,258.9 185.7,258.7 190.5,258.5 195.3,258.3 200.2,258.1 205,257.8 209.8,257.5 214.7,257.2 219.5,256.8 224.3,256.4 229.2,255.9 234,255.3 238.8,254.7 243.7,253.9 248.5,253.1 253.3,252.2 258.2,251.2 263,250 267.8,248.7 272.7,247.3 277.5,245.7 282.3,243.9 287.2,242 292,239.8 296.8,237.5 301.7,235 306.5,232.2 311.3,229.3 316.2,226.1 321,222.8 325.8,219.3 330.7,215.6 335.5,211.8 340.3,208 345.2,204 350,200 354.8,196 359.7,192 364.5,188.2 369.3,184.4 374.2,180.7 379,177.2 383.8,173.9 388.7,170.7 393.5,167.8 398.3,165 403.2,162.5 408,160.2 412.8,158 417.7,156.1 422.5,154.3 427.3,152.7 432.2,151.3 437,150 441.8,148.8 446.7,147.8 451.5,146.9 456.3,146.1 461.2,145.3 466,144.7 470.8,144.1 475.7,143.6 480.5,143.2 485.3,142.8 490.2,142.5 495,142.2 499.8,141.9 504.7,141.7 509.5,141.5 514.3,141.3 519.2,141.1 524,141 528.8,140.9 533.7,140.8 538.5,140.7 543.3,140.6 548.2,140.5 553,140.4 557.8,140.4 562.7,140.3 567.5,140.3 572.3,140.3 577.2,140.2 582,140.2 586.8,140.2 591.7,140.2 596.5,140.1 601.3,140.1 606.2,140.1 611,140.1 615.8,140.1 620.7,140.1 625.5,140.1 630.3,140.1 635.2,140 640,140"/>
+<polyline class="dg-plot-3" points="60,200 64.2,200 68.5,200 72.7,200 76.9,200 81.1,200 85.4,200 89.6,200 93.8,200 98.1,200 102.3,200 106.5,200 110.8,200 115,200 119.2,200 123.4,200 127.7,200 131.9,200 136.1,200 140.4,200 144.6,200 148.8,200 153,200 157.3,200 161.5,200 165.7,200 170,200 174.2,200 178.4,200 182.6,200 186.9,200 191.1,200 195.3,200 199.6,200 203.8,200 208,200 212.2,200 216.5,200 220.7,200 224.9,200 229.2,200 233.4,200 237.6,200 241.9,200 246.1,200 250.3,200 254.5,200 258.8,200 263,200 267.2,200 271.5,200 275.7,200 279.9,200 284.1,200 288.4,200 292.6,200 296.8,200 301.1,200 305.3,200 309.5,200 313.8,200 318,200 322.2,200 326.4,200 330.7,200 334.9,200 339.1,200 343.4,200 347.6,200 351.8,198.5 356,195 360.3,191.5 364.5,188 368.7,184.5 373,181 377.2,177.5 381.4,174 385.6,170.5 389.9,167 394.1,163.5 398.3,160 402.6,156.5 406.8,153 411,149.5 415.2,146 419.5,142.5 423.7,139 427.9,135.5 432.2,132 436.4,128.5 440.6,125 444.9,121.5 449.1,118 453.3,114.5 457.5,111 461.8,107.5 466,104 470.2,100.5 474.5,97 478.7,93.5 482.9,90 487.1,86.5 491.4,83 495.6,79.5 499.8,76 504.1,72.5 508.3,69 512.5,65.5 516.8,62 521,58.5 525.2,55 529.4,51.5 533.7,48 537.9,44.5 542.1,41 546.4,37.5 550.6,34 554.8,30.5 559,27 563.3,23.5 567.5,20"/>
+<text class="dg-tick" x="60" y="214" text-anchor="middle">-4</text>
+<text class="dg-tick" x="132.5" y="214" text-anchor="middle">-3</text>
+<text class="dg-tick" x="205" y="214" text-anchor="middle">-2</text>
+<text class="dg-tick" x="277.5" y="214" text-anchor="middle">-1</text>
+<text class="dg-tick" x="422.5" y="214" text-anchor="middle">1</text>
+<text class="dg-tick" x="495" y="214" text-anchor="middle">2</text>
+<text class="dg-tick" x="567.5" y="214" text-anchor="middle">3</text>
+<text class="dg-tick" x="640" y="214" text-anchor="middle">4</text>
+<text class="dg-tick" x="344" y="264" text-anchor="end">-1</text>
+<text class="dg-tick" x="344" y="144" text-anchor="end">1</text>
+<text class="dg-tick" x="344" y="84" text-anchor="end">2</text>
+<text class="dg-tick" x="344" y="24" text-anchor="end">3</text>
+<text class="dg-c1" x="67.2" y="179" text-anchor="start">sigmoid: 0 to 1</text>
+<text class="dg-c2" x="67.2" y="275" text-anchor="start">tanh: −1 to 1</text>
+<text class="dg-c3" x="358" y="44" text-anchor="start">ReLU = max(0, x)</text>
+<text class="dg-s" x="350" y="322" text-anchor="middle">All three are applied to each number on its own (element-wise).</text>
+</svg>
+</div>
+<figcaption>Sigmoid squashes any number into (0, 1), tanh into (−1, 1). ReLU keeps positive numbers and zeroes the rest.</figcaption>
+</figure>
+<!-- diagram:m-activations:end -->
+    <p><strong>Worked numbers.</strong> \(\sigma(0) = 1/(1+1) = 0.5\). \(\sigma(2) = 1/(1 + e^{-2}) = 1/(1 + 0.135) \approx 0.881\). \(\sigma(-2) \approx 0.119\), and notice \(0.881 + 0.119 = 1\). In general \(\sigma(-x) = 1 - \sigma(x)\). For ReLU: \(\mathrm{ReLU}(-3) = 0\) and \(\mathrm{ReLU}(2.5) = 2.5\). And \(\tanh(x) = 2\sigma(2x) - 1\), so tanh is a stretched and shifted sigmoid.</p>
+    <h3>max, argmax and the indicator</h3>
+    <p>\(\max_i s_i\) is the biggest value in a list. \(\arg\max_i s_i\) is <em>where</em> it is: the index of the biggest value. For scores \(s = (1.2, 3.4, 0.5)\), the max is 3.4 and the argmax is 2 (counting from 1; in Python, counting from 0, it is 1). A classifier's prediction is the argmax of its scores. Greedy decoding picks the argmax token at each step.</p>
+    <p>The same pair exists for the smallest value: \(\min\) and \(\arg\min\). Training is often written as "find the parameters with the smallest average loss":</p>
+    <p>\[ \theta^{*} = \arg\min_{\theta} \frac{1}{n}\sum_{i=1}^{n} L\big(f_\theta(x_i), y_i\big) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\theta^{*}\)</dt><dd>the best parameters; a star often marks "the optimal one"</dd></div>
+      <div><dt>\(\arg\min_{\theta}\)</dt><dd>the value of \(\theta\) that makes what follows as small as possible</dd></div>
+      <div><dt>\(n\)</dt><dd>number of training examples</dd></div>
+      <div><dt>\(x_i,\ y_i\)</dt><dd>the \(i\)-th input and its true label</dd></div>
+      <div><dt>\(f_\theta(x_i)\)</dt><dd>the model's prediction for \(x_i\) with parameters \(\theta\)</dd></div>
+      <div><dt>\(L(\cdot, \cdot)\)</dt><dd>the loss: one number saying how wrong the prediction is</dd></div>
+    </dl>
+    <p>The <strong>indicator</strong> \(\mathbb{1}[\text{condition}]\) is 1 when the condition is true and 0 when it is false. Accuracy is the average of \(\mathbb{1}[\hat{y}_i = y_i]\): the fraction of predictions that are right.</p>
+    <h3>Absolute value</h3>
+    <p>\(|x|\) is the size of \(x\) without its sign: \(|-3| = 3\) and \(|3| = 3\). Careful: the same bars around a set mean its size (section 4). The context tells you which one.</p>
+  </section>
+
+  <section id="paper-style">
+    <h2>9. How Papers Write Things</h2>
+    <p>Most ML papers follow the same style, close to the notation page of the <a href="https://www.deeplearningbook.org/" rel="noopener noreferrer">Deep Learning book</a>. Knowing it tells you what kind of object a letter is just from how it looks.</p>
+    <table>
+      <thead><tr><th>Looks like</th><th>Kind of object</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr><td>\(x,\ a,\ \lambda\)</td><td>plain or Greek lowercase: a scalar</td><td>learning rate \(\eta\), temperature \(T\)</td></tr>
+        <tr><td>\(\mathbf{x},\ \boldsymbol{\mu}\)</td><td>bold lowercase: a vector (a list)</td><td>an embedding \(\mathbf{x} \in \mathbb{R}^{768}\)</td></tr>
+        <tr><td>\(\mathbf{W},\ \mathbf{X}\)</td><td>bold uppercase: a matrix (a grid)</td><td>weights \(\mathbf{W} \in \mathbb{R}^{m \times n}\)</td></tr>
+        <tr><td>\(\mathcal{D},\ \mathcal{L}\)</td><td>curly letters: a set, a dataset, or a loss</td><td>training set \(\mathcal{D}\)</td></tr>
+        <tr><td>\(\hat{y}\)</td><td>a hat: an estimate or a prediction</td><td>predicted label \(\hat{y}\) versus true label \(y\)</td></tr>
+        <tr><td>\(x^{(i)}\)</td><td>index in brackets on top: the \(i\)-th example (not a power)</td><td>\(x^{(3)}\) is the third training input (CS229 style)</td></tr>
+        <tr><td>\(\theta\)</td><td>all the model's parameters together</td><td>\(f_\theta\), \(\nabla_\theta \mathcal{L}\)</td></tr>
+        <tr><td>\(\mathbb{E}[\cdot]\), \(P(\cdot)\)</td><td>expected value (average), probability</td><td>\(\mathbb{E}_{x \sim \mathcal{D}}[L]\): average loss over the data</td></tr>
+        <tr><td>\(O(n^2)\)</td><td>"grows like \(n^2\)" (big-O)</td><td>attention costs \(O(n^2)\) in sequence length \(n\)</td></tr>
+      </tbody>
+    </table>
+    <p>Many web pages, including this one, do not always use bold. Then the "where" box tells you whether a letter is a number, a vector or a matrix. Code uses the same names: <code>x</code>, <code>W</code>, <code>theta</code>, <code>y_hat</code>.</p>
+  </section>
+
+  <section id="read-grpo">
+    <h2>10. Reading a Real 2025 Formula</h2>
+    <p>Here is the test of this page. GRPO (Group Relative Policy Optimization) is the method DeepSeek used to train its reasoning models. It came from the DeepSeekMath paper (<a href="https://arxiv.org/abs/2402.03300" rel="noopener noreferrer">arXiv 2402.03300</a>, 2024) and became famous with DeepSeek-R1 (<a href="https://arxiv.org/abs/2501.12948" rel="noopener noreferrer">arXiv 2501.12948</a>, January 2025). Its main objective (leaving out one extra penalty term) is:</p>
+    <p>\[ J(\theta) = \mathbb{E}\left[\frac{1}{G}\sum_{i=1}^{G}\frac{1}{|o_i|}\sum_{t=1}^{|o_i|}\min\Big(r_{i,t}\,\hat{A}_{i,t},\ \operatorname{clip}\big(r_{i,t},\,1-\varepsilon,\,1+\varepsilon\big)\,\hat{A}_{i,t}\Big)\right] \]</p>
+    <dl class="math-legend">
+      <div><dt>\(J(\theta)\)</dt><dd>the score training tries to make large, as a function of the model's parameters \(\theta\)</dd></div>
+      <div><dt>\(\mathbb{E}[\ ]\)</dt><dd>average over many prompts and many sampled answers</dd></div>
+      <div><dt>\(G\)</dt><dd>group size: how many answers the model writes for the same prompt (for example 16)</dd></div>
+      <div><dt>\(i\)</dt><dd>which answer in the group, from 1 to \(G\)</dd></div>
+      <div><dt>\(o_i\)</dt><dd>the \(i\)-th answer (o for "output"), a list of tokens</dd></div>
+      <div><dt>\(|o_i|\)</dt><dd>the length of answer \(i\) in tokens (the bars mean "size")</dd></div>
+      <div><dt>\(t\)</dt><dd>which token inside the answer</dd></div>
+      <div><dt>\(r_{i,t}\)</dt><dd>a ratio: how much more likely token \(t\) of answer \(i\) is under the new model than under the old one</dd></div>
+      <div><dt>\(\hat{A}_{i,t}\)</dt><dd>the advantage (hat: it is estimated): how much better answer \(i\) scored than the group average</dd></div>
+      <div><dt>\(\operatorname{clip}(r, 1-\varepsilon, 1+\varepsilon)\)</dt><dd>force \(r\) into the interval \([1-\varepsilon, 1+\varepsilon]\), so one update cannot move too far</dd></div>
+      <div><dt>\(\varepsilon\)</dt><dd>epsilon, a small number such as 0.2</dd></div>
+      <div><dt>\(\min(\ ,\ )\)</dt><dd>take the smaller of the two terms (the cautious choice)</dd></div>
+    </dl>
+    <p>Now read it as a sentence: "For each prompt, write \(G\) answers. For every token of every answer, take the cautious, clipped version of ratio times advantage. Average over the tokens of each answer, then over the answers, then over prompts." You just read a real research objective using only this page.</p>
+    <p>The notation also shows what newer papers changed. In 2025, DAPO (<a href="https://arxiv.org/abs/2503.14476" rel="noopener noreferrer">arXiv 2503.14476</a>) replaced the per-answer average \(\frac{1}{|o_i|}\) with one average over all tokens in the group, so long answers are not under-weighted. Dr. GRPO (<a href="https://arxiv.org/abs/2503.20783" rel="noopener noreferrer">arXiv 2503.20783</a>) removed the \(\frac{1}{|o_i|}\) length division and the division by the standard deviation inside \(\hat{A}\), because both add a bias. GSPO (<a href="https://arxiv.org/abs/2507.18071" rel="noopener noreferrer">arXiv 2507.18071</a>) moved the ratio and the clipping from single tokens to whole answers. Each change is one symbol in the formula. The full story is on the <a href="../../../interview-guide/ai-engineer/post-training.html">post-training interview page</a> and the <a href="../../../AI Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html">reinforcement learning guide</a>.</p>
+  </section>
+
+  <section id="in-ml">
+    <h2>11. Where This Shows Up in ML</h2>
+    <ul>
+      <li><strong>Sums and means</strong>: every loss is an average over examples. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">Classical ML from Zero</a>.</li>
+      <li><strong>Log of a product</strong>: next-token cross-entropy is a sum of \(-\log p\) terms. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">Foundations</a>.</li>
+      <li><strong>Composition</strong>: a transformer is a stack of blocks, each a function of the last. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">Transformers</a>.</li>
+      <li><strong>argmax and sets of tokens</strong>: greedy decoding, top-k and top-p keep a set of candidate tokens. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html">Decoding &amp; Sampling</a> and the <a href="../../../Interactive Labs/sampling.html">sampling lab</a>.</li>
+      <li><strong>Set overlap</strong>: recall@k in retrieval is the size of an intersection divided by the size of a set. See <a href="../../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-rag.html">RAG</a>.</li>
+    </ul>
+  </section>
+
+  <section id="mistakes">
+    <h2>12. Common Mistakes</h2>
+    <ul>
+      <li><strong>Reading every superscript as a power.</strong> In \(\mathbb{R}^n\), \(x^{(i)}\) and \(f^{-1}\), the top mark is a count, an example number or an inverse. Only \(x^2\)-style marks on plain numbers are powers.</li>
+      <li><strong>Mixing up max and argmax.</strong> max gives a value. argmax gives a position (or a parameter setting).</li>
+      <li><strong>Forgetting where the index starts.</strong> Math usually counts from 1. Python counts from 0. Off-by-one bugs live here.</li>
+      <li><strong>Reading \(g \circ f\) left to right.</strong> \(f\) runs first. Think "\(g\) after \(f\)".</li>
+      <li><strong>Assuming \(\Rightarrow\) works backwards.</strong> It does not, unless the text says "iff".</li>
+      <li><strong>Multiplying many probabilities directly in code.</strong> The product underflows to 0. Add log-probabilities instead.</li>
+      <li><strong>Taking the log of 0 or a negative number.</strong> \(\log 0\) is minus infinity. Real code adds a tiny number or works with logits.</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>13. Practice Problems</h2>
+    <h3>Problem 1: sets</h3>
+    <p>Let \(A = \{1, 2, 3, 4\}\) and \(B = \{3, 4, 5\}\). Find \(A \cup B\), \(A \cap B\), \(A \setminus B\) and \(|A \cup B|\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(A \cup B = \{1, 2, 3, 4, 5\}\). \(A \cap B = \{3, 4\}\). \(A \setminus B = \{1, 2\}\). Size: \(|A| + |B| - |A \cap B| = 4 + 3 - 2 = 5\), which matches the list.</p>
+    </details>
+    <h3>Problem 2: a sum</h3>
+    <p>Compute \(\sum_{i=1}^{4} (2i - 1)\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Plug in \(i = 1, 2, 3, 4\): \(1 + 3 + 5 + 7 = 16\). Or use the rules: \(2\sum i - \sum 1 = 2 \times 10 - 4 = 16\).</p>
+    </details>
+    <h3>Problem 3: log-likelihood</h3>
+    <p>A model gives a 2-token answer the probabilities 0.8 and 0.5. What is the probability of the whole answer, and what is its log-probability?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Probability: \(0.8 \times 0.5 = 0.4\). Log-probability: \(\log 0.8 + \log 0.5 \approx -0.223 - 0.693 = -0.916\). Check: \(\log 0.4 \approx -0.916\). The loss (negative log-likelihood) is 0.916.</p>
+    </details>
+    <h3>Problem 4: composition</h3>
+    <p>Let \(f(x) = x - 1\) and \(g(x) = 3x\). Find \((g \circ f)(5)\) and \((f \circ g)(5)\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\((g \circ f)(5) = g(4) = 12\). \((f \circ g)(5) = f(15) = 14\). Different, so the order matters.</p>
+    </details>
+    <h3>Problem 5: sigmoid</h3>
+    <p>Show that \(\sigma(-x) = 1 - \sigma(x)\). Then use \(\sigma(1) \approx 0.731\) to find \(\sigma(-1)\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(1 - \sigma(x) = 1 - \frac{1}{1+e^{-x}} = \frac{e^{-x}}{1+e^{-x}}\). Multiply top and bottom by \(e^{x}\): \(\frac{1}{e^{x} + 1} = \sigma(-x)\). So \(\sigma(-1) \approx 1 - 0.731 = 0.269\).</p>
+    </details>
+    <h3>Problem 6: argmax</h3>
+    <p>Logits for 4 tokens are \((2.0, -1.0, 3.5, 3.4)\). What does greedy decoding pick (counting tokens from 1)? Does dividing every logit by a temperature of 0.5 change the answer?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>The argmax is token 3 (value 3.5). Dividing by 0.5 doubles every logit to \((4, -2, 7, 6.8)\). The order does not change, so the argmax is still token 3. Temperature changes the probabilities but never the top token.</p>
+    </details>
+    <h3>Problem 7: read the notation</h3>
+    <p>Read this out loud in plain words: \(\forall\, i \in \{1, \dots, n\}: \hat{y}_i \in (0, 1)\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>"For every index \(i\) from 1 to \(n\), the prediction \(\hat{y}_i\) lies strictly between 0 and 1." This is what a sigmoid output layer guarantees.</p>
+    </details>
+  </section>
+
+  <section id="cheat-sheet">
+    <h2>14. Cheat Sheet</h2>
+    <table>
+      <thead><tr><th>Write</th><th>Say</th></tr></thead>
+      <tbody>
+        <tr><td>\(x \in A\)</td><td>\(x\) is in the set \(A\)</td></tr>
+        <tr><td>\(\{x : x > 0\}\)</td><td>the set of \(x\) such that \(x > 0\)</td></tr>
+        <tr><td>\(A \cup B,\ A \cap B,\ A \setminus B\)</td><td>in either, in both, in A but not B</td></tr>
+        <tr><td>\(|A|\)</td><td>number of elements in A</td></tr>
+        <tr><td>\(\mathbb{R}^n,\ \mathbb{R}^{m \times n}\)</td><td>lists of \(n\) reals, grids with \(m\) rows and \(n\) columns</td></tr>
+        <tr><td>\(\forall,\ \exists,\ \Rightarrow,\ \iff\)</td><td>for all, there is, implies, if and only if</td></tr>
+        <tr><td>\(\sum_{i=1}^{n} x_i,\ \prod_{i=1}^{n} x_i\)</td><td>add up, multiply together, for \(i\) from 1 to \(n\)</td></tr>
+        <tr><td>\(\log(ab) = \log a + \log b\)</td><td>logs turn products into sums</td></tr>
+        <tr><td>\(f : A \to B\)</td><td>function from domain A to codomain B</td></tr>
+        <tr><td>\(g \circ f\)</td><td>\(g\) after \(f\)</td></tr>
+        <tr><td>\(\arg\max_i s_i\)</td><td>the index of the largest \(s_i\)</td></tr>
+        <tr><td>\(\sigma(x) = 1/(1+e^{-x})\)</td><td>sigmoid, output in \((0, 1)\)</td></tr>
+        <tr><td>\(\hat{y},\ \theta,\ \mathbb{E}\)</td><td>prediction, parameters, average</td></tr>
+      </tbody>
+    </table>
+    <p class="refer-link"><small>Sources: <a href="https://mml-book.github.io/" rel="noopener noreferrer">Deisenroth, Faisal and Ong, Mathematics for Machine Learning (2020)</a> &middot; <a href="https://www.deeplearningbook.org/" rel="noopener noreferrer">Goodfellow, Bengio and Courville, Deep Learning, notation and chapter 2</a> &middot; <a href="https://cs229.stanford.edu/notes2022fall/cs229-linear_algebra_review.pdf" rel="noopener noreferrer">CS229 Linear Algebra Review</a> &middot; <a href="https://arxiv.org/abs/2402.03300" rel="noopener noreferrer">DeepSeekMath (GRPO)</a></small></p>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-next" href="../Linear-Algebra/math-vectors-norms-dot-product.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Vectors, Norms &amp; the Dot Product</span></a>
+    <p class="prev-next-step">Page 1 of 3 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="../Linear-Algebra/math-vectors-norms-dot-product.html">Vectors, Norms &amp; the Dot Product</a> &middot; <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">Neural Network Foundations</a> &middot; <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">Classical ML from Zero</a></p>
+    <p><a href="../math-for-ml-learn.html">Back to Math for ML &amp; DL Learn</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../../index.html"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/search.js" defer></script>
+</body>
+</html>

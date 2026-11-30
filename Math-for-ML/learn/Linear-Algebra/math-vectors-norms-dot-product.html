@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+  <title>Vectors, Norms &amp; the Dot Product for Machine Learning | Math for ML &amp; DL</title>
+  <meta name="description" content="Vectors from zero for ML: arrows and lists, adding and scaling, L1, L2 and L-infinity norms, unit vectors, distance, the dot product derived from the law of cosines, cosine similarity, projection, Cauchy-Schwarz, why attention divides by the square root of d, gradient clipping, RMSNorm, QK-norm and Matryoshka embeddings. Worked numbers, diagrams, a lab and practice problems.">
+  <link rel="stylesheet" href="../../../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Vectors, Norms &amp; the Dot Product for Machine Learning | Math for ML &amp; DL">
+  <meta property="og:description" content="Vectors from zero for ML: arrows and lists, adding and scaling, L1, L2 and L-infinity norms, unit vectors, distance, the dot product derived from the law of cosines, cosine similarity, projection, Cauchy-Schwarz, why attention divides by the square root of d, gradient clipping, RMSNorm, QK-norm and Matryoshka embeddings. Worked numbers, diagrams, a lab and practice problems.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vectors, Norms &amp; the Dot Product for Machine Learning | Math for ML &amp; DL">
+  <meta name="twitter:description" content="Vectors from zero for ML: arrows and lists, adding and scaling, L1, L2 and L-infinity norms, unit vectors, distance, the dot product derived from the law of cosines, cosine similarity, projection, Cauchy-Schwarz, why attention divides by the square root of d, gradient clipping, RMSNorm, QK-norm and Matryoshka embeddings. Worked numbers, diagrams, a lab and practice problems.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Vectors, Norms & the Dot Product","name":"Vectors, Norms & the Dot Product for Machine Learning | Math for ML & DL","description":"Vectors from zero for ML: arrows and lists, adding and scaling, L1, L2 and L-infinity norms, unit vectors, distance, the dot product derived from the law of cosines, cosine similarity, projection, Cauchy-Schwarz, why attention divides by the square root of d, gradient clipping, RMSNorm, QK-norm and Matryoshka embeddings. Worked numbers, diagrams, a lab and practice problems.","url":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html","mainEntityOfPage":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"},{"@type":"ListItem","position":3,"name":"Learn","item":"https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html"},{"@type":"ListItem","position":4,"name":"Vectors, Norms & the Dot Product","item":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html" aria-current="true">Math for ML</a>
+      <a href="../../../interview-guide/index.html">Interview Guide</a>
+      <a href="../../../Interactive Labs/index.html">Labs</a>
+      <a href="../../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../../index.html">Home</a> &rsaquo; <a href="../../math-for-ml.html">Math for ML &amp; DL</a> &rsaquo; <a href="../math-for-ml-learn.html">Learn</a> &rsaquo; Vectors, Norms &amp; the Dot Product</p>
+  </nav>
+  <h1>Vectors, Norms &amp; the Dot Product</h1>
+  <p>Every input, weight, embedding and gradient in deep learning is a vector: a list of numbers that is also an arrow. This page builds vectors from zero, measures their length with norms, and derives the dot product, the single most used operation in ML. It uses the notation from <a href="../Foundations/math-notation-sets-functions.html">Notation, Sets &amp; Functions</a>.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why This Matters</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#what">What Is a Vector?</a></li>
+    <li><a href="#ops">Adding, Scaling and Combining</a></li>
+    <li><a href="#norms">Length: Norms</a></li>
+    <li><a href="#distance">Distance and Unit Vectors</a></li>
+    <li><a href="#dot">The Dot Product</a></li>
+    <li><a href="#geometry">Dot Product and Angle, Derived</a></li>
+    <li><a href="#cosine">Cosine Similarity</a></li>
+    <li><a href="#projection">Projection</a></li>
+    <li><a href="#attention">Why Attention Divides by the Square Root of d</a></li>
+    <li><a href="#norms-in-training">Norms Inside Training</a></li>
+    <li><a href="#code">In Code</a></li>
+    <li><a href="#in-ml">Where This Shows Up in ML</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#practice">Practice Problems</a></li>
+    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="why">
+    <h2>1. Why This Matters</h2>
+    <p>A neural network never sees words or pixels. It sees vectors. A token becomes an embedding vector. A layer multiplies vectors by weights. The gradient that training follows is a vector too. Three questions come up again and again:</p>
+    <ul>
+      <li>How big is this vector? (Is the gradient exploding? Are the activations growing?) That is a <strong>norm</strong>.</li>
+      <li>How far apart are two vectors? (Which document is closest to my query?) That is a <strong>distance</strong>.</li>
+      <li>How much do two vectors point the same way? (How much should this token attend to that one?) That is the <strong>dot product</strong>.</li>
+    </ul>
+    <p>This page answers all three, with numbers you can check by hand. When you want to poke at them, open the <a href="../../../Interactive Labs/vectors-matrices.html">Vectors &amp; Matrices lab</a>.</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <ul>
+      <li><strong>Vector</strong>: an ordered list of numbers, like \((3, 2)\). It can also be drawn as an arrow.</li>
+      <li><strong>Component</strong> (or entry): one number in the list. In \((3, 2)\), the first component is 3.</li>
+      <li><strong>Dimension</strong>: how many components a vector has. \((3, 2)\) is 2-dimensional.</li>
+      <li><strong>Scalar</strong>: a single number. It "scales" vectors, which is where the name comes from.</li>
+      <li><strong>Norm</strong>: a way to measure the length (size) of a vector.</li>
+      <li><strong>Orthogonal</strong>: at a right angle (90 degrees). For vectors, it means their dot product is 0.</li>
+      <li><strong>Embedding</strong>: a vector that a model learned to represent a token, word, image or document.</li>
+    </ul>
+  </section>
+
+  <section id="what">
+    <h2>3. What Is a Vector?</h2>
+    <p>A vector in \(\mathbb{R}^n\) is a list of \(n\) real numbers. We write it as a column, or as a row in round brackets to save space:</p>
+    <p>\[ \mathbf{a} = \begin{bmatrix} a_1 \\ a_2 \\ \vdots \\ a_n \end{bmatrix} \in \mathbb{R}^n \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{a}\)</dt><dd>the vector; bold lowercase letters are vectors</dd></div>
+      <div><dt>\(a_1, a_2, \dots, a_n\)</dt><dd>its components, top to bottom</dd></div>
+      <div><dt>\(\vdots\)</dt><dd>"and so on, downwards"</dd></div>
+      <div><dt>\(\in \mathbb{R}^n\)</dt><dd>it is a list of \(n\) real numbers</dd></div>
+    </dl>
+    <p>There are three ways to picture the same vector. All three are useful:</p>
+    <ol>
+      <li><strong>A list of numbers.</strong> A house described by (rooms, area in hundreds of square meters, age in decades) = \((3, 1.2, 4)\). This is how code stores it.</li>
+      <li><strong>A point in space.</strong> \((3, 2)\) is the spot 3 steps right and 2 steps up from the origin.</li>
+      <li><strong>An arrow.</strong> The arrow from the origin to that point. It has a direction and a length. Moving the arrow somewhere else does not change it.</li>
+    </ol>
+    <!-- diagram:m-vector:start -->
+<figure class="diagram" id="fig-m-vector">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 330" width="640" height="330" role="img" aria-labelledby="dg-m-vector-t dg-m-vector-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-vector-t">A vector as an arrow and as a list of numbers</title>
+<desc id="dg-m-vector-d">The vector a = (3, 2) drawn from the origin to the point (3, 2). A dashed line shows 3 steps along x, then 2 steps up along y. The same arrow moved to start at (-3, -1) is the same vector.</desc>
+<defs>
+<marker id="dg-m-vector-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-vector-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-vector-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-vector-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="40" y1="300" x2="40" y2="20"/>
+<line class="dg-grid" x1="110" y1="300" x2="110" y2="20"/>
+<line class="dg-grid" x1="180" y1="300" x2="180" y2="20"/>
+<line class="dg-grid" x1="250" y1="300" x2="250" y2="20"/>
+<line class="dg-grid" x1="320" y1="300" x2="320" y2="20"/>
+<line class="dg-grid" x1="390" y1="300" x2="390" y2="20"/>
+<line class="dg-grid" x1="460" y1="300" x2="460" y2="20"/>
+<line class="dg-grid" x1="530" y1="300" x2="530" y2="20"/>
+<line class="dg-grid" x1="600" y1="300" x2="600" y2="20"/>
+<line class="dg-grid" x1="40" y1="300" x2="600" y2="300"/>
+<line class="dg-grid" x1="40" y1="244" x2="600" y2="244"/>
+<line class="dg-grid" x1="40" y1="188" x2="600" y2="188"/>
+<line class="dg-grid" x1="40" y1="132" x2="600" y2="132"/>
+<line class="dg-grid" x1="40" y1="76" x2="600" y2="76"/>
+<line class="dg-grid" x1="40" y1="20" x2="600" y2="20"/>
+<line class="dg-axis" x1="40" y1="188" x2="600" y2="188"/>
+<line class="dg-axis" x1="320" y1="300" x2="320" y2="20"/>
+<line class="dg-v0" x1="320" y1="188" x2="530" y2="188" stroke-dasharray="5 4"/>
+<line class="dg-v0" x1="530" y1="188" x2="530" y2="76" stroke-dasharray="5 4"/>
+<line class="dg-v1" x1="320" y1="188" x2="530" y2="76" marker-end="url(#dg-m-vector-h1)"/>
+<line class="dg-v2" x1="110" y1="244" x2="320" y2="132" stroke-dasharray="6 4" marker-end="url(#dg-m-vector-h2)"/>
+<text class="dg-tick" x="40" y="202" text-anchor="middle">-4</text>
+<text class="dg-tick" x="110" y="202" text-anchor="middle">-3</text>
+<text class="dg-tick" x="180" y="202" text-anchor="middle">-2</text>
+<text class="dg-tick" x="250" y="202" text-anchor="middle">-1</text>
+<text class="dg-tick" x="390" y="202" text-anchor="middle">1</text>
+<text class="dg-tick" x="460" y="202" text-anchor="middle">2</text>
+<text class="dg-tick" x="530" y="202" text-anchor="middle">3</text>
+<text class="dg-tick" x="600" y="202" text-anchor="middle">4</text>
+<text class="dg-tick" x="314" y="304" text-anchor="end">-2</text>
+<text class="dg-tick" x="314" y="248" text-anchor="end">-1</text>
+<text class="dg-tick" x="314" y="136" text-anchor="end">1</text>
+<text class="dg-tick" x="314" y="80" text-anchor="end">2</text>
+<text class="dg-tick" x="314" y="24" text-anchor="end">3</text>
+<text class="dg-s" x="425" y="180" text-anchor="middle">3 along x</text>
+<text class="dg-s" x="538" y="132" text-anchor="start">2 up</text>
+<text class="dg-c1" x="411.5" y="112.4" text-anchor="end">a = (3, 2)</text>
+<text class="dg-c2" x="116" y="262" text-anchor="start">same vector, moved</text>
+<text class="dg-s" x="320" y="322" text-anchor="middle">A vector is a direction and a length. Where it starts does not change it.</text>
+</svg>
+</div>
+<figcaption>The numbers in a vector are its steps along each axis.</figcaption>
+</figure>
+<!-- diagram:m-vector:end -->
+    <p>We draw 2-D vectors because paper is flat. But everything on this page works the same way in 768 or 4,096 dimensions, the sizes of real LLM embeddings. You cannot picture 768 axes, but the formulas do not care.</p>
+    <p>A <strong>column vector</strong> stands up. A <strong>row vector</strong> lies down. Turning one into the other is called the <strong>transpose</strong>, written with a small T: if \(\mathbf{a}\) is a column, then \(\mathbf{a}^\top\) is the same numbers as a row. The difference matters once we multiply by matrices (next page).</p>
+  </section>
+
+  <section id="ops">
+    <h2>4. Adding, Scaling and Combining</h2>
+    <h3>Addition</h3>
+    <p>Add two vectors of the same size by adding matching components:</p>
+    <p>\[ \mathbf{a} + \mathbf{b} = (a_1 + b_1,\ a_2 + b_2,\ \dots,\ a_n + b_n) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{a}, \mathbf{b}\)</dt><dd>two vectors with the same number of components \(n\)</dd></div>
+      <div><dt>\(a_i + b_i\)</dt><dd>component \(i\) of the sum: the two \(i\)-th components added</dd></div>
+    </dl>
+    <p>With \(\mathbf{a} = (3, 1)\) and \(\mathbf{b} = (1, 2)\): \(\mathbf{a} + \mathbf{b} = (4, 3)\). As arrows, put the tail of \(\mathbf{b}\) on the tip of \(\mathbf{a}\). The sum goes from the start to the new tip.</p>
+    <!-- diagram:m-vector-add:start -->
+<figure class="diagram" id="fig-m-vector-add">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 330" width="640" height="330" role="img" aria-labelledby="dg-m-vector-add-t dg-m-vector-add-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-vector-add-t">Adding vectors tip to tail</title>
+<desc id="dg-m-vector-add-d">a = (3, 1) and b = (1, 2). Put b&#x27;s tail on a&#x27;s tip; the sum a + b = (4, 3) runs from the origin to b&#x27;s new tip. Doing b first then a gives the same point, which makes a parallelogram.</desc>
+<defs>
+<marker id="dg-m-vector-add-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-vector-add-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-vector-add-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-vector-add-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="40" y1="300" x2="40" y2="20"/>
+<line class="dg-grid" x1="133.3" y1="300" x2="133.3" y2="20"/>
+<line class="dg-grid" x1="226.7" y1="300" x2="226.7" y2="20"/>
+<line class="dg-grid" x1="320" y1="300" x2="320" y2="20"/>
+<line class="dg-grid" x1="413.3" y1="300" x2="413.3" y2="20"/>
+<line class="dg-grid" x1="506.7" y1="300" x2="506.7" y2="20"/>
+<line class="dg-grid" x1="600" y1="300" x2="600" y2="20"/>
+<line class="dg-grid" x1="40" y1="265" x2="600" y2="265"/>
+<line class="dg-grid" x1="40" y1="195" x2="600" y2="195"/>
+<line class="dg-grid" x1="40" y1="125" x2="600" y2="125"/>
+<line class="dg-grid" x1="40" y1="55" x2="600" y2="55"/>
+<line class="dg-axis" x1="40" y1="265" x2="600" y2="265"/>
+<line class="dg-axis" x1="133.3" y1="300" x2="133.3" y2="20"/>
+<polygon class="dg-fill-0" points="133.3,265 413.3,195 506.7,55 226.7,125"/>
+<line class="dg-v1" x1="133.3" y1="265" x2="413.3" y2="195" marker-end="url(#dg-m-vector-add-h1)"/>
+<line class="dg-v2" x1="413.3" y1="195" x2="506.7" y2="55" stroke-dasharray="6 4" marker-end="url(#dg-m-vector-add-h2)"/>
+<line class="dg-v2" x1="133.3" y1="265" x2="226.7" y2="125" marker-end="url(#dg-m-vector-add-h2)"/>
+<line class="dg-v1" x1="226.7" y1="125" x2="506.7" y2="55" stroke-dasharray="6 4" marker-end="url(#dg-m-vector-add-h1)"/>
+<line class="dg-v3" x1="133.3" y1="265" x2="506.7" y2="55" marker-end="url(#dg-m-vector-add-h3)"/>
+<text class="dg-tick" x="40" y="279" text-anchor="middle">-1</text>
+<text class="dg-tick" x="226.7" y="279" text-anchor="middle">1</text>
+<text class="dg-tick" x="320" y="279" text-anchor="middle">2</text>
+<text class="dg-tick" x="413.3" y="279" text-anchor="middle">3</text>
+<text class="dg-tick" x="506.7" y="279" text-anchor="middle">4</text>
+<text class="dg-tick" x="600" y="279" text-anchor="middle">5</text>
+<text class="dg-tick" x="127.3" y="199" text-anchor="end">1</text>
+<text class="dg-tick" x="127.3" y="129" text-anchor="end">2</text>
+<text class="dg-tick" x="127.3" y="59" text-anchor="end">3</text>
+<text class="dg-c1" x="310.7" y="244" text-anchor="start">a = (3, 1)</text>
+<text class="dg-c2" x="125.3" y="160" text-anchor="end">b = (1, 2)</text>
+<text class="dg-c3" x="514.7" y="59" text-anchor="start">a + b = (4, 3)</text>
+<text class="dg-s" x="320" y="322" text-anchor="middle">Add the matching numbers: (3 + 1, 1 + 2) = (4, 3).</text>
+</svg>
+</div>
+<figcaption>Tip to tail in either order lands on the same point, so a + b = b + a.</figcaption>
+</figure>
+<!-- diagram:m-vector-add:end -->
+    <p>A transformer adds vectors all the time. The <strong>residual connection</strong> \(\mathbf{x} + \mathrm{Block}(\mathbf{x})\) adds a block's output back onto its input, one component at a time.</p>
+    <h3>Scaling</h3>
+    <p>Multiply a vector by a scalar \(c\) by multiplying every component: \(c\,\mathbf{a} = (c a_1, \dots, c a_n)\). So \(2 \cdot (3, 1) = (6, 2)\): same direction, twice as long. A negative \(c\) flips the direction: \(-1 \cdot (3, 1) = (-3, -1)\). Subtraction is adding a flipped vector: \(\mathbf{a} - \mathbf{b} = \mathbf{a} + (-1)\mathbf{b}\). So \((3, 1) - (1, 2) = (2, -1)\).</p>
+    <p>A gradient descent step is exactly "scale, then subtract": \(\mathbf{w}_{\text{new}} = \mathbf{w} - \eta\,\mathbf{g}\), where \(\mathbf{w}\) is the weight vector, \(\mathbf{g}\) the gradient and \(\eta\) (eta) the learning rate, a small scalar like 0.01.</p>
+    <h3>Linear combinations</h3>
+    <p>Scaling some vectors and adding them up is a <strong>linear combination</strong>:</p>
+    <p>\[ c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \dots + c_k\mathbf{v}_k \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{v}_1, \dots, \mathbf{v}_k\)</dt><dd>\(k\) vectors of the same size (here the index numbers the vectors, not components)</dd></div>
+      <div><dt>\(c_1, \dots, c_k\)</dt><dd>\(k\) scalars, the "weights" of the mix</dd></div>
+    </dl>
+    <p>Example: \(2(1, 0) + 3(0, 1) = (2, 3)\). Every 2-D vector is some mix of \((1, 0)\) and \((0, 1)\). The output of attention is a linear combination too: a weighted mix of value vectors, with weights from a softmax. The set of all mixes of some vectors is their <strong>span</strong>. It gets its own page later in this subject.</p>
+    <h3>Element-wise product</h3>
+    <p>Multiplying matching components gives the <strong>element-wise</strong> (or Hadamard) product, written \(\odot\): \((1, 2, 3) \odot (4, 5, 6) = (4, 10, 18)\). Gates in LSTMs and the gated feed-forward layers (SwiGLU) in modern LLMs use it. It is different from the dot product below, which adds those products into one number.</p>
+  </section>
+
+  <section id="norms">
+    <h2>5. Length: Norms</h2>
+    <h3>The L2 norm comes from Pythagoras</h3>
+    <p>How long is the arrow \((3, 4)\)? It goes 3 along and 4 up. Those two steps and the arrow make a right triangle. Pythagoras says the long side squared is the sum of the other two sides squared: \(3^2 + 4^2 = 25\), so the length is \(\sqrt{25} = 5\). In \(n\) dimensions we just keep adding squares:</p>
+    <p>\[ \|\mathbf{x}\|_2 = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2} = \sqrt{\sum_{i=1}^{n} x_i^2} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\|\mathbf{x}\|_2\)</dt><dd>the L2 (Euclidean) norm: the ordinary straight-line length of \(\mathbf{x}\)</dd></div>
+      <div><dt>\(\|\ \|\)</dt><dd>double bars mean "norm of"; plain \(\|\mathbf{x}\|\) with no subscript usually means L2</dd></div>
+      <div><dt>\(x_i^2\)</dt><dd>component \(i\) squared, so signs do not matter</dd></div>
+      <div><dt>\(\sqrt{\ }\)</dt><dd>square root, which undoes the squaring so the answer is a length</dd></div>
+    </dl>
+    <p>Example in 3-D: \(\|(1, 2, 2)\|_2 = \sqrt{1 + 4 + 4} = \sqrt{9} = 3\).</p>
+    <p>The <strong>squared</strong> L2 norm, \(\|\mathbf{x}\|_2^2 = \sum_i x_i^2\), drops the root. It is easier to differentiate, so it appears in losses: mean squared error, and the L2 penalty \(\lambda\|\mathbf{w}\|_2^2\) (weight decay), where \(\lambda\) (lambda) sets how strong the penalty is.</p>
+    <h3>Other norms</h3>
+    <p>There are other fair ways to measure size:</p>
+    <p>\[ \|\mathbf{x}\|_1 = \sum_{i=1}^{n} |x_i|, \qquad \|\mathbf{x}\|_\infty = \max_{i} |x_i|, \qquad \|\mathbf{x}\|_p = \Big(\sum_{i=1}^{n} |x_i|^p\Big)^{1/p} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\|\mathbf{x}\|_1\)</dt><dd>L1 norm: add the sizes of all components ("taxicab" length, like walking city blocks)</dd></div>
+      <div><dt>\(|x_i|\)</dt><dd>absolute value: component \(i\) without its sign</dd></div>
+      <div><dt>\(\|\mathbf{x}\|_\infty\)</dt><dd>L-infinity (max) norm: the single biggest component size</dd></div>
+      <div><dt>\(\|\mathbf{x}\|_p\)</dt><dd>the general Lp norm for any \(p \ge 1\); \(p = 1\) and \(p = 2\) give the two above</dd></div>
+      <div><dt>\(1/p\)</dt><dd>the power that undoes the \(p\)-th powers inside (for \(p = 2\) it is the square root)</dd></div>
+    </dl>
+    <p><strong>Worked example</strong> with \(\mathbf{x} = (3, -4)\):</p>
+    <ul>
+      <li>L2: \(\sqrt{9 + 16} = 5\).</li>
+      <li>L1: \(|3| + |-4| = 7\).</li>
+      <li>L-infinity: \(\max(3, 4) = 4\).</li>
+    </ul>
+    <p>Notice \(\|\mathbf{x}\|_\infty \le \|\mathbf{x}\|_2 \le \|\mathbf{x}\|_1\). That order holds for every vector.</p>
+    <!-- diagram:m-norm-balls:start -->
+<figure class="diagram" id="fig-m-norm-balls">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="dg-m-norm-balls-t dg-m-norm-balls-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-norm-balls-t">Unit balls of the L1, L2 and L-infinity norms</title>
+<desc id="dg-m-norm-balls-d">All points with norm exactly 1. For the L1 norm this is a diamond with corners on the axes. For the L2 norm it is the unit circle. For the L-infinity norm it is a square with corners at (1, 1) and (-1, -1).</desc>
+<defs>
+<marker id="dg-m-norm-balls-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-norm-balls-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-norm-balls-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-norm-balls-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="198.6" y1="320" x2="198.6" y2="20"/>
+<line class="dg-grid" x1="259.3" y1="320" x2="259.3" y2="20"/>
+<line class="dg-grid" x1="320" y1="320" x2="320" y2="20"/>
+<line class="dg-grid" x1="380.7" y1="320" x2="380.7" y2="20"/>
+<line class="dg-grid" x1="441.4" y1="320" x2="441.4" y2="20"/>
+<line class="dg-grid" x1="150" y1="290" x2="490" y2="290"/>
+<line class="dg-grid" x1="150" y1="230" x2="490" y2="230"/>
+<line class="dg-grid" x1="150" y1="170" x2="490" y2="170"/>
+<line class="dg-grid" x1="150" y1="110" x2="490" y2="110"/>
+<line class="dg-grid" x1="150" y1="50" x2="490" y2="50"/>
+<line class="dg-axis" x1="150" y1="170" x2="490" y2="170"/>
+<line class="dg-axis" x1="320" y1="320" x2="320" y2="20"/>
+<polygon class="dg-fill-3" points="441.4,50 198.6,50 198.6,290 441.4,290"/>
+<polygon class="dg-fill-1" points="441.4,170 320,50 198.6,170 320,290"/>
+<polyline class="dg-plot-2" points="441.4,170 441.3,163.7 440.8,157.5 439.9,151.2 438.8,145.1 437.3,138.9 435.5,132.9 433.4,127 430.9,121.2 428.2,115.5 425.2,110 421.8,104.6 418.2,99.5 414.4,94.5 410.2,89.7 405.9,85.1 401.3,80.8 396.4,76.7 391.4,72.9 386.1,69.4 380.7,66.1 375.1,63.1 369.4,60.4 363.5,58 357.5,55.9 351.4,54.1 345.2,52.6 339,51.5 332.7,50.7 326.4,50.2 320,50 313.6,50.2 307.3,50.7 301,51.5 294.8,52.6 288.6,54.1 282.5,55.9 276.5,58 270.6,60.4 264.9,63.1 259.3,66.1 253.9,69.4 248.6,72.9 243.6,76.7 238.7,80.8 234.1,85.1 229.8,89.7 225.6,94.5 221.8,99.5 218.2,104.6 214.8,110 211.8,115.5 209.1,121.2 206.6,127 204.5,132.9 202.7,138.9 201.2,145.1 200.1,151.2 199.2,157.5 198.7,163.7 198.6,170 198.7,176.3 199.2,182.5 200.1,188.8 201.2,194.9 202.7,201.1 204.5,207.1 206.6,213 209.1,218.8 211.8,224.5 214.8,230 218.2,235.4 221.8,240.5 225.6,245.5 229.8,250.3 234.1,254.9 238.7,259.2 243.6,263.3 248.6,267.1 253.9,270.6 259.3,273.9 264.9,276.9 270.6,279.6 276.5,282 282.5,284.1 288.6,285.9 294.8,287.4 301,288.5 307.3,289.3 313.6,289.8 320,290 326.4,289.8 332.7,289.3 339,288.5 345.2,287.4 351.4,285.9 357.5,284.1 363.5,282 369.4,279.6 375.1,276.9 380.7,273.9 386.1,270.6 391.4,267.1 396.4,263.3 401.3,259.2 405.9,254.9 410.2,250.3 414.4,245.5 418.2,240.5 421.8,235.4 425.2,230 428.2,224.5 430.9,218.8 433.4,213 435.5,207.1 437.3,201.1 438.8,194.9 439.9,188.8 440.8,182.5 441.3,176.3 441.4,170"/>
+<text class="dg-c1" x="350.4" y="122" text-anchor="middle">L1</text>
+<text class="dg-c2" x="380.7" y="46.6" text-anchor="middle">L2</text>
+<text class="dg-c3" x="446.3" y="38" text-anchor="start">L∞</text>
+<text class="dg-tick" x="445.4" y="184" text-anchor="start">1</text>
+<text class="dg-tick" x="314" y="46" text-anchor="end">1</text>
+<text class="dg-s" x="320" y="340" text-anchor="middle">Each shape is every point at distance 1 from the origin, measured a different way.</text>
+</svg>
+</div>
+<figcaption>L1 has sharp corners on the axes, which is why an L1 penalty pushes weights to exactly zero.</figcaption>
+</figure>
+<!-- diagram:m-norm-balls:end -->
+    <p>The picture shows every point of size exactly 1 under each norm. The L1 shape has corners that sit on the axes, where some components are exactly 0. That is the usual intuition for why an L1 penalty (lasso) makes many weights exactly zero, while an L2 penalty only makes them small.</p>
+    <h3>The three rules every norm follows</h3>
+    <ol>
+      <li><strong>Positive</strong>: \(\|\mathbf{x}\| \ge 0\), and it is 0 only for the zero vector.</li>
+      <li><strong>Scales</strong>: \(\|c\,\mathbf{x}\| = |c|\,\|\mathbf{x}\|\). Doubling a vector doubles its length.</li>
+      <li><strong>Triangle inequality</strong>: \(\|\mathbf{x} + \mathbf{y}\| \le \|\mathbf{x}\| + \|\mathbf{y}\|\). Going straight is never longer than a detour. Check: \(\|(3,1) + (1,2)\| = \|(4,3)\| = 5\), while \(\|(3,1)\| + \|(1,2)\| \approx 3.162 + 2.236 = 5.398\).</li>
+    </ol>
+  </section>
+
+  <section id="distance">
+    <h2>6. Distance and Unit Vectors</h2>
+    <p>The distance between two points is the length of the arrow from one to the other:</p>
+    <p>\[ d(\mathbf{a}, \mathbf{b}) = \|\mathbf{a} - \mathbf{b}\|_2 = \sqrt{\sum_{i=1}^{n} (a_i - b_i)^2} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(d(\mathbf{a}, \mathbf{b})\)</dt><dd>the (Euclidean) distance between points \(\mathbf{a}\) and \(\mathbf{b}\)</dd></div>
+      <div><dt>\(\mathbf{a} - \mathbf{b}\)</dt><dd>the arrow from \(\mathbf{b}\) to \(\mathbf{a}\)</dd></div>
+      <div><dt>\((a_i - b_i)^2\)</dt><dd>the squared gap in component \(i\)</dd></div>
+    </dl>
+    <p>Example: from \((1, 2)\) to \((4, 6)\) the gaps are 3 and 4, so the distance is 5. k-nearest neighbors and k-means both use this distance (see <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-unsupervised-learning.html">Unsupervised Learning</a>).</p>
+    <p>A <strong>unit vector</strong> has length 1. Any nonzero vector can be turned into one by dividing by its length. This is called <strong>normalizing</strong>:</p>
+    <p>\[ \hat{\mathbf{x}} = \frac{\mathbf{x}}{\|\mathbf{x}\|_2} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\hat{\mathbf{x}}\)</dt><dd>the unit vector pointing the same way as \(\mathbf{x}\) (here the hat means "unit", not "estimate")</dd></div>
+      <div><dt>\(\|\mathbf{x}\|_2\)</dt><dd>the length of \(\mathbf{x}\); it must not be 0</dd></div>
+    </dl>
+    <p>Example: \((3, 4)/5 = (0.6, 0.8)\), and \(0.36 + 0.64 = 1\). A unit vector keeps only the direction. Most embedding models return unit vectors for this reason.</p>
+  </section>
+
+  <section id="dot">
+    <h2>7. The Dot Product</h2>
+    <p>The <strong>dot product</strong> takes two vectors of the same size and returns one number. Multiply matching components, then add:</p>
+    <p>\[ \mathbf{a} \cdot \mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1 b_1 + a_2 b_2 + \dots + a_n b_n \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{a} \cdot \mathbf{b}\)</dt><dd>the dot product (also written \(\mathbf{a}^\top \mathbf{b}\) or \(\langle \mathbf{a}, \mathbf{b} \rangle\)); the result is a scalar</dd></div>
+      <div><dt>\(a_i b_i\)</dt><dd>component \(i\) of \(\mathbf{a}\) times component \(i\) of \(\mathbf{b}\)</dd></div>
+      <div><dt>\(n\)</dt><dd>the shared size of the two vectors</dd></div>
+    </dl>
+    <p><strong>Worked example.</strong> \(\mathbf{a} = (1, 2, 3)\), \(\mathbf{b} = (4, -5, 6)\). Products: \(1 \times 4 = 4\), \(2 \times (-5) = -10\), \(3 \times 6 = 18\). Sum: \(4 - 10 + 18 = 12\).</p>
+    <p>Rules you can check with small numbers:</p>
+    <ul>
+      <li>Order does not matter: \(\mathbf{a} \cdot \mathbf{b} = \mathbf{b} \cdot \mathbf{a}\).</li>
+      <li>It spreads over addition: \(\mathbf{a} \cdot (\mathbf{b} + \mathbf{c}) = \mathbf{a} \cdot \mathbf{b} + \mathbf{a} \cdot \mathbf{c}\).</li>
+      <li>Scalars come out: \((c\,\mathbf{a}) \cdot \mathbf{b} = c\,(\mathbf{a} \cdot \mathbf{b})\).</li>
+      <li>A vector with itself gives its squared length: \(\mathbf{a} \cdot \mathbf{a} = \|\mathbf{a}\|_2^2\). For \((3, 4)\): \(9 + 16 = 25\).</li>
+    </ul>
+    <p>A single neuron is a dot product plus a number: \(z = \mathbf{w} \cdot \mathbf{x} + b\), with weights \(\mathbf{w}\), input \(\mathbf{x}\) and bias \(b\). With \(\mathbf{w} = (0.5, -1)\), \(\mathbf{x} = (2, 1)\) and \(b = 0.3\): \(z = 1 - 1 + 0.3 = 0.3\).</p>
+  </section>
+
+  <section id="geometry">
+    <h2>8. Dot Product and Angle, Derived</h2>
+    <p>The dot product has a second meaning. It measures how much two arrows point the same way:</p>
+    <p>\[ \mathbf{a} \cdot \mathbf{b} = \|\mathbf{a}\|_2\,\|\mathbf{b}\|_2 \cos\theta \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\theta\)</dt><dd>theta, the angle between the two arrows (from 0 to 180 degrees)</dd></div>
+      <div><dt>\(\cos\theta\)</dt><dd>the cosine of that angle: 1 at 0 degrees, 0 at 90 degrees, −1 at 180 degrees</dd></div>
+      <div><dt>\(\|\mathbf{a}\|_2,\ \|\mathbf{b}\|_2\)</dt><dd>the two lengths</dd></div>
+    </dl>
+    <p>Why is this true? Here is the derivation in three steps.</p>
+    <p><strong>Step 1: the law of cosines.</strong> Draw \(\mathbf{a}\) and \(\mathbf{b}\) from the same start. The third side of the triangle is \(\mathbf{a} - \mathbf{b}\). The law of cosines (Pythagoras for triangles without a right angle) says:</p>
+    <p>\[ \|\mathbf{a} - \mathbf{b}\|^2 = \|\mathbf{a}\|^2 + \|\mathbf{b}\|^2 - 2\,\|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\|\mathbf{a} - \mathbf{b}\|\)</dt><dd>the length of the third side, joining the two tips</dd></div>
+      <div><dt>\(-2\,\|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta\)</dt><dd>the correction term; at \(\theta = 90^\circ\) it is 0 and this is plain Pythagoras</dd></div>
+    </dl>
+    <p><strong>Step 2: expand the left side with components.</strong> Use \(\|\mathbf{v}\|^2 = \mathbf{v} \cdot \mathbf{v}\) and the dot product rules:</p>
+    <p>\[ \|\mathbf{a} - \mathbf{b}\|^2 = (\mathbf{a} - \mathbf{b}) \cdot (\mathbf{a} - \mathbf{b}) = \mathbf{a}\cdot\mathbf{a} - 2\,\mathbf{a}\cdot\mathbf{b} + \mathbf{b}\cdot\mathbf{b} = \|\mathbf{a}\|^2 - 2\,\mathbf{a}\cdot\mathbf{b} + \|\mathbf{b}\|^2 \]</p>
+    <dl class="math-legend">
+      <div><dt>\((\mathbf{a} - \mathbf{b}) \cdot (\mathbf{a} - \mathbf{b})\)</dt><dd>the third side dotted with itself, which is its squared length</dd></div>
+      <div><dt>\(- 2\,\mathbf{a}\cdot\mathbf{b}\)</dt><dd>the two cross terms \(-\mathbf{a}\cdot\mathbf{b}\) and \(-\mathbf{b}\cdot\mathbf{a}\), which are equal, added together</dd></div>
+    </dl>
+    <p><strong>Step 3: compare.</strong> Both lines equal \(\|\mathbf{a} - \mathbf{b}\|^2\). The \(\|\mathbf{a}\|^2\) and \(\|\mathbf{b}\|^2\) terms match, so the rest must match too: \(-2\,\mathbf{a}\cdot\mathbf{b} = -2\,\|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta\). Divide by \(-2\) and you get the formula. Done.</p>
+    <p><strong>Check with numbers.</strong> \(\mathbf{a} = (1, 0)\) and \(\mathbf{b} = (1, 1)\) are 45 degrees apart. The dot product is \(1 \cdot 1 + 0 \cdot 1 = 1\). The right side is \(1 \times \sqrt{2} \times \cos 45^\circ = \sqrt{2} \times 0.7071 = 1\). They agree.</p>
+    <!-- diagram:m-cosine-cases:start -->
+<figure class="diagram" id="fig-m-cosine-cases">
+<div class="dg-scroll">
+<svg viewBox="0 0 720 250" width="720" height="250" role="img" aria-labelledby="dg-m-cosine-cases-t dg-m-cosine-cases-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-cosine-cases-t">Three angles, three signs of the dot product</title>
+<desc id="dg-m-cosine-cases-d">Left: two vectors pointing almost the same way, cosine near 1, dot product positive. Middle: two vectors at a right angle, cosine 0, dot product 0. Right: two vectors pointing opposite ways, cosine -1, dot product negative.</desc>
+<defs>
+<marker id="dg-m-cosine-cases-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-cosine-cases-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-cosine-cases-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-cosine-cases-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="44.2" y1="200" x2="44.2" y2="40"/>
+<line class="dg-grid" x1="84.6" y1="200" x2="84.6" y2="40"/>
+<line class="dg-grid" x1="125" y1="200" x2="125" y2="40"/>
+<line class="dg-grid" x1="165.4" y1="200" x2="165.4" y2="40"/>
+<line class="dg-grid" x1="205.8" y1="200" x2="205.8" y2="40"/>
+<line class="dg-grid" x1="20" y1="193" x2="230" y2="193"/>
+<line class="dg-grid" x1="20" y1="158.3" x2="230" y2="158.3"/>
+<line class="dg-grid" x1="20" y1="123.5" x2="230" y2="123.5"/>
+<line class="dg-grid" x1="20" y1="88.7" x2="230" y2="88.7"/>
+<line class="dg-grid" x1="20" y1="53.9" x2="230" y2="53.9"/>
+<line class="dg-axis" x1="20" y1="123.5" x2="230" y2="123.5"/>
+<line class="dg-axis" x1="125" y1="200" x2="125" y2="40"/>
+<line class="dg-grid" x1="279.2" y1="200" x2="279.2" y2="40"/>
+<line class="dg-grid" x1="319.6" y1="200" x2="319.6" y2="40"/>
+<line class="dg-grid" x1="360" y1="200" x2="360" y2="40"/>
+<line class="dg-grid" x1="400.4" y1="200" x2="400.4" y2="40"/>
+<line class="dg-grid" x1="440.8" y1="200" x2="440.8" y2="40"/>
+<line class="dg-grid" x1="255" y1="193" x2="465" y2="193"/>
+<line class="dg-grid" x1="255" y1="158.3" x2="465" y2="158.3"/>
+<line class="dg-grid" x1="255" y1="123.5" x2="465" y2="123.5"/>
+<line class="dg-grid" x1="255" y1="88.7" x2="465" y2="88.7"/>
+<line class="dg-grid" x1="255" y1="53.9" x2="465" y2="53.9"/>
+<line class="dg-axis" x1="255" y1="123.5" x2="465" y2="123.5"/>
+<line class="dg-axis" x1="360" y1="200" x2="360" y2="40"/>
+<line class="dg-grid" x1="514.2" y1="200" x2="514.2" y2="40"/>
+<line class="dg-grid" x1="554.6" y1="200" x2="554.6" y2="40"/>
+<line class="dg-grid" x1="595" y1="200" x2="595" y2="40"/>
+<line class="dg-grid" x1="635.4" y1="200" x2="635.4" y2="40"/>
+<line class="dg-grid" x1="675.8" y1="200" x2="675.8" y2="40"/>
+<line class="dg-grid" x1="490" y1="193" x2="700" y2="193"/>
+<line class="dg-grid" x1="490" y1="158.3" x2="700" y2="158.3"/>
+<line class="dg-grid" x1="490" y1="123.5" x2="700" y2="123.5"/>
+<line class="dg-grid" x1="490" y1="88.7" x2="700" y2="88.7"/>
+<line class="dg-grid" x1="490" y1="53.9" x2="700" y2="53.9"/>
+<line class="dg-axis" x1="490" y1="123.5" x2="700" y2="123.5"/>
+<line class="dg-axis" x1="595" y1="200" x2="595" y2="40"/>
+<line class="dg-v1" x1="125" y1="123.5" x2="205.8" y2="88.7" marker-end="url(#dg-m-cosine-cases-h1)"/>
+<line class="dg-v2" x1="125" y1="123.5" x2="205.8" y2="53.9" marker-end="url(#dg-m-cosine-cases-h2)"/>
+<line class="dg-v1" x1="360" y1="123.5" x2="440.8" y2="88.7" marker-end="url(#dg-m-cosine-cases-h1)"/>
+<line class="dg-v2" x1="360" y1="123.5" x2="319.6" y2="53.9" marker-end="url(#dg-m-cosine-cases-h2)"/>
+<line class="dg-v1" x1="595" y1="123.5" x2="675.8" y2="88.7" marker-end="url(#dg-m-cosine-cases-h1)"/>
+<line class="dg-v2" x1="595" y1="123.5" x2="514.2" y2="158.3" marker-end="url(#dg-m-cosine-cases-h2)"/>
+<text class="dg-n" x="125" y="26" text-anchor="middle">same way: a · b &gt; 0</text>
+<text class="dg-s" x="125" y="226" text-anchor="middle">cos θ ≈ 0.95</text>
+<text class="dg-n" x="360" y="26" text-anchor="middle">right angle: a · b = 0</text>
+<text class="dg-s" x="360" y="226" text-anchor="middle">cos θ = 0</text>
+<text class="dg-n" x="595" y="26" text-anchor="middle">opposite: a · b &lt; 0</text>
+<text class="dg-s" x="595" y="226" text-anchor="middle">cos θ = −1</text>
+</svg>
+</div>
+<figcaption>The sign of a · b tells you whether two vectors agree, are unrelated, or disagree.</figcaption>
+</figure>
+<!-- diagram:m-cosine-cases:end -->
+    <p>So the sign of the dot product tells you the angle at a glance:</p>
+    <ul>
+      <li>positive: the arrows lean the same way (angle under 90 degrees)</li>
+      <li>zero: they are <strong>orthogonal</strong> (exactly 90 degrees), like \((2, 1)\) and \((-1, 2)\): \(-2 + 2 = 0\)</li>
+      <li>negative: they lean opposite ways (angle over 90 degrees)</li>
+    </ul>
+    <h3>Cauchy-Schwarz: the dot product is never too big</h3>
+    <p>Because \(\cos\theta\) is always between −1 and 1, the dot product can never beat the product of the lengths:</p>
+    <p>\[ |\mathbf{a} \cdot \mathbf{b}| \le \|\mathbf{a}\|_2\,\|\mathbf{b}\|_2 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(|\mathbf{a} \cdot \mathbf{b}|\)</dt><dd>the size of the dot product, ignoring its sign</dd></div>
+      <div><dt>\(\le\)</dt><dd>"is at most"; equality holds only when the arrows lie on one line</dd></div>
+    </dl>
+    <p>This is the <strong>Cauchy-Schwarz inequality</strong>. It is why cosine similarity always lands in \([-1, 1]\), and it shows up in many proofs about attention and generalization.</p>
+  </section>
+
+  <section id="cosine">
+    <h2>9. Cosine Similarity</h2>
+    <p>Divide the dot product by both lengths and you keep only the angle part:</p>
+    <p>\[ \cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\|_2\,\|\mathbf{b}\|_2} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\cos(\mathbf{a}, \mathbf{b})\)</dt><dd>cosine similarity: 1 means same direction, 0 unrelated, −1 opposite</dd></div>
+      <div><dt>\(\mathbf{a} \cdot \mathbf{b}\)</dt><dd>the dot product from section 7</dd></div>
+      <div><dt>\(\|\mathbf{a}\|_2\,\|\mathbf{b}\|_2\)</dt><dd>the two lengths multiplied; dividing by them removes the effect of size</dd></div>
+    </dl>
+    <p><strong>Worked example with toy embeddings.</strong> Pretend a model gave a query \(\mathbf{q} = (0.8, 0.6, 0)\) and two documents \(\mathbf{d}_1 = (0.6, 0.8, 0)\) and \(\mathbf{d}_2 = (0, 0.6, 0.8)\). All three already have length 1. So the cosine is just the dot product: \(\mathbf{q} \cdot \mathbf{d}_1 = 0.48 + 0.48 = 0.96\) and \(\mathbf{q} \cdot \mathbf{d}_2 = 0 + 0.36 + 0 = 0.36\). Document 1 is the better match. (These are made-up 3-D numbers. Real embeddings have hundreds of dimensions, but the arithmetic is the same.)</p>
+    <h3>For unit vectors, distance and cosine agree</h3>
+    <p>If both vectors have length 1, put that into the expansion from section 8:</p>
+    <p>\[ \|\mathbf{a} - \mathbf{b}\|_2^2 = 1 - 2\,\mathbf{a}\cdot\mathbf{b} + 1 = 2 - 2\cos(\mathbf{a}, \mathbf{b}) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\|\mathbf{a} - \mathbf{b}\|_2^2\)</dt><dd>squared distance between two unit vectors</dd></div>
+      <div><dt>\(1,\ 1\)</dt><dd>the squared lengths \(\|\mathbf{a}\|^2\) and \(\|\mathbf{b}\|^2\), both 1</dd></div>
+      <div><dt>\(\cos(\mathbf{a}, \mathbf{b})\)</dt><dd>their cosine similarity, which here equals \(\mathbf{a}\cdot\mathbf{b}\)</dd></div>
+    </dl>
+    <p>Bigger cosine means smaller distance. So for normalized embeddings, "nearest by distance", "highest cosine" and "highest dot product" all rank documents the same way. This is why vector databases let you pick any of the three. With \(\mathbf{q}\) and \(\mathbf{d}_1\) above: \(2 - 2 \times 0.96 = 0.08\), so the distance is \(\sqrt{0.08} \approx 0.283\).</p>
+    <div class="callout">
+      <p><strong>Shortened embeddings (2024 to now).</strong> OpenAI's <code>text-embedding-3</code> models (released 25 January 2024) accept a <code>dimensions</code> setting that cuts an embedding short, for example from 3,072 numbers to 256, by <a href="https://openai.com/index/new-embedding-models-and-api-updates/" rel="noopener noreferrer">removing numbers from the end</a>. This works because the model was trained so that the first numbers carry the most meaning, an idea called <a href="https://arxiv.org/abs/2205.13147" rel="noopener noreferrer">Matryoshka Representation Learning</a> (Kusupati et al., 2022). The math catch: a cut vector is no longer length 1. If you cut it yourself, divide by its new norm again, or the dot product stops being the cosine.</p>
+    </div>
+  </section>
+
+  <section id="projection">
+    <h2>10. Projection</h2>
+    <p>How much of \(\mathbf{a}\) points along \(\mathbf{b}\)? Shine a light straight down onto the line of \(\mathbf{b}\). The shadow of \(\mathbf{a}\) is its <strong>projection</strong>:</p>
+    <p>\[ \operatorname{proj}_{\mathbf{b}}\mathbf{a} = \frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}}\,\mathbf{b} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\operatorname{proj}_{\mathbf{b}}\mathbf{a}\)</dt><dd>the shadow of \(\mathbf{a}\) on the line through \(\mathbf{b}\); it is a vector along \(\mathbf{b}\)</dd></div>
+      <div><dt>\(\frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}}\)</dt><dd>a scalar: how many copies of \(\mathbf{b}\) the shadow is</dd></div>
+      <div><dt>\(\mathbf{b} \cdot \mathbf{b}\)</dt><dd>the squared length of \(\mathbf{b}\)</dd></div>
+    </dl>
+    <!-- diagram:m-dot-projection:start -->
+<figure class="diagram" id="fig-m-dot-projection">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 340" width="640" height="340" role="img" aria-labelledby="dg-m-dot-projection-t dg-m-dot-projection-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-dot-projection-t">Angle between two vectors and the projection of a onto b</title>
+<desc id="dg-m-dot-projection-d">a = (2, 3) and b = (4, 0). The angle between them is theta. Dropping a perpendicular from a&#x27;s tip onto b meets b at (2, 0). The projection of a onto b is the vector (2, 0), of length 2, which equals a dot b divided by the length of b.</desc>
+<defs>
+<marker id="dg-m-dot-projection-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-dot-projection-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-dot-projection-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-dot-projection-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="90.9" y1="300" x2="90.9" y2="20"/>
+<line class="dg-grid" x1="192.7" y1="300" x2="192.7" y2="20"/>
+<line class="dg-grid" x1="294.5" y1="300" x2="294.5" y2="20"/>
+<line class="dg-grid" x1="396.4" y1="300" x2="396.4" y2="20"/>
+<line class="dg-grid" x1="498.2" y1="300" x2="498.2" y2="20"/>
+<line class="dg-grid" x1="600" y1="300" x2="600" y2="20"/>
+<line class="dg-grid" x1="40" y1="253.3" x2="600" y2="253.3"/>
+<line class="dg-grid" x1="40" y1="186.7" x2="600" y2="186.7"/>
+<line class="dg-grid" x1="40" y1="120" x2="600" y2="120"/>
+<line class="dg-grid" x1="40" y1="53.3" x2="600" y2="53.3"/>
+<line class="dg-axis" x1="40" y1="253.3" x2="600" y2="253.3"/>
+<line class="dg-axis" x1="90.9" y1="300" x2="90.9" y2="20"/>
+<line class="dg-v0" x1="294.5" y1="53.3" x2="294.5" y2="253.3" stroke-dasharray="5 4"/>
+<polyline class="dg-plot-3" points="162.2,253.3 162.1,251 161.8,248.8 161.4,246.5 160.8,244.2 160,242 159.1,239.8 158,237.6 156.7,235.5 155.3,233.4 153.7,231.3 152,229.3 150.1,227.4 148.1,225.5 146,223.7 143.7,222 141.3,220.3 138.7,218.7 136.1,217.2 133.3,215.8 130.4,214.5"/>
+<line class="dg-v1" x1="90.9" y1="253.3" x2="294.5" y2="53.3" marker-end="url(#dg-m-dot-projection-h1)"/>
+<line class="dg-v2" x1="90.9" y1="253.3" x2="498.2" y2="253.3" marker-end="url(#dg-m-dot-projection-h2)"/>
+<line class="dg-v3" x1="90.9" y1="253.3" x2="294.5" y2="253.3" marker-end="url(#dg-m-dot-projection-h3)"/>
+<text class="dg-tick" x="192.7" y="267.3" text-anchor="middle">1</text>
+<text class="dg-tick" x="294.5" y="267.3" text-anchor="middle">2</text>
+<text class="dg-tick" x="396.4" y="267.3" text-anchor="middle">3</text>
+<text class="dg-tick" x="498.2" y="267.3" text-anchor="middle">4</text>
+<text class="dg-tick" x="600" y="267.3" text-anchor="middle">5</text>
+<text class="dg-tick" x="84.9" y="190.7" text-anchor="end">1</text>
+<text class="dg-tick" x="84.9" y="124" text-anchor="end">2</text>
+<text class="dg-tick" x="84.9" y="57.3" text-anchor="end">3</text>
+<text class="dg-n" x="182.5" y="230" text-anchor="start">θ</text>
+<text class="dg-c1" x="178.5" y="126.7" text-anchor="end">a = (2, 3)</text>
+<text class="dg-c2" x="484.2" y="243.3" text-anchor="end">b = (4, 0)</text>
+<text class="dg-c3" x="192.7" y="287.3" text-anchor="middle">proj = (2, 0)</text>
+<text class="dg-s" x="302.5" y="153.3" text-anchor="start">right angle</text>
+<text class="dg-s" x="320" y="330" text-anchor="middle">a · b = 2·4 + 3·0 = 8,  ‖b‖ = 4,  so the shadow of a on b has length 8 / 4 = 2.</text>
+</svg>
+</div>
+<figcaption>The dot product measures how much of a lies along b. Here the shadow of a on b has length 2.</figcaption>
+</figure>
+<!-- diagram:m-dot-projection:end -->
+    <p><strong>Where the formula comes from.</strong> The shadow is some multiple \(c\,\mathbf{b}\). The leftover piece \(\mathbf{a} - c\,\mathbf{b}\) must stand at a right angle to \(\mathbf{b}\), so its dot product with \(\mathbf{b}\) is 0: \((\mathbf{a} - c\,\mathbf{b}) \cdot \mathbf{b} = 0\). That gives \(\mathbf{a}\cdot\mathbf{b} - c\,\mathbf{b}\cdot\mathbf{b} = 0\), so \(c = \mathbf{a}\cdot\mathbf{b} / \mathbf{b}\cdot\mathbf{b}\).</p>
+    <p><strong>Worked example.</strong> \(\mathbf{a} = (2, 3)\), \(\mathbf{b} = (4, 0)\). Then \(\mathbf{a}\cdot\mathbf{b} = 8\) and \(\mathbf{b}\cdot\mathbf{b} = 16\), so \(c = 0.5\) and the projection is \((2, 0)\). The leftover \((0, 3)\) is at a right angle to \(\mathbf{b}\): \((0, 3)\cdot(4, 0) = 0\). It checks out.</p>
+    <p>Projection is the heart of least-squares regression and PCA (later pages): both find the best approximation of data inside a smaller space, and "best" means "the leftover is at right angles".</p>
+  </section>
+
+  <section id="attention">
+    <h2>11. Why Attention Divides by the Square Root of d</h2>
+    <p>Self-attention scores one token against another with a dot product of a query \(\mathbf{q}\) and a key \(\mathbf{k}\). Both have \(d\) components. The transformer paper divides the score by \(\sqrt{d}\). Now we can see why.</p>
+    <p>Say each component of \(\mathbf{q}\) and \(\mathbf{k}\) is a random number with average 0 and spread (variance) 1, all independent. Each product \(q_i k_i\) then has average 0 and variance 1. The score adds \(d\) of these. Variances of independent terms add up, so:</p>
+    <p>\[ \operatorname{Var}(\mathbf{q}\cdot\mathbf{k}) = \sum_{i=1}^{d} \operatorname{Var}(q_i k_i) = d, \qquad \operatorname{Var}\Big(\frac{\mathbf{q}\cdot\mathbf{k}}{\sqrt{d}}\Big) = \frac{d}{d} = 1 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\operatorname{Var}(\cdot)\)</dt><dd>variance: the average squared distance from the mean (the probability pages define it fully)</dd></div>
+      <div><dt>\(q_i k_i\)</dt><dd>one product term of the dot product; each has variance 1 here</dd></div>
+      <div><dt>\(d\)</dt><dd>the number of components in a query or key (the head size, often 64 or 128)</dd></div>
+      <div><dt>\(\sqrt{d}\)</dt><dd>dividing by it divides the variance by \(d\), because variance scales with the square</dd></div>
+    </dl>
+    <p>With \(d = 64\), raw scores have a spread (standard deviation) of \(\sqrt{64} = 8\). Scores like 8 or 16 make softmax put almost all the weight on one token, and its gradients become tiny. Dividing by 8 brings the spread back to 1. Try it in the <a href="../../../Interactive Labs/attention.html">attention lab</a>, and see the <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">Transformers guide</a> for the full block.</p>
+    <div class="callout">
+      <p><strong>QK-norm (2024 to 2025).</strong> Dividing by \(\sqrt{d}\) fixes the spread at the start of training. But the weights can grow during training, and then \(\mathbf{q}\) and \(\mathbf{k}\) grow, and the scores blow up again. Newer models normalize \(\mathbf{q}\) and \(\mathbf{k}\) (with RMSNorm, section 12) before the dot product, so the score depends mostly on direction. This is called <strong>QK-norm</strong>. OLMo 2 uses it (<a href="https://arxiv.org/abs/2501.00656" rel="noopener noreferrer">arXiv 2501.00656</a>), and the Gemma 3 report (<a href="https://arxiv.org/abs/2503.19786" rel="noopener noreferrer">arXiv 2503.19786</a>, March 2025) says it replaced Gemma 2's score soft-capping with QK-norm.</p>
+    </div>
+  </section>
+
+  <section id="norms-in-training">
+    <h2>12. Norms Inside Training</h2>
+    <h3>Gradient clipping</h3>
+    <p>Sometimes one bad batch gives a huge gradient. One step along it can wreck the model. <strong>Clipping by norm</strong> shrinks the gradient when its length passes a limit \(c\), and keeps its direction:</p>
+    <p>\[ \mathbf{g} \leftarrow \mathbf{g} \cdot \min\Big(1,\ \frac{c}{\|\mathbf{g}\|_2}\Big) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{g}\)</dt><dd>the gradient, all parameters' gradients joined into one long vector</dd></div>
+      <div><dt>\(\leftarrow\)</dt><dd>"replace with" (an update, as in code)</dd></div>
+      <div><dt>\(c\)</dt><dd>the largest allowed length, often 1.0 for LLM training</dd></div>
+      <div><dt>\(\min(1, \cdot)\)</dt><dd>scale by 1 (no change) if the gradient is already short enough</dd></div>
+    </dl>
+    <p>Example: \(\mathbf{g} = (3, 4)\) has length 5. With \(c = 1\), multiply by \(1/5\): the new gradient is \((0.6, 0.8)\), length 1, same direction. PyTorch's <code>clip_grad_norm_</code> does this, and the length it reports is a good health signal: spikes in it often come before loss spikes.</p>
+    <h3>RMSNorm</h3>
+    <p>Most current LLMs normalize each token's vector with <strong>RMSNorm</strong> before attention and before the feed-forward layer. RMS means "root mean square": the square root of the average squared component. It is the L2 norm divided by \(\sqrt{d}\):</p>
+    <p>\[ \mathrm{RMS}(\mathbf{x}) = \sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2} = \frac{\|\mathbf{x}\|_2}{\sqrt{d}}, \qquad \mathrm{RMSNorm}(\mathbf{x}) = \frac{\mathbf{x}}{\mathrm{RMS}(\mathbf{x}) + \epsilon} \odot \boldsymbol{\gamma} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{x}\)</dt><dd>one token's vector with \(d\) components</dd></div>
+      <div><dt>\(\frac{1}{d}\sum x_i^2\)</dt><dd>the mean of the squared components</dd></div>
+      <div><dt>\(\epsilon\)</dt><dd>epsilon, a tiny number (like \(10^{-6}\)) so we never divide by 0; some code adds it inside the root instead</dd></div>
+      <div><dt>\(\odot\)</dt><dd>element-wise product</dd></div>
+      <div><dt>\(\boldsymbol{\gamma}\)</dt><dd>gamma, a learned vector of scales, one per component</dd></div>
+    </dl>
+    <p>Example with \(\mathbf{x} = (3, 4)\), \(d = 2\), \(\boldsymbol{\gamma} = (1, 1)\) and \(\epsilon\) ignored: \(\mathrm{RMS} = \sqrt{(9 + 16)/2} = \sqrt{12.5} \approx 3.536\). The output is \((3, 4)/3.536 \approx (0.849, 1.131)\). Its RMS is now 1. RMSNorm keeps the direction and fixes the typical size, so the numbers flowing through 80 layers do not drift up or down. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">Foundations</a> for LayerNorm and BatchNorm.</p>
+    <h3>Weight decay</h3>
+    <p>Adding \(\lambda \|\mathbf{w}\|_2^2\) to the loss pulls every weight a little toward 0 at each step. AdamW applies this pull directly to the weights. A later optimization page derives both.</p>
+  </section>
+
+  <section id="code">
+    <h2>13. In Code</h2>
+    <p>Everything on this page in NumPy. Run it and compare with the worked examples.</p>
+    <pre><code class="language-python">import numpy as np
+
+a = np.array([1.0, 2.0, 3.0])
+b = np.array([4.0, -5.0, 6.0])
+print(a + b, 2 * a, a * b)          # add, scale, element-wise product
+print(a @ b, np.dot(a, b))          # dot product: 12.0 12.0
+
+x = np.array([3.0, -4.0])
+print(np.linalg.norm(x))            # L2: 5.0
+print(np.linalg.norm(x, 1))         # L1: 7.0
+print(np.linalg.norm(x, np.inf))    # L-infinity: 4.0
+
+u = np.array([3.0, 4.0]) / 5.0      # unit vector (0.6, 0.8)
+q = np.array([0.8, 0.6, 0.0]); d1 = np.array([0.6, 0.8, 0.0])
+cos = q @ d1 / (np.linalg.norm(q) * np.linalg.norm(d1))
+print(round(cos, 2))                # 0.96
+
+A, B = np.array([2.0, 3.0]), np.array([4.0, 0.0])
+print((A @ B) / (B @ B) * B)        # projection: [2. 0.]
+
+g = np.array([3.0, 4.0]); c = 1.0
+print(g * min(1.0, c / np.linalg.norm(g)))   # clipped: [0.6 0.8]
+
+v = np.array([3.0, 4.0])
+rms = np.sqrt(np.mean(v * v))
+print(v / rms)                      # RMSNorm without gamma: [0.849 1.131]
+
+# attention scale: dot products of random 64-d vectors have std close to 8
+rng = np.random.default_rng(0)
+Q, K = rng.standard_normal((10000, 64)), rng.standard_normal((10000, 64))
+s = (Q * K).sum(axis=1)
+print(s.std(), (s / 8).std())       # about 8.0 and about 1.0</code></pre>
+  </section>
+
+  <section id="in-ml">
+    <h2>14. Where This Shows Up in ML</h2>
+    <ul>
+      <li><strong>Neurons and linear layers</strong>: each output is a dot product plus a bias. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">Foundations</a>.</li>
+      <li><strong>Attention scores</strong>: scaled dot products of queries and keys. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">Transformers</a> and the <a href="../../../Interactive Labs/attention.html">attention lab</a>.</li>
+      <li><strong>Semantic search</strong>: cosine similarity between embeddings. See <a href="../../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html">Embeddings</a>, <a href="../../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-vector-databases.html">Vector Databases</a> and <a href="../../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-rag.html">RAG</a>.</li>
+      <li><strong>Distances</strong>: k-means and k-nearest neighbors. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-unsupervised-learning.html">Unsupervised Learning</a>.</li>
+      <li><strong>Regularization</strong>: L1 and L2 penalties. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">Classical ML from Zero</a>.</li>
+      <li><strong>Stable training</strong>: gradient clipping, RMSNorm and QK-norm. See <a href="../../../AI Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html">Pretraining</a>.</li>
+      <li><strong>Interview questions</strong> on attention scaling and similarity: <a href="../../../interview-guide/ai-engineer/llm-fundamentals.html">LLM fundamentals interview page</a>.</li>
+    </ul>
+  </section>
+
+  <section id="mistakes">
+    <h2>15. Common Mistakes</h2>
+    <ul>
+      <li><strong>Confusing the dot product with the element-wise product.</strong> <code>a @ b</code> gives one number. <code>a * b</code> gives a vector.</li>
+      <li><strong>Using the dot product as similarity on vectors that are not normalized.</strong> Long vectors win just for being long. Normalize first, or use cosine.</li>
+      <li><strong>Cutting an embedding short and forgetting to re-normalize.</strong> Then dot product and cosine disagree.</li>
+      <li><strong>Calling the squared norm "the norm".</strong> \(\|\mathbf{x}\|_2^2\) is 25 for \((3, 4)\), while \(\|\mathbf{x}\|_2\) is 5.</li>
+      <li><strong>Thinking orthogonal means "opposite".</strong> Orthogonal is 90 degrees (dot product 0). Opposite is 180 degrees (cosine −1).</li>
+      <li><strong>Clipping each gradient component on its own when you meant clipping by norm.</strong> Clipping by value changes the direction. Clipping by norm keeps it.</li>
+      <li><strong>Adding vectors of different sizes.</strong> \((1, 2) + (1, 2, 3)\) is undefined. NumPy may "broadcast" some shapes instead of raising an error, which hides bugs (a later page covers broadcasting).</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>16. Practice Problems</h2>
+    <h3>Problem 1: operations</h3>
+    <p>With \(\mathbf{a} = (2, -1, 0)\) and \(\mathbf{b} = (1, 3, 2)\), find \(\mathbf{a} + \mathbf{b}\), \(3\mathbf{a} - \mathbf{b}\) and \(\mathbf{a} \odot \mathbf{b}\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\mathbf{a} + \mathbf{b} = (3, 2, 2)\). \(3\mathbf{a} - \mathbf{b} = (6, -3, 0) - (1, 3, 2) = (5, -6, -2)\). \(\mathbf{a} \odot \mathbf{b} = (2, -3, 0)\).</p>
+    </details>
+    <h3>Problem 2: three norms</h3>
+    <p>Find the L1, L2 and L-infinity norms of \((1, -2, 2)\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>L1: \(1 + 2 + 2 = 5\). L2: \(\sqrt{1 + 4 + 4} = 3\). L-infinity: 2. The order \(2 \le 3 \le 5\) holds as promised.</p>
+    </details>
+    <h3>Problem 3: angle</h3>
+    <p>Find the angle between \((1, 2)\) and \((2, 4)\), and between \((1, 2)\) and \((2, -1)\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>First pair: dot product \(2 + 8 = 10\); lengths \(\sqrt{5}\) and \(\sqrt{20}\), product \(\sqrt{100} = 10\). Cosine 1, so the angle is 0: \((2, 4)\) is just \(2 \times (1, 2)\). Second pair: dot product \(2 - 2 = 0\), so the angle is 90 degrees. They are orthogonal.</p>
+    </details>
+    <h3>Problem 4: cosine search</h3>
+    <p>A query is \(\mathbf{q} = (1, 1)\). Which is more similar by cosine: \(\mathbf{d}_1 = (10, 0)\) or \(\mathbf{d}_2 = (1, 2)\)? Which wins by raw dot product?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Cosine: \(\mathbf{q}\cdot\mathbf{d}_1 / (\sqrt{2} \times 10) = 10/14.14 \approx 0.707\). \(\mathbf{q}\cdot\mathbf{d}_2 / (\sqrt{2}\sqrt{5}) = 3/3.162 \approx 0.949\). So \(\mathbf{d}_2\) wins by cosine. By raw dot product, \(\mathbf{d}_1\) wins (10 versus 3) only because it is long. That is the mistake from section 15.</p>
+    </details>
+    <h3>Problem 5: projection</h3>
+    <p>Project \(\mathbf{a} = (3, 1)\) onto \(\mathbf{b} = (1, 1)\). Check that the leftover is at a right angle to \(\mathbf{b}\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\mathbf{a}\cdot\mathbf{b} = 4\), \(\mathbf{b}\cdot\mathbf{b} = 2\), so the projection is \(2\,\mathbf{b} = (2, 2)\). Leftover: \((3, 1) - (2, 2) = (1, -1)\). Check: \((1, -1)\cdot(1, 1) = 0\). Yes.</p>
+    </details>
+    <h3>Problem 6: clipping</h3>
+    <p>A gradient is \((6, 8, 0)\) and the clip limit is \(c = 2\). What is the clipped gradient? What if the gradient were \((0.6, 0.8, 0)\)?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Length 10, so multiply by \(2/10 = 0.2\): \((1.2, 1.6, 0)\), length 2. The second gradient has length 1, below the limit, so \(\min(1, 2/1) = 1\) and it stays \((0.6, 0.8, 0)\).</p>
+    </details>
+    <h3>Problem 7: attention scale</h3>
+    <p>A model uses head size \(d = 128\). Under the random-vector assumption of section 11, what is the standard deviation of raw query-key scores? What number does attention divide by?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Variance is \(d = 128\), so the standard deviation is \(\sqrt{128} \approx 11.3\). Attention divides by \(\sqrt{128} \approx 11.3\), which brings the spread back to about 1.</p>
+    </details>
+    <h3>Problem 8: unit vectors</h3>
+    <p>Two unit embeddings have cosine similarity 0.5. What is the Euclidean distance between them?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Squared distance \(= 2 - 2 \times 0.5 = 1\), so the distance is 1.</p>
+    </details>
+  </section>
+
+  <section id="cheat-sheet">
+    <h2>17. Cheat Sheet</h2>
+    <table>
+      <thead><tr><th>Idea</th><th>Formula</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Add, scale</td><td>\(\mathbf{a} + \mathbf{b},\ c\,\mathbf{a}\)</td><td>\((3,1) + (1,2) = (4,3)\)</td></tr>
+        <tr><td>L2 norm</td><td>\(\sqrt{\sum_i x_i^2}\)</td><td>\(\|(3,4)\| = 5\)</td></tr>
+        <tr><td>L1, L-infinity</td><td>\(\sum_i |x_i|,\ \max_i |x_i|\)</td><td>\((3,-4)\): 7 and 4</td></tr>
+        <tr><td>Unit vector</td><td>\(\mathbf{x} / \|\mathbf{x}\|\)</td><td>\((0.6, 0.8)\)</td></tr>
+        <tr><td>Dot product</td><td>\(\sum_i a_i b_i = \|\mathbf{a}\|\|\mathbf{b}\|\cos\theta\)</td><td>\((1,2,3)\cdot(4,-5,6) = 12\)</td></tr>
+        <tr><td>Cosine similarity</td><td>\(\mathbf{a}\cdot\mathbf{b} / (\|\mathbf{a}\|\|\mathbf{b}\|)\)</td><td>in \([-1, 1]\)</td></tr>
+        <tr><td>Unit vectors</td><td>\(\|\mathbf{a}-\mathbf{b}\|^2 = 2 - 2\cos\)</td><td>cos 0.5 gives distance 1</td></tr>
+        <tr><td>Projection</td><td>\((\mathbf{a}\cdot\mathbf{b} / \mathbf{b}\cdot\mathbf{b})\,\mathbf{b}\)</td><td>\((2,3)\) on \((4,0)\) is \((2,0)\)</td></tr>
+        <tr><td>Attention scale</td><td>\(\mathbf{q}\cdot\mathbf{k} / \sqrt{d}\)</td><td>\(d = 64\): divide by 8</td></tr>
+        <tr><td>Clip by norm</td><td>\(\mathbf{g}\min(1, c/\|\mathbf{g}\|)\)</td><td>\((3,4)\), \(c=1\): \((0.6, 0.8)\)</td></tr>
+        <tr><td>RMS</td><td>\(\|\mathbf{x}\| / \sqrt{d}\)</td><td>\((3,4)\): 3.536</td></tr>
+      </tbody>
+    </table>
+    <p class="refer-link"><small>Sources: <a href="https://mml-book.github.io/" rel="noopener noreferrer">Mathematics for Machine Learning, chapters 2 and 3</a> &middot; <a href="https://www.deeplearningbook.org/" rel="noopener noreferrer">Deep Learning, chapter 2</a> &middot; <a href="https://cs229.stanford.edu/notes2022fall/cs229-linear_algebra_review.pdf" rel="noopener noreferrer">CS229 Linear Algebra Review</a> &middot; <a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" rel="noopener noreferrer">3Blue1Brown, Essence of Linear Algebra, chapters 1 and 9</a> &middot; <a href="https://arxiv.org/abs/1706.03762" rel="noopener noreferrer">Attention Is All You Need</a> &middot; <a href="https://arxiv.org/abs/1910.07467" rel="noopener noreferrer">RMSNorm (Zhang and Sennrich, 2019)</a></small></p>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="../Foundations/math-notation-sets-functions.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Math Notation, Sets &amp; Functions</span></a>
+    <a class="prev-next-next" href="math-matrices-linear-maps.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Matrices, Matrix Multiplication &amp; Linear Maps</span></a>
+    <p class="prev-next-step">Page 2 of 3 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="math-matrices-linear-maps.html">Matrices, Matrix Multiplication &amp; Linear Maps</a> &middot; <a href="../../../Interactive Labs/vectors-matrices.html">Vectors &amp; Matrices lab</a> &middot; <a href="../../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html">Embeddings</a> &middot; <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">Transformers</a></p>
+    <p><a href="../math-for-ml-learn.html">Back to Math for ML &amp; DL Learn</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../../index.html"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/search.js" defer></script>
+</body>
+</html>

@@ -44,6 +44,7 @@
       <a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
       <a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../interview-guide/index.html" aria-current="true">Interview Guide</a>
       <a href="../../Interactive Labs/index.html">Labs</a>
       <a href="../../AI Engineer/research/research-hub.html">Research</a>
@@ -151,6 +152,12 @@
     <h3>Reciprocal rank fusion</h3>
     <p>The two scores are on different scales (cosine near 0.8, BM25 maybe 14), so do not add them. <strong>Reciprocal rank fusion (RRF)</strong> uses only the rank in each list:</p>
     <div class="equation">\[ \mathrm{RRF}(d) = \sum_{r \in \text{rankers}} \frac{1}{k + \mathrm{rank}_r(d)}, \qquad k = 60 \]</div>
+    <dl class="math-legend">
+      <div><dt>\(d\)</dt><dd>a document</dd></div>
+      <div><dt>\(r\)</dt><dd>one ranked list, such as BM25 or vector search</dd></div>
+      <div><dt>\(\mathrm{rank}_r(d)\)</dt><dd>the position of \(d\) in list \(r\): 1 for the top</dd></div>
+      <div><dt>\(k\)</dt><dd>a smoothing constant, 60 by default</dd></div>
+    </dl>
     <p>A document that ranks high in either list rises; one that ranks well in both rises most. A document missing from a list just gets nothing from that list. The constant \(k = 60\) comes from the original paper (Cormack et al., 2009) and stops the top rank from dominating.</p>
     <pre><code>def rrf(rankings, k=60):
     """rankings: list of ranked lists of doc ids (best first). Returns ids sorted by fused score."""
@@ -439,9 +446,9 @@ print(rrf([bm25, dense]))   # ['d1', 'd3', 'd5', 'd7', 'd2', 'd9']</code></pre>
 
   <!-- prev-next:start -->
   <nav class="prev-next" aria-label="Reading order">
-    <a class="prev-next-prev" href="ml-coding.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">ML Coding from Scratch</span></a>
+    <a class="prev-next-prev" href="prompting-structured-outputs.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Prompting, Context Engineering and Structured Outputs</span></a>
     <a class="prev-next-next" href="agents-mcp.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Agents, Tool Use and MCP</span></a>
-    <p class="prev-next-step">Page 3 of 8 in the suggested reading order</p>
+    <p class="prev-next-step">Page 4 of 10 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 
@@ -461,6 +468,7 @@ print(rrf([bm25, dense]))   # ['d1', 'd3', 'd5', 'd7', 'd2', 'd9']</code></pre>
       <li><a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../AI Engineer/research/research-hub.html">Research</a></li>

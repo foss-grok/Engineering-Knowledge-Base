@@ -43,6 +43,7 @@
       <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
       <a href="../../../Docker-Kubernetes/docker-kubernetes.html" aria-current="true">Docker &amp; K8s</a>
       <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../../interview-guide/index.html">Interview Guide</a>
       <a href="../../../Interactive Labs/index.html">Labs</a>
       <a href="../../../AI Engineer/research/research-hub.html">Research</a>
@@ -545,8 +546,15 @@ spec:
       <li>Add up:</li>
     </ol>
     <p>\[ \text{PSI} = \sum_i (c_i - r_i)\,\ln\frac{c_i}{r_i} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\text{PSI}\)</dt><dd>population stability index: one number for how much a distribution shifted</dd></div>
+      <div><dt>\(i\)</dt><dd>one bin (bucket) of the feature's values</dd></div>
+      <div><dt>\(c_i\)</dt><dd>the share of current data in bin \(i\)</dd></div>
+      <div><dt>\(r_i\)</dt><dd>the share of reference (training-time) data in bin \(i\)</dd></div>
+      <div><dt>\(\ln\)</dt><dd>the natural logarithm</dd></div>
+    </dl>
     <p><strong>Worked example</strong> with 2 bins. Reference shares 0.5 and 0.5; current shares 0.8 and 0.2.</p>
-    <p>\[ (0.8-0.5)\ln\frac{0.8}{0.5} + (0.2-0.5)\ln\frac{0.2}{0.5} = 0.3 \times 0.470 + (-0.3)\times(-0.916) = 0.141 + 0.275 = 0.416 \]</p>
+    <p data-legend="none">\[ \begin{aligned} \text{PSI} &amp;= (0.8-0.5)\ln\frac{0.8}{0.5} + (0.2-0.5)\ln\frac{0.2}{0.5} \\ &amp;= 0.3 \times 0.470 + (-0.3)\times(-0.916) \\ &amp;= 0.141 + 0.275 = 0.416 \end{aligned} \]</p>
     <p>A common rule of thumb: below 0.1 means little change, 0.1 to 0.25 moderate, above 0.25 a big shift worth investigating. Treat these as starting points: with small samples, PSI is noisy (you will see this below).</p>
     <p>Other tools: the <strong>KS test</strong> (Kolmogorov-Smirnov, a statistical test for "are these two samples from the same distribution?") and simple checks like "share of nulls" or "value outside the training range".</p>
   </section>
@@ -704,6 +712,7 @@ print(psi(m.predict_proba(Xtr)[:, 1], m.predict_proba(Xprod)[:, 1]))</code></pre
       <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>

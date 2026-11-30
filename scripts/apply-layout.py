@@ -35,6 +35,7 @@ NAV = [
     ("CS Fundamentals", "CS-Fundamentals/cs-fundamentals.html", lambda r: r.startswith("CS-Fundamentals/")),
     ("Docker &amp; K8s", "Docker-Kubernetes/docker-kubernetes.html", lambda r: r.startswith("Docker-Kubernetes/")),
     ("Graph ML", "Graph ML/graph-ml.html", lambda r: r.startswith("Graph ML/") and "/research/" not in r),
+    ("Math for ML", "Math-for-ML/math-for-ml.html", lambda r: r.startswith("Math-for-ML/")),
     ("Interview Guide", "interview-guide/index.html", lambda r: r.startswith("interview-guide/")),
     ("Labs", "Interactive Labs/index.html", lambda r: r.startswith("Interactive Labs/")),
     ("Research", "AI Engineer/research/research-hub.html", lambda r: "/research/" in r),

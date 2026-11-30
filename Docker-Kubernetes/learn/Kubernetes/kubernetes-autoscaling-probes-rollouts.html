@@ -43,6 +43,7 @@
       <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
       <a href="../../../Docker-Kubernetes/docker-kubernetes.html" aria-current="true">Docker &amp; K8s</a>
       <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../../interview-guide/index.html">Interview Guide</a>
       <a href="../../../Interactive Labs/index.html">Labs</a>
       <a href="../../../AI Engineer/research/research-hub.html">Research</a>
@@ -318,6 +319,12 @@ kubectl rollout pause / resume deployment/checkout</code></pre>
     <h2>7. The Horizontal Pod Autoscaler (HPA)</h2>
     <p>The HPA changes a Deployment's replica count based on a measurement. About every 15 seconds it asks the metrics API for the current value, and computes:</p>
     <div class="equation">\[ \text{desired replicas} = \left\lceil \text{current replicas} \times \frac{\text{current value}}{\text{target value}} \right\rceil \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\lceil\ \rceil\)</dt><dd>ceiling: round up to a whole number</dd></div>
+      <div><dt>\(\text{current replicas}\)</dt><dd>pods running now</dd></div>
+      <div><dt>\(\text{current value}\)</dt><dd>the measured metric, averaged over the pods (for example 90% CPU)</dd></div>
+      <div><dt>\(\text{target value}\)</dt><dd>the metric value you asked the HPA to hold (for example 60%)</dd></div>
+    </dl>
     <p>"ceil" means "round up to a whole number". Then it clamps the result between <code>minReplicas</code> and <code>maxReplicas</code>. If the ratio \(\text{current} / \text{target}\) is within 10% of 1.0 (the default <strong>tolerance</strong>), it does nothing, so it does not flap up and down over tiny changes.</p>
     <h3>Worked examples, checked with code</h3>
     <p>This short Python function is the same formula. We ran it with <code>minReplicas = 4</code> and <code>maxReplicas = 20</code>:</p>
@@ -664,6 +671,7 @@ kubectl get endpointslices -l kubernetes.io/service-name=checkout</code></pre>
       <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>

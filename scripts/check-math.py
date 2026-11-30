@@ -20,6 +20,15 @@ assets/math.js). Authors write inline math as \\( ... \\) and display math as
      This step typesets every formula with Node.js and the site's own KaTeX
      build, so it needs `node` on the PATH.
   5. a page with math does not load assets/math.js (run scripts/apply-layout.py).
+  6. a display formula (\\[ ... \\]) has no "where" legend. The block that holds
+     the formula (usually a <p>) must be followed by
+         <dl class="math-legend"><div><dt>\\(x\\)</dt><dd>plain words</dd></div>...</dl>
+     with one row per symbol. Several display blocks in a row may share one
+     legend after the last of them. A formula whose every symbol is already
+     explained in the same sentence can opt out with data-legend="none" on its
+     block. Pages listed in scripts/math-legend-allowlist.txt are legacy pages
+     not yet retrofitted; they are skipped, and the check fails when a listed
+     page no longer needs to be there, so the list only shrinks.
 
 Usage: python3 scripts/check-math.py
 """
@@ -48,6 +57,8 @@ BOX_DRAWING = re.compile("[\u2500-\u257f\u25b2-\u25c4]")
 # in prose only symbols that never belong outside a formula
 PROSE_SYMBOLS = re.compile("[∑∏√∫∂∇∝²³⁴ⁿᵀ]")
 ASSET = re.compile(r'<script defer src="[^"]*assets/math\.js"></script>')
+ALLOWLIST = ROOT / "scripts" / "math-legend-allowlist.txt"
+BLOCKS = {"p", "div", "li", "td", "th", "dd", "figcaption", "blockquote", "section", "details", "summary"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -106,9 +117,120 @@ def short(s, n=90):
     return s if len(s) <= n else s[:n] + "..."
 
 
+class Node:
+    __slots__ = ("tag", "attrs", "children", "parent", "line", "text")
+
+    def __init__(self, tag, attrs, parent, line):
+        self.tag, self.attrs, self.parent, self.line = tag, attrs, parent, line
+        self.children, self.text = [], []
+
+
+class Tree(HTMLParser):
+    """A small element tree: enough to find the element that follows a formula's block."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("#root", {}, None, 0)
+        self.cur = self.root
+
+    def handle_starttag(self, tag, attrs):
+        n = Node(tag, dict(attrs), self.cur, self.getpos()[0])
+        self.cur.children.append(n)
+        if tag not in VOID:
+            self.cur = n
+
+    def handle_startendtag(self, tag, attrs):
+        self.cur.children.append(Node(tag, dict(attrs), self.cur, self.getpos()[0]))
+
+    def handle_endtag(self, tag):
+        n = self.cur
+        while n is not self.root and n.tag != tag:
+            n = n.parent
+        if n is not self.root:
+            self.cur = n.parent
+
+    def handle_data(self, data):
+        self.cur.children.append(data)
+
+
+def skipped(n):
+    while n is not None:
+        if n.tag in ("script", "style", "svg", "pre", "code", "textarea", "head"):
+            return True
+        n = n.parent
+    return False
+
+
+def own_text(n):
+    return "".join(c if isinstance(c, str) else own_text(c) for c in n.children)
+
+
+def next_element(n):
+    sib = n.parent.children
+    i = sib.index(n)
+    for c in sib[i + 1:]:
+        if isinstance(c, str):
+            if c.strip():
+                return None   # loose text between the formula and the legend
+            continue
+        return c
+    return None
+
+
+def only_display(n):
+    """True if the block holds nothing but display formulas."""
+    found, rest = split_math(own_text(n))
+    return bool(found) and all(d for _, d in found) and not rest.strip()
+
+
+def is_legend(n):
+    return n is not None and n.tag == "dl" and "math-legend" in n.attrs.get("class", "").split() \
+        and any(not isinstance(c, str) and (c.tag == "dt" or any(not isinstance(g, str) and g.tag == "dt" for g in c.children))
+                for c in n.children)
+
+
+def legend_problems(rel, src):
+    """Display formulas that are not followed by a "where" legend."""
+    tree = Tree()
+    tree.feed(src)
+    out, count = [], 0
+    stack = [tree.root]
+    while stack:
+        n = stack.pop()
+        for c in n.children:
+            if isinstance(c, str):
+                continue
+            stack.append(c)
+        texts = [c for c in n.children if isinstance(c, str)]
+        if not any("\\[" in t for t in texts) or skipped(n):
+            continue
+        displays = [tex for t in texts for tex, d in split_math(t)[0] if d]
+        if not displays:
+            continue
+        count += len(displays)
+        block = n
+        while block.tag not in BLOCKS and block.parent is not tree.root:
+            block = block.parent
+        if block.attrs.get("data-legend") == "none":
+            continue
+        nxt = next_element(block)
+        while nxt is not None and nxt.tag == block.tag and only_display(nxt) and nxt.attrs.get("data-legend") != "none":
+            nxt = next_element(nxt)
+        if not is_legend(nxt):
+            out.append((n.line, f"{rel}:{n.line}: display formula has no 'where' legend after it: "
+                       f"{short(displays[0], 60)!r}; add <dl class=\"math-legend\"> (or data-legend=\"none\" if every symbol is explained in the sentence)"))
+    return [m for _, m in sorted(out)], count
+
+
 def main() -> int:
     problems, formulas, owners = [], [], []
     pages = 0
+    allow = set()
+    if ALLOWLIST.exists():
+        allow = {ln.strip() for ln in ALLOWLIST.read_text(encoding="utf-8").splitlines()
+                 if ln.strip() and not ln.lstrip().startswith("#")}
+    legend_total = legend_missing = 0
+    legacy_left = 0
     for p in sorted(ROOT.rglob("*.html")):
         if ".git" in p.parts:
             continue
@@ -151,6 +273,17 @@ def main() -> int:
             m = PSEUDO.search(rest) or PROSE_SYMBOLS.search(rest)
             if m:
                 problems.append(f"{where}: plain-text math near {around(rest, m)!r}; write it as \\( ... \\)")
+        lp, n_disp = legend_problems(rel, src)
+        legend_total += n_disp
+        if rel in allow:
+            allow.discard(rel)
+            if lp:
+                legacy_left += len(lp)
+            else:
+                problems.append(f"{rel}: every display formula has a legend now; remove it from scripts/math-legend-allowlist.txt")
+        else:
+            legend_missing += len(lp)
+            problems.extend(lp)
         if page_has_math:
             pages += 1
             if not ASSET.search(src):
@@ -168,8 +301,12 @@ def main() -> int:
         for err in json.loads(res.stdout or "[]"):
             problems.append(f"{owners[err['i']]}: KaTeX cannot render {short(formulas[err['i']]['tex'], 70)!r}: {err['error']}")
 
+    for gone in sorted(allow):
+        problems.append(f"scripts/math-legend-allowlist.txt: {gone} is not a page; remove it from the list")
     for pr in problems:
         print(pr)
+    print(f"legends: {legend_total} display formula(s); {legacy_left} without a legend on allowlisted legacy pages "
+          f"(scripts/math-legend-allowlist.txt), {legend_missing} missing elsewhere")
     print(f"{len(formulas)} formula(s) on {pages} page(s), {len(problems)} problem(s)")
     return 1 if problems else 0
 

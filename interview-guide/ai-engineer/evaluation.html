@@ -44,6 +44,7 @@
       <a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
       <a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../interview-guide/index.html" aria-current="true">Interview Guide</a>
       <a href="../../Interactive Labs/index.html">Labs</a>
       <a href="../../AI Engineer/research/research-hub.html">Research</a>
@@ -192,6 +193,12 @@
     <p>Old text-overlap scores like BLEU and ROUGE compare words with a reference. They correlate poorly with quality for free-form LLM answers, so use them only where wording really should match.</p>
     <p><strong>pass@k</strong> (from the Codex paper) is the chance that at least one of \(k\) samples passes. With a per-sample success rate \(p\) and independent samples:</p>
     <div class="equation">\[ \text{pass@}k = 1 - (1 - p)^k \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{pass@}k\)</dt><dd>the chance that at least one of \(k\) tries passes</dd></div>
+      <div><dt>\(p\)</dt><dd>the chance that one try passes</dd></div>
+      <div><dt>\(k\)</dt><dd>how many tries (samples) you take</dd></div>
+      <div><dt>\((1 - p)^k\)</dt><dd>the chance that all \(k\) tries fail</dd></div>
+    </dl>
   </section>
 
   <section id="judge">
@@ -212,6 +219,11 @@
     <h3>Worked number: agreement beyond chance</h3>
     <p>Raw agreement can mislead when most answers pass. Cohen's kappa corrects for agreement by chance:</p>
     <div class="equation">\[ \kappa = \frac{p_o - p_e}{1 - p_e} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\kappa\)</dt><dd>Cohen's kappa (the Greek letter kappa): 1 is perfect agreement, 0 is no better than chance</dd></div>
+      <div><dt>\(p_o\)</dt><dd>observed agreement: the share of cases where the judge and the humans agree</dd></div>
+      <div><dt>\(p_e\)</dt><dd>expected agreement if both labeled at random with their own pass rates</dd></div>
+    </dl>
     <p>Here \(p_o\) is how often judge and humans agree, and \(p_e\) is how often they would agree by chance. Say they agree on 85 of 100 cases, and each says "pass" 70% of the time. Then \(p_e = 0.7 \times 0.7 + 0.3 \times 0.3 = 0.58\) and \(\kappa = (0.85 - 0.58) / 0.42 \approx 0.64\): decent, not perfect. Look at the disagreements to fix the rubric.</p>
   </section>
 
@@ -219,6 +231,12 @@
     <h2>7. Error Bars: Is the Change Real?</h2>
     <p>Small eval sets are noisy. For an accuracy \(p\) on \(n\) cases, a rough 95% interval is:</p>
     <div class="equation">\[ p \pm 1.96 \sqrt{\frac{p(1-p)}{n}} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(p\)</dt><dd>the measured accuracy, as a fraction (0.80 for 80%)</dd></div>
+      <div><dt>\(n\)</dt><dd>the number of eval cases</dd></div>
+      <div><dt>\(1.96\)</dt><dd>the number of standard errors that covers 95% of a normal distribution</dd></div>
+      <div><dt>\(\sqrt{p(1-p)/n}\)</dt><dd>the standard error: how much \(p\) would wobble if you drew a new set of \(n\) cases</dd></div>
+    </dl>
     <p>With \(n = 200\) and \(p = 0.80\), that is about \(\pm 5.5\) points. So "the new prompt went from 80% to 82%" on 200 cases is not evidence of anything. To compare two versions on the same cases, use a paired test (count the cases that flipped each way), and for model outputs that vary, run several samples per case. Interviewers rarely ask this directly, which is why mentioning it stands out.</p>
   </section>
 
@@ -243,6 +261,11 @@
     <h3>\(\text{pass}^k\): consistency, not luck</h3>
     <p>The tau-bench paper (Sierra, 2024) introduced <strong>\(\text{pass}^k\)</strong>: the chance that the agent succeeds on all \(k\) independent tries of the same task. For a support agent, one lucky success is worthless; it must work every time. With per-try success \(p\):</p>
     <div class="equation">\[ \text{pass}^k = p^k \quad\text{(if tries are independent)} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{pass}^k\)</dt><dd>the chance that all \(k\) tries of the same task succeed</dd></div>
+      <div><dt>\(p\)</dt><dd>the chance that one try succeeds</dd></div>
+      <div><dt>\(k\)</dt><dd>the number of independent tries</dd></div>
+    </dl>
     <p>An agent that succeeds 80% of the time has pass@8 near 1, but \(\text{pass}^8 = 0.8^8 \approx 0.17\). Same agent, very different story. Quote \(\text{pass}^k\) when reliability matters.</p>
     <p>Practical setup: a sandbox with fake tools and a simulated user, seeded tasks with known end states, and several runs per task. Public agent benchmarks such as SWE-bench (fix real GitHub issues) and tau-bench (customer service with policies) show the pattern; your own tasks matter more.</p>
   </section>
@@ -372,7 +395,7 @@
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="post-training.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Fine-Tuning and Post-Training</span></a>
     <a class="prev-next-next" href="inference-serving.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">LLM Inference and Serving</span></a>
-    <p class="prev-next-step">Page 6 of 8 in the suggested reading order</p>
+    <p class="prev-next-step">Page 7 of 10 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 
@@ -392,6 +415,7 @@
       <li><a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../AI Engineer/research/research-hub.html">Research</a></li>

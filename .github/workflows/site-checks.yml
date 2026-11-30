@@ -45,11 +45,14 @@ jobs:
       - name: Interview Guide diagrams are valid and up to date
         run: python3 scripts/diagrams_interview.py --check
 
+      - name: Math for ML diagrams are valid and up to date
+        run: python3 scripts/diagrams_math.py --check
+
       - name: Reading-order links are up to date
         run: python3 scripts/update-prev-next.py --check
 
       - name: Page basics (title, description, viewport, one h1, unique ids)
         run: python3 scripts/check-pages.py
 
-      - name: Math is typeset with KaTeX (never in quotes, pre or code; no raw delimiters; KaTeX parses every formula)
+      - name: Math is typeset with KaTeX (never in quotes, pre or code; no raw delimiters; KaTeX parses every formula; every display formula has a where legend)
         run: python3 scripts/check-math.py

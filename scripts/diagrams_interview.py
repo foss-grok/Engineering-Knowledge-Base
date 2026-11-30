@@ -166,7 +166,31 @@ def sysdesign():
         "Permissions live in retrieval and tools, never in the prompt. Every step is traced so it can be evaluated."
 
 
-DIAGRAMS = [loop, rag_debug, mcp, grpo, eval_loop, serving, sysdesign]
+def guard_layers():
+    d = Diagram("ig-guard-layers", 760, 372, "Where guardrails sit around an LLM app",
+                "User messages and retrieved web pages or files are both untrusted. They pass input checks: an injection scan, "
+                "PII and length checks, and rate limits. The model then either answers, which goes through output checks "
+                "(schema, policy, PII and links) before the user sees it, or asks for a tool call. Tool calls pass an action "
+                "policy written in code, using the signed-in user's permissions, limits and human approval, before they "
+                "reach tools and data.")
+    d.box("user", 20, 56, 140, 60, "User message", "untrusted")
+    d.box("docs", 20, 196, 140, 60, "Pages, files", "untrusted too")
+    d.box("inp", 200, 40, 150, 232, "Input checks", ["injection scan", "PII, length", "rate limits"])
+    d.box("model", 380, 126, 140, 60, "Model", "answer or tool call", cls="dg-hl")
+    d.box("out", 560, 40, 180, 60, "Output checks", "schema, policy, links")
+    d.box("act", 560, 212, 180, 60, "Action policy", "in code, per user", cls="dg-hl-2")
+    d.box("tools", 560, 300, 180, 56, "Tools and data", "this user's data only")
+    d.arrow("user", "inp"); d.arrow("docs", "inp")
+    d.arrow("inp", "model")
+    d.arrow("model", "out", "t", "l", pts=[(450, 126), (450, 70), (560, 70)])
+    d.arrow("model", "act", "b", "l", pts=[(450, 186), (450, 242), (560, 242)], hl=True)
+    d.arrow("act", "tools", "b", "t")
+    d.note(650, 124, "then the reply")
+    return d, PACK + "llmops-guardrails-security.html", "injection", ("after-p", 0), \
+        "Prompt and classifier checks can be talked around. The action policy in code cannot, so it carries the most weight."
+
+
+DIAGRAMS = [loop, rag_debug, mcp, grpo, eval_loop, serving, sysdesign, guard_layers]
 
 
 def main():

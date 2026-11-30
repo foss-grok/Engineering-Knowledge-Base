@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <title>Math for Machine Learning &amp; Deep Learning, from Zero to Expert</title>
+  <meta name="description" content="The full math syllabus for machine learning and deep learning, from reading notation to the math of transformers, GRPO and scaling laws: linear algebra, calculus, probability, statistics, information theory, optimization and numerical stability. Every formula typeset and explained symbol by symbol.">
+  <link rel="stylesheet" href="../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Math for Machine Learning &amp; Deep Learning, from Zero to Expert">
+  <meta property="og:description" content="The full math syllabus for machine learning and deep learning, from reading notation to the math of transformers, GRPO and scaling laws: linear algebra, calculus, probability, statistics, information theory, optimization and numerical stability. Every formula typeset and explained symbol by symbol.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Math for Machine Learning &amp; Deep Learning, from Zero to Expert">
+  <meta name="twitter:description" content="The full math syllabus for machine learning and deep learning, from reading notation to the math of transformers, GRPO and scaling laws: linear algebra, calculus, probability, statistics, information theory, optimization and numerical stability. Every formula typeset and explained symbol by symbol.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Math for Machine Learning & Deep Learning, from Zero to Expert","description":"The full math syllabus for machine learning and deep learning, from reading notation to the math of transformers, GRPO and scaling laws: linear algebra, calculus, probability, statistics, information theory, optimization and numerical stability. Every formula typeset and explained symbol by symbol.","url":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+
+<body>
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html" aria-label="Engineering Knowledge Base home"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../Math-for-ML/math-for-ml.html" aria-current="page">Math for ML</a>
+      <a href="../interview-guide/index.html">Interview Guide</a>
+      <a href="../Interactive Labs/index.html">Labs</a>
+      <a href="../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+  <header>
+    <nav aria-label="Breadcrumb">
+      <p><a href="../index.html">Home</a> &rsaquo; Math for ML &amp; DL</p>
+    </nav>
+    <h1>Math for Machine Learning &amp; Deep Learning</h1>
+    <p>Every piece of math that ML and deep learning use, taught from zero. You start by reading symbols. You finish able to derive backpropagation, the attention formula, the GRPO loss and a scaling law by hand. Every formula has a "where" box that says what each symbol means.</p>
+  </header>
+
+  <main class="wide">
+
+    <div class="hub-tracks">
+      <div class="hub-track hub-track-learn">
+        <h2>Learn</h2>
+        <p>Deep pages in reading order. Each one has worked numbers, diagrams, code, practice problems with answers and a cheat sheet.</p>
+        <p><a href="learn/math-for-ml-learn.html"><strong>Open Learn section</strong></a></p>
+      </div>
+      <div class="hub-track hub-track-research">
+        <h2>Try it</h2>
+        <p>Drag vectors, change a matrix and watch the plane bend, all in your browser.</p>
+        <p><a href="../Interactive Labs/vectors-matrices.html"><strong>Open the Vectors &amp; Matrices lab</strong></a></p>
+      </div>
+    </div>
+
+    <section id="start-here">
+      <p class="section-kicker">Start here</p>
+      <h2>Pages ready now</h2>
+      <ul class="card-grid">
+      <li><a class="card" href="learn/Foundations/math-notation-sets-functions.html"><span class="card-title">Notation, Sets &amp; Functions</span><span class="card-text">Read any formula in a paper: sets, sums, logic symbols, functions, exp, log, sigmoid and ReLU.</span><span class="card-go">Read guide</span></a></li>
+      <li><a class="card" href="learn/Linear-Algebra/math-vectors-norms-dot-product.html"><span class="card-title">Vectors, Norms &amp; the Dot Product</span><span class="card-text">Length, distance, cosine similarity, projection, and why attention divides by the square root of d.</span><span class="card-go">Read guide</span></a></li>
+      <li><a class="card" href="learn/Linear-Algebra/math-matrices-linear-maps.html"><span class="card-title">Matrices &amp; Linear Maps</span><span class="card-text">Matrix multiplication four ways, FLOP counts, rotations, RoPE, layer shapes and LoRA.</span><span class="card-go">Read guide</span></a></li>
+      </ul>
+    </section>
+
+    <section id="how">
+      <h2>How to use this subject</h2>
+      <ul>
+        <li><strong>New to math, or rusty?</strong> Start at part 0 and read in order. Each page only uses ideas from the pages before it.</li>
+        <li><strong>Know the basics?</strong> Jump to any page. Each one starts with a "Words You Need" list, so you can check what it assumes.</li>
+        <li><strong>Preparing for interviews?</strong> Read the cheat sheet at the end of each page, then the <a href="../interview-guide/ai-engineer/index.html">AI Engineer interview pack</a>.</li>
+      </ul>
+      <p>Each formula is typeset properly. Under each one, a box labeled "where" explains every symbol in plain words. Pages are tagged <span class="chip chip-trend">trending</span> when they cover math behind a 2025 to 2026 method, such as GRPO, RoPE scaling or the Muon optimizer. Those methods sit inside the topic they belong to, not on a separate news page.</p>
+    </section>
+
+    <section id="syllabus">
+      <p class="section-kicker">Full syllabus</p>
+      <h2>Everything this subject will cover</h2>
+      <p>Eleven parts, from reading notation to the math of today's models. <span class="chip chip-done">done</span> pages are live. <span class="chip chip-next">coming next</span> pages are being written now. The rest follow in order.</p>
+      <ol class="syllabus">
+        <li>
+          <h3>0. Foundations</h3>
+          <p>The alphabet: read any formula in a paper.</p>
+          <ol>
+            <li><a href="learn/Foundations/math-notation-sets-functions.html">Notation, sets &amp; functions</a> <span class="chip chip-done">done</span></li>
+            <li>Reading proofs and derivations: how to follow a chain of equalities</li>
+          </ol>
+        </li>
+        <li>
+          <h3>1. Linear algebra</h3>
+          <p>Vectors and matrices: the data structures and the compute of every model.</p>
+          <ol>
+            <li><a href="learn/Linear-Algebra/math-vectors-norms-dot-product.html">Vectors, norms &amp; the dot product (cosine similarity, projection, attention scaling, RMSNorm, QK-norm)</a> <span class="chip chip-done">done</span> <span class="chip chip-trend">trending</span></li>
+            <li><a href="learn/Linear-Algebra/math-matrices-linear-maps.html">Matrices, matrix multiplication &amp; linear maps (FLOPs, rotation, RoPE, nn.Linear shapes, LoRA)</a> <span class="chip chip-done">done</span> <span class="chip chip-trend">trending</span></li>
+            <li>Span, linear independence, basis &amp; dimension <span class="chip chip-next">coming next</span></li>
+            <li>Rank, column space &amp; null space <span class="chip chip-next">coming next</span></li>
+            <li>Systems of linear equations &amp; Gaussian elimination <span class="chip chip-next">coming next</span></li>
+            <li>Inverse &amp; determinant <span class="chip chip-next">coming next</span></li>
+            <li>Orthogonality, projections, Gram-Schmidt &amp; least squares</li>
+            <li>Eigenvalues &amp; eigenvectors, diagonalization, power iteration</li>
+            <li>Symmetric &amp; positive definite matrices, quadratic forms</li>
+            <li>Singular value decomposition &amp; low-rank approximation (Eckart-Young) <span class="chip chip-trend">trending</span></li>
+            <li>PCA derived from scratch</li>
+            <li>LU, QR &amp; Cholesky decompositions</li>
+            <li>Tensors, einsum &amp; broadcasting</li>
+          </ol>
+        </li>
+        <li>
+          <h3>2. Calculus</h3>
+          <p>How a tiny change in a weight changes the loss: the engine of training.</p>
+          <ol>
+            <li>Limits, continuity &amp; derivatives</li>
+            <li>Derivative rules &amp; the chain rule</li>
+            <li>Partial derivatives &amp; gradients</li>
+            <li>Jacobians &amp; Hessians</li>
+            <li>Taylor series: linear and quadratic approximation</li>
+            <li>Matrix calculus: gradients of common expressions</li>
+            <li>Backpropagation by hand</li>
+            <li>Automatic differentiation: forward and reverse mode</li>
+            <li>Integrals for ML: areas, densities and expectations</li>
+          </ol>
+        </li>
+        <li>
+          <h3>3. Probability</h3>
+          <p>Uncertainty in data, in sampling, and in every model output.</p>
+          <ol>
+            <li>Random variables, events &amp; the rules of probability</li>
+            <li>Discrete distributions: Bernoulli, binomial, categorical, Poisson</li>
+            <li>Continuous distributions: uniform, Gaussian, exponential</li>
+            <li>Expectation, variance &amp; covariance</li>
+            <li>Joint, marginal &amp; conditional distributions; independence</li>
+            <li>Bayes' rule</li>
+            <li>The multivariate Gaussian</li>
+            <li>The exponential family</li>
+            <li>Law of large numbers &amp; central limit theorem</li>
+            <li>Sampling, Monte Carlo &amp; importance sampling (the ratio inside PPO and GRPO) <span class="chip chip-trend">trending</span></li>
+          </ol>
+        </li>
+        <li>
+          <h3>4. Statistics</h3>
+          <p>From data to conclusions you can trust, including eval results.</p>
+          <ol>
+            <li>Estimators, bias, variance &amp; the bias-variance trade-off</li>
+            <li>Maximum likelihood estimation</li>
+            <li>MAP estimation, Bayesian inference &amp; conjugate priors</li>
+            <li>Confidence intervals &amp; hypothesis tests (error bars on benchmarks and A/B tests) <span class="chip chip-trend">trending</span></li>
+            <li>The bootstrap</li>
+          </ol>
+        </li>
+        <li>
+          <h3>5. Information theory</h3>
+          <p>Why the loss is cross-entropy, and what bits have to do with it.</p>
+          <ol>
+            <li>Entropy and surprise</li>
+            <li>Cross-entropy &amp; KL divergence: why the cross-entropy loss works</li>
+            <li>Mutual information &amp; contrastive losses (InfoNCE)</li>
+            <li>Perplexity, bits per byte &amp; the compression view of language models <span class="chip chip-trend">trending</span></li>
+          </ol>
+        </li>
+        <li>
+          <h3>6. Optimization</h3>
+          <p>How training actually walks downhill, and why it sometimes falls off a cliff.</p>
+          <ol>
+            <li>Convex sets &amp; convex functions</li>
+            <li>Gradient descent, learning rates &amp; convergence</li>
+            <li>Stochastic gradient descent &amp; mini-batch noise</li>
+            <li>Momentum &amp; Nesterov</li>
+            <li>AdaGrad, RMSProp, Adam &amp; AdamW</li>
+            <li>Newton's method &amp; second-order ideas (Shampoo, SOAP) <span class="chip chip-trend">trending</span></li>
+            <li>Learning-rate schedules: warmup, cosine, warmup-stable-decay <span class="chip chip-trend">trending</span></li>
+            <li>Muon &amp; matrix-aware optimizers <span class="chip chip-trend">trending</span></li>
+            <li>Lagrange multipliers, KKT conditions &amp; constrained optimization</li>
+            <li>Regularization as a constraint (L1 and L2)</li>
+          </ol>
+        </li>
+        <li>
+          <h3>7. Math of core models</h3>
+          <p>Every major model family, derived from the pieces above.</p>
+          <ol>
+            <li>Linear regression &amp; the normal equations</li>
+            <li>Logistic regression &amp; softmax</li>
+            <li>Support vector machines &amp; kernels</li>
+            <li>Neural networks &amp; universal approximation</li>
+            <li>Initialization variance math (Xavier, He)</li>
+            <li>Normalization layers: BatchNorm, LayerNorm, RMSNorm</li>
+            <li>Attention &amp; transformer math (scaling, masking, RoPE)</li>
+            <li>Convolutions</li>
+            <li>RNNs &amp; vanishing and exploding gradients</li>
+            <li>Embeddings &amp; similarity learning</li>
+            <li>VAEs &amp; the evidence lower bound (ELBO)</li>
+            <li>Diffusion models</li>
+            <li>Flow matching <span class="chip chip-trend">trending</span></li>
+            <li>Policy gradients &amp; RL math: REINFORCE, PPO, GRPO and its 2025 variants <span class="chip chip-trend">trending</span></li>
+            <li>Preference optimization math: from the RLHF objective to DPO</li>
+          </ol>
+        </li>
+        <li>
+          <h3>8. Numerical stability</h3>
+          <p>What changes when real numbers become 16 or 8 bits.</p>
+          <ol>
+            <li>Floating point: FP32, FP16, BF16, rounding</li>
+            <li>Overflow, underflow &amp; the log-sum-exp trick</li>
+            <li>Mixed precision, loss scaling &amp; FP8 / 4-bit training formats <span class="chip chip-trend">trending</span></li>
+            <li>Quantization math: scales, zero points &amp; rounding error <span class="chip chip-trend">trending</span></li>
+          </ol>
+        </li>
+        <li>
+          <h3>9. Math of training at scale</h3>
+          <p>The equations behind how big labs pick model size, data and hyperparameters.</p>
+          <ol>
+            <li>Scaling laws: Kaplan and Chinchilla, compute-optimal training <span class="chip chip-trend">trending</span></li>
+            <li>muP: transferring hyperparameters across model sizes <span class="chip chip-trend">trending</span></li>
+            <li>Low-rank adaptation math: LoRA, its rank and its scaling <span class="chip chip-trend">trending</span></li>
+          </ol>
+        </li>        <li>
+          <h3>10. Geometry &amp; extras</h3>
+          <p>Ideas that explain why high-dimensional models behave the way they do.</p>
+          <ol>
+            <li>High-dimensional geometry: the curse of dimensionality and why random vectors are nearly orthogonal</li>
+            <li>Random projections &amp; the Johnson-Lindenstrauss lemma</li>
+            <li>Graphs as matrices: adjacency, the Laplacian and spectral ideas (links to <a href="../Graph ML/graph-ml.html">Graph ML</a>)</li>
+            <li>Fourier transforms &amp; the convolution theorem</li>
+            <li>Kernels &amp; feature maps</li>
+          </ol>
+        </li>
+      </ol>
+    </section>
+
+    <section id="sources">
+      <h2>Books and courses this subject follows</h2>
+      <ul>
+        <li>Deisenroth, Faisal and Ong, <a href="https://mml-book.github.io/" rel="noopener noreferrer">Mathematics for Machine Learning</a> (Cambridge University Press, free PDF)</li>
+        <li>Goodfellow, Bengio and Courville, <a href="https://www.deeplearningbook.org/" rel="noopener noreferrer">Deep Learning</a>, part I (applied math and ML basics)</li>
+        <li>Gilbert Strang, <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" rel="noopener noreferrer">MIT 18.06 Linear Algebra</a></li>
+        <li>3Blue1Brown, <a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" rel="noopener noreferrer">Essence of Linear Algebra</a> (videos)</li>
+        <li>Stanford CS229, <a href="https://cs229.stanford.edu/notes2022fall/cs229-linear_algebra_review.pdf" rel="noopener noreferrer">Linear Algebra Review and Reference</a></li>
+      </ul>
+    </section>
+
+  </main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+  <script src="../assets/site.js"></script>
+  <script src="../assets/search.js" defer></script>
+</body>
+
+</html>

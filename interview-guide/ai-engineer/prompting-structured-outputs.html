@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+  <title>Prompting, Context Engineering and Structured Outputs Interview Questions | AI Engineer Interview Guide</title>
+  <meta name="description" content="Prompting for AI engineer interviews: writing a system prompt, few-shot examples and their biases, chain of thought and reasoning models, context engineering for long chats, prompt caching cost math, JSON schemas and constrained decoding, Pydantic validation with retry and fallback, and prompts as versioned code, with model answers.">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../assets/interview-guide.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <script defer src="../../assets/katex/katex.min.js"></script>
+  <script defer src="../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/interview-guide/ai-engineer/prompting-structured-outputs.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Prompting, Context Engineering and Structured Outputs Interview Questions | AI Engineer Interview Guide">
+  <meta property="og:description" content="Prompting for AI engineer interviews: writing a system prompt, few-shot examples and their biases, chain of thought and reasoning models, context engineering for long chats, prompt caching cost math, JSON schemas and constrained decoding, Pydantic validation with retry and fallback, and prompts as versioned code, with model answers.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/interview-guide/ai-engineer/prompting-structured-outputs.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Prompting, Context Engineering and Structured Outputs Interview Questions | AI Engineer Interview Guide">
+  <meta name="twitter:description" content="Prompting for AI engineer interviews: writing a system prompt, few-shot examples and their biases, chain of thought and reasoning models, context engineering for long chats, prompt caching cost math, JSON schemas and constrained decoding, Pydantic validation with retry and fallback, and prompts as versioned code, with model answers.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Prompting, Context Engineering and Structured Outputs","name":"Prompting, Context Engineering and Structured Outputs Interview Questions | AI Engineer Interview Guide","description":"Prompting for AI engineer interviews: writing a system prompt, few-shot examples and their biases, chain of thought and reasoning models, context engineering for long chats, prompt caching cost math, JSON schemas and constrained decoding, Pydantic validation with retry and fallback, and prompts as versioned code, with model answers.","url":"https://engineering.msaqlain.com/interview-guide/ai-engineer/prompting-structured-outputs.html","mainEntityOfPage":"https://engineering.msaqlain.com/interview-guide/ai-engineer/prompting-structured-outputs.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Interview Guide","item":"https://engineering.msaqlain.com/interview-guide/index.html"},{"@type":"ListItem","position":3,"name":"AI Engineer","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/index.html"},{"@type":"ListItem","position":4,"name":"Prompting, Context and Structured Outputs","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/prompting-structured-outputs.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page ig-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../Math-for-ML/math-for-ml.html">Math for ML</a>
+      <a href="../../interview-guide/index.html" aria-current="true">Interview Guide</a>
+      <a href="../../Interactive Labs/index.html">Labs</a>
+      <a href="../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Interview Guide</a> &rsaquo; <a href="index.html">AI Engineer</a> &rsaquo; Prompting, Context and Structured Outputs</p>
+  </nav>
+  <h1>Prompting, Context Engineering and Structured Outputs</h1>
+  <p>Most of an AI engineer's daily work is deciding what goes into the model's context and checking what comes out. Interviewers test both. They ask you to write a system prompt, to fit a long chat into a fixed window, to cut cost with prompt caching, and to get JSON that never breaks your code. This page builds each idea from zero, then practices the questions.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#tests">What This Round Tests</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#anatomy">How a Prompt Is Built</a></li>
+    <li><a href="#system-prompt">Writing a System Prompt</a></li>
+    <li><a href="#few-shot">Few-Shot Examples and Their Traps</a></li>
+    <li><a href="#reasoning">Chain of Thought and Reasoning Models</a></li>
+    <li><a href="#context">Context Engineering: The Token Budget</a></li>
+    <li><a href="#caching">Prompt Caching and Its Cost Math</a></li>
+    <li><a href="#structured">Structured Outputs: Four Levels</a></li>
+    <li><a href="#validate">Validate, Retry, Fall Back (Tested Code)</a></li>
+    <li><a href="#prompts-as-code">Prompts as Code</a></li>
+    <li><a href="#patterns">Question Patterns</a></li>
+    <li><a href="#answers">Worked Model Answers</a></li>
+    <li><a href="#follow-ups">Follow-Ups Interviewers Push On</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#checklist">Quick Revision Checklist</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="tests">
+    <h2>1. What This Round Tests</h2>
+    <ul class="ig-brief">
+      <li><b>Where it shows up</b>The LLM fundamentals and prompting round, the practical coding round (structured output with validation), and inside system design.</li>
+      <li><b>What good looks like</b>You treat the prompt as an interface with a budget, you guarantee output shape in code, and you test every prompt change before shipping it.</li>
+      <li><b>Hot in 2026</b>Context engineering for long agent runs, prompt caching to cut cost, and schema-constrained outputs offered by the major APIs.</li>
+      <li><b>Full guides</b><a href="../../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-prompt-engineering.html">Prompt engineering</a>, <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html">decoding and sampling</a>, <a href="../../Interactive Labs/sampling.html">sampling lab</a></li>
+    </ul>
+    <p>Reported examples: a typical AI engineer loop includes "coding with a model API (tool-calling loop, structured output with validation, small retrieval)" and a round on "LLM fundamentals and prompting" (<a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a>). A senior AI engineer loop at EPAM in 2026 asked for a FastAPI service with Pydantic validation, retries and timeouts (<a href="https://leetcode.com/discuss/post/7876633/" rel="noopener noreferrer">LeetCode Discuss</a>). A large question bank lists "fine-tuning vs prompt engineering" as a core question (<a href="https://github.com/ombharatiya/ai-system-design-guide/blob/main/00-interview-prep/01-question-bank.md" rel="noopener noreferrer">ai-system-design-guide</a>).</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <table>
+      <thead><tr><th>Word</th><th>Plain meaning</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Context window</strong></td><td>The most tokens the model can read and write in one call. Everything it knows about this task must fit here.</td></tr>
+        <tr><td><strong>System prompt</strong></td><td>Instructions from the developer that apply to the whole conversation: role, rules, format. Some APIs call it the developer message.</td></tr>
+        <tr><td><strong>Few-shot examples</strong></td><td>Sample inputs with the right outputs, placed in the prompt so the model copies the pattern. Zero-shot means no examples.</td></tr>
+        <tr><td><strong>Chain of thought</strong></td><td>Letting the model write its reasoning steps before the answer. Reasoning models do this on their own, in hidden "thinking" tokens.</td></tr>
+        <tr><td><strong>Context engineering</strong></td><td>Choosing, ordering and trimming everything in the window (instructions, tools, retrieved text, history) so the model gets what it needs and little else.</td></tr>
+        <tr><td><strong>Prompt caching</strong></td><td>The provider saves the model's work on a repeated prompt start (prefix) and reuses it. Cached tokens cost less and start faster.</td></tr>
+        <tr><td><strong>JSON Schema</strong></td><td>A standard way to describe the shape of JSON: which fields, their types, which are required, allowed values.</td></tr>
+        <tr><td><strong>Constrained decoding</strong></td><td>At each step, the server blocks every token that would break the schema, so the output always parses.</td></tr>
+        <tr><td><strong>Pydantic</strong></td><td>A Python library that checks data against a class with typed fields and gives clear error messages.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="anatomy">
+    <h2>3. How a Prompt Is Built</h2>
+    <p>A chat model does not see "messages". It sees one long list of tokens. The API turns your messages into that list with a <strong>chat template</strong>: special tokens mark where the system part ends, where the user speaks, and where the assistant should start. So everything you send competes for the same window and the same attention.</p>
+    <p>A production request usually has these parts, in this order:</p>
+    <ol>
+      <li><strong>Tool definitions</strong>: names, descriptions and JSON schemas of the tools the model may call.</li>
+      <li><strong>System (developer) prompt</strong>: role, task, rules, output format, examples.</li>
+      <li><strong>Reference material</strong>: retrieved help articles, the customer's order, a policy document.</li>
+      <li><strong>Conversation history</strong>: earlier user and assistant turns, and tool results.</li>
+      <li><strong>The new user message.</strong></li>
+    </ol>
+    <p>The order is not random. Parts 1 and 2 are the same for every request, so putting them first makes them cacheable (section 8). Untrusted text (user messages, retrieved pages) goes inside clear tags such as <code>&lt;article&gt;</code> so the model and your logs can tell data from instructions. Tags do not stop prompt injection by themselves; the <a href="llmops-guardrails-security.html">LLMOps and security page</a> covers that.</p>
+  </section>
+
+  <section id="system-prompt">
+    <h2>4. Writing a System Prompt</h2>
+    <p>Interviewers often say: "Write the system prompt for a support assistant. What goes in, and what stays out?" (<a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a>). A good answer has a structure you can say out loud:</p>
+    <table>
+      <thead><tr><th>Part</th><th>Example for a shop's support assistant</th></tr></thead>
+      <tbody>
+        <tr><td>Role and audience</td><td>"You answer customers of ShopLite about orders, delivery and returns."</td></tr>
+        <tr><td>Task and success</td><td>"Resolve the question in as few turns as possible. Use the tools to look up facts."</td></tr>
+        <tr><td>Hard rules</td><td>"Never promise a refund. Only the start_return tool can start one."</td></tr>
+        <tr><td>Grounding</td><td>"Answer policy questions only from the articles inside &lt;articles&gt;. If they do not cover it, say so and offer a human."</td></tr>
+        <tr><td>Handoff</td><td>"Hand off to a person when the customer asks, is upset twice, or the issue is a payment dispute."</td></tr>
+        <tr><td>Style and format</td><td>"Short paragraphs. No more than 120 words. Plain text, no markdown tables."</td></tr>
+        <tr><td>One or two examples</td><td>A short good exchange, including one where the assistant says "I don't know".</td></tr>
+      </tbody>
+    </table>
+    <p><strong>What stays out:</strong> secrets (API keys, internal URLs, discount codes), because system prompts can leak (OWASP lists <em>system prompt leakage</em> as LLM07). Permission rules also stay out of the prompt as the only control. "Only show the customer their own orders" must be enforced in the tool's code, since a prompt can be talked around. Long policy text stays out too; retrieve the relevant article instead.</p>
+    <p>Write rules as positive, specific actions with the reason. "Do not be rude" is vague. "If the customer is angry, apologize once, then give the next concrete step" is testable.</p>
+  </section>
+
+  <section id="few-shot">
+    <h2>5. Few-Shot Examples and Their Traps</h2>
+    <p>GPT-3 showed that large models can learn a task from a few examples in the prompt, with no training (Brown et al., 2020). Examples are the clearest way to show format and tone. They also carry hidden biases. Zhao et al. (2021) measured three:</p>
+    <ul>
+      <li><strong>Majority label bias</strong>: if 4 of 5 examples are labeled "refund", the model leans toward "refund".</li>
+      <li><strong>Recency bias</strong>: the label of the last example gets picked more often.</li>
+      <li><strong>Common token bias</strong>: answers that are common words get picked more often than rare ones.</li>
+    </ul>
+    <p>They also showed accuracy can swing widely just from changing the order of the same examples. Practical rules follow:</p>
+    <ol>
+      <li>Balance labels across the examples, and shuffle their order between test runs to see if results move.</li>
+      <li>Cover the hard cases (the ambiguous message, the "I don't know"), not five easy ones.</li>
+      <li>Keep examples short. The model copies their length and style, including their mistakes.</li>
+      <li>For a classifier with many examples, retrieve the 3 to 5 most similar labeled examples per request instead of a fixed list.</li>
+    </ol>
+  </section>
+
+  <section id="reasoning">
+    <h2>6. Chain of Thought and Reasoning Models</h2>
+    <p>Wei et al. (2022) found that showing worked reasoning in the examples ("chain of thought") greatly improved large models on math and logic problems. Wang et al. (2022) added <strong>self-consistency</strong>: sample several reasoning paths and take the majority answer. It costs several calls but raises accuracy.</p>
+    <p><span class="ig-tag ig-tag-new">2025-2026</span> Reasoning models now think before answering without being asked, and APIs expose a setting for how much (an effort level or a thinking-token budget). This changes prompting advice:</p>
+    <ul>
+      <li>Do not hand-write "think step by step" scaffolds for a reasoning model. Give the goal, the constraints and the success test, and let it plan.</li>
+      <li>Turn reasoning on, or up, for multi-step problems: planning, debugging, math, tricky policy cases. Leave it off for lookups, extraction and chit-chat, where it only adds latency and cost.</li>
+      <li>Thinking tokens are billed as output tokens. A short answer that needed 3,000 thinking tokens is an expensive answer.</li>
+    </ul>
+    <p>How the model picks each token is covered in <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html">decoding and sampling</a>: use a low temperature for support answers and extraction, a higher one for brainstorming copy.</p>
+  </section>
+
+  <section id="context">
+    <h2>7. Context Engineering: The Token Budget</h2>
+    <p>Treat the window as a budget. Suppose a 128,000-token window and a support chat. Fixed costs come first:</p>
+    <table>
+      <thead><tr><th>Part</th><th>Tokens</th></tr></thead>
+      <tbody>
+        <tr><td>Tool definitions (6 tools)</td><td>3,000</td></tr>
+        <tr><td>System prompt with 2 examples</td><td>2,000</td></tr>
+        <tr><td>Retrieved articles (5 chunks of 600)</td><td>3,000</td></tr>
+        <tr><td>Room kept for the answer and thinking</td><td>4,000</td></tr>
+        <tr><td><strong>Left for history and tool results</strong></td><td><strong>116,000</strong></td></tr>
+      </tbody>
+    </table>
+    <p>That looks like plenty, but filling it is a mistake. Long inputs cost money on every turn, and models use the middle of a long context less well than its start and end. Liu et al. (2023) called this "lost in the middle". <span class="ig-tag ig-tag-new">2025-2026</span> Anthropic's guide to context engineering calls the gradual loss of recall as context grows <em>context rot</em>, and treats attention as a limited budget. Its advice: find "the smallest possible set of high-signal tokens".</p>
+    <p>When a 40-turn chat no longer fits, sort the history into three piles:</p>
+    <ul>
+      <li><strong>Keep word for word</strong>: the last few turns, and facts the answer depends on (order id, what was already promised, the customer's goal).</li>
+      <li><strong>Summarize</strong>: older turns, into a short running summary that names decisions and open questions. Check summaries in evals, since a bad summary silently drops facts.</li>
+      <li><strong>Drop</strong>: greetings, repeated tool outputs, failed attempts that the summary already records.</li>
+    </ul>
+    <p>For long agent runs the same guide adds <strong>compaction</strong> (summarize and restart the window), <strong>notes</strong> kept outside the window and read back when needed, and <strong>sub-agents</strong> that explore in their own window and return a short result. More on agents is in <a href="agents-mcp.html#context">Agents, Tool Use and MCP</a>.</p>
+  </section>
+
+  <section id="caching">
+    <h2>8. Prompt Caching and Its Cost Math</h2>
+    <p>The first part of the model's work on a prompt is computing keys and values for every input token (the <a href="llm-fundamentals.html">KV cache</a>). If the next request starts with exactly the same tokens, the provider can reuse that work. This is <strong>prompt caching</strong>. The match must be exact from the very first token: change one character in the system prompt and everything after it is a miss.</p>
+    <p><span class="ig-tag ig-tag-new">2025-2026</span> As of 30 November 2026, both major APIs work this way. OpenAI caches automatically for prompts of at least 1,024 tokens on its current models. Anthropic caches when you mark a breakpoint, or automatically with one top-level setting. Both bill a cache read at about a tenth of the normal input price (less on some newest models), and a cache write at about 1.25 times. Cache entries live for minutes by default, with paid options for longer. Check the docs for your model, since the details change often.</p>
+    <p>The cost of one request is:</p>
+    <div class="equation">\[ C = p_{\text{in}} \left( n_{\text{new}} + r \, n_{\text{hit}} + w \, n_{\text{write}} \right) + p_{\text{out}} \, n_{\text{out}} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(C\)</dt><dd>the cost of one request, in dollars</dd></div>
+      <div><dt>\(p_{\text{in}}, p_{\text{out}}\)</dt><dd>the price of one input token and one output token</dd></div>
+      <div><dt>\(n_{\text{new}}\)</dt><dd>input tokens that are not cached (the changing tail of the prompt)</dd></div>
+      <div><dt>\(n_{\text{hit}}\)</dt><dd>input tokens read from the cache</dd></div>
+      <div><dt>\(n_{\text{write}}\)</dt><dd>input tokens written to the cache on a miss</dd></div>
+      <div><dt>\(r, w\)</dt><dd>the read and write price multipliers, about 0.1 and 1.25</dd></div>
+      <div><dt>\(n_{\text{out}}\)</dt><dd>output tokens, including any thinking tokens</dd></div>
+    </dl>
+    <p>Worked example, with <strong>assumed</strong> prices of $3 per million input tokens and $15 per million output tokens. A support request has 7,000 fixed tokens (tools, system prompt), 1,000 changing tokens and 300 output tokens.</p>
+    <ul>
+      <li>No cache: \(8{,}000 \times 3 + 300 \times 15 = 28{,}500\) micro-dollars, about <strong>$0.0285</strong>.</li>
+      <li>Cache hit: \(1{,}000 \times 3 + 7{,}000 \times 0.3 + 300 \times 15 = 9{,}600\) micro-dollars, about <strong>$0.0096</strong>, 66% less.</li>
+      <li>At 50,000 requests a day: about $1,425 a day without caching, about $480 with it, if nearly every request hits.</li>
+    </ul>
+    <p>Design rules: put stable parts first and changing parts last; never put a timestamp or a user id at the top of the system prompt; keep tool definitions in a fixed order; and watch the cache-hit rate on a dashboard, since a small template change can silently drop it to zero.</p>
+  </section>
+
+  <section id="structured">
+    <h2>9. Structured Outputs: Four Levels</h2>
+    <p>Your code needs fields, not prose. There are four levels of guarantee:</p>
+    <table>
+      <thead><tr><th>Level</th><th>How</th><th>What can still go wrong</th></tr></thead>
+      <tbody>
+        <tr><td>1. Ask nicely</td><td>"Reply in JSON with fields intent and order_id."</td><td>Broken JSON, missing fields, extra prose, wrong types</td></tr>
+        <tr><td>2. JSON mode</td><td>An API flag that forces syntactically valid JSON</td><td>Valid JSON in the wrong shape</td></tr>
+        <tr><td>3. Schema-constrained</td><td>Send a JSON Schema with strict mode; the server constrains decoding</td><td>Right shape, wrong values; refusals; cut off at the token limit</td></tr>
+        <tr><td>4. Validate in code</td><td>Pydantic checks values and business rules, then retry or fall back</td><td>Nothing silent: every failure is handled and logged</td></tr>
+      </tbody>
+    </table>
+    <p>When OpenAI launched Structured Outputs in August 2024, it reported that on its eval of complex schemas, <code>gpt-4o-2024-08-06</code> with the feature scored 100%, while <code>gpt-4-0613</code> scored under 40% (<a href="https://openai.com/index/introducing-structured-outputs-in-the-api/" rel="noopener noreferrer">OpenAI</a>). <span class="ig-tag ig-tag-new">2025-2026</span> Anthropic's API now offers the same idea: JSON outputs with a schema and strict tool use, "through constrained decoding" (<a href="https://docs.claude.com/en/docs/build-with-claude/structured-outputs" rel="noopener noreferrer">Claude docs</a>).</p>
+    <h3>How constrained decoding works</h3>
+    <p>The schema is compiled into a grammar, a small machine that knows which characters may come next. At each step the model scores every token as usual. Before sampling, the server sets the score of every token that would break the grammar to minus infinity, so its probability becomes zero. After <code>{"intent": "</code> with an enum of four values, only tokens that start one of those four values survive. Outlines (Willard and Louf, 2023) showed how to do this fast by precomputing, for each grammar state, which tokens are allowed. XGrammar (2024) made it fast enough for big serving engines.</p>
+    <h3>Traps worth naming in an interview</h3>
+    <ul>
+      <li><strong>Format can hurt reasoning.</strong> Tam et al. (2024) found "a significant decline in LLMs' reasoning abilities under format restrictions", worse for stricter formats. Fixes: let the model reason first and format second (two calls, or a reasoning model), or put a free-text <code>reasoning</code> field before the <code>answer</code> field, since fields are generated in order.</li>
+      <li><strong>Refusals.</strong> A safe model may refuse; OpenAI returns a separate refusal field. Handle it as its own case.</li>
+      <li><strong>Truncation.</strong> If the token limit hits mid-object, the JSON is incomplete. Check the finish reason.</li>
+      <li><strong>Optional fields.</strong> Strict modes often need every field listed as required. Make "may be missing" fields nullable instead, as in <code>order_id: str | None</code>.</li>
+      <li><strong>Valid is not correct.</strong> The schema guarantees an <code>order_id</code> string, not the right order. Check values against your data.</li>
+    </ul>
+  </section>
+
+  <section id="validate">
+    <h2>10. Validate, Retry, Fall Back (Tested Code)</h2>
+    <p>A common coding task: "The model must return JSON that matches a schema. Validate it with Pydantic, retry once with the error, then fall back safely" (<a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a>). This version runs with Pydantic 2. <code>call_model</code> is any function that takes a prompt and returns text, so you can test it without an API key.</p>
+    <pre><code>from typing import Literal, Optional
+from pydantic import BaseModel, Field, ValidationError
+
+
+class Ticket(BaseModel):
+    intent: Literal["order_status", "return", "refund", "other"]
+    order_id: Optional[str] = Field(pattern=r"^A\d{2,8}$")   # None if the customer gave none
+    urgent: bool
+    summary: str = Field(max_length=200)
+
+
+FALLBACK = Ticket(intent="other", order_id=None, urgent=False, summary="needs a human")
+
+
+def parse_ticket(call_model, message: str) -&gt; tuple[Ticket, str]:
+    """call_model(prompt) -&gt; raw text. Returns (ticket, how) where how is ok / retried / fallback."""
+    prompt = f"Classify this support message as JSON for the Ticket schema.\n\n&lt;message&gt;\n{message}\n&lt;/message&gt;"
+    raw = call_model(prompt)
+    try:
+        return Ticket.model_validate_json(raw), "ok"
+    except ValidationError as e:
+        error = e.errors()[0]
+        feedback = f"{'.'.join(map(str, error['loc']))}: {error['msg']}"
+    retry = prompt + f"\n\nYour last answer was invalid ({feedback}). Return only valid JSON."
+    try:
+        return Ticket.model_validate_json(call_model(retry)), "retried"
+    except ValidationError:
+        return FALLBACK, "fallback"        # log it; send the message to a human queue</code></pre>
+    <p>Tests we ran against it with a fake model: a good answer parses on the first try; an unknown intent ("complaint") triggers one retry whose prompt contains Pydantic's message; broken JSON twice returns the fallback; a <code>null</code> order id is accepted; and an id of "12345" fails the pattern, so the retry prompt ends with: <code>Your last answer was invalid (order_id: String should match pattern '^A\d{2,8}$'). Return only valid JSON.</code></p>
+    <p>Say these design choices out loud: retry <em>once</em> (more retries add latency and rarely help); feed back the exact error, not "try again"; the fallback is safe and boring (a human queue), never a guess; and count the retry and fallback rates on a dashboard, since a jump means a prompt or model change broke something. In production, use the API's strict schema mode too, so retries are rare.</p>
+  </section>
+
+  <section id="prompts-as-code">
+    <h2>11. Prompts as Code</h2>
+    <p>A prompt change is a code change to the most sensitive part of the product. Treat it that way:</p>
+    <ol>
+      <li><strong>Version control.</strong> Prompts live in the repo (or a prompt registry tied to a git commit), never edited live in a dashboard.</li>
+      <li><strong>Review.</strong> Pull requests show the prompt diff and the eval results side by side.</li>
+      <li><strong>Eval gate.</strong> CI runs the golden set on every change and blocks the merge if a key metric drops. See <a href="evaluation.html">Evaluation and Hallucination</a>.</li>
+      <li><strong>Pin the model.</strong> Use a dated model version, not an alias that moves. A model upgrade is a change that needs the same eval gate.</li>
+      <li><strong>Gradual release and rollback.</strong> Ship behind a flag to 5% of traffic, compare metrics, and keep the old prompt version one switch away.</li>
+      <li><strong>Log the version.</strong> Every trace records the prompt and model version, so a bad answer can be traced to the change that caused it.</li>
+    </ol>
+  </section>
+
+  <section id="patterns">
+    <h2>12. Question Patterns</h2>
+    <table>
+      <thead><tr><th>Pattern</th><th>Example wording</th><th>Reported in</th></tr></thead>
+      <tbody>
+        <tr><td>Write a system prompt</td><td>"Write the system prompt for the support assistant. What goes in, and what stays out?"</td><td><a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a> (updated Nov 2026)</td></tr>
+        <tr><td>Few-shot trade-offs</td><td>"When do few-shot examples help, and how can they push answers the wrong way?"</td><td><a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a></td></tr>
+        <tr><td>Context budget</td><td>"A 40-turn conversation no longer fits the context window. What do you keep, summarize or drop?"</td><td><a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a></td></tr>
+        <tr><td>Instruction ignored</td><td>"The assistant ignores 'never promise refunds'. How do you debug and fix it?"</td><td><a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a></td></tr>
+        <tr><td>Prompt caching</td><td>"What does prompt caching save, and how do you structure prompts to benefit from it?"</td><td><a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a></td></tr>
+        <tr><td>Structured output coding</td><td>"Validate it with Pydantic, retry once with the error, then fall back safely."</td><td><a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a>; FastAPI with Pydantic and retries at <a href="https://leetcode.com/discuss/post/7876633/" rel="noopener noreferrer">EPAM, 2026</a></td></tr>
+        <tr><td>Prompting vs fine-tuning</td><td>"Fine-tuning vs prompt engineering: when do you choose each?"</td><td><a href="https://github.com/ombharatiya/ai-system-design-guide/blob/main/00-interview-prep/01-question-bank.md" rel="noopener noreferrer">ai-system-design-guide</a> question bank</td></tr>
+        <tr><td>Prompts in production</td><td>"How do you version, review and roll back prompts like code?"</td><td><a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">prepareai</a></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="answers">
+    <h2>13. Worked Model Answers</h2>
+
+    <details class="qa">
+      <summary>The assistant ignores "never promise refunds". How do you debug and fix it?</summary>
+      <div>
+        <p class="qa-src">Pattern: instruction ignored.</p>
+        <p>"First I would collect the failing conversations from traces and count how often it happens, so I have a test set and a baseline. Then I read them for a pattern. Usually it is one of four causes: the rule is buried in a long prompt; it conflicts with something else, like 'always make the customer happy'; a retrieved article or a few-shot example shows a promise; or the conversation is so long that the rule is far away. Fixes, in order: make the rule specific with the allowed action ('say you can start a return, which the returns team reviews'); remove the conflict; fix the example; and repeat critical rules near the end of the context for long chats. But a rule that matters for money must not depend on the prompt alone, so I would add an output check that flags refund promises, and make sure only the start_return tool can create a refund. Then I rerun the failing set and the full eval set before shipping."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>What does prompt caching save, and how do you structure prompts to benefit from it?</summary>
+      <div>
+        <p class="qa-src">Pattern: cost.</p>
+        <p>"The provider reuses its computed keys and values for a prompt prefix it has seen recently. Cache reads cost about a tenth of normal input, and the first token arrives sooner because that part of prefill is skipped. Writes cost a bit more, about 1.25 times. So I order the prompt from most stable to least: tools, system prompt, long reference documents, then history, then the new message. Nothing that changes per request goes near the top. For a request with 7,000 stable tokens out of 8,000, at assumed prices of $3 and $15 per million, cost drops from about 2.9 cents to about 1 cent, two thirds less. I would track the cache-hit rate, since a template change can break the prefix and quietly triple the bill."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>How do you make sure the model's JSON never breaks your service?</summary>
+      <div>
+        <p class="qa-src">Pattern: structured output.</p>
+        <p>"In layers. First, the API's strict schema mode, which constrains decoding so the output always matches the schema's shape. Second, Pydantic validation for things a schema cannot express well, such as an order id that must exist and belong to this customer. Third, if validation fails, one retry that includes the exact error. Fourth, a safe fallback, like routing to a human, never a guess. I also handle the edge cases: a refusal, and a truncated answer when the token limit is hit. And I watch the retry and fallback rates. One caution: strict formats can lower reasoning quality, so for hard tasks I let the model reason first, or put a reasoning field before the answer field."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Prompting, RAG or fine-tuning: how do you decide?</summary>
+      <div>
+        <p class="qa-src">Pattern: prompting vs fine-tuning.</p>
+        <p>"I start with prompting because it is cheapest to change and test. If the model lacks <em>knowledge</em>, especially knowledge that changes, like policies or prices, I add retrieval; fine-tuning is a poor way to store facts that change weekly. If the model has the knowledge but not the <em>behavior</em>, such as a strict format, a house style, or a narrow classification done thousands of times a day, fine-tuning can help, and it can let a smaller, cheaper model do the job. I decide with numbers: build the eval set first, measure prompting, then measure whether RAG or a fine-tune beats it by enough to pay for its cost and upkeep. The details of fine-tuning are on the <a href="post-training.html">post-training page</a>."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>When do few-shot examples help, and how can they hurt?</summary>
+      <div>
+        <p class="qa-src">Pattern: few-shot trade-offs.</p>
+        <p>"They help most for format, tone and edge cases that are hard to describe in words. They hurt in known ways: the model leans toward the most common label in the examples and toward the last one, and results can change just from reordering them. It also copies their length and their mistakes. So I keep labels balanced, include the hard cases, shuffle the order in evals to check stability, and for large label sets I retrieve the most similar examples per request. With a strong instruction-following model I often need only one or two."</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="follow-ups">
+    <h2>14. Follow-Ups Interviewers Push On</h2>
+    <ul>
+      <li>"Why not just raise the temperature to zero and trust it?" (Temperature zero reduces randomness, but it does not make output correct, and outputs can still vary across runs and model versions.)</li>
+      <li>"Where should the user's question go: before or after a long document?" (Usually after. Many guides put long documents first and the question at the end, and it keeps the stable part cacheable.)</li>
+      <li>"How do you test a prompt change?" (Run the golden set before and after, compare per slice, read the diffs by hand, then a small online rollout.)</li>
+      <li>"What breaks prompt caching?" (Anything that changes the early tokens: a timestamp, a reordered tool list, a changed model or setting.)</li>
+      <li>"Can the model see your system prompt's secrets?" (Yes, and it can be tricked into repeating them. Keep secrets out.)</li>
+      <li>"Is the reasoning the model writes a faithful account of how it decided?" (Not necessarily. Treat it as useful text, not as proof.)</li>
+    </ul>
+  </section>
+
+  <section id="mistakes">
+    <h2>15. Common Mistakes</h2>
+    <ul>
+      <li>Answering "write a prompt" with one sentence instead of a structure with rules, grounding, handoff and format.</li>
+      <li>Putting permissions, secrets or discount codes in the system prompt.</li>
+      <li>Filling the context window "because it fits".</li>
+      <li>Parsing model output with a regular expression and no validation or fallback.</li>
+      <li>Retrying forever on bad JSON.</li>
+      <li>Changing a prompt in production without an eval run, a version number and a way back.</li>
+      <li>Quoting cache or token prices from memory as if they were exact. Say "about" and "check the current docs".</li>
+    </ul>
+  </section>
+
+  <section id="checklist">
+    <h2>16. Quick Revision Checklist</h2>
+    <ul class="ig-checklist">
+      <li>I can list the parts of a request in cache-friendly order.</li>
+      <li>I can write a support system prompt with role, task, rules, grounding, handoff, format and examples.</li>
+      <li>I can name three few-shot biases and how to reduce them.</li>
+      <li>I can say when to turn reasoning on, and that thinking tokens are billed.</li>
+      <li>I can budget a context window and say what to keep, summarize or drop.</li>
+      <li>I can compute the saving from prompt caching with the formula above.</li>
+      <li>I can explain constrained decoding and its traps (reasoning quality, refusals, truncation).</li>
+      <li>I can write validate, retry once, fall back in Pydantic from memory.</li>
+      <li>I can describe how prompts are versioned, gated and rolled back.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>17. Sources</h2>
+    <ul>
+      <li>prepareai, <a href="https://prepareai.in/interview/roles/ai-engineer" rel="noopener noreferrer">AI Engineer interview prep</a> (updated 10 Nov 2026), question wording.</li>
+      <li>LeetCode Discuss, <a href="https://leetcode.com/discuss/post/7876633/" rel="noopener noreferrer">EPAM senior AI engineer interview</a> (12 Apr 2026); ombharatiya, <a href="https://github.com/ombharatiya/ai-system-design-guide/blob/main/00-interview-prep/01-question-bank.md" rel="noopener noreferrer">AI system design question bank</a>.</li>
+      <li>OpenAI, <a href="https://openai.com/index/introducing-structured-outputs-in-the-api/" rel="noopener noreferrer">Introducing Structured Outputs in the API</a> (6 Aug 2024); Anthropic, <a href="https://docs.claude.com/en/docs/build-with-claude/structured-outputs" rel="noopener noreferrer">Structured outputs</a> (read 30 Nov 2026).</li>
+      <li>OpenAI, <a href="https://platform.openai.com/docs/guides/prompt-caching" rel="noopener noreferrer">Prompt caching</a>; Anthropic, <a href="https://docs.claude.com/en/docs/build-with-claude/prompt-caching" rel="noopener noreferrer">Prompt caching</a> (both read 30 Nov 2026).</li>
+      <li>Anthropic, <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" rel="noopener noreferrer">Effective context engineering for AI agents</a> (29 Sep 2025).</li>
+      <li>Brown et al., <a href="https://arxiv.org/abs/2005.14165" rel="noopener noreferrer">Language Models are Few-Shot Learners</a> (2020); Zhao et al., <a href="https://arxiv.org/abs/2102.09690" rel="noopener noreferrer">Calibrate Before Use</a> (2021).</li>
+      <li>Wei et al., <a href="https://arxiv.org/abs/2201.11903" rel="noopener noreferrer">Chain-of-Thought Prompting</a> (2022); Wang et al., <a href="https://arxiv.org/abs/2203.11171" rel="noopener noreferrer">Self-Consistency</a> (2022).</li>
+      <li>Liu et al., <a href="https://arxiv.org/abs/2307.03172" rel="noopener noreferrer">Lost in the Middle</a> (2023).</li>
+      <li>Willard and Louf, <a href="https://arxiv.org/abs/2307.09702" rel="noopener noreferrer">Efficient Guided Generation for Large Language Models</a> (Outlines, 2023); Dong et al., <a href="https://arxiv.org/abs/2411.15100" rel="noopener noreferrer">XGrammar</a> (2024); Tam et al., <a href="https://arxiv.org/abs/2408.02442" rel="noopener noreferrer">Let Me Speak Freely?</a> (2024).</li>
+      <li>OWASP, <a href="https://genai.owasp.org/llm-top-10/" rel="noopener noreferrer">Top 10 for LLM Applications 2025</a> (LLM07 System Prompt Leakage).</li>
+    </ul>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="ml-coding.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">ML Coding from Scratch</span></a>
+    <a class="prev-next-next" href="rag.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">RAG End to End</span></a>
+    <p class="prev-next-step">Page 3 of 10 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p><a href="index.html">Back to the AI Engineer pack</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../index.html"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../assets/site.js"></script>
+<script src="../../assets/search.js" defer></script>
+</body>
+</html>

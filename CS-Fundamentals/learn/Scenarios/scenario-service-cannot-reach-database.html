@@ -43,6 +43,7 @@
       <a href="../../../CS-Fundamentals/cs-fundamentals.html" aria-current="true">CS Fundamentals</a>
       <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../../interview-guide/index.html">Interview Guide</a>
       <a href="../../../Interactive Labs/index.html">Labs</a>
       <a href="../../../AI Engineer/research/research-hub.html">Research</a>
@@ -340,7 +341,12 @@ Connection to 10.1.5.10 6432 port [tcp/*] succeeded!</code></pre>
   PostgreSQL max_connections = 200
   -&gt; new connections fail with "sorry, too many clients already"</code></pre>
     <p>How many connections does the work really need? Use Little's law from the <a href="scenario-slow-api-debugging.html#littles-law">slow-API scenario</a>:</p>
-    <div class="equation">\[ \text{busy connections} = \text{requests per second} \times \text{time each request holds a connection} \]</div>
+    <div class="equation">\[ L = \lambda \times W \]</div>
+    <dl class="math-legend">
+      <div><dt>\(L\)</dt><dd>busy connections: how many are in use at an average moment</dd></div>
+      <div><dt>\(\lambda\)</dt><dd>requests per second (lambda, the arrival rate of queries)</dd></div>
+      <div><dt>\(W\)</dt><dd>how long each request holds a connection, in seconds, from checkout to return</dd></div>
+    </dl>
     <p>At the sale peak, \(2{,}000\ \text{queries/s} \times 0.010\ \text{s} = 20\) <strong>busy connections</strong> on average. 800 was 40 times more than needed.</p>
     <p>Fix: keep PgBouncer, now as a deliberate shared pool. Pods connect to PgBouncer (cheap), and PgBouncer keeps about 40 real connections to PostgreSQL in "transaction" mode, handing a connection to a pod only for the length of one transaction. The pod pool size was also lowered to 5.</p>
   </section>
@@ -487,6 +493,7 @@ sys.exit(1 if problems else 0)</code></pre>
       <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>

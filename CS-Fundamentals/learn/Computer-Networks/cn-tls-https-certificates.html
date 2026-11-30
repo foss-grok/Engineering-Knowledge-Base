@@ -43,6 +43,7 @@
       <a href="../../../CS-Fundamentals/cs-fundamentals.html" aria-current="true">CS Fundamentals</a>
       <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../../interview-guide/index.html">Interview Guide</a>
       <a href="../../../Interactive Labs/index.html">Labs</a>
       <a href="../../../AI Engineer/research/research-hub.html">Research</a>
@@ -164,6 +165,13 @@
     </ol>
     <p>Both get <strong>2</strong>. It works because both are really computing the same number:</p>
     <div class="equation">\[ B^{a} = (g^{b})^{a} = g^{ab} = (g^{a})^{b} = A^{b} \pmod{p}, \qquad \text{here } 5^{6 \times 15} \bmod 23 = 2 \]</div>
+    <dl class="math-legend">
+      <div><dt>\(p\)</dt><dd>the public prime modulus (23 here)</dd></div>
+      <div><dt>\(g\)</dt><dd>the public base (5 here)</dd></div>
+      <div><dt>\(a, b\)</dt><dd>the two private numbers, one per side (6 and 15), never sent</dd></div>
+      <div><dt>\(A = g^a, B = g^b\)</dt><dd>the public values each side sends (8 and 19), all \(\bmod p\)</dd></div>
+      <div><dt>\(\pmod{p}\)</dt><dd>"take the remainder after dividing by \(p\)" at every step</dd></div>
+    </dl>
     <p> The eavesdropper saw 23, 5, 8 and 19, but never 6 or 15. To find the secret they would have to undo "5 to the power of something mod 23", which is easy for 23 but practically impossible for the huge numbers used in real life. You can check the numbers yourself in Python:</p>
     <pre><code>p, g, a, b = 23, 5, 6, 15
 A, B = pow(g, a, p), pow(g, b, p)
@@ -645,6 +653,7 @@ curl -so /dev/null -w 'tcp=%{time_connect} tls=%{time_appconnect}\n' https://HOS
       <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>

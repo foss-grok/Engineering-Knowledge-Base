@@ -43,6 +43,7 @@
       <a href="../../../CS-Fundamentals/cs-fundamentals.html" aria-current="true">CS Fundamentals</a>
       <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
       <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a>
       <a href="../../../interview-guide/index.html">Interview Guide</a>
       <a href="../../../Interactive Labs/index.html">Labs</a>
       <a href="../../../AI Engineer/research/research-hub.html">Research</a>
@@ -189,7 +190,7 @@ NULL  + Research</code></pre>
 SELECT * FROM employees, teams;          -- comma join, no WHERE
 SELECT * FROM employees JOIN teams;      -- missing ON (error in most engines)</code></pre>
     <p>With 4 employees and 3 teams you get 12 rows. That is easy to spot. With real tables it is not:</p>
-    <div class="equation">\[ \begin{aligned} 100 \times 100 &amp;= 10{,}000 \\ 100 \times 100 \times 100 &amp;= 1{,}000{,}000 \\ 1{,}000 \times 1{,}000 \times 1{,}000 &amp;= 1{,}000{,}000{,}000 \end{aligned} \]</div>
+    <div class="equation" data-legend="none">\[ \begin{aligned} 100 \times 100 &amp;= 10{,}000 \\ 100 \times 100 \times 100 &amp;= 1{,}000{,}000 \\ 1{,}000 \times 1{,}000 \times 1{,}000 &amp;= 1{,}000{,}000{,}000 \end{aligned} \]</div>
     <p>We ran the 100 &times; 100 &times; 100 case in SQLite. It produced <strong>1,000,000 rows in 8.9 ms</strong> on this machine. The time is not the scary part. The scary part is the next size up: a billion rows, a lot of memory, and a query that looks "almost right" because you only forgot the <code>ON</code> clause or wrote the wrong key.</p>
     <p>Cross joins are legal and sometimes useful (for example, a calendar of every store and every date). They should be written as <code>CROSS JOIN</code> on purpose, never reached by accident.</p>
   </section>
@@ -533,6 +534,7 @@ ANALYZE customers;                             -- refresh statistics
       <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
       <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
       <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
       <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
       <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
       <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>

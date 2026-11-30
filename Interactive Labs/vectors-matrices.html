@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <title>Vectors &amp; Matrices Lab: Dot Product, Projection and 2-D Transforms | Interactive Labs</title>
+  <meta name="description" content="Interactive linear algebra lab. Drag two vectors and watch their lengths, dot product, cosine, angle and projection update live. Then type a 2 by 2 matrix and see it move the grid, the unit square and a test vector, with the determinant as the area change.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>
+    .vm-plane { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .vm-wrap { background: var(--dg-bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem; }
+    .vm-handle { cursor: grab; }
+    .vm-handle:focus { outline: none; }
+    .vm-handle:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
+    .vm-hit { fill: transparent; }
+    .vm-tip-1 { fill: var(--dg-accent); }
+    .vm-tip-2 { fill: var(--dg-accent-2); }
+    .vm-tip-3 { fill: var(--dg-accent-3); }
+    .vm-grid-after { stroke: var(--dg-accent-2); stroke-width: 0.8; opacity: 0.55; }
+    .vm-mat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; max-width: 14rem; }
+    .vm-mat input { width: 100%; text-align: center; }
+    .vm-vec { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0.4rem 0.5rem; align-items: center; }
+    .vm-vec input { width: 100%; }
+    .vm-sec { margin-top: 2.5rem; }
+  </style>
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://engineering.msaqlain.com/Interactive%20Labs/vectors-matrices.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Vectors &amp; Matrices Lab: Dot Product, Projection and 2-D Transforms | Interactive Labs">
+  <meta property="og:description" content="Interactive linear algebra lab. Drag two vectors and watch their lengths, dot product, cosine, angle and projection update live. Then type a 2 by 2 matrix and see it move the grid, the unit square and a test vector, with the determinant as the area change.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Interactive%20Labs/vectors-matrices.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vectors &amp; Matrices Lab: Dot Product, Projection and 2-D Transforms | Interactive Labs">
+  <meta name="twitter:description" content="Interactive linear algebra lab. Drag two vectors and watch their lengths, dot product, cosine, angle and projection update live. Then type a 2 by 2 matrix and see it move the grid, the unit square and a test vector, with the determinant as the area change.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","headline":"Vectors & Matrices, Hands On","name":"Vectors & Matrices Lab: Dot Product, Projection and 2-D Transforms | Interactive Labs","description":"Interactive linear algebra lab. Drag two vectors and watch their lengths, dot product, cosine, angle and projection update live. Then type a 2 by 2 matrix and see it move the grid, the unit square and a test vector, with the determinant as the area change.","url":"https://engineering.msaqlain.com/Interactive%20Labs/vectors-matrices.html","mainEntityOfPage":"https://engineering.msaqlain.com/Interactive%20Labs/vectors-matrices.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"},"learningResourceType":"Interactive lab","isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Labs","item":"https://engineering.msaqlain.com/Interactive%20Labs/index.html"},{"@type":"ListItem","position":3,"name":"Vectors & Matrices","item":"https://engineering.msaqlain.com/Interactive%20Labs/vectors-matrices.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="lab-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html" aria-label="Engineering Knowledge Base home"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../Math-for-ML/math-for-ml.html">Math for ML</a>
+      <a href="../interview-guide/index.html">Interview Guide</a>
+      <a href="../Interactive Labs/index.html" aria-current="true">Labs</a>
+      <a href="../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../index.html">Home</a> &rsaquo; <a href="index.html">Labs</a> &rsaquo; Vectors &amp; Matrices</p>
+  </nav>
+  <h1>Vectors &amp; Matrices, Hands On</h1>
+  <p>Part 1: drag two arrows and watch the dot product, cosine, angle and projection change. Part 2: type a 2 by 2 matrix and watch it move the whole plane. Everything is computed in your browser with the same formulas as the guides.</p>
+</header>
+
+<main>
+  <h2 id="vector-lab">Part 1: two vectors</h2>
+  <div class="lab" id="vec-lab">
+    <div class="lab-controls">
+      <div class="lab-panel">
+        <h2>Vectors</h2>
+        <div class="vm-vec">
+          <span></span><span class="muted">x</span><span class="muted">y</span>
+          <span><b style="color:var(--accent)">a</b></span>
+          <input type="number" id="va-x" step="0.5" value="2" aria-label="a, x component">
+          <input type="number" id="va-y" step="0.5" value="3" aria-label="a, y component">
+          <span><b style="color:var(--accent-2)">b</b></span>
+          <input type="number" id="vb-x" step="0.5" value="4" aria-label="b, x component">
+          <input type="number" id="vb-y" step="0.5" value="0" aria-label="b, y component">
+        </div>
+        <p class="muted" style="font-size:0.9rem">Or drag the dots at the arrow tips. Arrow keys move a focused tip.</p>
+        <label class="check"><input type="checkbox" id="v-snap" checked> Snap to half steps</label>
+        <label class="check"><input type="checkbox" id="v-proj" checked> Show the projection of a onto b</label>
+        <label class="check"><input type="checkbox" id="v-sum"> Show a + b</label>
+        <div class="field">
+          <span class="field-label">Try these</span>
+          <div class="seg" id="v-presets">
+            <button type="button" data-v="2,3,4,0">page example</button>
+            <button type="button" data-v="2,1,-1,2">right angle</button>
+            <button type="button" data-v="2,1,4,2">same way</button>
+            <button type="button" data-v="2,1,-2,-1">opposite</button>
+            <button type="button" data-v="0.6,0.8,0.8,0.6">unit vectors</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lab-panel">
+        <h2>The plane</h2>
+        <div class="vm-wrap"><svg class="vm-plane" id="v-svg" viewBox="0 0 520 520" role="img" aria-labelledby="v-svg-t"><title id="v-svg-t">Two vectors a and b on a grid from -6 to 6</title></svg></div>
+      </div>
+      <div class="lab-panel">
+        <h2>Numbers</h2>
+        <div class="stats" id="v-stats" aria-live="polite"></div>
+        <p class="explain mono" id="v-explain" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="matrix-lab" class="vm-sec">Part 2: a matrix moves the plane</h2>
+  <div class="lab" id="mat-lab">
+    <div class="lab-controls">
+      <div class="lab-panel">
+        <h2>Matrix A</h2>
+        <div class="vm-mat">
+          <input type="number" id="m-a" step="0.1" value="2" aria-label="row 1, column 1">
+          <input type="number" id="m-b" step="0.1" value="1" aria-label="row 1, column 2">
+          <input type="number" id="m-c" step="0.1" value="0" aria-label="row 2, column 1">
+          <input type="number" id="m-d" step="0.1" value="1" aria-label="row 2, column 2">
+        </div>
+        <p class="muted" style="font-size:0.9rem">Column 1 is where (1, 0) lands. Column 2 is where (0, 1) lands.</p>
+        <label class="field">
+          <span>Rotation angle <output id="m-rot-out">30°</output></span>
+          <input type="range" id="m-rot" min="-180" max="180" step="5" value="30">
+          <small>Moving the slider (or pressing "rotate") loads the rotation matrix for this angle.</small>
+        </label>
+        <div class="field">
+          <span class="field-label">Presets</span>
+          <div class="seg" id="m-presets">
+            <button type="button" data-m="1,0,0,1">identity</button>
+            <button type="button" data-m="2,1,0,1">page example</button>
+            <button type="button" data-m="2,0,0,0.5">scale</button>
+            <button type="button" data-m="1,1,0,1">shear</button>
+            <button type="button" data-m="1,0,0,-1">mirror</button>
+            <button type="button" data-m="1,0,0,0">squash</button>
+            <button type="button" data-m="rot">rotate</button>
+          </div>
+        </div>
+        <h2 style="margin-top:1rem">Test vector v</h2>
+        <div class="vm-vec">
+          <span><b style="color:var(--accent-3)">v</b></span>
+          <input type="number" id="mv-x" step="0.5" value="1" aria-label="v, x component">
+          <input type="number" id="mv-y" step="0.5" value="1" aria-label="v, y component">
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lab-panel">
+        <h2>Before (grey grid) and after (colored)</h2>
+        <div class="vm-wrap"><svg class="vm-plane" id="m-svg" viewBox="0 0 520 520" role="img" aria-labelledby="m-svg-t"><title id="m-svg-t">The plane before and after the matrix A</title></svg></div>
+      </div>
+      <div class="lab-panel">
+        <h2>Numbers</h2>
+        <div class="stats" id="m-stats" aria-live="polite"></div>
+        <p class="explain mono" id="m-explain" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <section class="lab-notes" id="how-it-works">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Lengths</strong> use the L2 norm: the square root of the sum of squared components. The L1 norm adds the sizes of the components.</li>
+      <li><strong>The dot product</strong> multiplies matching components and adds. Its sign tells you whether the arrows lean the same way (positive), are at a right angle (zero) or lean apart (negative).</li>
+      <li><strong>Cosine</strong> is the dot product divided by both lengths. The angle is its arccosine.</li>
+      <li><strong>The projection</strong> of a onto b is (a · b / b · b) times b. The dashed leftover from its tip to a's tip is always at a right angle to b.</li>
+      <li><strong>The matrix</strong> sends each point (x, y) to x times column 1 plus y times column 2. Grid lines stay straight and evenly spaced. The <strong>determinant</strong> ad − bc is how much areas grow. A negative determinant means the plane was flipped, and 0 means it was squashed onto a line or a point.</li>
+    </ol>
+    <h2>Things to try</h2>
+    <ul>
+      <li>Load "right angle". The dot product is exactly 0 and the projection shrinks to nothing.</li>
+      <li>Load "unit vectors". Both arrows have length 1, so the dot product and the cosine are the same number, 0.96. Now drag b to make it longer: the dot product grows, but the cosine does not. That is why search over embeddings normalizes them first.</li>
+      <li>In Part 2, load "squash". The determinant is 0, and many points land on the same spot, so no matrix can undo it.</li>
+      <li>Load "mirror". The determinant is −1: area is kept but the plane is flipped over.</li>
+      <li>Move the rotation slider. The determinant stays 1 and the length of v never changes.</li>
+    </ul>
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html">Vectors, Norms &amp; the Dot Product: the full guide</a></li>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-matrices-linear-maps.html">Matrices, Matrix Multiplication &amp; Linear Maps: the full guide</a></li>
+      <li><a href="attention.html">Lab: self-attention, which is dot products and matrix products</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/search.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+  var R = 6, S = 520, PAD = 20, U = (S - 2 * PAD) / (2 * R);
+  function px(x, y) { return [PAD + (x + R) * U, PAD + (R - y) * U]; }
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function f2(v) { var r = Math.round(v * 100) / 100; return (Object.is(r, -0) ? 0 : r).toString(); }
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
+  function clamp(v) { return Math.max(-R, Math.min(R, v)); }
+
+  function defs(svg, name) {
+    var d = el('defs', {}, svg);
+    for (var c = 0; c < 4; c++) {
+      var m = el('marker', { id: name + '-h' + c, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 10, markerHeight: 10,
+        markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, d);
+      el('path', { 'class': 'dg-head-' + c, d: 'M0,0 L10,5 L0,10 z' }, m);
+    }
+  }
+  function grid(g) {
+    for (var i = -R; i <= R; i++) {
+      var a = px(i, -R), b = px(i, R), c = px(-R, i), d = px(R, i);
+      el('line', { 'class': i === 0 ? 'dg-axis' : 'dg-grid', x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, g);
+      el('line', { 'class': i === 0 ? 'dg-axis' : 'dg-grid', x1: c[0], y1: c[1], x2: d[0], y2: d[1] }, g);
+      if (i !== 0 && i % 2 === 0) {
+        var t = el('text', { 'class': 'dg-tick', x: px(i, 0)[0], y: px(i, 0)[1] + 14, 'text-anchor': 'middle' }, g); t.textContent = i;
+        var u = el('text', { 'class': 'dg-tick', x: px(0, i)[0] - 6, y: px(0, i)[1] + 4, 'text-anchor': 'end' }, g); u.textContent = i;
+      }
+    }
+  }
+  function arrow(g, name, p, q, c, dash) {
+    var a = px(p[0], p[1]), b = px(q[0], q[1]);
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1) return;
+    var attrs = { 'class': 'dg-v' + c, x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'marker-end': 'url(#' + name + '-h' + c + ')' };
+    if (dash) attrs['stroke-dasharray'] = '6 4';
+    el('line', attrs, g);
+  }
+  function label(g, at, text, cls, dx, dy) {
+    var p = px(at[0], at[1]);
+    var t = el('text', { 'class': cls, x: p[0] + (dx || 0), y: p[1] + (dy || 0), 'text-anchor': 'middle' }, g);
+    t.textContent = text;
+  }
+
+  // drag support: a persistent handle that sets [x, y] through a callback.
+  // It is created once and only moved on redraw, so pointer capture survives a drag.
+  function handle(svg, layer, getter, setter, cls, name) {
+    var h = el('g', { 'class': 'vm-handle', tabindex: 0, role: 'slider', 'aria-label': 'Drag the tip of ' + name + ', or use the arrow keys' }, layer);
+    var hit = el('circle', { 'class': 'vm-hit', r: 18 }, h);
+    var dotc = el('circle', { 'class': cls, r: 7 }, h);
+    function toMath(ev) {
+      var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      var q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      return [clamp((q.x - PAD) / U - R), clamp(R - (q.y - PAD) / U)];
+    }
+    var dragging = false;
+    h.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault();
+      dragging = true;
+      h.setPointerCapture(ev.pointerId);
+    });
+    h.addEventListener('pointermove', function (ev) { if (dragging) setter(toMath(ev)); });
+    var stop = function (ev) { if (dragging) { dragging = false; setter(toMath(ev)); } };
+    h.addEventListener('pointerup', stop);
+    h.addEventListener('pointercancel', function () { dragging = false; });
+    h.addEventListener('keydown', function (ev) {
+      var k = { ArrowLeft: [-0.5, 0], ArrowRight: [0.5, 0], ArrowUp: [0, 0.5], ArrowDown: [0, -0.5] }[ev.key];
+      if (!k) return;
+      ev.preventDefault();
+      var cur = getter();
+      setter([clamp(cur[0] + k[0]), clamp(cur[1] + k[1])]);
+    });
+    return function update() {
+      var pos = getter(), p = px(clamp(pos[0]), clamp(pos[1]));
+      hit.setAttribute('cx', p[0]); hit.setAttribute('cy', p[1]);
+      dotc.setAttribute('cx', p[0]); dotc.setAttribute('cy', p[1]);
+      h.setAttribute('aria-valuetext', name + ' = (' + f2(pos[0]) + ', ' + f2(pos[1]) + ')');
+    };
+  }
+
+  // ---------------- Part 1: vectors ----------------
+  var vsvg = $('v-svg'); defs(vsvg, 'vl');
+  var vgrid = el('g', {}, vsvg); grid(vgrid);
+  var vlayer = el('g', {}, vsvg);
+  var vhandles = el('g', {}, vsvg);
+  function snap(v) { return $('v-snap').checked ? Math.round(v * 2) / 2 : Math.round(v * 100) / 100; }
+  function getA() { return [num('va-x'), num('va-y')]; }
+  function getB() { return [num('vb-x'), num('vb-y')]; }
+  function setV(prefix) {
+    return function (p) {
+      $(prefix + '-x').value = snap(p[0]); $(prefix + '-y').value = snap(p[1]);
+      drawV();
+    };
+  }
+  function drawV() {
+    var a = getA(), b = getB();
+    while (vlayer.firstChild) vlayer.removeChild(vlayer.firstChild);
+    var dot = a[0] * b[0] + a[1] * b[1];
+    var na = Math.hypot(a[0], a[1]), nb = Math.hypot(b[0], b[1]);
+    var bb = b[0] * b[0] + b[1] * b[1];
+    if ($('v-sum').checked) {
+      arrow(vlayer, 'vl', a, [a[0] + b[0], a[1] + b[1]], 0, true);
+      arrow(vlayer, 'vl', [0, 0], [clamp(a[0] + b[0]), clamp(a[1] + b[1])], 0);
+      label(vlayer, [clamp(a[0] + b[0]), clamp(a[1] + b[1])], 'a + b', 'dg-n', 0, -10);
+    }
+    var proj = null;
+    if ($('v-proj').checked && bb > 0) {
+      var c = dot / bb; proj = [c * b[0], c * b[1]];
+      var p1 = px(proj[0], proj[1]), p2 = px(a[0], a[1]);
+      el('line', { 'class': 'dg-v0', x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], 'stroke-dasharray': '5 4' }, vlayer);
+      if (Math.abs(proj[0]) <= R && Math.abs(proj[1]) <= R) arrow(vlayer, 'vl', [0, 0], proj, 3);
+    }
+    arrow(vlayer, 'vl', [0, 0], b, 2);
+    arrow(vlayer, 'vl', [0, 0], a, 1);
+    label(vlayer, a, 'a', 'dg-c1', 12, -10);
+    label(vlayer, b, 'b', 'dg-c2', 12, -10);
+    updA(); updB();
+    var cos = na > 0 && nb > 0 ? dot / (na * nb) : NaN;
+    var ang = isFinite(cos) ? Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI : NaN;
+    var rel = !isFinite(cos) ? 'one vector is zero' : Math.abs(dot) < 1e-9 ? 'orthogonal (right angle)' : dot > 0 ? 'lean the same way' : 'lean opposite ways';
+    $('v-stats').innerHTML =
+      '<div class="stat"><b>' + f2(dot) + '</b><span>a · b (' + rel + ')</span></div>' +
+      '<div class="stat"><b>' + (isFinite(cos) ? f2(cos) : 'n/a') + '</b><span>cosine similarity</span></div>' +
+      '<div class="stat"><b>' + (isFinite(ang) ? f2(ang) + '°' : 'n/a') + '</b><span>angle between them</span></div>' +
+      '<div class="stat"><b>' + f2(na) + ' / ' + f2(nb) + '</b><span>L2 length of a / b</span></div>' +
+      '<div class="stat"><b>' + f2(Math.abs(a[0]) + Math.abs(a[1])) + '</b><span>L1 length of a</span></div>';
+    var lines = 'a · b = ' + f2(a[0]) + '×' + f2(b[0]) + ' + ' + f2(a[1]) + '×' + f2(b[1]) + ' = ' + f2(dot);
+    if (proj) lines += '<br>proj of a onto b = (' + f2(dot) + ' / ' + f2(bb) + ') b = (' + f2(proj[0]) + ', ' + f2(proj[1]) + ')';
+    if (isFinite(cos)) lines += '<br>cos = ' + f2(dot) + ' / (' + f2(na) + ' × ' + f2(nb) + ') = ' + f2(cos);
+    $('v-explain').innerHTML = lines;
+  }
+  var updA = handle(vsvg, vhandles, getA, setV('va'), 'vm-tip-1', 'a');
+  var updB = handle(vsvg, vhandles, getB, setV('vb'), 'vm-tip-2', 'b');
+  ['va-x', 'va-y', 'vb-x', 'vb-y'].forEach(function (id) { $(id).addEventListener('input', drawV); });
+  ['v-snap', 'v-proj', 'v-sum'].forEach(function (id) { $(id).addEventListener('change', drawV); });
+  $('v-presets').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button'); if (!btn) return;
+    var v = btn.getAttribute('data-v').split(',').map(Number);
+    $('va-x').value = v[0]; $('va-y').value = v[1]; $('vb-x').value = v[2]; $('vb-y').value = v[3];
+    drawV();
+  });
+
+  // ---------------- Part 2: matrix ----------------
+  var msvg = $('m-svg'); defs(msvg, 'ml');
+  var mgrid = el('g', {}, msvg); grid(mgrid);
+  var mlayer = el('g', {}, msvg);
+  var mhandles = el('g', {}, msvg);
+  function getM() { return [num('m-a'), num('m-b'), num('m-c'), num('m-d')]; }
+  function ap(M, p) { return [M[0] * p[0] + M[1] * p[1], M[2] * p[0] + M[3] * p[1]]; }
+  function getV() { return [num('mv-x'), num('mv-y')]; }
+  function setMV(p) { $('mv-x').value = Math.round(p[0] * 2) / 2; $('mv-y').value = Math.round(p[1] * 2) / 2; drawM(); }
+  function seg(g, p, q, cls) {
+    var a = px(p[0], p[1]), b = px(q[0], q[1]);
+    el('line', { 'class': cls, x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, g);
+  }
+  function drawM() {
+    var M = getM(), v = getV();
+    while (mlayer.firstChild) mlayer.removeChild(mlayer.firstChild);
+    var clip = el('clipPath', { id: 'm-clip' }, mlayer);
+    el('rect', { x: PAD, y: PAD, width: S - 2 * PAD, height: S - 2 * PAD }, clip);
+    var g = el('g', { 'clip-path': 'url(#m-clip)' }, mlayer);
+    // transformed grid lines (images of x = k and y = k)
+    for (var k = -12; k <= 12; k++) {
+      seg(g, ap(M, [k, -40]), ap(M, [k, 40]), 'vm-grid-after');
+      seg(g, ap(M, [-40, k]), ap(M, [40, k]), 'vm-grid-after');
+    }
+    var sq = [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (p) { var q = ap(M, p); return px(q[0], q[1]).join(','); }).join(' ');
+    el('polygon', { 'class': 'dg-fill-3', points: sq }, g);
+    var e1 = ap(M, [1, 0]), e2 = ap(M, [0, 1]), Av = ap(M, v);
+    arrow(g, 'ml', [0, 0], [1, 0], 0, true);
+    arrow(g, 'ml', [0, 0], [0, 1], 0, true);
+    arrow(g, 'ml', [0, 0], e1, 1);
+    arrow(g, 'ml', [0, 0], e2, 2);
+    arrow(g, 'ml', [0, 0], v, 0);
+    arrow(g, 'ml', [0, 0], Av, 3);
+    if (Math.abs(e1[0]) < R && Math.abs(e1[1]) < R) label(g, e1, 'Ae₁', 'dg-c1', 16, 32);
+    if (Math.abs(e2[0]) < R && Math.abs(e2[1]) < R) label(g, e2, 'Ae₂', 'dg-c2', -16, -8);
+    if (Math.abs(Av[0]) < R && Math.abs(Av[1]) < R) label(g, Av, 'Av', 'dg-c3', 14, -8);
+    // keep the v label clear of the Ae2 label when v sits on (or near) the image of e2
+    var nearE2 = Math.hypot(v[0] - e2[0], v[1] - e2[1]) < 0.8;
+    label(g, v, 'v', 'dg-n', nearE2 ? 14 : -12, nearE2 ? 18 : -8);
+    updV();
+    var det = M[0] * M[3] - M[1] * M[2];
+    var what = Math.abs(det) < 1e-9 ? 'squashed: no inverse' : det < 0 ? 'flipped over, areas × ' + f2(-det) : 'areas × ' + f2(det);
+    $('m-stats').innerHTML =
+      '<div class="stat"><b>' + f2(det) + '</b><span>det A = ad − bc (' + what + ')</span></div>' +
+      '<div class="stat"><b>(' + f2(e1[0]) + ', ' + f2(e1[1]) + ')</b><span>column 1 = A(1, 0)</span></div>' +
+      '<div class="stat"><b>(' + f2(e2[0]) + ', ' + f2(e2[1]) + ')</b><span>column 2 = A(0, 1)</span></div>' +
+      '<div class="stat"><b>(' + f2(Av[0]) + ', ' + f2(Av[1]) + ')</b><span>Av</span></div>' +
+      '<div class="stat"><b>' + f2(Math.hypot(v[0], v[1])) + ' → ' + f2(Math.hypot(Av[0], Av[1])) + '</b><span>length of v → length of Av</span></div>';
+    $('m-explain').innerHTML = 'Av = ' + f2(v[0]) + ' × (' + f2(M[0]) + ', ' + f2(M[2]) + ') + ' + f2(v[1]) + ' × (' + f2(M[1]) + ', ' + f2(M[3]) + ') = (' + f2(Av[0]) + ', ' + f2(Av[1]) + ')' +
+      '<br>rows: ' + f2(M[0]) + '×' + f2(v[0]) + ' + ' + f2(M[1]) + '×' + f2(v[1]) + ' = ' + f2(Av[0]) + ',  ' + f2(M[2]) + '×' + f2(v[0]) + ' + ' + f2(M[3]) + '×' + f2(v[1]) + ' = ' + f2(Av[1]);
+  }
+  var updV = handle(msvg, mhandles, getV, setMV, 'vm-tip-3', 'v');
+  ['m-a', 'm-b', 'm-c', 'm-d', 'mv-x', 'mv-y'].forEach(function (id) { $(id).addEventListener('input', drawM); });
+  function loadRot() {
+    var t = +$('m-rot').value * Math.PI / 180;
+    var m = [Math.cos(t), -Math.sin(t), Math.sin(t), Math.cos(t)].map(function (x) { return Math.round(x * 1000) / 1000 || 0; });
+    $('m-a').value = m[0]; $('m-b').value = m[1]; $('m-c').value = m[2]; $('m-d').value = m[3];
+    drawM();
+  }
+  $('m-rot').addEventListener('input', function () { $('m-rot-out').textContent = $('m-rot').value + '°'; loadRot(); });
+  $('m-presets').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button'); if (!btn) return;
+    var d = btn.getAttribute('data-m'), m;
+    if (d === 'rot') { loadRot(); return; }
+    m = d.split(',').map(Number);
+    $('m-a').value = m[0]; $('m-b').value = m[1]; $('m-c').value = m[2]; $('m-d').value = m[3];
+    drawM();
+  });
+  drawV(); drawM();
+})();
+</script>
+</body>
+</html>
