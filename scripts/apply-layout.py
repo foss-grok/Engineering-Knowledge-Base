@@ -35,6 +35,7 @@ NAV = [
     ("CS Fundamentals", "CS-Fundamentals/cs-fundamentals.html", lambda r: r.startswith("CS-Fundamentals/")),
     ("Docker &amp; K8s", "Docker-Kubernetes/docker-kubernetes.html", lambda r: r.startswith("Docker-Kubernetes/")),
     ("Graph ML", "Graph ML/graph-ml.html", lambda r: r.startswith("Graph ML/") and "/research/" not in r),
+    ("Interview Guide", "interview-guide/index.html", lambda r: r.startswith("interview-guide/")),
     ("Labs", "Interactive Labs/index.html", lambda r: r.startswith("Interactive Labs/")),
     ("Research", "AI Engineer/research/research-hub.html", lambda r: "/research/" in r),
 ]
@@ -154,7 +155,7 @@ def head_block(page: Path, rel: str, text: str) -> str:
     url = url_for(rel)
     is_article = "/learn/" in rel and page.parent.name != "learn" or "/research/" in rel and not rel.endswith("-hub.html") \
         or rel.startswith("Interactive Labs/") and page.name != "index.html" or "/cheatsheets/" in rel and not rel.endswith("cheatsheets.html") \
-        or "/formulas/" in rel
+        or "/formulas/" in rel or rel.startswith("interview-guide/") and page.name != "index.html"
     og_type = "article" if is_article else "website"
     lines += [
         f'  <link rel="canonical" href="{url}">',

@@ -298,6 +298,7 @@
     if (type === 'research') return 'Research';
     if (type === 'hub') return 'Hub';
     if (type === 'lab') return 'Lab';
+    if (type === 'interview') return 'Interview';
     return 'Page';
   }
 

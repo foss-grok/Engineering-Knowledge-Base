@@ -26,6 +26,16 @@ Thank you for contributing to Engineering Knowledge Base.
 
 Place files in the matching category subfolder under `learn/`.
 
+## Interview Guide
+
+Interview questions and model answers belong only in `interview-guide/`. Each role gets one folder (for example `interview-guide/ai-engineer/`) with an `index.html` overview and one page per topic. Copy the structure in [`interview-guide/ROLE-PACK-TEMPLATE.md`](interview-guide/ROLE-PACK-TEMPLATE.md). Rules:
+
+- Every question pattern needs a real, linked source (a candidate report, an official guide, or a named collection). Never invent questions, quotes or numbers.
+- Explain concepts from scratch in short sentences, then link to the learn guide for depth instead of copying it.
+- Mark 2025 to 2026 developments with `<span class="ig-tag ig-tag-new">2025-2026</span>`; keep about 80% of a pack on fundamentals.
+- Add the page to its pack's `index.html` learning path and to the pack's list in `scripts/update-prev-next.py`, then run the usual scripts. `check-links.py` fails if a pack page is not linked from its `index.html`.
+- Diagrams go in `scripts/diagrams_interview.py`.
+
 ## Relative paths
 
 | From | `styles.css` | `index.html` |

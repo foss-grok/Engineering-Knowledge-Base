@@ -1526,6 +1526,27 @@ td .katex-display,
   }
 }
 
+/* KaTeX safety net (until the full KaTeX styles land): a formula wider than
+   the screen scrolls inside its own box instead of widening the page. */
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.katex.math-wide {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}
+
+.katex .katex-mathml {
+  clip: rect(1px, 1px, 1px, 1px);
+  overflow: hidden;
+}
+
 /* ── Copy buttons, anchors, back to top, skip link ── */
 
 .learn-page .code-block {

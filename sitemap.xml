@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/ai-engineering.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Agents-and-Protocols/ai-engineering-agents.html</loc>
@@ -10,11 +10,11 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Agents-and-Protocols/ai-engineering-mcp.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Agents-and-Protocols/ai-engineering-memory.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html</loc>
@@ -26,7 +26,7 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-llms.html</loc>
@@ -34,15 +34,15 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-slms.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-trees-ensembles.html</loc>
@@ -54,23 +54,23 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Frameworks/ai-engineering-frameworks-langchain.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Frameworks/ai-engineering-frameworks-langfuse.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Frameworks/ai-engineering-frameworks-langgraph.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-deployment.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html</loc>
@@ -78,15 +78,15 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-llmops-monitoring.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-metrics.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-reasoning-test-time-compute.html</loc>
@@ -94,71 +94,71 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Prompting-and-Retrieval/ai-engineering-prompt-compression.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Prompting-and-Retrieval/ai-engineering-prompt-engineering.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Prompting-and-Retrieval/ai-engineering-rag.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Prompting-and-Retrieval/ai-engineering-vector-databases.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Safety-and-System-Design/ai-engineering-safety.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Safety-and-System-Design/ai-engineering-system-design.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Training-Pipeline/ai-engineering-distributed-training.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Training-Pipeline/ai-engineering-fine-tuning.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Training-Pipeline/ai-engineering-post-training.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/ai-engineering-learn.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/research/attention-is-all-you-need.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/research/post-training-mastery.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/research/research-hub.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/cs-fundamentals.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/learn/Computer-Networks/cn-dns-http.html</loc>
@@ -190,11 +190,11 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/learn/Databases/dbms-joins-execution.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/learn/Databases/dbms-normalization-schema-design.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/learn/Databases/dbms-replication-sharding-cap.html</loc>
@@ -202,11 +202,11 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/learn/Databases/dbms-sql-aggregation-window-functions.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/learn/Databases/dbms-transactions-isolation-mvcc.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/learn/Operating-Systems/os-concurrency-synchronization-deadlocks.html</loc>
@@ -258,7 +258,7 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/learn/Scenarios/scenario-retry-storm.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/learn/Scenarios/scenario-service-cannot-reach-database.html</loc>
@@ -270,27 +270,27 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/CS-Fundamentals/learn/cs-fundamentals-learn.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/cheatsheets/docker-cli-cheatsheet.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/cheatsheets/docker-kubernetes-cheatsheets.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/cheatsheets/kubectl-cheatsheet.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/cheatsheets/yaml-recipes-cheatsheet.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/docker-kubernetes.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html</loc>
@@ -298,7 +298,7 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/learn/DevOps/devops-infrastructure-as-code.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html</loc>
@@ -334,7 +334,7 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/learn/Kubernetes/kubernetes-helm-observability.html</loc>
@@ -366,106 +366,150 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Docker-Kubernetes/learn/docker-kubernetes-learn.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/formulas/graph-ml-formulas.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/graph-ml.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Advanced/graph-ml-deep-gnns-limitations.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Advanced/graph-ml-graph-transformers.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Advanced/graph-ml-heterogeneous-graphs.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Advanced/graph-ml-temporal-dynamic-graphs.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Core/graph-ml-classic-architectures.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Core/graph-ml-message-passing.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Core/graph-ml-spectral-methods.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Foundations/graph-ml-foundations.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Foundations/graph-ml-representation-data.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Practice/graph-ml-gnns-and-llms.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Practice/graph-ml-recent-advances-papers.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Practice/graph-ml-training-scaling.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/Practice/graph-ml-when-to-use-evaluation.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/learn/graph-ml-learn.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Graph%20ML/research/papers-hub.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/attention.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/cpu-scheduling.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/index.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/Interactive%20Labs/llm-memory.html</loc>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/load-balancing.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/page-replacement.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/sampling.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/subnet-calculator.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/agents-mcp.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/evaluation.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/index.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/inference-serving.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/llm-fundamentals.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/ml-coding.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/post-training.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/rag.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/system-design.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/index.html</loc>
+    <lastmod>2026-11-29</lastmod>
   </url>
 </urlset>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <title>LLM GPU Memory Lab: Weights, KV Cache and Context Length | Interactive Labs</title>
+  <meta name="description" content="Interactive LLM memory calculator. Pick a model, precision, context length and number of users, and see how much GPU memory the weights and the KV cache need, whether it fits, and how many requests a GPU can hold.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://engineering.msaqlain.com/Interactive%20Labs/llm-memory.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="LLM GPU Memory Lab: Weights, KV Cache and Context Length | Interactive Labs">
+  <meta property="og:description" content="Interactive LLM memory calculator. Pick a model, precision, context length and number of users, and see how much GPU memory the weights and the KV cache need, whether it fits, and how many requests a GPU can hold.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Interactive%20Labs/llm-memory.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LLM GPU Memory Lab: Weights, KV Cache and Context Length | Interactive Labs">
+  <meta name="twitter:description" content="Interactive LLM memory calculator. Pick a model, precision, context length and number of users, and see how much GPU memory the weights and the KV cache need, whether it fits, and how many requests a GPU can hold.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","headline":"Will This LLM Fit on My GPU?","name":"LLM GPU Memory Lab: Weights, KV Cache and Context Length | Interactive Labs","description":"Interactive LLM memory calculator. Pick a model, precision, context length and number of users, and see how much GPU memory the weights and the KV cache need, whether it fits, and how many requests a GPU can hold.","url":"https://engineering.msaqlain.com/Interactive%20Labs/llm-memory.html","mainEntityOfPage":"https://engineering.msaqlain.com/Interactive%20Labs/llm-memory.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"},"learningResourceType":"Interactive lab","isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Labs","item":"https://engineering.msaqlain.com/Interactive%20Labs/index.html"},{"@type":"ListItem","position":3,"name":"LLM Memory","item":"https://engineering.msaqlain.com/Interactive%20Labs/llm-memory.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="lab-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html" aria-label="Engineering Knowledge Base home"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../interview-guide/index.html">Interview Guide</a>
+      <a href="../Interactive Labs/index.html" aria-current="true">Labs</a>
+      <a href="../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../index.html">Home</a> &rsaquo; <a href="index.html">Labs</a> &rsaquo; LLM Memory</p>
+  </nav>
+  <h1>Will This LLM Fit on My GPU?</h1>
+  <p>A served model needs memory for two big things: its weights, and a KV cache that grows with every token of every request. Pick a model and a workload and see where the memory goes.</p>
+</header>
+
+<main>
+  <div class="lab" id="mem-lab">
+    <div class="lab-controls">
+      <div class="lab-panel">
+        <h2>Model</h2>
+        <label class="field">
+          <span>Preset</span>
+          <select id="mem-preset" aria-label="Model preset"></select>
+          <small>Shapes from each model's published config. Change any number below to make your own.</small>
+        </label>
+        <label class="field">
+          <span>Parameters (billions)</span>
+          <input type="number" id="mem-params" min="0.1" max="2000" step="0.1" value="8.03">
+        </label>
+        <label class="field">
+          <span>Layers</span>
+          <input type="number" id="mem-layers" min="1" max="200" step="1" value="32">
+        </label>
+        <label class="field">
+          <span>KV heads</span>
+          <input type="number" id="mem-kvh" min="1" max="128" step="1" value="8">
+          <small>With grouped-query attention this is smaller than the number of query heads.</small>
+        </label>
+        <label class="field">
+          <span>Head dimension</span>
+          <input type="number" id="mem-hd" min="16" max="512" step="16" value="128">
+        </label>
+      </div>
+      <div class="lab-panel">
+        <h2>Precision and workload</h2>
+        <div class="field">
+          <span class="field-label">Weights</span>
+          <div class="seg" id="mem-wbits" role="group" aria-label="Weight precision"></div>
+        </div>
+        <div class="field">
+          <span class="field-label">KV cache</span>
+          <div class="seg" id="mem-kvbits" role="group" aria-label="KV cache precision"></div>
+        </div>
+        <label class="field">
+          <span>Context per request <output id="mem-ctx-out">8,192 tokens</output></span>
+          <input type="range" id="mem-ctx" min="0" max="10" step="1" value="3">
+          <small>Prompt plus answer, in tokens.</small>
+        </label>
+        <label class="field">
+          <span>Concurrent requests <output id="mem-users-out">8</output></span>
+          <input type="range" id="mem-users" min="1" max="256" step="1" value="8">
+        </label>
+        <div class="field">
+          <span class="field-label">GPU memory</span>
+          <div class="seg" id="mem-gpu" role="group" aria-label="GPU memory"></div>
+        </div>
+        <label class="field">
+          <span>Other memory <output id="mem-other-out">3 GiB</output></span>
+          <input type="range" id="mem-other" min="0" max="20" step="1" value="3">
+          <small>Activations, CUDA runtime and engine buffers. A rough reserve.</small>
+        </label>
+        <div class="btn-row">
+          <button type="button" class="lab-btn" id="mem-reset">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="lab-panel">
+        <h2>Where the memory goes (GiB)</h2>
+        <div class="stats" id="mem-stats" aria-live="polite"></div>
+        <div class="bars" id="mem-bars"></div>
+        <p class="explain" id="mem-explain"></p>
+      </div>
+      <div class="lab-panel">
+        <h2>The math</h2>
+        <p class="explain mono" id="mem-math"></p>
+      </div>
+    </div>
+  </div>
+
+  <section class="lab-notes" id="how-it-works">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Weights</strong>: parameters times bytes per parameter. 16-bit is 2 bytes, 8-bit is 1 byte, 4-bit is about half a byte. This lab adds 6% to 4-bit weights for the scale factors that quantized formats store.</li>
+      <li><strong>KV cache per token</strong>: for every layer, the model keeps one key vector and one value vector per KV head. So bytes per token = 2 (K and V) times layers times KV heads times head dimension times bytes per number.</li>
+      <li><strong>KV cache total</strong>: bytes per token times context length times concurrent requests.</li>
+      <li><strong>Fits?</strong> Weights plus KV cache plus other memory must stay under the GPU's memory. The lab treats a GPU sold as "80 GB" as 80 GiB, which is close enough for planning.</li>
+    </ol>
+    <p>Real engines also lose a little memory to fragmentation and keep some free as headroom, so treat these numbers as a first estimate and confirm with a load test. Models that use sliding-window attention or compressed KV (like multi-head latent attention) need less KV cache than this simple formula says.</p>
+    <h2>Things to try</h2>
+    <ul>
+      <li>Pick Llama 3.1 8B, 16-bit, one GPU of 24 GiB. Raise the context to 128k with one request. The KV cache alone is about as big as the weights.</li>
+      <li>Pick Llama 3.1 70B in 16-bit on 80 GiB. It does not fit. Switch the weights to 4-bit and see how many 8k requests now fit.</li>
+      <li>Compare Qwen2.5 7B and Mistral 7B at 32k. Qwen has 4 KV heads instead of 8, so its KV cache is half the size.</li>
+      <li>Switch the KV cache to 8-bit and watch the maximum number of requests roughly double.</li>
+    </ul>
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="../interview-guide/ai-engineer/llm-fundamentals.html">Interview guide: LLM fundamentals (KV cache math)</a></li>
+      <li><a href="../interview-guide/ai-engineer/inference-serving.html">Interview guide: inference and serving</a></li>
+      <li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html">Inference optimization: the full guide</a></li>
+      <li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html">Quantization: the full guide</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/search.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var PRESETS = [
+    { name: 'Llama 3.1 8B', p: 8.03, l: 32, kv: 8, hd: 128 },
+    { name: 'Llama 3.1 70B', p: 70.6, l: 80, kv: 8, hd: 128 },
+    { name: 'Mistral 7B', p: 7.24, l: 32, kv: 8, hd: 128 },
+    { name: 'Qwen2.5 7B', p: 7.62, l: 28, kv: 4, hd: 128 },
+    { name: 'Custom', p: null }
+  ];
+  var CTX = [1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576];
+  var WBITS = [['16-bit', 2], ['8-bit', 1], ['4-bit', 0.53]];
+  var KVBITS = [['16-bit', 2], ['8-bit', 1]];
+  var GPUS = [16, 24, 48, 80, 141, 192];
+  var GIB = Math.pow(2, 30);
+  var state = { w: 0, kv: 0, gpu: 3 };
+  var $ = function (id) { return document.getElementById(id); };
+  function fmt(n) { return n.toLocaleString('en-US'); }
+  function gib(b) { return (b / GIB).toFixed(b / GIB < 10 ? 2 : 1); }
+
+  function seg(id, items, key, label) {
+    var box = $(id);
+    items.forEach(function (it, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label(it);
+      b.addEventListener('click', function () { state[key] = i; mark(id, i); render(); });
+      box.appendChild(b);
+    });
+    mark(id, state[key]);
+  }
+  function mark(id, i) {
+    document.querySelectorAll('#' + id + ' button').forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+  }
+
+  function read() {
+    return {
+      p: Math.max(0, +$('mem-params').value || 0) * 1e9,
+      l: Math.max(1, +$('mem-layers').value || 1),
+      kvh: Math.max(1, +$('mem-kvh').value || 1),
+      hd: Math.max(1, +$('mem-hd').value || 1),
+      ctx: CTX[+$('mem-ctx').value],
+      users: +$('mem-users').value,
+      other: +$('mem-other').value * GIB,
+      wb: WBITS[state.w][1], kb: KVBITS[state.kv][1],
+      gpu: GPUS[state.gpu] * GIB
+    };
+  }
+
+  function bar(label, bytes, cap, cls) {
+    var row = document.createElement('div');
+    row.className = 'bar-row' + (cls ? ' ' + cls : '');
+    var pct = Math.min(100, bytes / cap * 100);
+    var muted = cls === 'is-free' ? 'background:var(--text-muted);opacity:0.35;' : '';
+    row.innerHTML = '<span class="bar-label">' + label + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" style="' + muted + 'width:' + Math.max(0.5, pct).toFixed(2) + '%"></div></div>' +
+      '<span class="bar-value">' + gib(bytes) + '</span>';
+    row.setAttribute('aria-label', label + ': ' + gib(bytes) + ' GiB');
+    return row;
+  }
+
+  function render() {
+    var s = read();
+    $('mem-ctx-out').textContent = fmt(s.ctx) + ' tokens';
+    $('mem-users-out').textContent = s.users;
+    $('mem-other-out').textContent = $('mem-other').value + ' GiB';
+    var weights = s.p * s.wb;
+    var perTok = 2 * s.l * s.kvh * s.hd * s.kb;
+    var kv = perTok * s.ctx * s.users;
+    var total = weights + kv + s.other;
+    var fits = total <= s.gpu;
+    var free = s.gpu - weights - s.other;
+    var maxUsers = free > 0 ? Math.floor(free / (perTok * s.ctx)) : 0;
+    var maxCtx = free > 0 ? Math.floor(free / (perTok * s.users)) : 0;
+    $('mem-stats').innerHTML =
+      '<div class="stat ' + (fits ? 'good' : 'bad') + '"><b>' + gib(total) + ' / ' + GPUS[state.gpu] + ' GiB</b><span>' + (fits ? 'fits on one GPU' : 'does not fit on one GPU') + '</span></div>' +
+      '<div class="stat"><b>' + fmt(maxUsers) + '</b><span>max requests at ' + fmt(s.ctx) + ' tokens</span></div>' +
+      '<div class="stat"><b>' + (maxCtx >= 1 ? fmt(maxCtx) : '0') + '</b><span>max tokens each for ' + s.users + ' request' + (s.users > 1 ? 's' : '') + '</span></div>';
+    var box = $('mem-bars');
+    box.innerHTML = '';
+    var cap = Math.max(s.gpu, total);
+    box.appendChild(bar('Weights', weights, cap));
+    box.appendChild(bar('KV cache', kv, cap));
+    box.appendChild(bar('Other', s.other, cap));
+    box.appendChild(bar(fits ? 'Free' : 'Over by', fits ? s.gpu - total : total - s.gpu, cap, fits ? 'is-free' : ''));
+    $('mem-explain').innerHTML = fits
+      ? 'The KV cache is <b>' + Math.round(kv / total * 100) + '%</b> of what this workload needs. Longer contexts or more users grow it in a straight line.'
+      : 'Too big by <b>' + gib(total - s.gpu) + ' GiB</b>. Try fewer bits for the weights or the KV cache, a shorter context, fewer requests, or split the model across GPUs.';
+    $('mem-math').innerHTML =
+      'weights = ' + (s.p / 1e9).toFixed(2) + 'B &times; ' + s.wb + ' bytes = ' + gib(weights) + ' GiB<br>' +
+      'KV per token = 2 &times; ' + s.l + ' &times; ' + s.kvh + ' &times; ' + s.hd + ' &times; ' + s.kb + ' = ' + fmt(perTok) + ' bytes (' + (perTok / 1024).toFixed(0) + ' KiB)<br>' +
+      'KV total = ' + fmt(perTok) + ' &times; ' + fmt(s.ctx) + ' &times; ' + s.users + ' = ' + gib(kv) + ' GiB';
+  }
+
+  function applyPreset(i) {
+    var p = PRESETS[i];
+    if (p.p === null) return;
+    $('mem-params').value = p.p; $('mem-layers').value = p.l; $('mem-kvh').value = p.kv; $('mem-hd').value = p.hd;
+  }
+
+  PRESETS.forEach(function (p, i) {
+    var o = document.createElement('option');
+    o.value = i; o.textContent = p.name;
+    $('mem-preset').appendChild(o);
+  });
+  $('mem-preset').addEventListener('change', function () { applyPreset(+this.value); render(); });
+  ['mem-params', 'mem-layers', 'mem-kvh', 'mem-hd'].forEach(function (id) {
+    $(id).addEventListener('input', function () { $('mem-preset').value = PRESETS.length - 1; render(); });
+  });
+  ['mem-ctx', 'mem-users', 'mem-other'].forEach(function (id) { $(id).addEventListener('input', render); });
+  seg('mem-wbits', WBITS, 'w', function (x) { return x[0]; });
+  seg('mem-kvbits', KVBITS, 'kv', function (x) { return x[0]; });
+  seg('mem-gpu', GPUS, 'gpu', function (x) { return x + ' GiB'; });
+  $('mem-reset').addEventListener('click', function () {
+    $('mem-preset').value = 0; applyPreset(0);
+    $('mem-ctx').value = 3; $('mem-users').value = 8; $('mem-other').value = 3;
+    state.w = 0; state.kv = 0; state.gpu = 3;
+    mark('mem-wbits', 0); mark('mem-kvbits', 0); mark('mem-gpu', 3);
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

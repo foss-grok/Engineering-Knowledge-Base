@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+  <title>ML Coding Interview: Attention, KV Cache, Sampling and BPE from Scratch | AI Engineer Interview Guide</title>
+  <meta name="description" content="The from-scratch coding tasks AI engineer loops report: causal self-attention, multi-head and grouped-query attention, a KV cache, top-k and top-p sampling, BPE and cross-entropy, with tested NumPy and PyTorch code.">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../assets/interview-guide.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <script defer src="../../assets/katex/katex.min.js"></script>
+  <script defer src="../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/interview-guide/ai-engineer/ml-coding.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ML Coding Interview: Attention, KV Cache, Sampling and BPE from Scratch | AI Engineer Interview Guide">
+  <meta property="og:description" content="The from-scratch coding tasks AI engineer loops report: causal self-attention, multi-head and grouped-query attention, a KV cache, top-k and top-p sampling, BPE and cross-entropy, with tested NumPy and PyTorch code.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/interview-guide/ai-engineer/ml-coding.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ML Coding Interview: Attention, KV Cache, Sampling and BPE from Scratch | AI Engineer Interview Guide">
+  <meta name="twitter:description" content="The from-scratch coding tasks AI engineer loops report: causal self-attention, multi-head and grouped-query attention, a KV cache, top-k and top-p sampling, BPE and cross-entropy, with tested NumPy and PyTorch code.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"ML Coding from Scratch","name":"ML Coding Interview: Attention, KV Cache, Sampling and BPE from Scratch | AI Engineer Interview Guide","description":"The from-scratch coding tasks AI engineer loops report: causal self-attention, multi-head and grouped-query attention, a KV cache, top-k and top-p sampling, BPE and cross-entropy, with tested NumPy and PyTorch code.","url":"https://engineering.msaqlain.com/interview-guide/ai-engineer/ml-coding.html","mainEntityOfPage":"https://engineering.msaqlain.com/interview-guide/ai-engineer/ml-coding.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Interview Guide","item":"https://engineering.msaqlain.com/interview-guide/index.html"},{"@type":"ListItem","position":3,"name":"AI Engineer","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/index.html"},{"@type":"ListItem","position":4,"name":"ML Coding from Scratch","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/ml-coding.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page ig-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../interview-guide/index.html" aria-current="true">Interview Guide</a>
+      <a href="../../Interactive Labs/index.html">Labs</a>
+      <a href="../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Interview Guide</a> &rsaquo; <a href="index.html">AI Engineer</a> &rsaquo; ML Coding from Scratch</p>
+  </nav>
+  <h1>ML Coding from Scratch</h1>
+  <p>"Implement multi-head self-attention with a causal mask" is now one of the most reported live coding tasks for AI and ML engineer roles. This page gives you each common task, the thinking behind it, and short code that was run and checked: NumPy versions match a PyTorch reference, and the KV cache version matches a full recompute.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#tests">What This Round Tests</a></li>
+    <li><a href="#how">How to Run the Hour</a></li>
+    <li><a href="#softmax">Stable Softmax</a></li>
+    <li><a href="#attention">Causal Self-Attention</a></li>
+    <li><a href="#mha">Multi-Head Attention</a></li>
+    <li><a href="#gqa">Grouped-Query Attention</a></li>
+    <li><a href="#kv-cache">Decoding with a KV Cache</a></li>
+    <li><a href="#torch">The PyTorch Version</a></li>
+    <li><a href="#sampling">Sampling: Temperature, Top-k, Top-p, Min-p</a></li>
+    <li><a href="#bpe">Byte-Pair Encoding</a></li>
+    <li><a href="#xent">Cross-Entropy Without Overflow</a></li>
+    <li><a href="#tests-you-write">Tests That Prove It Works</a></li>
+    <li><a href="#patterns">Question Patterns</a></li>
+    <li><a href="#follow-ups">Follow-Ups Interviewers Push On</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#checklist">Quick Revision Checklist</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="tests">
+    <h2>1. What This Round Tests</h2>
+    <ul class="ig-brief">
+      <li><b>Where it shows up</b>A 45 to 60 minute live round, often first in the loop, usually without AI tools.</li>
+      <li><b>What they judge</b>Correct tensor shapes, a correct mask, a stable softmax, and clear talk while you code.</li>
+      <li><b>Tools</b>NumPy or PyTorch. Anthropic, for example, uses live tools like Colab and CodeSignal and lets you look things up.</li>
+      <li><b>Theory first</b><a href="llm-fundamentals.html">LLM fundamentals</a>, <a href="../../Interactive Labs/attention.html">attention lab</a></li>
+    </ul>
+    <p>Reports from 2025 and 2026 name these tasks again and again: multi-head self-attention, batched, with a causal mask (Mistral AI); a full multi-head attention block in a phone screen (Scale AI intern report); attention from scratch in a first round (an Indian startup); conv2d from scratch (Microsoft); and a prep list of self-attention, multi-head attention, BPE and decoding (r/MachineLearning). Sources are at the end of the page.</p>
+  </section>
+
+  <section id="how">
+    <h2>2. How to Run the Hour</h2>
+    <ol>
+      <li><strong>Confirm the spec (3 minutes).</strong> Input shape, batched or not, causal or not, NumPy or PyTorch, any bias or dropout. Write the shapes as a comment.</li>
+      <li><strong>Write the simplest correct version (20 minutes).</strong> One head, no batch. Say each shape out loud.</li>
+      <li><strong>Test it (5 minutes).</strong> A tiny input you can check by hand, plus one property test (below).</li>
+      <li><strong>Extend (15 minutes).</strong> Batch, multiple heads, then GQA or a KV cache if asked.</li>
+      <li><strong>Discuss (rest).</strong> Complexity, memory, what FlashAttention or a fused kernel would change.</li>
+    </ol>
+    <div class="callout callout-intuition">
+      <strong>Intuition:</strong> most bugs in this round are shape bugs. Writing <code># (B, h, T, hd)</code> next to every line costs seconds and saves the interview.
+    </div>
+  </section>
+
+  <section id="softmax">
+    <h2>3. Stable Softmax</h2>
+    <p>Softmax turns scores into probabilities: \(\mathrm{softmax}(z)_i = e^{z_i} / \sum_j e^{z_j}\). If a score is 1,000, \(e^{1000}\) overflows to infinity. Subtracting the largest score first gives the same answer (the factor cancels in the fraction) and the largest exponent becomes \(e^0 = 1\). Interviewers often check for this line.</p>
+    <pre><code>import numpy as np
+
+
+def softmax(x, axis=-1):
+    x = x - x.max(axis=axis, keepdims=True)   # subtract the max so exp never overflows
+    e = np.exp(x)
+    return e / e.sum(axis=axis, keepdims=True)</code></pre>
+  </section>
+
+  <section id="attention">
+    <h2>4. Causal Self-Attention</h2>
+    <p>One head, one sequence. The mask is a boolean matrix that is <code>True</code> above the diagonal (future positions), and those scores become negative infinity so softmax gives them weight 0.</p>
+    <pre><code>def causal_self_attention(x, Wq, Wk, Wv):
+    """x: (T, d). Returns (T, d_v). One head."""
+    Q, K, V = x @ Wq, x @ Wk, x @ Wv
+    T, d_k = Q.shape
+    scores = Q @ K.T / np.sqrt(d_k)                  # (T, T)
+    mask = np.triu(np.ones((T, T), dtype=bool), k=1)  # True above the diagonal = future
+    scores = np.where(mask, -np.inf, scores)
+    return softmax(scores) @ V</code></pre>
+    <p>Cost: the score matrix is \(T \times T\), so time and memory grow with \(T^2\). Row 0 of the output must equal token 0's own value, because token 0 can only see itself. That is a free test.</p>
+  </section>
+
+  <section id="mha">
+    <h2>5. Multi-Head Attention</h2>
+    <p>Split the last dimension into <code>n_heads</code> pieces, move the head axis next to the batch axis so each head is computed independently, then undo it. The reshape and transpose are where most people slip.</p>
+    <pre><code>def multi_head_attention(x, Wq, Wk, Wv, Wo, n_heads):
+    """x: (B, T, d). All W are (d, d). Causal."""
+    B, T, d = x.shape
+    hd = d // n_heads
+    def split(m):                                     # (B, T, d) -&gt; (B, h, T, hd)
+        return m.reshape(B, T, n_heads, hd).transpose(0, 2, 1, 3)
+    Q, K, V = split(x @ Wq), split(x @ Wk), split(x @ Wv)
+    scores = Q @ K.transpose(0, 1, 3, 2) / np.sqrt(hd)   # (B, h, T, T)
+    mask = np.triu(np.ones((T, T), dtype=bool), k=1)
+    scores = np.where(mask, -np.inf, scores)
+    out = softmax(scores) @ V                          # (B, h, T, hd)
+    out = out.transpose(0, 2, 1, 3).reshape(B, T, d)   # join the heads
+    return out @ Wo</code></pre>
+    <p>Say the shapes: <code>x</code> is (B, T, d), after the split each of Q, K, V is (B, h, T, hd), scores are (B, h, T, T), and the output goes back to (B, T, d) before the output projection <code>Wo</code>.</p>
+  </section>
+
+  <section id="gqa">
+    <h2>6. Grouped-Query Attention</h2>
+    <p>With GQA, K and V have fewer heads than Q. Each KV head serves a group of query heads. The simplest code repeats each KV head to line up with its query heads. (Real kernels avoid the copy, but this is the right interview version.)</p>
+    <pre><code>def grouped_query_attention(x, Wq, Wk, Wv, Wo, n_heads, n_kv_heads):
+    """Wq: (d, d). Wk, Wv: (d, n_kv_heads * hd). Each KV head serves n_heads // n_kv_heads query heads."""
+    B, T, d = x.shape
+    hd = d // n_heads
+    group = n_heads // n_kv_heads
+    Q = (x @ Wq).reshape(B, T, n_heads, hd).transpose(0, 2, 1, 3)
+    K = (x @ Wk).reshape(B, T, n_kv_heads, hd).transpose(0, 2, 1, 3)
+    V = (x @ Wv).reshape(B, T, n_kv_heads, hd).transpose(0, 2, 1, 3)
+    K = np.repeat(K, group, axis=1)                    # (B, n_heads, T, hd)
+    V = np.repeat(V, group, axis=1)
+    scores = Q @ K.transpose(0, 1, 3, 2) / np.sqrt(hd)
+    mask = np.triu(np.ones((T, T), dtype=bool), k=1)
+    out = softmax(np.where(mask, -np.inf, scores)) @ V
+    return out.transpose(0, 2, 1, 3).reshape(B, T, d) @ Wo</code></pre>
+    <p>A good test: with <code>n_kv_heads == n_heads</code>, GQA must give exactly the same result as multi-head attention. The test file below checks that.</p>
+  </section>
+
+  <section id="kv-cache">
+    <h2>7. Decoding with a KV Cache</h2>
+    <p>At generation time tokens arrive one by one. Keep every past key and value; for the new token compute only its query, key and value, append, and attend over the cache. No mask is needed, because the cache only ever holds the past.</p>
+    <pre><code>import numpy as np
+from attention_np import softmax
+
+class CachedAttention:
+    """One causal attention head that decodes one token at a time with a KV cache."""
+    def __init__(self, Wq, Wk, Wv):
+        self.Wq, self.Wk, self.Wv = Wq, Wk, Wv
+        self.K = np.zeros((0, Wk.shape[1]))
+        self.V = np.zeros((0, Wv.shape[1]))
+
+    def step(self, x_t):
+        """x_t: (d,) the newest token. Returns its attention output."""
+        q = x_t @ self.Wq
+        self.K = np.vstack([self.K, x_t @ self.Wk])   # append, never recompute old rows
+        self.V = np.vstack([self.V, x_t @ self.Wv])
+        w = softmax(self.K @ q / np.sqrt(q.shape[0]))  # no mask needed: the cache holds only the past
+        return w @ self.V</code></pre>
+    <p>The key test: feed the tokens one at a time and stack the outputs. They must equal the full causal attention over the whole sequence. That proves the cache and the mask agree. Memory per head grows by one row of K and one of V per token, which is where the KV cache formula on the <a href="llm-fundamentals.html#kv-cache">fundamentals page</a> comes from.</p>
+  </section>
+
+  <section id="torch">
+    <h2>8. The PyTorch Version</h2>
+    <p>Many rounds want PyTorch. One fused linear layer makes Q, K and V in a single matrix multiply. The test compares it with PyTorch's built-in <code>F.scaled_dot_product_attention(..., is_causal=True)</code>.</p>
+    <pre><code>import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class CausalSelfAttention(nn.Module):
+    def __init__(self, d_model, n_heads):
+        super().__init__()
+        assert d_model % n_heads == 0
+        self.h, self.hd = n_heads, d_model // n_heads
+        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)  # Q, K, V in one matmul
+        self.out = nn.Linear(d_model, d_model, bias=False)
+
+    def forward(self, x):                                  # x: (B, T, d)
+        B, T, d = x.shape
+        q, k, v = self.qkv(x).split(d, dim=-1)
+        q, k, v = (t.view(B, T, self.h, self.hd).transpose(1, 2) for t in (q, k, v))  # (B, h, T, hd)
+        scores = q @ k.transpose(-2, -1) / math.sqrt(self.hd)
+        mask = torch.triu(torch.ones(T, T, dtype=torch.bool, device=x.device), diagonal=1)
+        scores = scores.masked_fill(mask, float("-inf"))
+        y = F.softmax(scores, dim=-1) @ v                  # (B, h, T, hd)
+        y = y.transpose(1, 2).contiguous().view(B, T, d)   # join heads
+        return self.out(y)</code></pre>
+    <p>In production you would call <code>F.scaled_dot_product_attention</code> directly, which can use FlashAttention kernels. Say that, but write the manual version when asked "from scratch".</p>
+  </section>
+
+  <section id="sampling">
+    <h2>9. Sampling: Temperature, Top-k, Top-p, Min-p</h2>
+    <p>Asked as "implement top-k and nucleus sampling" or folded into a decoding question. Temperature divides the logits; the filters remove unlikely tokens; then renormalize and draw. Background: <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html">decoding guide</a> and <a href="../../Interactive Labs/sampling.html">sampling lab</a>.</p>
+    <pre><code>import numpy as np
+
+def sample_next(logits, temperature=1.0, top_k=0, top_p=1.0, min_p=0.0, rng=None):
+    """Pick one token id from a vector of logits."""
+    rng = rng or np.random.default_rng()
+    if temperature == 0:
+        return int(np.argmax(logits))                     # greedy
+    z = logits / temperature
+    p = np.exp(z - z.max()); p /= p.sum()
+    order = np.argsort(-p)                                # most likely first
+    keep = np.ones_like(p, dtype=bool)
+    if top_k &gt; 0:
+        keep[order[top_k:]] = False
+    if top_p &lt; 1.0:
+        cum = np.cumsum(p[order])
+        cutoff = np.searchsorted(cum, top_p) + 1          # smallest prefix with total &gt;= top_p
+        keep[order[cutoff:]] = False
+    if min_p &gt; 0:
+        keep &amp;= p &gt;= min_p * p.max()
+    p = np.where(keep, p, 0.0)
+    p /= p.sum()                                          # renormalize what is left
+    return int(rng.choice(len(p), p=p))</code></pre>
+    <p>Check by hand with logits <code>[3, 2, 1, 0, -1]</code>. The probabilities are about 0.636, 0.234, 0.086, 0.032 and 0.012. Top-p 0.9 keeps the first three (running totals 0.636, 0.870, 0.956: two tokens are not enough). Min-p 0.2 keeps tokens with at least \(0.2 \times 0.636 \approx 0.127\), so only the first two. The test file confirms both.</p>
+  </section>
+
+  <section id="bpe">
+    <h2>10. Byte-Pair Encoding</h2>
+    <p>Train: start from the bytes of the text, count neighbor pairs, merge the most frequent pair into a new token, repeat. Encode new text: apply the learned merges, earliest learned first. Starting from bytes means any text, in any language, can be encoded, so there is never an unknown token.</p>
+    <pre><code>from collections import Counter
+
+def train_bpe(text, num_merges):
+    """Byte-level BPE. Returns the list of merges in the order they were learned."""
+    ids = list(text.encode("utf-8"))      # start from bytes: 256 base tokens
+    merges = {}                           # (a, b) -&gt; new id
+    next_id = 256
+    for _ in range(num_merges):
+        pairs = Counter(zip(ids, ids[1:]))
+        if not pairs:
+            break
+        best = max(pairs, key=pairs.get)  # most frequent neighbor pair
+        merges[best] = next_id
+        ids = merge(ids, best, next_id)
+        next_id += 1
+    return merges
+
+def merge(ids, pair, new_id):
+    out, i = [], 0
+    while i &lt; len(ids):
+        if i + 1 &lt; len(ids) and (ids[i], ids[i + 1]) == pair:
+            out.append(new_id); i += 2
+        else:
+            out.append(ids[i]); i += 1
+    return out
+
+def encode(text, merges):
+    ids = list(text.encode("utf-8"))
+    while len(ids) &gt;= 2:
+        # apply the earliest-learned merge that appears in the sequence
+        pair = min(zip(ids, ids[1:]), key=lambda p: merges.get(p, float("inf")))
+        if pair not in merges:
+            break
+        ids = merge(ids, pair, merges[pair])
+    return ids
+
+def decode(ids, merges):
+    vocab = {i: bytes([i]) for i in range(256)}
+    for (a, b), new_id in merges.items():  # dicts keep insertion order = learning order
+        vocab[new_id] = vocab[a] + vocab[b]
+    return b"".join(vocab[i] for i in ids).decode("utf-8", errors="replace")</code></pre>
+    <p>On the text <code>"low lower lowest low low newer newest new new"</code> (45 bytes), the first merges learned are <code>l+o</code>, then <code>lo+w</code>, then a space plus <code>low</code>, and after 10 merges the text is 12 tokens. The test checks that decoding gives back the exact text, including non-English characters. Real tokenizers also split the text into words with a regex before merging, so merges never cross word boundaries.</p>
+  </section>
+
+  <section id="xent">
+    <h2>11. Cross-Entropy Without Overflow</h2>
+    <p>The training loss is \(-\log \mathrm{softmax}(z)_y = \log \sum_j e^{z_j} - z_y\). Compute the log-sum-exp with the max trick instead of taking the log of a softmax, which can give \(\log 0\).</p>
+    <pre><code>import numpy as np
+
+def cross_entropy(logits, targets):
+    """logits: (N, V), targets: (N,) int. Mean loss, computed stably with log-sum-exp."""
+    m = logits.max(axis=1, keepdims=True)
+    log_z = m[:, 0] + np.log(np.exp(logits - m).sum(axis=1))
+    return float(np.mean(log_z - logits[np.arange(len(targets)), targets]))</code></pre>
+  </section>
+
+  <section id="tests-you-write">
+    <h2>12. Tests That Prove It Works</h2>
+    <p>Writing tests in the round is a strong signal. OpenAI's guide says engineering interviews look for "good test coverage". These property tests are quick to write and catch real bugs:</p>
+    <ul>
+      <li><strong>Overflow:</strong> softmax of [1000, 1001] equals softmax of [0, 1].</li>
+      <li><strong>Causality:</strong> changing the last token must not change any earlier output.</li>
+      <li><strong>First row:</strong> the first output of causal attention equals the first token's value.</li>
+      <li><strong>Cache equals full:</strong> step-by-step decoding equals one full causal pass.</li>
+      <li><strong>Special cases agree:</strong> MHA with one head equals single-head attention; GQA with as many KV heads as query heads equals MHA.</li>
+      <li><strong>Reference:</strong> match <code>F.scaled_dot_product_attention</code> and <code>F.cross_entropy</code>.</li>
+      <li><strong>Round trip:</strong> BPE decode of encode returns the original text.</li>
+    </ul>
+    <details class="qa">
+      <summary>Show the full test file used for this page</summary>
+      <div>
+        <p class="qa-src">Run with Python 3, NumPy and PyTorch. It prints the numbers quoted on this page and ends with ALL TESTS PASSED.</p>
+    <pre><code>import numpy as np
+from attention_np import softmax, causal_self_attention, multi_head_attention, grouped_query_attention
+from kv_cache_np import CachedAttention
+from sampling_np import sample_next
+from bpe import train_bpe, encode, decode
+from xent_np import cross_entropy
+
+rng = np.random.default_rng(0)
+# softmax stable
+assert np.allclose(softmax(np.array([1000.0, 1001.0])), softmax(np.array([0.0, 1.0])))
+# single-head attention: row 0 only sees itself
+T, d = 5, 8
+x = rng.normal(size=(T, d)); Wq, Wk, Wv = (rng.normal(size=(d, d)) for _ in range(3))
+out = causal_self_attention(x, Wq, Wk, Wv)
+assert np.allclose(out[0], x[0] @ Wv)
+# causality: changing a future token does not change earlier outputs
+x2 = x.copy(); x2[4] += 10
+assert np.allclose(causal_self_attention(x2, Wq, Wk, Wv)[:4], out[:4])
+# KV cache matches full recompute
+ca = CachedAttention(Wq, Wk, Wv)
+stepped = np.stack([ca.step(x[t]) for t in range(T)])
+assert np.allclose(stepped, out), "cache mismatch"
+# MHA with 1 head equals single head (with Wo = I)
+B = 2; xb = rng.normal(size=(B, T, d)); Wo = np.eye(d)
+m1 = multi_head_attention(xb, Wq, Wk, Wv, Wo, 1)
+assert np.allclose(m1[0], causal_self_attention(xb[0], Wq, Wk, Wv))
+# GQA with n_kv_heads == n_heads equals MHA
+Wo2 = rng.normal(size=(d, d))
+assert np.allclose(grouped_query_attention(xb, Wq, Wk, Wv, Wo2, 4, 4), multi_head_attention(xb, Wq, Wk, Wv, Wo2, 4))
+# GQA shapes with 2 KV heads
+hd = d // 4
+Wk2, Wv2 = rng.normal(size=(d, 2 * hd)), rng.normal(size=(d, 2 * hd))
+assert grouped_query_attention(xb, Wq, Wk2, Wv2, Wo2, 4, 2).shape == (B, T, d)
+# compare against torch
+import torch, torch.nn.functional as F
+from mha_torch import CausalSelfAttention
+torch.manual_seed(0)
+m = CausalSelfAttention(16, 4)
+xt = torch.randn(2, 7, 16)
+q, k, v = m.qkv(xt).split(16, dim=-1)
+q, k, v = (t.view(2, 7, 4, 4).transpose(1, 2) for t in (q, k, v))
+ref = m.out(F.scaled_dot_product_attention(q, k, v, is_causal=True).transpose(1, 2).reshape(2, 7, 16))
+assert torch.allclose(m(xt), ref, atol=1e-5)
+# numpy MHA vs torch
+W = m.qkv.weight.detach().numpy().T
+npo = multi_head_attention(xt.numpy(), W[:, :16], W[:, 16:32], W[:, 32:], m.out.weight.detach().numpy().T, 4)
+assert np.allclose(npo, m(xt).detach().numpy(), atol=1e-5)
+# sampling
+logits = np.array([3.0, 2.0, 1.0, 0.0, -1.0])
+assert sample_next(logits, temperature=0) == 0
+assert all(sample_next(logits, top_k=1, rng=rng) == 0 for _ in range(50))
+p = np.exp(logits) / np.exp(logits).sum()
+print("probs", np.round(p, 3))
+draws = [sample_next(logits, top_p=0.9, rng=rng) for _ in range(3000)]
+print("top_p=0.9 kept ids", sorted(set(draws)))
+draws = [sample_next(logits, min_p=0.2, rng=rng) for _ in range(3000)]
+print("min_p=0.2 kept ids", sorted(set(draws)))
+# BPE
+text = "low lower lowest low low newer newest new new"
+merges = train_bpe(text, 10)
+ids = encode(text, merges)
+assert decode(ids, merges) == text
+print("bytes", len(text.encode()), "tokens after 10 merges", len(ids))
+print("first merges", [(bytes([a]) if a &lt; 256 else a, bytes([b]) if b &lt; 256 else b) for (a, b) in list(merges)[:4]])
+assert decode(encode("lowest newer", merges), merges) == "lowest newer"
+assert decode(encode("héllo ✓", merges), merges) == "héllo ✓"
+# cross entropy
+lg = np.array([[2.0, 1.0, 0.1], [1000.0, 0.0, 0.0]])
+ce = cross_entropy(lg, np.array([0, 0]))
+ref = F.cross_entropy(torch.tensor(lg), torch.tensor([0, 0])).item()
+assert abs(ce - ref) &lt; 1e-9, (ce, ref)
+print("cross_entropy", round(ce, 4))
+print("ALL TESTS PASSED")</code></pre>
+      </div>
+    </details>
+  </section>
+
+  <section id="patterns">
+    <h2>13. Question Patterns</h2>
+    <table>
+      <thead><tr><th>Task</th><th>Usual twist</th><th>Reported in</th></tr></thead>
+      <tbody>
+        <tr><td>Multi-head self-attention, batched, causal</td><td>Then GQA or MQA; then a KV cache</td><td>Mistral AI, 2025 (Taro); Scale AI intern phone screen, 2025 (FastPrep)</td></tr>
+        <tr><td>Attention from scratch</td><td>"Was PyTorch allowed?" Ask; be ready for NumPy only</td><td>Indian startup, 2025 (r/developersIndia)</td></tr>
+        <tr><td>Fix a bug in a transformer block</td><td>Pre-norm and residual wiring</td><td>Mistral AI pair programming, 2025</td></tr>
+        <tr><td>BPE tokenizer</td><td>Train a few merges, then encode a new string</td><td>r/MachineLearning prep thread, 2025</td></tr>
+        <tr><td>Decoding</td><td>Top-k, top-p, beam search</td><td>r/MachineLearning prep thread, 2025</td></tr>
+        <tr><td>Other ML ops</td><td>conv2d, k-nearest neighbors, sparse matrix times vector</td><td>Microsoft, 2025 (r/developersIndia); Meta specialized loops (Aced)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="follow-ups">
+    <h2>14. Follow-Ups Interviewers Push On</h2>
+    <ul>
+      <li>"What is the time and memory complexity?" (Prefill \(O(T^2 d)\) time and \(O(T^2)\) memory for the scores per head; decode with a cache \(O(T d)\) per token.)</li>
+      <li>"How would you handle padding in a batch of different lengths?" (Combine a padding mask with the causal mask; mask padded keys to negative infinity.)</li>
+      <li>"Where would dropout go?" (On the attention weights after softmax, and after the output projection, during training only.)</li>
+      <li>"Make it numerically safe in half precision." (Compute softmax in float32, or use the fused kernel.)</li>
+      <li>"Add RoPE." (Rotate Q and K, not V, before the dot product.)</li>
+      <li>"How does beam search differ from sampling?" (Keeps the top B partial sequences by total log probability; good for short exact outputs, bland for open text.)</li>
+    </ul>
+  </section>
+
+  <section id="mistakes">
+    <h2>15. Common Mistakes</h2>
+    <ul>
+      <li>Reshaping (B, T, d) straight to (B, h, T, hd) without the transpose. The numbers end up in the wrong heads.</li>
+      <li>Masking the wrong triangle, or using <code>k=0</code> so each token cannot see itself.</li>
+      <li>Dividing by \(\sqrt{d}\) of the whole model instead of the head size.</li>
+      <li>Using a large negative number in half precision that overflows, or forgetting to mask before softmax.</li>
+      <li>In top-p, cutting one token too early (you need the smallest prefix whose total is <em>at least</em> p).</li>
+      <li>Not testing at all. Even one hand-checked case beats none.</li>
+    </ul>
+  </section>
+
+  <section id="checklist">
+    <h2>16. Quick Revision Checklist</h2>
+    <ul class="ig-checklist">
+      <li>I can write stable softmax and log-sum-exp cross-entropy from memory.</li>
+      <li>I can write single-head causal attention in NumPy in 10 minutes.</li>
+      <li>I can extend it to batched multi-head attention with correct reshapes.</li>
+      <li>I can turn MHA into GQA by repeating KV heads.</li>
+      <li>I can write a one-token decode step with a KV cache and test it against the full pass.</li>
+      <li>I can implement temperature, top-k, top-p and min-p and check them by hand.</li>
+      <li>I can train a few BPE merges and encode a new string.</li>
+      <li>I can state the complexity of each piece.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>17. Sources</h2>
+    <ul>
+      <li>Mistral AI AI engineer report, July 2025: <a href="https://www.jointaro.com/interviews/companies/mistral-ai/experiences/ai-engineer-paris-july-1-2025-no-offer-negative-1ac7b2a9/" rel="noopener noreferrer">Taro</a>.</li>
+      <li>Scale AI ML research engineering intern phone screen, Summer 2025 report: <a href="https://www.fastprep.io/problems/scale-ai-multi-head-attention-block" rel="noopener noreferrer">FastPrep</a>.</li>
+      <li><a href="https://www.reddit.com/r/MachineLearning/comments/1k7puq7/" rel="noopener noreferrer">r/MachineLearning: LLM coding interview prep tips</a> (April 2025); <a href="https://www.reddit.com/r/developersIndia/comments/1q065gd/" rel="noopener noreferrer">r/developersIndia: ML engineer interviews compilation</a> (December 2025).</li>
+      <li><a href="https://www.aced.io/guides/meta-machine-learning-engineer-interview" rel="noopener noreferrer">Aced: Meta MLE interview guide</a>; <a href="https://www.anthropic.com/careers" rel="noopener noreferrer">Anthropic careers</a>; <a href="https://openai.com/interview-guide/" rel="noopener noreferrer">OpenAI interview guide</a>.</li>
+      <li>Sennrich et al., <a href="https://arxiv.org/abs/1508.07909" rel="noopener noreferrer">Neural Machine Translation of Rare Words with Subword Units</a> (BPE, 2016); Holtzman et al., <a href="https://arxiv.org/abs/1904.09751" rel="noopener noreferrer">The Curious Case of Neural Text Degeneration</a> (top-p, 2020).</li>
+    </ul>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="llm-fundamentals.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">LLM Fundamentals</span></a>
+    <a class="prev-next-next" href="rag.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">RAG End to End</span></a>
+    <p class="prev-next-step">Page 2 of 8 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p><a href="index.html">Back to the AI Engineer pack</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../index.html"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="../../assets/site.js"></script>
+<script src="../../assets/search.js" defer></script>
+</body>
+</html>

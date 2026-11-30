@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+  <title>Fine-Tuning and Post-Training Interview Questions: LoRA, DPO, GRPO | AI Engineer Interview Guide</title>
+  <meta name="description" content="Fine-tuning and post-training for AI engineer interviews: when to fine-tune, memory math, LoRA and QLoRA, SFT, RLHF with PPO, DPO, GRPO, RLVR and the 2025 GRPO variants (DAPO, Dr. GRPO, GSPO), with worked numbers and model answers.">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../assets/interview-guide.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <script defer src="../../assets/katex/katex.min.js"></script>
+  <script defer src="../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/interview-guide/ai-engineer/post-training.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Fine-Tuning and Post-Training Interview Questions: LoRA, DPO, GRPO | AI Engineer Interview Guide">
+  <meta property="og:description" content="Fine-tuning and post-training for AI engineer interviews: when to fine-tune, memory math, LoRA and QLoRA, SFT, RLHF with PPO, DPO, GRPO, RLVR and the 2025 GRPO variants (DAPO, Dr. GRPO, GSPO), with worked numbers and model answers.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/interview-guide/ai-engineer/post-training.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fine-Tuning and Post-Training Interview Questions: LoRA, DPO, GRPO | AI Engineer Interview Guide">
+  <meta name="twitter:description" content="Fine-tuning and post-training for AI engineer interviews: when to fine-tune, memory math, LoRA and QLoRA, SFT, RLHF with PPO, DPO, GRPO, RLVR and the 2025 GRPO variants (DAPO, Dr. GRPO, GSPO), with worked numbers and model answers.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Fine-Tuning and Post-Training","name":"Fine-Tuning and Post-Training Interview Questions: LoRA, DPO, GRPO | AI Engineer Interview Guide","description":"Fine-tuning and post-training for AI engineer interviews: when to fine-tune, memory math, LoRA and QLoRA, SFT, RLHF with PPO, DPO, GRPO, RLVR and the 2025 GRPO variants (DAPO, Dr. GRPO, GSPO), with worked numbers and model answers.","url":"https://engineering.msaqlain.com/interview-guide/ai-engineer/post-training.html","mainEntityOfPage":"https://engineering.msaqlain.com/interview-guide/ai-engineer/post-training.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Interview Guide","item":"https://engineering.msaqlain.com/interview-guide/index.html"},{"@type":"ListItem","position":3,"name":"AI Engineer","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/index.html"},{"@type":"ListItem","position":4,"name":"Fine-Tuning and Post-Training","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/post-training.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page ig-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../interview-guide/index.html" aria-current="true">Interview Guide</a>
+      <a href="../../Interactive Labs/index.html">Labs</a>
+      <a href="../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Interview Guide</a> &rsaquo; <a href="index.html">AI Engineer</a> &rsaquo; Fine-Tuning and Post-Training</p>
+  </nav>
+  <h1>Fine-Tuning and Post-Training</h1>
+  <p>AI engineers rarely train models from scratch, but they are expected to know when fine-tuning beats prompting or RAG, how LoRA saves memory, and what RLHF, DPO and GRPO each optimize. This page explains each method from zero with small worked numbers, then practices the questions.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#tests">What This Round Tests</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#pipeline">From Base Model to Assistant</a></li>
+    <li><a href="#when">When to Fine-Tune</a></li>
+    <li><a href="#memory">Why Full Fine-Tuning Is Expensive</a></li>
+    <li><a href="#lora">LoRA and QLoRA</a></li>
+    <li><a href="#rlhf">RLHF: Reward Model plus PPO</a></li>
+    <li><a href="#dpo">DPO: Preferences Without RL</a></li>
+    <li><a href="#grpo">GRPO and RL with Verifiable Rewards</a></li>
+    <li><a href="#variants">The GRPO Family in 2025 and 2026</a></li>
+    <li><a href="#eval-ft">Checking a Fine-Tune</a></li>
+    <li><a href="#patterns">Question Patterns</a></li>
+    <li><a href="#answers">Worked Model Answers</a></li>
+    <li><a href="#follow-ups">Follow-Ups Interviewers Push On</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#checklist">Quick Revision Checklist</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="tests">
+    <h2>1. What This Round Tests</h2>
+    <ul class="ig-brief">
+      <li><b>Where it shows up</b>Fundamentals quizzes, managerial rounds ("why did you fine-tune?"), and design rounds.</li>
+      <li><b>What good looks like</b>The right tool for the need, a memory estimate, and what each objective rewards.</li>
+      <li><b>Deeper roles</b>Foundation-model and post-training teams ask DPO vs PPO and GRPO details.</li>
+      <li><b>Full guides</b><a href="../../AI Engineer/learn/Training-Pipeline/ai-engineering-fine-tuning.html">Fine-tuning</a>, <a href="../../AI Engineer/learn/Training-Pipeline/ai-engineering-post-training.html">post-training</a>, <a href="../../AI Engineer/research/post-training-mastery.html">Post-Training Mastery (book)</a></li>
+    </ul>
+    <p>Reported examples: fine-tuning questions in a 2026 AI engineer managerial round (<a href="https://leetcode.com/discuss/post/8539984/" rel="noopener noreferrer">Mastercard</a>); and RLHF on prep lists for LLM coding rounds (<a href="https://www.reddit.com/r/MachineLearning/comments/1k7puq7/" rel="noopener noreferrer">r/MachineLearning</a>).</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <table>
+      <thead><tr><th>Word</th><th>Plain meaning</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Base model</strong></td><td>A pretrained model that continues text but does not follow instructions well.</td></tr>
+        <tr><td><strong>SFT</strong></td><td>Supervised fine-tuning: train on example prompts and ideal answers.</td></tr>
+        <tr><td><strong>Policy</strong></td><td>The model being trained, viewed as something that picks actions (tokens).</td></tr>
+        <tr><td><strong>Reference model</strong></td><td>A frozen copy of the starting model, used to keep the policy from drifting too far.</td></tr>
+        <tr><td><strong>Reward model</strong></td><td>A model that scores how good an answer is, trained from human preferences.</td></tr>
+        <tr><td><strong>Preference pair</strong></td><td>One prompt with a chosen (better) answer and a rejected (worse) answer.</td></tr>
+        <tr><td><strong>KL divergence</strong></td><td>A measure of how different two probability distributions are. Used as a leash to the reference model.</td></tr>
+        <tr><td><strong>Verifiable reward</strong></td><td>A reward from a program, not a model: the math answer matches, the unit tests pass.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="pipeline">
+    <h2>3. From Base Model to Assistant</h2>
+    <p>A chat model is usually made in stages. Each stage fixes what the last one could not:</p>
+    <ol>
+      <li><strong>Pretraining</strong>: next-token prediction on trillions of tokens. Gives knowledge and language, not manners.</li>
+      <li><strong>SFT</strong>: thousands to millions of instruction and answer examples. Teaches the format and to follow instructions.</li>
+      <li><strong>Preference tuning</strong> (RLHF or DPO): learns which of two answers people prefer. Improves helpfulness, tone and safety, things that are easier to judge than to write.</li>
+      <li><strong>RL with verifiable rewards</strong> (for example GRPO on math and code): rewards correct final answers. This is how 2025-era reasoning models learned to think longer.</li>
+    </ol>
+    <p>The full story, with the math, is on the site's <a href="../../AI Engineer/learn/Training-Pipeline/ai-engineering-post-training.html">post-training guide</a> and <a href="../../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-reasoning-test-time-compute.html">reasoning models guide</a>.</p>
+  </section>
+
+  <section id="when">
+    <h2>4. When to Fine-Tune</h2>
+    <p>The interview question is rarely "how do you fine-tune" and often "should you". Try the cheaper options first and fine-tune when you have evidence:</p>
+    <ol>
+      <li><strong>Prompting</strong> (instructions, examples, structured output). Minutes to try.</li>
+      <li><strong>RAG</strong> if the problem is missing or changing facts. See <a href="rag.html#why">RAG vs fine-tuning</a>.</li>
+      <li><strong>Fine-tune</strong> when you need a behavior the prompt cannot reliably get: a strict output format, a house style, a narrow classification or extraction task, lower latency and cost by moving from a big model to a small tuned one, or a skill the model lacks.</li>
+    </ol>
+    <p>Signs fine-tuning will work: a clear task, a measurable target, and a few hundred to a few thousand clean examples. Data quality matters more than quantity: 500 consistent, correct examples usually beat 50,000 noisy ones. Always keep a held-out eval set from the same distribution.</p>
+  </section>
+
+  <section id="memory">
+    <h2>5. Why Full Fine-Tuning Is Expensive</h2>
+    <p>Training stores much more than the weights. With the Adam optimizer in mixed precision, a common count per parameter is:</p>
+    <ul>
+      <li>2 bytes for the 16-bit weights and 2 bytes for the 16-bit gradients,</li>
+      <li>12 bytes of optimizer state: a 32-bit master copy of the weights plus Adam's two running averages (4 + 4 + 4).</li>
+    </ul>
+    <p>That is about 16 bytes per parameter before activations. For a 7B model: \(7 \times 10^9 \times 16 \approx 112\) GB, more than one 80 GB GPU. That is why full fine-tuning needs sharding across GPUs (ZeRO or FSDP, see <a href="../../AI Engineer/learn/Training-Pipeline/ai-engineering-distributed-training.html">distributed training</a>) and why parameter-efficient methods took over for most teams.</p>
+  </section>
+
+  <section id="lora">
+    <h2>6. LoRA and QLoRA</h2>
+    <p><strong>LoRA</strong> (low-rank adaptation) freezes the original weight matrix \(W\) and learns a small change made of two thin matrices:</p>
+    <div class="equation">\[ W' = W + \frac{\alpha}{r}\, B A, \qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k} \]</div>
+    <p>The rank \(r\) is small, like 8 to 64, and \(\alpha\) is a scaling knob. \(B\) starts at zero, so training starts from the original model exactly.</p>
+    <h3>Worked numbers</h3>
+    <p>One \(4096 \times 4096\) projection has \(16{,}777{,}216\) weights. LoRA with \(r = 16\) adds \(4096 \times 16 + 16 \times 4096 = 131{,}072\) trainable weights, about 0.78% of that matrix. Only those get gradients and optimizer state, so memory drops to roughly the frozen 16-bit weights plus a small extra. After training you can merge \(BA\) into \(W\) (no extra latency) or keep adapters separate and swap them per customer on one shared base model.</p>
+    <p><strong>QLoRA</strong> goes further: store the frozen base in 4-bit (a format called NF4), train LoRA adapters in 16-bit on top, and page optimizer state to CPU memory during spikes. The QLoRA paper fine-tuned a 65B model on a single 48 GB GPU. The cost: slower steps (weights are de-quantized on the fly) and a small quality gap that is usually acceptable.</p>
+    <p>Practical knobs to mention: which layers get adapters (all linear layers usually beats attention only), rank, learning rate (LoRA usually needs a higher one than full fine-tuning), and epochs (1 to 3; watch the eval loss for overfitting).</p>
+  </section>
+
+  <section id="rlhf">
+    <h2>7. RLHF: Reward Model plus PPO</h2>
+    <p>The InstructGPT recipe (Ouyang et al., 2022):</p>
+    <ol>
+      <li>Collect preference pairs: for a prompt, people pick the better of two answers.</li>
+      <li>Train a <strong>reward model</strong> to give the chosen answer a higher score. The usual loss assumes \(P(y_w \succ y_l) = \sigma\big(r(x, y_w) - r(x, y_l)\big)\), where \(\sigma\) is the sigmoid (the Bradley-Terry model).</li>
+      <li>Train the policy with <strong>PPO</strong> to get high reward while staying close to the reference model:</li>
+    </ol>
+    <div class="equation">\[ \max_{\pi_\theta}\; \mathbb{E}_{x,\, y \sim \pi_\theta}\big[r(x, y)\big] - \beta\, \mathrm{KL}\big(\pi_\theta \,\|\, \pi_{\text{ref}}\big) \]</div>
+    <p>The KL term is the leash: without it, the policy finds strange outputs that fool the reward model (<strong>reward hacking</strong>). The cost of PPO: four models in memory (policy, reference, reward model, and a value model or "critic" that estimates expected reward), on-line sampling, and many sensitive hyperparameters.</p>
+  </section>
+
+  <section id="dpo">
+    <h2>8. DPO: Preferences Without RL</h2>
+    <p><strong>Direct Preference Optimization</strong> (Rafailov et al., 2023) showed that the RLHF objective above has a closed-form best policy, which lets you skip the reward model and RL entirely and train on preference pairs with one classification-style loss:</p>
+    <div class="equation">\[ \mathcal{L}_{\text{DPO}} = -\log \sigma\!\left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \]</div>
+    <p>In words: raise the probability of the chosen answer and lower the rejected one, each measured relative to the frozen reference, with \(\beta\) controlling how far it may move. Only two models are needed (policy and reference) and no sampling during training, so it is much simpler and cheaper than PPO.</p>
+    <p>The trade-off: DPO learns only from the fixed pairs you collected (offline). PPO and GRPO sample fresh answers from the current model (online), which can explore and improve beyond the dataset, and they can use any reward, including a program. Many teams use DPO for style and safety preferences and online RL for reasoning.</p>
+  </section>
+
+  <section id="grpo">
+    <h2>9. GRPO and RL with Verifiable Rewards</h2>
+    <p><strong>GRPO</strong> (Group Relative Policy Optimization) was introduced in the DeepSeekMath paper (2024) and became famous with DeepSeek-R1 (January 2025). It removes PPO's value model. For each prompt it samples a <strong>group</strong> of \(G\) answers, scores each, and uses how each answer compares with its own group as the advantage:</p>
+    <div class="equation">\[ A_i = \frac{r_i - \mathrm{mean}(r_1, \dots, r_G)}{\mathrm{std}(r_1, \dots, r_G)} \]</div>
+    <!-- diagram:ig-grpo:start -->
+<figure class="diagram" id="fig-ig-grpo">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 344" width="760" height="344" role="img" aria-labelledby="dg-ig-grpo-t dg-ig-grpo-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-ig-grpo-t">One GRPO step</title>
+<desc id="dg-ig-grpo-d">For one prompt, the policy samples a group of four answers. A checker gives rewards 1, 0, 1, 0. Each reward is compared with the group mean and standard deviation, giving advantages plus one, minus one, plus one, minus one. The policy is updated with a clipped ratio and a KL penalty, and the loop repeats.</desc>
+<defs>
+<marker id="dg-ig-grpo-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-ig-grpo-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="20" y="130" width="120" height="60" rx="10"/>
+<text class="dg-t" x="80" y="157" text-anchor="middle">Prompt</text>
+<text class="dg-s" x="80" y="175" text-anchor="middle">one question</text>
+<rect class="dg-hl" x="176" y="130" width="130" height="60" rx="10"/>
+<text class="dg-t" x="241" y="157" text-anchor="middle">Policy</text>
+<text class="dg-s" x="241" y="175" text-anchor="middle">sample G = 4</text>
+<rect class="dg-hl-2" x="360" y="16" width="150" height="52" rx="10"/>
+<text class="dg-t" x="435" y="39" text-anchor="middle">Answer 1</text>
+<text class="dg-s" x="435" y="57" text-anchor="middle">reward 1</text>
+<rect class="dg-hl-3" x="360" y="80" width="150" height="52" rx="10"/>
+<text class="dg-t" x="435" y="103" text-anchor="middle">Answer 2</text>
+<text class="dg-s" x="435" y="121" text-anchor="middle">reward 0</text>
+<rect class="dg-hl-2" x="360" y="144" width="150" height="52" rx="10"/>
+<text class="dg-t" x="435" y="167" text-anchor="middle">Answer 3</text>
+<text class="dg-s" x="435" y="185" text-anchor="middle">reward 1</text>
+<rect class="dg-hl-3" x="360" y="208" width="150" height="52" rx="10"/>
+<text class="dg-t" x="435" y="231" text-anchor="middle">Answer 4</text>
+<text class="dg-s" x="435" y="249" text-anchor="middle">reward 0</text>
+<rect class="dg-box" x="560" y="116" width="184" height="88" rx="10"/>
+<text class="dg-t" x="652" y="149" text-anchor="middle">Compare to group</text>
+<text class="dg-s" x="652" y="167" text-anchor="middle">mean 0.5, std 0.5</text>
+<text class="dg-s" x="652" y="183" text-anchor="middle">A = +1, -1, +1, -1</text>
+<rect class="dg-box" x="560" y="268" width="184" height="60" rx="10"/>
+<text class="dg-t" x="652" y="295" text-anchor="middle">Update policy</text>
+<text class="dg-s" x="652" y="313" text-anchor="middle">clipped ratio + KL</text>
+<path class="dg-a" d="M140,160 L176,160" marker-end="url(#dg-ig-grpo-h)"/>
+<path class="dg-a" d="M306,160 L333,160 L333,42 L360,42" marker-end="url(#dg-ig-grpo-h)"/>
+<path class="dg-a" d="M510,42 L535,42 L535,142 L560,142" marker-end="url(#dg-ig-grpo-h)"/>
+<path class="dg-a" d="M306,160 L333,160 L333,106 L360,106" marker-end="url(#dg-ig-grpo-h)"/>
+<path class="dg-a" d="M510,106 L535,106 L535,154 L560,154" marker-end="url(#dg-ig-grpo-h)"/>
+<path class="dg-a" d="M306,160 L333,160 L333,170 L360,170" marker-end="url(#dg-ig-grpo-h)"/>
+<path class="dg-a" d="M510,170 L535,170 L535,166 L560,166" marker-end="url(#dg-ig-grpo-h)"/>
+<path class="dg-a" d="M306,160 L333,160 L333,234 L360,234" marker-end="url(#dg-ig-grpo-h)"/>
+<path class="dg-a" d="M510,234 L535,234 L535,178 L560,178" marker-end="url(#dg-ig-grpo-h)"/>
+<path class="dg-a" d="M652,204 L652,268" marker-end="url(#dg-ig-grpo-h)"/>
+<path class="dg-a-hl" d="M560,298 L241,298 L241,190" marker-end="url(#dg-ig-grpo-hh)"/>
+<rect class="dg-lbg" x="368.4" y="289" width="64.2" height="18" rx="5"/>
+<text class="dg-l" x="400.5" y="302" text-anchor="middle">next step</text>
+</svg>
+</div>
+<figcaption>No value model: the group itself is the baseline. If all four rewards are equal, every advantage is zero.</figcaption>
+</figure>
+<!-- diagram:ig-grpo:end -->
+    <h3>Worked example</h3>
+    <p>A math prompt, \(G = 4\) samples, reward 1 if the final answer is right: rewards \([1, 0, 1, 0]\). Mean 0.5, standard deviation 0.5, so advantages are \([+1, -1, +1, -1]\). Tokens of the two right answers are pushed up, the two wrong ones pushed down. Now suppose all four are right: \([1, 1, 1, 1]\). Every advantage is 0, so that prompt teaches nothing. Prompts that are always right or always wrong waste compute, which is one problem later variants fix.</p>
+    <p>The update itself uses PPO's clipped ratio (how much more likely the new policy makes each token than the old one, clipped to a small range) plus a KL penalty to the reference model.</p>
+    <h3>RLVR</h3>
+    <p><strong>Reinforcement learning with verifiable rewards</strong> (the term was used in the Tulu 3 report, late 2024) means the reward comes from a checker program: exact match on a math answer, unit tests for code, a format check. No reward model to fool, cheap to run, and very hard to hack compared with a learned reward, though models still find loopholes (for example editing tests, or exploiting a loose answer parser). DeepSeek-R1-Zero showed that RL with such rewards on a base model, with no SFT first, produced long step-by-step reasoning on its own.</p>
+  </section>
+
+  <section id="variants">
+    <h2>10. The GRPO Family in 2025 and 2026 <span class="ig-tag ig-tag-new">2025-2026</span></h2>
+    <p>GRPO's simplicity made it the default starting point for RL on LLMs, and 2025 brought several fixes. You do not need the formulas; you need the problem each one fixes:</p>
+    <table>
+      <thead><tr><th>Method</th><th>Problem with plain GRPO</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td><strong>DAPO</strong> (ByteDance and Tsinghua, March 2025)</td><td>Clipping caps rare good tokens too early, so exploration collapses; all-right or all-wrong groups give zero signal; long answers dilute each token's gradient</td><td>"Clip-higher" (a larger upper clip bound), dynamic sampling (drop groups with no signal), token-level loss averaging, and soft penalties for answers that run too long</td></tr>
+        <tr><td><strong>Dr. GRPO</strong> (March 2025)</td><td>Dividing by answer length and by the group's standard deviation adds a bias that can make wrong answers grow longer</td><td>Remove both normalizations</td></tr>
+        <tr><td><strong>GSPO</strong> (Qwen team, July 2025)</td><td>Token-level importance ratios are noisy, which makes training unstable, especially for mixture-of-experts models</td><td>Compute the ratio and clipping per whole sequence instead of per token</td></tr>
+      </tbody>
+    </table>
+    <p>The summary line for an interview: "GRPO drops the critic by comparing answers within a group. Later variants fix where its signal is wasted or biased: DAPO for exploration and empty groups, Dr. GRPO for length bias, GSPO for stability at the sequence level."</p>
+  </section>
+
+  <section id="eval-ft">
+    <h2>11. Checking a Fine-Tune</h2>
+    <ul>
+      <li><strong>Task metric on a held-out set</strong> from the same distribution, compared with the prompted baseline.</li>
+      <li><strong>Regression checks</strong> on general skills and safety, because fine-tuning can make a model forget (catastrophic forgetting) or lose refusals.</li>
+      <li><strong>Win rate</strong> against the old model, judged by people or a checked LLM judge, for open-ended outputs.</li>
+      <li><strong>For RL</strong>: watch reward, answer length, and KL to the reference together. Rising reward with exploding length or KL often means reward hacking. Read samples.</li>
+    </ul>
+    <p>More in <a href="evaluation.html">evaluation</a>.</p>
+  </section>
+
+  <section id="patterns">
+    <h2>12. Question Patterns</h2>
+    <table>
+      <thead><tr><th>Pattern</th><th>Example wording</th><th>Reported in</th></tr></thead>
+      <tbody>
+        <tr><td>Should we fine-tune?</td><td>"Retrieval vs fine-tuning vs prompting for this use case"</td><td>Managerial round, Mastercard 2026 (LeetCode Discuss); question bank Q2 and Q48</td></tr>
+        <tr><td>Compare objectives</td><td>"DPO versus PPO", "how does GRPO differ from PPO?"</td><td>Common follow-up for foundation-model and post-training teams</td></tr>
+        <tr><td>Explain LoRA</td><td>"When and how with LoRA"</td><td>GenAI interview questions (P. Rathour)</td></tr>
+        <tr><td>Alignment basics</td><td>"Explain RLHF"</td><td>LLM interview prep thread, 2025 (r/MachineLearning)</td></tr>
+        <tr><td>Defend your choice</td><td>Why you fine-tuned, what alternatives you tried</td><td>Managerial rounds, Mastercard 2026</td></tr>
+        <tr><td>Reward design</td><td>"Which RL tasks would you use, and what are the weaknesses of your reward?"</td><td>Question bank, recent-reports section (Q182)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="answers">
+    <h2>13. Worked Model Answers</h2>
+
+    <details class="qa">
+      <summary>Our support bot's answers are off-brand and inconsistently formatted. Should we fine-tune?</summary>
+      <div>
+        <p class="qa-src">Pattern: should we fine-tune.</p>
+        <p>"Probably not first. Format and tone are often fixable with a clear system prompt, a few examples, and structured output, which takes a day to test. I would build an eval set of 200 real conversations with a rubric for format and tone, then try prompting. If the prompt still fails on a meaningful share of cases, or if we want a smaller, cheaper model to match the big one, I would fine-tune with LoRA on 1,000 to 2,000 curated examples written in the brand voice, and compare on the same eval set plus a regression set for safety and general helpfulness. If the real problem is wrong facts, that is RAG, not fine-tuning."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Explain LoRA. Why does it save memory?</summary>
+      <div>
+        <p class="qa-src">Pattern: explain plus numbers.</p>
+        <p>"LoRA freezes the original weights and learns a low-rank update B times A, with rank like 16. For a 4096 by 4096 matrix that is about 131 thousand trainable numbers instead of 16.8 million, under 1%. Memory in training is dominated by gradients and Adam state, about 14 of the 16 bytes per parameter in mixed precision, and those now exist only for the adapters. The frozen base just sits in 16-bit, or in 4-bit with QLoRA. Bonus: adapters are small files, so one base model can serve many tuned variants, and they can be merged into the weights for zero added latency."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Compare RLHF with PPO, DPO and GRPO.</summary>
+      <div>
+        <p class="qa-src">Pattern: compare objectives.</p>
+        <p>"All three push the model toward preferred outputs while a KL term keeps it close to a reference. PPO-based RLHF trains a reward model from preference pairs, then samples answers online and optimizes reward with a value model as baseline: flexible, but four models in memory and finicky. DPO skips the reward model and the sampling: it is a simple loss on fixed preference pairs that raises the chosen answer's likelihood relative to the reference and lowers the rejected one. Cheap and stable, but offline, so it cannot explore beyond the data. GRPO keeps online sampling but drops the value model: it samples a group of answers per prompt and uses each answer's reward relative to the group mean as the advantage. It works especially well with verifiable rewards like math answers or unit tests, which is how DeepSeek-R1-style reasoning was trained."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Walk me through one GRPO update with numbers.</summary>
+      <div>
+        <p class="qa-src">Pattern: go deep.</p>
+        <p>"Take one prompt and sample four answers. A checker gives rewards 1, 0, 1, 0. The group mean is 0.5 and the standard deviation 0.5, so advantages are plus 1, minus 1, plus 1, minus 1. Every token in a right answer gets a positive advantage and every token in a wrong one a negative advantage. The loss is the PPO-style clipped ratio times that advantage, minus a KL penalty to the reference. If all four answers were right, all advantages would be zero and the prompt is wasted, which is why DAPO filters such groups and why curriculum and difficulty selection matter."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>How much GPU memory does it take to fully fine-tune a 7B model? And with QLoRA?</summary>
+      <div>
+        <p class="qa-src">Pattern: estimate.</p>
+        <p>"Full fine-tuning with Adam in mixed precision is about 16 bytes per parameter: 2 for weights, 2 for gradients, 12 for the fp32 master copy and Adam's two moments. So about 112 GB plus activations, which means several GPUs with sharding. With QLoRA, the frozen base in 4-bit is about 3.5 GB, the adapters and their optimizer state are small, and activations depend on batch and sequence length, so it fits on one 16 to 24 GB GPU for moderate sequence lengths."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>What is reward hacking, and how do you spot it?</summary>
+      <div>
+        <p class="qa-src">Pattern: failure modes.</p>
+        <p>"The policy finds outputs that score high on the reward without being better, because the reward is only a proxy. With a learned reward model it might learn that longer or more flattering answers score higher; with a code reward it might special-case the tests. Signs: reward keeps rising while held-out quality or human ratings do not, answer length or KL to the reference shoots up, or samples look strange. Defenses: a KL penalty, better or ensembled reward models, verifiable rewards where possible, length controls, and reading samples every few hundred steps."</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="follow-ups">
+    <h2>14. Follow-Ups Interviewers Push On</h2>
+    <ul>
+      <li>"What does beta do in DPO?" (How strongly the policy is tied to the reference; small beta lets it move further.)</li>
+      <li>"Why is the KL term needed at all?" (Prevents reward hacking and keeps the model's general skills.)</li>
+      <li>"Where do preference pairs come from?" (Human labelers, user feedback, or an AI judge; mention cost and noise.)</li>
+      <li>"Which layers do you put LoRA on, and what rank?" (All linear layers; rank 8 to 64; tune on the eval set.)</li>
+      <li>"Your fine-tuned model got worse at general chat. Why?" (Catastrophic forgetting; mix in general data, lower learning rate, fewer epochs, LoRA.)</li>
+      <li>"Why did GRPO become popular?" (No value model to train, simple, works with verifiable rewards.)</li>
+    </ul>
+  </section>
+
+  <section id="mistakes">
+    <h2>15. Common Mistakes</h2>
+    <ul>
+      <li>Recommending fine-tuning to add knowledge that changes weekly.</li>
+      <li>Saying DPO "uses a reward model". It does not; the reward is implicit.</li>
+      <li>Forgetting the optimizer state when estimating training memory.</li>
+      <li>Describing GRPO without the group: the group baseline is the whole idea.</li>
+      <li>No baseline: claiming a fine-tune "worked" without comparing with a prompted model on the same eval set.</li>
+    </ul>
+  </section>
+
+  <section id="checklist">
+    <h2>16. Quick Revision Checklist</h2>
+    <ul class="ig-checklist">
+      <li>I can list the stages from base model to assistant and what each adds.</li>
+      <li>I can say when to prompt, use RAG, or fine-tune.</li>
+      <li>I can estimate full fine-tuning memory at 16 bytes per parameter.</li>
+      <li>I can write the LoRA update and count its parameters.</li>
+      <li>I can explain QLoRA's three ideas.</li>
+      <li>I can write the RLHF objective and explain the KL leash.</li>
+      <li>I can write the DPO loss and explain it in words.</li>
+      <li>I can compute GRPO advantages for a small group.</li>
+      <li>I can say what DAPO, Dr. GRPO and GSPO each fix.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>17. Sources</h2>
+    <ul>
+      <li>Hu et al., <a href="https://arxiv.org/abs/2106.09685" rel="noopener noreferrer">LoRA</a> (2021); Dettmers et al., <a href="https://arxiv.org/abs/2305.14314" rel="noopener noreferrer">QLoRA</a> (2023).</li>
+      <li>Ouyang et al., <a href="https://arxiv.org/abs/2203.02155" rel="noopener noreferrer">InstructGPT</a> (2022); Rafailov et al., <a href="https://arxiv.org/abs/2305.18290" rel="noopener noreferrer">DPO</a> (2023).</li>
+      <li>Shao et al., <a href="https://arxiv.org/abs/2402.03300" rel="noopener noreferrer">DeepSeekMath (GRPO)</a> (2024); DeepSeek-AI, <a href="https://arxiv.org/abs/2501.12948" rel="noopener noreferrer">DeepSeek-R1</a> (2025); Lambert et al., <a href="https://arxiv.org/abs/2411.15124" rel="noopener noreferrer">Tulu 3 (RLVR)</a> (2024).</li>
+      <li>Yu et al., <a href="https://arxiv.org/abs/2503.14476" rel="noopener noreferrer">DAPO</a> (2025); Liu et al., <a href="https://arxiv.org/abs/2503.20783" rel="noopener noreferrer">Understanding R1-Zero-Like Training (Dr. GRPO)</a> (2025); Zheng et al., <a href="https://arxiv.org/abs/2507.18071" rel="noopener noreferrer">GSPO</a> (2025); explainer: <a href="https://huggingface.co/blog/NormalUhr/grpo-to-dapo-and-gspo" rel="noopener noreferrer">From GRPO to DAPO and GSPO</a> (Hugging Face blog, August 2025).</li>
+      <li>Question reports: <a href="https://leetcode.com/discuss/post/8539984/" rel="noopener noreferrer">Mastercard (LeetCode Discuss)</a>; <a href="https://www.reddit.com/r/MachineLearning/comments/1k7puq7/" rel="noopener noreferrer">r/MachineLearning prep thread</a>; <a href="https://pranjulrathour.github.io/genai-interview-questions/" rel="noopener noreferrer">GenAI interview questions</a>; <a href="https://github.com/ombharatiya/ai-system-design-guide/blob/main/00-interview-prep/01-question-bank.md" rel="noopener noreferrer">AI system design question bank</a>.</li>
+    </ul>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="agents-mcp.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Agents, Tool Use and MCP</span></a>
+    <a class="prev-next-next" href="evaluation.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Evaluating LLM Apps</span></a>
+    <p class="prev-next-step">Page 5 of 8 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p><a href="index.html">Back to the AI Engineer pack</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../index.html"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="../../assets/site.js"></script>
+<script src="../../assets/search.js" defer></script>
+</body>
+</html>
