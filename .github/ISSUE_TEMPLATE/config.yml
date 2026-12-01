@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Live site
+    url: https://engineering.msaqlain.com
+    about: Read the guides and try the labs in your browser.
+  - name: Contributing guide
+    url: https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md
+    about: How to add a page, a lab, or a diagram.

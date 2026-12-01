@@ -5,20 +5,58 @@
 <h1 align="center">Engineering Knowledge Base</h1>
 
 <p align="center">
-  Free, beginner-friendly guides and interactive labs for AI engineering, CS fundamentals, Docker and Kubernetes, and graph ML.
+  <strong>Free, beginner-friendly guides and interactive labs for AI engineering, math for ML, CS fundamentals, Docker and Kubernetes, and graph ML.</strong>
 </p>
 
 <p align="center">
-  <a href="https://engineering.msaqlain.com">Live site</a>
-  ·
+  <a href="https://engineering.msaqlain.com"><strong>Live site</strong></a>
+  &nbsp;&middot;&nbsp;
   <a href="https://github.com/saqlain2204/Engineering-Knowledge-Base">GitHub</a>
-  ·
+  &nbsp;&middot;&nbsp;
   <a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/issues">Issues</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/saqlain2204">@saqlain2204</a>
+  <a href="https://engineering.msaqlain.com"><img src="https://img.shields.io/badge/live%20site-engineering.msaqlain.com-5eead4?labelColor=0b1220" alt="Live site"></a>
+  <a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/actions/workflows/site-checks.yml"><img src="https://github.com/saqlain2204/Engineering-Knowledge-Base/actions/workflows/site-checks.yml/badge.svg" alt="Site checks"></a>
+  <a href="LICENSE-CODE"><img src="https://img.shields.io/badge/code%20license-MIT-1b7f5a" alt="Code license: MIT"></a>
+  <a href="LICENSE-CONTENT"><img src="https://img.shields.io/badge/content%20license-CC%20BY%204.0-006EB9" alt="Content license: CC BY 4.0"></a>
+  <a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/stargazers"><img src="https://img.shields.io/github/stars/saqlain2204/Engineering-Knowledge-Base?style=social" alt="GitHub stars"></a>
 </p>
+
+## What's inside
+
+- **130+ pages** of written guides, from first principles to production topics
+- **Five subjects:** AI Engineering, Math for ML and DL, CS Fundamentals, Docker and Kubernetes, and Graph Machine Learning
+- **8 interactive labs** that run in the browser, with no account and no libraries
+- **An AI Engineer interview pack** with an overview and 10 topic pages, built from real interview reports
+- Typeset formulas with a "where" line for each symbol, and SVG diagrams (not ASCII boxes)
+
+<p align="center">
+  <img src="assets/readme/lab-attention.png" alt="The self-attention lab, showing Q, K and V and the attention weights in the browser" width="820">
+</p>
+
+<p align="center"><sub>Self-attention lab. Step through Q, K and V and watch the weights change.</sub></p>
+
+<p align="center">
+  <img src="assets/readme/lab-sampling.gif" alt="The LLM sampling lab: moving the temperature slider changes the token odds" width="820">
+</p>
+
+<p align="center"><sub>LLM sampling lab. Move the temperature slider and the token odds update in real time.</sub></p>
+
+<p align="center">
+  <img src="assets/readme/diagram-transformers.png" alt="Transformer architecture diagram from the LLMs guide" width="820">
+</p>
+
+<p align="center"><sub>SVG diagrams, with checked layout so arrows end on boxes and labels do not overlap.</sub></p>
+
+<p align="center">
+  <img src="assets/readme/formula-vectors.png" alt="A typeset formula from the Math for ML guides, with a where-legend under it" width="820">
+</p>
+
+<p align="center"><sub>Math for ML. Every display formula has a short "where" line that explains each symbol.</sub></p>
+
+If this helps you, a [star on the repo](https://github.com/saqlain2204/Engineering-Knowledge-Base) helps other people find it.
 
 ## Overview
 
@@ -272,7 +310,12 @@ Production site: [https://engineering.msaqlain.com](https://engineering.msaqlain
 
 ## License
 
-No `LICENSE` file is in the repository yet. Contact the maintainer on GitHub for reuse questions.
+This project is dual-licensed. See [LICENSE](LICENSE) for the short overview.
+
+- **Software** (scripts, JavaScript, CSS, and the interactive labs): [MIT License](LICENSE-CODE)
+- **Educational content** (written guides, interview material, and diagrams): [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-CONTENT)
+
+Copyright (c) 2026 Mohammed Saqlain.
 
 ## Acknowledgments
 

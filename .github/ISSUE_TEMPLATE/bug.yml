@@ -1,0 +1,29 @@
+name: Bug report
+description: Something on the site or in a lab looks wrong or does not work.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting a problem. Please give enough detail that someone can reproduce it.
+  - type: input
+    id: page
+    attributes:
+      label: Page or lab
+      description: The URL or the path in the repo, for example Interactive Labs/sampling.html.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Short numbered steps. Include the browser and whether you used light or dark theme, if that matters.
+    validations:
+      required: true

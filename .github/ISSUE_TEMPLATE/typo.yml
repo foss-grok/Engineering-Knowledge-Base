@@ -1,0 +1,22 @@
+name: Typo or small fix
+description: A typo, a broken link, a missing formula legend, or another small correction. Good for a first contribution.
+title: "[Typo] "
+labels: ["good first issue", "documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: Small, well-scoped fixes are welcome. Point at the exact page and the text that should change.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The URL or the path in the repo.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change
+      description: Quote the current text and write the correction.
+    validations:
+      required: true
