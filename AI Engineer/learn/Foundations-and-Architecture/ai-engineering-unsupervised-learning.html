@@ -125,6 +125,12 @@
     </ol>
     <p>It is trying to make the inertia as small as possible:</p>
     <p>\[ \text{inertia} = \sum_{i=1}^{n} \lVert x_i - \mu_{c(i)} \rVert^2 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(x_i\)</dt><dd>point \(i\)</dd></div>
+      <div><dt>\(c(i)\)</dt><dd>the cluster point \(i\) is assigned to</dd></div>
+      <div><dt>\(\mu_{c(i)}\)</dt><dd>the centroid (mean point) of that cluster</dd></div>
+      <div><dt>\(\lVert \cdot \rVert^2\)</dt><dd>the squared straight-line distance</dd></div>
+    </dl>
     <p>where \(x_i\) is point i, \(c(i)\) is its cluster, and \(\mu_{c(i)}\) is that cluster's centroid.</p>
 
     <h3>Six points, k = 2</h3>
@@ -270,6 +276,10 @@
     <p>K-means uses distance, and distance is ruled by the column with the biggest numbers. We made 400 people: half aged about 25, half aged about 55. Income is random noise around 60,000 (spread 15,000) and has nothing to do with the groups.</p>
     <p>Take person 1 (age 24, income 71,200) and person 2 (age 57, income 58,900). The distance between them is:</p>
     <div class="equation">\[ d = \sqrt{(\Delta\,\text{age})^2 + (\Delta\,\text{income})^2} = \sqrt{33^2 + 12{,}300^2} \approx 12{,}300 \]</div>
+    <dl class="math-legend">
+      <div><dt>\(d\)</dt><dd>the straight-line (Euclidean) distance between the two people</dd></div>
+      <div><dt>\(\Delta\,\text{age},\ \Delta\,\text{income}\)</dt><dd>the differences in age and in income</dd></div>
+    </dl>
     <p>The age difference barely counts.</p>
     <table>
       <thead><tr><th>Input to k-means (k = 2)</th><th>ARI against the true age groups</th></tr></thead>
@@ -394,8 +404,19 @@
     <p><strong>Step 1: center.</strong> The mean is (4, 3.8). Subtract it: (-2,-2.8), (-1,0.2), (0,-0.8), (1,2.2), (2,1.2).</p>
     <p><strong>Step 2: covariance matrix.</strong> Variance of x = (4+1+0+1+4)/4 = 2.5. Variance of y = (7.84+0.04+0.64+4.84+1.44)/4 = 3.7. Covariance (how x and y move together) = ((-2)(-2.8) + (-1)(0.2) + 0 + (1)(2.2) + (2)(1.2))/4 = (5.6 - 0.2 + 2.2 + 2.4)/4 = 2.5. (We divide by n - 1 = 4, the usual sample formula.)</p>
     <p>\[ C = \begin{pmatrix} 2.5 &amp; 2.5 \\ 2.5 &amp; 3.7 \end{pmatrix} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(C\)</dt><dd>the covariance matrix of the two features</dd></div>
+      <div><dt>\(2.5,\ 3.7\)</dt><dd>on the diagonal: the variance of x and of y</dd></div>
+      <div><dt>\(2.5\) off the diagonal</dt><dd>the covariance: how x and y move together</dd></div>
+    </dl>
     <p><strong>Step 3: eigenvalues.</strong> The components are the <strong>eigenvectors</strong> of C: directions that C only stretches, never turns. The stretch amounts (<strong>eigenvalues</strong>) are the variance along each direction. For a 2&times;2 matrix, solve \(\lambda^2 - (\text{trace})\lambda + \det = 0\). Trace = 2.5 + 3.7 = 6.2. Determinant = 2.5 &times; 3.7 - 2.5 &times; 2.5 = 3.0.</p>
     <p>\[ \lambda = \frac{6.2 \pm \sqrt{6.2^2 - 4 \times 3.0}}{2} = \frac{6.2 \pm 5.142}{2} \;\Rightarrow\; \lambda_1 = 5.671,\; \lambda_2 = 0.529 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(C\)</dt><dd>the covariance matrix: variances on the diagonal, the covariance off it</dd></div>
+      <div><dt>\(\lambda\)</dt><dd>an eigenvalue of \(C\): the variance along one principal direction</dd></div>
+      <div><dt>\(\lambda_1,\ \lambda_2\)</dt><dd>the two eigenvalues, largest first</dd></div>
+      <div><dt>\(6.2,\ 3.0\)</dt><dd>the trace (sum of the diagonal) and the determinant of \(C\)</dd></div>
+    </dl>
     <p><strong>Step 4: explained variance.</strong> PC1 explains 5.671 / (5.671 + 0.529) = <strong>91.5%</strong>. PC2 explains 8.5%.</p>
     <p><strong>Step 5: direction of PC1.</strong> Solve \((C - 5.671 I)v = 0\): the first row gives \(-3.171 v_x + 2.5 v_y = 0\), so \(v_y = 1.268 v_x\). Scale to length 1: <strong>v = (0.619, 0.785)</strong>. It points up and to the right, along the cloud.</p>
     <p><strong>Step 6: project.</strong> Each point's new single number is its dot product with v. For (-2, -2.8): 0.619 &times; (-2) + 0.785 &times; (-2.8) = <strong>-3.437</strong>. All five: -3.437, -0.462, -0.628, 2.347, 2.181. We went from 2 numbers per point to 1 and kept 91.5% of the spread. NumPy's <code>eigh</code> gave exactly these values.</p>

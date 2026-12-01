@@ -120,18 +120,38 @@
     <h3>3.1 The model</h3>
     <p>Linear regression draws the best straight line through the data. With one feature \(x\), the model is:</p>
     <p>\[ \hat{y} = w x + b \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\hat{y}\)</dt><dd>the prediction ("y hat")</dd></div>
+      <div><dt>\(x\)</dt><dd>the input feature</dd></div>
+      <div><dt>\(w\)</dt><dd>the weight (slope): how much \(\hat{y}\) grows when \(x\) grows by 1</dd></div>
+      <div><dt>\(b\)</dt><dd>the bias: the prediction when \(x = 0\)</dd></div>
+    </dl>
     <p>Here \(\hat{y}\) ("y hat") is the prediction, \(w\) is the slope (how much \(\hat{y}\) grows when \(x\) grows by 1), and \(b\) is the bias (the value when \(x = 0\)).</p>
     <h3>3.2 The loss: mean squared error</h3>
     <p>For each example, the <strong>error</strong> is prediction minus truth. We square it (so negative and positive errors do not cancel, and big errors count more) and take the average. This is the <strong>mean squared error (MSE)</strong>:</p>
     <p>\[ L = \frac{1}{n}\sum_{i=1}^{n} (\hat{y}_i - y_i)^2 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(L\)</dt><dd>the loss: the mean squared error</dd></div>
+      <div><dt>\(n\)</dt><dd>the number of training examples</dd></div>
+      <div><dt>\(\hat{y}_i,\ y_i\)</dt><dd>the prediction and the true value for example \(i\)</dd></div>
+    </dl>
     <h3>3.3 Gradient descent, step by step</h3>
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> You stand on a foggy hill and want to reach the lowest point. You cannot see far. So you feel which way the ground slopes under your feet, and take a small step downhill. Repeat. The "slope under your feet" is the <strong>gradient</strong>. The step size is the <strong>learning rate</strong>.
     </div>
     <p>The gradient tells us how the loss changes when we nudge each parameter. For MSE, calculus gives:</p>
     <p>\[ \frac{\partial L}{\partial w} = \frac{2}{n}\sum_i (\hat{y}_i - y_i)\,x_i \qquad \frac{\partial L}{\partial b} = \frac{2}{n}\sum_i (\hat{y}_i - y_i) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\partial L / \partial w\)</dt><dd>how fast the loss changes when \(w\) is nudged</dd></div>
+      <div><dt>\(\partial L / \partial b\)</dt><dd>how fast the loss changes when \(b\) is nudged</dd></div>
+      <div><dt>\(x_i\)</dt><dd>the feature value of example \(i\)</dd></div>
+    </dl>
     <p>Then we move each parameter a little <em>against</em> its gradient (downhill):</p>
     <p>\[ w \leftarrow w - \eta \frac{\partial L}{\partial w} \qquad b \leftarrow b - \eta \frac{\partial L}{\partial b} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\eta\)</dt><dd>the learning rate: the size of each downhill step</dd></div>
+      <div><dt>\(\leftarrow\)</dt><dd>"replace with": the new value on the left is computed from the right</dd></div>
+    </dl>
     <p>\(\eta\) ("eta") is the learning rate.</p>
 
     <h3>3.4 Worked example by hand</h3>
@@ -188,6 +208,11 @@ print(w, b)   # 2.0 1.0 (rounded)</code></pre>
     <h2>4. Logistic Regression: Predicting Yes or No</h2>
     <p>For classification we want a <strong>probability</strong> between 0 and 1, not any number. Logistic regression takes the same straight-line score \(z = w \cdot x + b\) and squashes it with the <strong>sigmoid</strong> function:</p>
     <p>\[ \sigma(z) = \frac{1}{1 + e^{-z}} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(z\)</dt><dd>the straight-line score \(w \cdot x + b\)</dd></div>
+      <div><dt>\(e\)</dt><dd>Euler's number, about 2.718</dd></div>
+      <div><dt>\(\sigma(z)\)</dt><dd>the sigmoid of \(z\): a probability between 0 and 1</dd></div>
+    </dl>
     <table>
       <thead><tr><th>Score z</th><th>-2</th><th>0</th><th>2</th><th>4</th></tr></thead>
       <tbody><tr><td>\(\sigma(z)\)</td><td>0.1192</td><td>0.5</td><td>0.8808</td><td>0.9820</td></tr></tbody>
@@ -315,6 +340,11 @@ round 5:  T T T T V   -&gt; report mean and spread of the 5 scores</code></pre>
     <p>In this dataset, "mean area" is in the hundreds or thousands, while "mean smoothness" is around 0.1. Gradient descent then struggles: one direction of the hill is steep and another is almost flat, so steps that suit one direction are wrong for the other.</p>
     <p><strong>Standardisation</strong> fixes this. For each feature, subtract its mean and divide by its standard deviation, so every feature has mean 0 and spread 1:</p>
     <p>\[ x' = \frac{x - \text{mean}}{\text{std}} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(x\)</dt><dd>the original feature value</dd></div>
+      <div><dt>\(\text{mean},\ \text{std}\)</dt><dd>the feature's average and standard deviation, measured on the training set only</dd></div>
+      <div><dt>\(x'\)</dt><dd>the standardised value: mean 0, spread 1</dd></div>
+    </dl>
     <p>Real run, same split: without scaling, logistic regression hit its limit of 100 optimisation steps without finishing (scikit-learn warns about this) and scored 0.9441 test accuracy. With scaling it finished and scored 0.9650.</p>
     <div class="callout">
       <strong>Important:</strong> compute the mean and std on the <em>training</em> data only, then apply the same numbers to validation and test data. A scikit-learn <code>Pipeline</code> does this for you.

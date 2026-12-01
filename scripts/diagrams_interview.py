@@ -190,7 +190,28 @@ def guard_layers():
         "Prompt and classifier checks can be talked around. The action policy in code cannot, so it carries the most weight."
 
 
-DIAGRAMS = [loop, rag_debug, mcp, grpo, eval_loop, serving, sysdesign, guard_layers]
+def leakage():
+    d = Diagram("ig-leakage", 760, 300, "Split first, then fit everything on the training part",
+                "All data is split first, by time or by group when rows are related. Only the training part is used to fit "
+                "the scaler, the encoders, feature selection and the model. The validation part is used to tune settings "
+                "and pick the threshold. The test part is scored once at the end.")
+    d.box("all", 20, 120, 130, 60, "All data", "rows with labels")
+    d.box("split", 190, 120, 160, 60, "Split first", "by time or group", cls="dg-hl")
+    d.box("train", 400, 30, 160, 60, "Train part", "fit scaler, encoders")
+    d.box("val", 400, 120, 160, 60, "Validation", "tune, pick threshold")
+    d.box("test", 400, 210, 160, 60, "Test", "score once, at the end", cls="dg-hl-3")
+    d.box("model", 600, 30, 140, 60, "Model", "fit on train only", cls="dg-hl-2")
+    d.arrow("all", "split")
+    d.arrow("split", "train", offb=0)
+    d.arrow("split", "val")
+    d.arrow("split", "test")
+    d.arrow("train", "model")
+    d.arrow("model", "val", "b", "r", label="score")
+    return d, PACK + "classic-ml.html", "workflow", ("after-p", 1), \
+        "Anything that learns from data (a scaler, an imputer, target encoding, feature selection) must see only the training part, or the validation score is too good to be true."
+
+
+DIAGRAMS = [loop, rag_debug, mcp, grpo, eval_loop, serving, sysdesign, guard_layers, leakage]
 
 
 def main():

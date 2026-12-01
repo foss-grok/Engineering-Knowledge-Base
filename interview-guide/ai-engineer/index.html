@@ -166,6 +166,7 @@
         <tr><td><strong>Practical or AI-API coding</strong> (45 to 60 min)</td><td>Write Python against a model API or a stub: a tool-calling loop, structured output with validation, a small RAG step, or a FastAPI service with retries and timeouts</td><td>Working code with step limits, error handling and tests</td><td><a href="agents-mcp.html">Agents</a>, <a href="rag.html">RAG</a>, <a href="prompting-structured-outputs.html">structured outputs</a></td></tr>
         <tr><td><strong>ML coding from scratch</strong> (45 to 60 min)</td><td>Implement attention with a causal mask, multi-head or grouped-query attention, a KV cache, BPE, or a sampler, in NumPy or PyTorch</td><td>Correct shapes, stable softmax, clear explanation</td><td><a href="ml-coding.html">ML coding</a></td></tr>
         <tr><td><strong>LLM fundamentals quiz</strong> (30 to 60 min)</td><td>Rapid questions: attention, tokenization, positional encoding, KV cache, GQA, decoding, scaling, fine-tuning, prompting</td><td>The "why" behind each idea, with numbers</td><td><a href="llm-fundamentals.html">LLM fundamentals</a>, <a href="prompting-structured-outputs.html">prompting</a></td></tr>
+        <tr><td><strong>ML fundamentals</strong> (30 to 60 min)</td><td>Bias and variance, regularization, metrics and thresholds, leakage and cross-validation, trees vs boosting. In 2026 often asked in the same loop as LLM questions</td><td>The textbook answer in one line, then when it breaks and what you would measure</td><td><a href="classic-ml.html">Classic ML refresher</a></td></tr>
         <tr><td><strong>RAG and agents deep dive</strong> (45 to 60 min)</td><td>Whiteboard a retrieval system or an agent; MCP host, client and server; tool design; failure handling</td><td>Trade-offs, failure modes, how you measure it</td><td><a href="rag.html">RAG</a>, <a href="agents-mcp.html">Agents and MCP</a></td></tr>
         <tr><td><strong>GenAI system design</strong> (45 to 60 min)</td><td>"Design a chatbot over company documents", "design a support assistant", "design ChatGPT for many users"</td><td>Clear components, numbers (tokens, cost, latency), access control, evals and monitoring</td><td><a href="system-design.html">System design</a>, <a href="inference-serving.html">Serving</a></td></tr>
         <tr><td><strong>Evals, cost and safety</strong> (30 to 60 min)</td><td>How you know a change made things better; LLM judges; hallucination; prompt injection; cost per request</td><td>Treating the LLM system like software: test sets, metrics per stage, CI gates</td><td><a href="evaluation.html">Evaluation</a>, <a href="llmops-guardrails-security.html">LLMOps and security</a></td></tr>
@@ -208,7 +209,7 @@
     <table>
       <thead><tr><th>Week</th><th>Theme</th><th>Do this</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>Fundamentals and ML coding</td><td><a href="llm-fundamentals.html">LLM fundamentals</a> and <a href="ml-coding.html">ML coding</a>. Write attention with a causal mask and a KV cache from memory twice.</td></tr>
+        <tr><td>1</td><td>Fundamentals and ML coding</td><td><a href="classic-ml.html">Classic ML refresher</a>, <a href="llm-fundamentals.html">LLM fundamentals</a> and <a href="ml-coding.html">ML coding</a>. Write attention with a causal mask and a KV cache from memory twice.</td></tr>
         <tr><td>2</td><td>Prompting, RAG and agents</td><td><a href="prompting-structured-outputs.html">Prompting and structured outputs</a>, <a href="rag.html">RAG</a> and <a href="agents-mcp.html">agents and MCP</a>. Build a tiny tool-calling loop with a step limit and one RAG pipeline with an eval of 20 questions.</td></tr>
         <tr><td>3</td><td>Evals, serving, operations</td><td><a href="evaluation.html">Evaluation</a>, <a href="inference-serving.html">inference and serving</a>, <a href="llmops-guardrails-security.html">LLMOps and security</a>, <a href="post-training.html">post-training</a>. Do the KV cache math in the <a href="../../Interactive Labs/llm-memory.html">LLM memory lab</a>.</td></tr>
         <tr><td>4</td><td>System design and stories</td><td><a href="system-design.html">System design</a>: do each worked design out loud in 40 minutes. Write three project stories with numbers. Two mock interviews.</td></tr>
@@ -218,7 +219,7 @@
     <table>
       <thead><tr><th>Weeks</th><th>Theme</th><th>Do this</th></tr></thead>
       <tbody>
-        <tr><td>1 to 2</td><td>Foundations</td><td>Read the site's <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">classical ML</a>, <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">transformers</a> and <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html">tokenization</a> guides, then <a href="llm-fundamentals.html">LLM fundamentals</a>. Play with the <a href="../../Interactive Labs/attention.html">attention lab</a>.</td></tr>
+        <tr><td>1 to 2</td><td>Foundations</td><td>Do the <a href="classic-ml.html">classic ML refresher</a>. Read the site's <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">classical ML</a>, <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">transformers</a> and <a href="../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html">tokenization</a> guides, then <a href="llm-fundamentals.html">LLM fundamentals</a>. Play with the <a href="../../Interactive Labs/attention.html">attention lab</a>.</td></tr>
         <tr><td>3</td><td>ML coding</td><td><a href="ml-coding.html">ML coding</a>: attention, multi-head attention, sampling, BPE. Time yourself.</td></tr>
         <tr><td>4</td><td>Prompting and RAG</td><td><a href="prompting-structured-outputs.html">Prompting and structured outputs</a>, then <a href="rag.html">RAG</a>. Build one small RAG app and measure recall@5 on 20 labeled questions.</td></tr>
         <tr><td>5</td><td>Agents and MCP</td><td><a href="agents-mcp.html">Agents and MCP</a>. Write a tool loop by hand without a framework.</td></tr>
@@ -234,6 +235,7 @@
     <h2>6. Topic Pages in Reading Order</h2>
     <p>Each page teaches the concepts first, then lists real question patterns, worked model answers, follow-ups, common mistakes and a revision checklist.</p>
     <ol class="learning-path">
+      <li><a href="classic-ml.html">Classic ML Refresher</a>: splits and leakage, bias and variance, L1 vs L2, precision, recall, ROC vs PR, thresholds, trees vs boosting</li>
       <li><a href="llm-fundamentals.html">LLM Fundamentals</a>: attention, tokens, embeddings, RoPE, KV cache, GQA, MoE</li>
       <li><a href="ml-coding.html">ML Coding from Scratch</a>: attention, multi-head and GQA, KV cache, sampling, BPE, tested code</li>
       <li><a href="prompting-structured-outputs.html">Prompting, Context Engineering and Structured Outputs</a>: system prompts, few-shot traps, context budgets, prompt caching, JSON schemas, validate and retry</li>
@@ -247,7 +249,6 @@
     </ol>
     <h3>Coming in later updates</h3>
     <ul>
-      <li>Classic ML fundamentals for AI engineers</li>
       <li>DSA patterns that show up in AI engineer loops</li>
       <li>Behavioral rounds and the project deep dive</li>
     </ul>

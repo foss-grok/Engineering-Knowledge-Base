@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+  <title>Systems of Linear Equations &amp; Gaussian Elimination for Machine Learning | Math for ML &amp; DL</title>
+  <meta name="description" content="Linear systems from zero for ML: the row and column pictures, one, none or infinitely many solutions, row operations, Gaussian elimination worked step by step, row echelon form, pivots and free variables, the rank test, cost and partial pivoting, least squares and the normal equations, and linear attention as an online least-squares solver. Worked numbers, diagrams, code and practice problems.">
+  <link rel="stylesheet" href="../../../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-linear-systems.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Systems of Linear Equations &amp; Gaussian Elimination for Machine Learning | Math for ML &amp; DL">
+  <meta property="og:description" content="Linear systems from zero for ML: the row and column pictures, one, none or infinitely many solutions, row operations, Gaussian elimination worked step by step, row echelon form, pivots and free variables, the rank test, cost and partial pivoting, least squares and the normal equations, and linear attention as an online least-squares solver. Worked numbers, diagrams, code and practice problems.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-linear-systems.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Systems of Linear Equations &amp; Gaussian Elimination for Machine Learning | Math for ML &amp; DL">
+  <meta name="twitter:description" content="Linear systems from zero for ML: the row and column pictures, one, none or infinitely many solutions, row operations, Gaussian elimination worked step by step, row echelon form, pivots and free variables, the rank test, cost and partial pivoting, least squares and the normal equations, and linear attention as an online least-squares solver. Worked numbers, diagrams, code and practice problems.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Systems of Linear Equations & Gaussian Elimination","name":"Systems of Linear Equations & Gaussian Elimination for Machine Learning | Math for ML & DL","description":"Linear systems from zero for ML: the row and column pictures, one, none or infinitely many solutions, row operations, Gaussian elimination worked step by step, row echelon form, pivots and free variables, the rank test, cost and partial pivoting, least squares and the normal equations, and linear attention as an online least-squares solver. Worked numbers, diagrams, code and practice problems.","url":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-linear-systems.html","mainEntityOfPage":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-linear-systems.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"},{"@type":"ListItem","position":3,"name":"Learn","item":"https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html"},{"@type":"ListItem","position":4,"name":"Linear Systems","item":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-linear-systems.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html" aria-current="true">Math for ML</a>
+      <a href="../../../interview-guide/index.html">Interview Guide</a>
+      <a href="../../../Interactive Labs/index.html">Labs</a>
+      <a href="../../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../../index.html">Home</a> &rsaquo; <a href="../../math-for-ml.html">Math for ML &amp; DL</a> &rsaquo; <a href="../math-for-ml-learn.html">Learn</a> &rsaquo; Linear Systems</p>
+  </nav>
+  <h1>Systems of Linear Equations &amp; Gaussian Elimination</h1>
+  <p>Many questions in ML boil down to "find the numbers that make all these equations true at once". This page shows how to answer that by hand and by computer: the row and column pictures, Gaussian elimination step by step, row echelon form, and how to tell whether a system has one solution, none or infinitely many. It ends with least squares, the reason linear regression has a formula. It builds on <a href="math-span-basis-rank.html">Span, Basis &amp; Rank</a>.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why This Matters</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#what">What a Linear System Is</a></li>
+    <li><a href="#pictures">Two Pictures: Rows and Columns</a></li>
+    <li><a href="#cases">One, None or Infinitely Many</a></li>
+    <li><a href="#row-ops">Row Operations</a></li>
+    <li><a href="#elimination">Gaussian Elimination, Worked</a></li>
+    <li><a href="#echelon">Row Echelon Form, Pivots and Free Variables</a></li>
+    <li><a href="#solution-sets">Reading the Solution Set</a></li>
+    <li><a href="#cost">Cost and Numerical Care</a></li>
+    <li><a href="#least-squares">Too Many Equations: Least Squares</a></li>
+    <li><a href="#ml">Where This Shows Up in ML</a></li>
+    <li><a href="#code">In Code</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#practice">Practice Problems</a></li>
+    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="why">
+    <h2>1. Why This Matters</h2>
+    <p>Fitting a straight line to data, finding the weights of a linear regression, taking a Newton step in optimization, and making a prediction with a Gaussian process all end in the same task: solve \(A\mathbf{x} = \mathbf{b}\) for \(\mathbf{x}\). Libraries do it in one call, but you need to know what can go wrong. Sometimes there is no exact answer. Sometimes there are infinitely many. Sometimes the answer exists but tiny rounding errors wreck it.</p>
+    <p>The method that answers all three questions is <strong>Gaussian elimination</strong>. It is about 2,000 years old in spirit (a version appears in the Chinese text <em>The Nine Chapters on the Mathematical Art</em>) and it is still what runs inside <code>numpy.linalg.solve</code>. To try it with your own numbers, open the <a href="../../../Interactive Labs/linear-systems.html">Linear Systems lab</a>.</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <ul>
+      <li><strong>Linear equation</strong>: unknowns are only multiplied by numbers and added. No \(x^2\), no \(xy\), no \(\sin x\).</li>
+      <li><strong>System</strong>: several equations that must all hold at the same time.</li>
+      <li><strong>Solution</strong>: values of the unknowns that make every equation true.</li>
+      <li><strong>Coefficient matrix</strong>: the grid of numbers that multiply the unknowns.</li>
+      <li><strong>Augmented matrix</strong>: the coefficient matrix with the right-hand side glued on as an extra column.</li>
+      <li><strong>Pivot</strong>: the first non-zero number in a row after elimination. It is used to clear the numbers below it.</li>
+      <li><strong>Free variable</strong>: an unknown with no pivot in its column. You may choose its value freely.</li>
+      <li><strong>Consistent</strong>: has at least one solution. <strong>Inconsistent</strong>: has none.</li>
+    </ul>
+  </section>
+
+  <section id="what">
+    <h2>3. What a Linear System Is</h2>
+    <p>Here is a small system with two unknowns, \(x\) and \(y\):</p>
+    <p>\[ \begin{aligned} x + 2y &amp;= 5 \\ 3x - y &amp;= 1 \end{aligned} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(x,\ y\)</dt><dd>the unknowns we want to find</dd></div>
+      <div><dt>\(1, 2, 3, -1\)</dt><dd>the coefficients: the numbers that multiply the unknowns</dd></div>
+      <div><dt>\(5,\ 1\)</dt><dd>the right-hand sides</dd></div>
+    </dl>
+    <p>Solve it the school way. From the first equation, \(x = 5 - 2y\). Put that into the second: \(3(5 - 2y) - y = 1\), so \(15 - 7y = 1\), \(y = 2\) and \(x = 1\). Check: \(1 + 4 = 5\) and \(3 - 2 = 1\).</p>
+    <p>With matrices, the same system is one line:</p>
+    <p>\[ \underbrace{\begin{bmatrix} 1 &amp; 2 \\ 3 &amp; -1 \end{bmatrix}}_{A} \underbrace{\begin{bmatrix} x \\ y \end{bmatrix}}_{\mathbf{x}} = \underbrace{\begin{bmatrix} 5 \\ 1 \end{bmatrix}}_{\mathbf{b}} \qquad\text{that is}\qquad A\mathbf{x} = \mathbf{b} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A\)</dt><dd>the coefficient matrix: row \(i\) holds the coefficients of equation \(i\)</dd></div>
+      <div><dt>\(\mathbf{x}\)</dt><dd>the vector of unknowns</dd></div>
+      <div><dt>\(\mathbf{b}\)</dt><dd>the vector of right-hand sides</dd></div>
+      <div><dt>\(\underbrace{\ \cdot\ }_{A}\)</dt><dd>a brace that names the part above it</dd></div>
+    </dl>
+    <p>In general there are \(m\) equations and \(n\) unknowns, so \(A\) is \(m \times n\), \(\mathbf{x}\) has \(n\) entries and \(\mathbf{b}\) has \(m\).</p>
+  </section>
+
+  <section id="pictures">
+    <h2>4. Two Pictures: Rows and Columns</h2>
+    <p><strong>Row picture.</strong> Each equation with two unknowns is a straight line in the plane. A solution is a point on every line, so it is where the lines cross.</p>
+    <p><strong>Column picture.</strong> Read \(A\mathbf{x}\) as a mix of the columns of \(A\) (see <a href="math-span-basis-rank.html#column-space">column space</a>):</p>
+    <p>\[ x\begin{bmatrix} 1 \\ 3 \end{bmatrix} + y\begin{bmatrix} 2 \\ -1 \end{bmatrix} = \begin{bmatrix} 5 \\ 1 \end{bmatrix} \]</p>
+    <dl class="math-legend">
+      <div><dt>\((1, 3)\)</dt><dd>column 1 of \(A\): the coefficients of \(x\)</dd></div>
+      <div><dt>\((2, -1)\)</dt><dd>column 2 of \(A\): the coefficients of \(y\)</dd></div>
+      <div><dt>\(x,\ y\)</dt><dd>now read as mixing weights: how much of each column to use</dd></div>
+    </dl>
+    <p>The question becomes: "which mix of the columns lands on \(\mathbf{b}\)?". The answer \(x = 1\), \(y = 2\) gives \((1, 3) + (4, -2) = (5, 1)\).</p>
+    <!-- diagram:m-row-column:start -->
+<figure class="diagram" id="fig-m-row-column">
+<div class="dg-scroll">
+<svg viewBox="0 0 720 340" width="720" height="340" role="img" aria-labelledby="dg-m-row-column-t dg-m-row-column-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-row-column-t">The row picture and the column picture of one system</title>
+<desc id="dg-m-row-column-d">The system x + 2y = 5 and 3x - y = 1. Left, the row picture: each equation is a line, and the two lines cross at (1, 2), the solution. Right, the column picture: the columns (1, 3) and (2, -1) are combined with weights x = 1 and y = 2, and 1 times (1, 3) plus 2 times (2, -1) lands exactly on b = (5, 1).</desc>
+<defs>
+<marker id="dg-m-row-column-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-row-column-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-row-column-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-row-column-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="63.3" y1="290" x2="63.3" y2="50"/>
+<line class="dg-grid" x1="130" y1="290" x2="130" y2="50"/>
+<line class="dg-grid" x1="196.7" y1="290" x2="196.7" y2="50"/>
+<line class="dg-grid" x1="263.3" y1="290" x2="263.3" y2="50"/>
+<line class="dg-grid" x1="330" y1="290" x2="330" y2="50"/>
+<line class="dg-grid" x1="30" y1="250" x2="330" y2="250"/>
+<line class="dg-grid" x1="30" y1="200" x2="330" y2="200"/>
+<line class="dg-grid" x1="30" y1="150" x2="330" y2="150"/>
+<line class="dg-grid" x1="30" y1="100" x2="330" y2="100"/>
+<line class="dg-grid" x1="30" y1="50" x2="330" y2="50"/>
+<line class="dg-axis" x1="30" y1="250" x2="330" y2="250"/>
+<line class="dg-axis" x1="63.3" y1="290" x2="63.3" y2="50"/>
+<line class="dg-grid" x1="415" y1="290" x2="415" y2="50"/>
+<line class="dg-grid" x1="465" y1="290" x2="465" y2="50"/>
+<line class="dg-grid" x1="515" y1="290" x2="515" y2="50"/>
+<line class="dg-grid" x1="565" y1="290" x2="565" y2="50"/>
+<line class="dg-grid" x1="615" y1="290" x2="615" y2="50"/>
+<line class="dg-grid" x1="665" y1="290" x2="665" y2="50"/>
+<line class="dg-grid" x1="390" y1="266" x2="690" y2="266"/>
+<line class="dg-grid" x1="390" y1="218" x2="690" y2="218"/>
+<line class="dg-grid" x1="390" y1="170" x2="690" y2="170"/>
+<line class="dg-grid" x1="390" y1="122" x2="690" y2="122"/>
+<line class="dg-grid" x1="390" y1="74" x2="690" y2="74"/>
+<line class="dg-axis" x1="390" y1="218" x2="690" y2="218"/>
+<line class="dg-axis" x1="415" y1="290" x2="415" y2="50"/>
+<polyline class="dg-plot" points="30,112.5 32.5,113.4 35,114.4 37.5,115.3 40,116.3 42.5,117.2 45,118.1 47.5,119.1 50,120 52.5,120.9 55,121.9 57.5,122.8 60,123.8 62.5,124.7 65,125.6 67.5,126.6 70,127.5 72.5,128.4 75,129.4 77.5,130.3 80,131.2 82.5,132.2 85,133.1 87.5,134.1 90,135 92.5,135.9 95,136.9 97.5,137.8 100,138.8 102.5,139.7 105,140.6 107.5,141.6 110,142.5 112.5,143.4 115,144.4 117.5,145.3 120,146.2 122.5,147.2 125,148.1 127.5,149.1 130,150 132.5,150.9 135,151.9 137.5,152.8 140,153.8 142.5,154.7 145,155.6 147.5,156.6 150,157.5 152.5,158.4 155,159.4 157.5,160.3 160,161.2 162.5,162.2 165,163.1 167.5,164.1 170,165 172.5,165.9 175,166.9 177.5,167.8 180,168.8 182.5,169.7 185,170.6 187.5,171.6 190,172.5 192.5,173.4 195,174.4 197.5,175.3 200,176.2 202.5,177.2 205,178.1 207.5,179.1 210,180 212.5,180.9 215,181.9 217.5,182.8 220,183.8 222.5,184.7 225,185.6 227.5,186.6 230,187.5 232.5,188.4 235,189.4 237.5,190.3 240,191.3 242.5,192.2 245,193.1 247.5,194.1 250,195 252.5,195.9 255,196.9 257.5,197.8 260,198.8 262.5,199.7 265,200.6 267.5,201.6 270,202.5 272.5,203.4 275,204.4 277.5,205.3 280,206.3 282.5,207.2 285,208.1 287.5,209.1 290,210 292.5,210.9 295,211.9 297.5,212.8 300,213.8 302.5,214.7 305,215.6 307.5,216.6 310,217.5 312.5,218.4 315,219.4 317.5,220.3 320,221.2 322.5,222.2 325,223.1 327.5,224.1 330,225"/>
+<polyline class="dg-plot-2" points="70,285 72.5,279.4 75,273.8 77.5,268.1 80,262.5 82.5,256.9 85,251.3 87.5,245.6 90,240 92.5,234.4 95,228.8 97.5,223.1 100,217.5 102.5,211.9 105,206.3 107.5,200.6 110,195 112.5,189.4 115,183.8 117.5,178.1 120,172.5 122.5,166.9 125,161.2 127.5,155.6 130,150 132.5,144.4 135,138.8 137.5,133.1 140,127.5 142.5,121.9 145,116.2 147.5,110.6 150,105 152.5,99.4 155,93.8 157.5,88.1 160,82.5 162.5,76.9 165,71.3 167.5,65.6 170,60 172.5,54.4"/>
+<line class="dg-v1" x1="415" y1="218" x2="465" y2="74" marker-end="url(#dg-m-row-column-h1)"/>
+<line class="dg-v2" x1="465" y1="74" x2="565" y2="122" stroke-dasharray="6 4" marker-end="url(#dg-m-row-column-h2)"/>
+<line class="dg-v2" x1="565" y1="122" x2="665" y2="170" stroke-dasharray="6 4" marker-end="url(#dg-m-row-column-h2)"/>
+<line class="dg-v2" x1="415" y1="218" x2="515" y2="266" marker-end="url(#dg-m-row-column-h2)"/>
+<line class="dg-v3" x1="415" y1="218" x2="665" y2="170" marker-end="url(#dg-m-row-column-h3)"/>
+<circle class="dg-dot" cx="130" cy="150" r="4"/>
+<text class="dg-tick" x="130" y="264" text-anchor="middle">1</text>
+<text class="dg-tick" x="196.7" y="264" text-anchor="middle">2</text>
+<text class="dg-tick" x="263.3" y="264" text-anchor="middle">3</text>
+<text class="dg-tick" x="330" y="264" text-anchor="middle">4</text>
+<text class="dg-tick" x="57.3" y="204" text-anchor="end">1</text>
+<text class="dg-tick" x="57.3" y="154" text-anchor="end">2</text>
+<text class="dg-tick" x="57.3" y="104" text-anchor="end">3</text>
+<text class="dg-tick" x="57.3" y="54" text-anchor="end">4</text>
+<text class="dg-n" x="142" y="146" text-anchor="start">(1, 2)</text>
+<text class="dg-c1" x="283.3" y="172.5" text-anchor="middle">x + 2y = 5</text>
+<text class="dg-c2" x="181.3" y="70" text-anchor="start">3x − y = 1</text>
+<text class="dg-t" x="180" y="30" text-anchor="middle">rows: two lines meet</text>
+<text class="dg-tick" x="465" y="232" text-anchor="middle">1</text>
+<text class="dg-tick" x="515" y="232" text-anchor="middle">2</text>
+<text class="dg-tick" x="565" y="232" text-anchor="middle">3</text>
+<text class="dg-tick" x="615" y="232" text-anchor="middle">4</text>
+<text class="dg-tick" x="665" y="232" text-anchor="middle">5</text>
+<text class="dg-tick" x="409" y="270" text-anchor="end">-1</text>
+<text class="dg-tick" x="409" y="174" text-anchor="end">1</text>
+<text class="dg-tick" x="409" y="126" text-anchor="end">2</text>
+<text class="dg-tick" x="409" y="78" text-anchor="end">3</text>
+<text class="dg-c1" x="473" y="70" text-anchor="start">col 1 = (1, 3)</text>
+<text class="dg-c2" x="523" y="272" text-anchor="start">col 2 = (2, −1)</text>
+<text class="dg-c3" x="663" y="204" text-anchor="end">b = (5, 1)</text>
+<text class="dg-t" x="540" y="30" text-anchor="middle">columns: 1·col 1 + 2·col 2 = b</text>
+<text class="dg-s" x="360" y="318" text-anchor="middle">Same answer, two views: x = 1, y = 2 is where the lines cross and the mix of columns that makes b.</text>
+</svg>
+</div>
+<figcaption>Rows: each equation is a line and the solution is where they cross. Columns: the solution is the recipe that mixes the columns into b.</figcaption>
+</figure>
+<!-- diagram:m-row-column:end -->
+    <p>The column picture gives the cleanest test for whether a solution exists: <strong>\(A\mathbf{x} = \mathbf{b}\) has a solution exactly when \(\mathbf{b}\) is in the column space of \(A\)</strong>. With 3 unknowns, rows become planes in 3-D and columns become 3-D arrows, but the two readings stay the same.</p>
+  </section>
+
+  <section id="cases">
+    <h2>5. One, None or Infinitely Many</h2>
+    <p>Two lines in a plane can cross once, be parallel and never meet, or be the same line. Those are the only three options, and they hold for every linear system of any size:</p>
+    <!-- diagram:m-three-cases:start -->
+<figure class="diagram" id="fig-m-three-cases">
+<div class="dg-scroll">
+<svg viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="dg-m-three-cases-t dg-m-three-cases-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-three-cases-t">A linear system has one solution, no solution, or infinitely many</title>
+<desc id="dg-m-three-cases-d">Left: x + y = 2 and x - y = 0 cross at one point, (1, 1). Middle: x + y = 2 and x + y = 4 are parallel and never meet: no solution. Right: x + y = 2 and 2x + 2y = 4 are the same line: every point on it is a solution.</desc>
+<defs>
+<marker id="dg-m-three-cases-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-three-cases-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-three-cases-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-three-cases-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="20" y1="260" x2="20" y2="50"/>
+<line class="dg-grid" x1="58.2" y1="260" x2="58.2" y2="50"/>
+<line class="dg-grid" x1="96.4" y1="260" x2="96.4" y2="50"/>
+<line class="dg-grid" x1="134.5" y1="260" x2="134.5" y2="50"/>
+<line class="dg-grid" x1="172.7" y1="260" x2="172.7" y2="50"/>
+<line class="dg-grid" x1="210.9" y1="260" x2="210.9" y2="50"/>
+<line class="dg-grid" x1="20" y1="260" x2="230" y2="260"/>
+<line class="dg-grid" x1="20" y1="221.8" x2="230" y2="221.8"/>
+<line class="dg-grid" x1="20" y1="183.6" x2="230" y2="183.6"/>
+<line class="dg-grid" x1="20" y1="145.5" x2="230" y2="145.5"/>
+<line class="dg-grid" x1="20" y1="107.3" x2="230" y2="107.3"/>
+<line class="dg-grid" x1="20" y1="69.1" x2="230" y2="69.1"/>
+<line class="dg-axis" x1="20" y1="221.8" x2="230" y2="221.8"/>
+<line class="dg-axis" x1="58.2" y1="260" x2="58.2" y2="50"/>
+<line class="dg-grid" x1="255" y1="260" x2="255" y2="50"/>
+<line class="dg-grid" x1="293.2" y1="260" x2="293.2" y2="50"/>
+<line class="dg-grid" x1="331.4" y1="260" x2="331.4" y2="50"/>
+<line class="dg-grid" x1="369.5" y1="260" x2="369.5" y2="50"/>
+<line class="dg-grid" x1="407.7" y1="260" x2="407.7" y2="50"/>
+<line class="dg-grid" x1="445.9" y1="260" x2="445.9" y2="50"/>
+<line class="dg-grid" x1="255" y1="260" x2="465" y2="260"/>
+<line class="dg-grid" x1="255" y1="221.8" x2="465" y2="221.8"/>
+<line class="dg-grid" x1="255" y1="183.6" x2="465" y2="183.6"/>
+<line class="dg-grid" x1="255" y1="145.5" x2="465" y2="145.5"/>
+<line class="dg-grid" x1="255" y1="107.3" x2="465" y2="107.3"/>
+<line class="dg-grid" x1="255" y1="69.1" x2="465" y2="69.1"/>
+<line class="dg-axis" x1="255" y1="221.8" x2="465" y2="221.8"/>
+<line class="dg-axis" x1="293.2" y1="260" x2="293.2" y2="50"/>
+<line class="dg-grid" x1="490" y1="260" x2="490" y2="50"/>
+<line class="dg-grid" x1="528.2" y1="260" x2="528.2" y2="50"/>
+<line class="dg-grid" x1="566.4" y1="260" x2="566.4" y2="50"/>
+<line class="dg-grid" x1="604.5" y1="260" x2="604.5" y2="50"/>
+<line class="dg-grid" x1="642.7" y1="260" x2="642.7" y2="50"/>
+<line class="dg-grid" x1="680.9" y1="260" x2="680.9" y2="50"/>
+<line class="dg-grid" x1="490" y1="260" x2="700" y2="260"/>
+<line class="dg-grid" x1="490" y1="221.8" x2="700" y2="221.8"/>
+<line class="dg-grid" x1="490" y1="183.6" x2="700" y2="183.6"/>
+<line class="dg-grid" x1="490" y1="145.5" x2="700" y2="145.5"/>
+<line class="dg-grid" x1="490" y1="107.3" x2="700" y2="107.3"/>
+<line class="dg-grid" x1="490" y1="69.1" x2="700" y2="69.1"/>
+<line class="dg-axis" x1="490" y1="221.8" x2="700" y2="221.8"/>
+<line class="dg-axis" x1="528.2" y1="260" x2="528.2" y2="50"/>
+<polyline class="dg-plot" points="20,107.3 21.8,109 23.5,110.8 25.2,112.5 27,114.3 28.8,116 30.5,117.8 32.2,119.5 34,121.3 35.8,123 37.5,124.8 39.2,126.5 41,128.3 42.8,130 44.5,131.8 46.2,133.5 48,135.3 49.8,137 51.5,138.8 53.2,140.5 55,142.3 56.8,144 58.5,145.8 60.2,147.5 62,149.3 63.7,151 65.5,152.8 67.2,154.5 69,156.3 70.8,158 72.5,159.8 74.2,161.5 76,163.3 77.8,165 79.5,166.8 81.2,168.5 83,170.3 84.8,172 86.5,173.8 88.2,175.5 90,177.3 91.8,179 93.5,180.8 95.2,182.5 97,184.3 98.8,186 100.5,187.8 102.2,189.5 104,191.3 105.7,193 107.5,194.8 109.2,196.5 111,198.3 112.8,200 114.5,201.8 116.3,203.5 118,205.3 119.8,207 121.5,208.8 123.2,210.5 125,212.3 126.8,214 128.5,215.8 130.2,217.5 132,219.3 133.8,221 135.5,222.8 137.2,224.5 139,226.3 140.8,228 142.5,229.8 144.2,231.5 146,233.3 147.8,235 149.5,236.8 151.2,238.5 153,240.3 154.8,242 156.5,243.8 158.2,245.5 160,247.3 161.8,249 163.5,250.8 165.2,252.5 167,254.3 168.8,256 170.5,257.8 172.2,259.5"/>
+<polyline class="dg-plot-2" points="20,260 21.8,258.2 23.5,256.5 25.2,254.8 27,253 28.8,251.2 30.5,249.5 32.2,247.8 34,246 35.8,244.2 37.5,242.5 39.2,240.8 41,239 42.8,237.2 44.5,235.5 46.2,233.8 48,232 49.8,230.2 51.5,228.5 53.2,226.8 55,225 56.8,223.2 58.5,221.5 60.2,219.7 62,218 63.7,216.3 65.5,214.5 67.2,212.8 69,211 70.8,209.2 72.5,207.5 74.2,205.8 76,204 77.8,202.2 79.5,200.5 81.2,198.7 83,197 84.8,195.2 86.5,193.5 88.2,191.8 90,190 91.8,188.2 93.5,186.5 95.2,184.8 97,183 98.8,181.2 100.5,179.5 102.2,177.8 104,176 105.7,174.2 107.5,172.5 109.2,170.8 111,169 112.8,167.2 114.5,165.5 116.3,163.8 118,162 119.8,160.2 121.5,158.5 123.2,156.8 125,155 126.8,153.2 128.5,151.5 130.2,149.8 132,148 133.8,146.2 135.5,144.5 137.2,142.8 139,141 140.8,139.2 142.5,137.5 144.2,135.8 146,134 147.8,132.2 149.5,130.5 151.2,128.8 153,127 154.8,125.2 156.5,123.5 158.2,121.8 160,120 161.8,118.2 163.5,116.5 165.2,114.8 167,113 168.8,111.2 170.5,109.5 172.2,107.8 174,106 175.8,104.2 177.5,102.5 179.2,100.8 181,99 182.8,97.2 184.5,95.5 186.3,93.8 188,92 189.8,90.2 191.5,88.5 193.2,86.8 195,85 196.8,83.2 198.5,81.5 200.2,79.8 202,78 203.8,76.2 205.5,74.5 207.2,72.8 209,71 210.8,69.2 212.5,67.5 214.2,65.7 216,64 217.7,62.3 219.5,60.5 221.2,58.8 223,57 224.8,55.3 226.5,53.5 228.2,51.8 230,50"/>
+<polyline class="dg-plot" points="255,107.3 256.8,109 258.5,110.8 260.2,112.5 262,114.3 263.8,116 265.5,117.8 267.2,119.5 269,121.3 270.8,123 272.5,124.8 274.2,126.5 276,128.3 277.8,130 279.5,131.8 281.2,133.5 283,135.3 284.8,137 286.5,138.8 288.2,140.5 290,142.3 291.8,144 293.5,145.8 295.2,147.5 297,149.3 298.8,151 300.5,152.8 302.2,154.5 304,156.3 305.8,158 307.5,159.8 309.2,161.5 311,163.3 312.8,165 314.5,166.8 316.2,168.5 318,170.3 319.8,172 321.5,173.8 323.2,175.5 325,177.3 326.8,179 328.5,180.8 330.2,182.5 332,184.3 333.8,186 335.5,187.8 337.2,189.5 339,191.3 340.8,193 342.5,194.8 344.2,196.5 346,198.3 347.8,200 349.5,201.8 351.2,203.5 353,205.3 354.8,207 356.5,208.8 358.2,210.5 360,212.3 361.8,214 363.5,215.8 365.2,217.5 367,219.3 368.8,221 370.5,222.8 372.2,224.5 374,226.3 375.8,228 377.5,229.8 379.2,231.5 381,233.3 382.8,235 384.5,236.8 386.2,238.5 388,240.3 389.8,242 391.5,243.8 393.2,245.5 395,247.3 396.8,249 398.5,250.8 400.2,252.5 402,254.3 403.8,256 405.5,257.8 407.2,259.5"/>
+<polyline class="dg-plot-2" points="274.2,50.2 276,51.9 277.8,53.7 279.5,55.4 281.2,57.2 283,58.9 284.8,60.7 286.5,62.4 288.2,64.2 290,65.9 291.8,67.7 293.5,69.4 295.2,71.2 297,72.9 298.8,74.7 300.5,76.4 302.2,78.2 304,79.9 305.8,81.7 307.5,83.4 309.2,85.2 311,86.9 312.8,88.7 314.5,90.4 316.2,92.2 318,93.9 319.8,95.7 321.5,97.4 323.2,99.2 325,100.9 326.8,102.7 328.5,104.4 330.2,106.2 332,107.9 333.8,109.7 335.5,111.4 337.2,113.2 339,114.9 340.8,116.7 342.5,118.4 344.2,120.2 346,121.9 347.8,123.7 349.5,125.4 351.2,127.2 353,128.9 354.8,130.7 356.5,132.4 358.2,134.2 360,135.9 361.8,137.7 363.5,139.4 365.2,141.2 367,142.9 368.8,144.7 370.5,146.4 372.2,148.2 374,149.9 375.8,151.7 377.5,153.4 379.2,155.2 381,156.9 382.8,158.7 384.5,160.4 386.2,162.2 388,163.9 389.8,165.7 391.5,167.4 393.2,169.2 395,170.9 396.8,172.7 398.5,174.4 400.2,176.2 402,177.9 403.8,179.7 405.5,181.4 407.2,183.2 409,184.9 410.8,186.7 412.5,188.4 414.2,190.2 416,191.9 417.8,193.7 419.5,195.4 421.2,197.2 423,198.9 424.8,200.7 426.5,202.4 428.2,204.2 430,205.9 431.8,207.7 433.5,209.4 435.2,211.2 437,212.9 438.8,214.7 440.5,216.4 442.2,218.2 444,219.9 445.8,221.7 447.5,223.4 449.2,225.2 451,226.9 452.8,228.7 454.5,230.4 456.2,232.2 458,233.9 459.8,235.7 461.5,237.4 463.2,239.2 465,240.9"/>
+<polyline class="dg-plot-2" points="490,107.3 491.8,109 493.5,110.8 495.2,112.5 497,114.3 498.8,116 500.5,117.8 502.2,119.5 504,121.3 505.8,123 507.5,124.8 509.2,126.5 511,128.3 512.8,130 514.5,131.8 516.2,133.5 518,135.3 519.8,137 521.5,138.8 523.2,140.5 525,142.3 526.8,144 528.5,145.8 530.2,147.5 532,149.3 533.8,151 535.5,152.8 537.2,154.5 539,156.3 540.8,158 542.5,159.8 544.2,161.5 546,163.3 547.8,165 549.5,166.8 551.2,168.5 553,170.3 554.8,172 556.5,173.8 558.2,175.5 560,177.3 561.8,179 563.5,180.8 565.2,182.5 567,184.3 568.8,186 570.5,187.8 572.2,189.5 574,191.3 575.8,193 577.5,194.8 579.2,196.5 581,198.3 582.8,200 584.5,201.8 586.2,203.5 588,205.3 589.8,207 591.5,208.8 593.2,210.5 595,212.3 596.8,214 598.5,215.8 600.2,217.5 602,219.3 603.8,221 605.5,222.8 607.2,224.5 609,226.3 610.8,228 612.5,229.8 614.2,231.5 616,233.3 617.8,235 619.5,236.8 621.2,238.5 623,240.3 624.8,242 626.5,243.8 628.2,245.5 630,247.3 631.8,249 633.5,250.8 635.2,252.5 637,254.3 638.8,256 640.5,257.8 642.2,259.5"/>
+<circle class="dg-dot" cx="96.4" cy="183.6" r="4"/>
+<text class="dg-n" x="110.4" y="187.6" text-anchor="start">(1, 1)</text>
+<text class="dg-t" x="125" y="30" text-anchor="middle">one solution</text>
+<text class="dg-t" x="360" y="30" text-anchor="middle">no solution</text>
+<text class="dg-t" x="595" y="30" text-anchor="middle">infinitely many</text>
+<text class="dg-s" x="125" y="284" text-anchor="middle">x + y = 2,  x − y = 0</text>
+<text class="dg-s" x="360" y="284" text-anchor="middle">x + y = 2,  x + y = 4</text>
+<text class="dg-s" x="595" y="284" text-anchor="middle">x + y = 2,  2x + 2y = 4</text>
+<text class="dg-s" x="360" y="310" text-anchor="middle">Lines cross once, never, or lie on top of each other. Elimination tells you which, in any number of dimensions.</text>
+</svg>
+</div>
+<figcaption>Two lines in a plane meet once, never (parallel), or everywhere (the same line). The same three cases hold for any linear system.</figcaption>
+</figure>
+<!-- diagram:m-three-cases:end -->
+    <p>Why can't a linear system have exactly two solutions? If \(\mathbf{x}_1\) and \(\mathbf{x}_2\) both solve it, then every point on the line through them does too: \(A\big(t\mathbf{x}_1 + (1 - t)\mathbf{x}_2\big) = t\mathbf{b} + (1 - t)\mathbf{b} = \mathbf{b}\) for any number \(t\). Two solutions always means infinitely many.</p>
+  </section>
+
+  <section id="row-ops">
+    <h2>6. Row Operations</h2>
+    <p>Elimination changes the equations, step by step, into ones that are easy to solve, without changing the solutions. Only three moves are allowed:</p>
+    <ol>
+      <li><strong>Swap</strong> two equations.</li>
+      <li><strong>Scale</strong> an equation by a non-zero number.</li>
+      <li><strong>Replace</strong> an equation by itself plus a multiple of another.</li>
+    </ol>
+    <p>Each move can be undone (swap back, divide by the same number, subtract the same multiple), and each keeps every old solution true. So the new system has exactly the same solutions as the old one. We write the moves on the <strong>augmented matrix</strong> to save ink:</p>
+    <p>\[ \left[\begin{array}{cc|c} 1 &amp; 2 &amp; 5 \\ 3 &amp; -1 &amp; 1 \end{array}\right] \]</p>
+    <dl class="math-legend">
+      <div><dt>left block</dt><dd>the coefficient matrix \(A\)</dd></div>
+      <div><dt>\(|\)</dt><dd>a reminder line: the column after it is the right-hand side \(\mathbf{b}\)</dd></div>
+      <div><dt>each row</dt><dd>one equation, for example row 1 means \(1x + 2y = 5\)</dd></div>
+    </dl>
+    <p>We name rows \(R_1, R_2, \dots\). The move "\(R_2 \leftarrow R_2 - 3R_1\)" means "replace row 2 by row 2 minus 3 times row 1". The arrow \(\leftarrow\) means "becomes".</p>
+  </section>
+
+  <section id="elimination">
+    <h2>7. Gaussian Elimination, Worked</h2>
+    <p>Solve this system of three equations in three unknowns:</p>
+    <p>\[ \begin{aligned} x + y + z &amp;= 6 \\ 2x + y - z &amp;= 1 \\ x - y + 2z &amp;= 5 \end{aligned} \qquad\Longrightarrow\qquad \left[\begin{array}{ccc|c} 1 &amp; 1 &amp; 1 &amp; 6 \\ 2 &amp; 1 &amp; -1 &amp; 1 \\ 1 &amp; -1 &amp; 2 &amp; 5 \end{array}\right] \]</p>
+    <dl class="math-legend">
+      <div><dt>\(x,\ y,\ z\)</dt><dd>the three unknowns</dd></div>
+      <div><dt>right side</dt><dd>the same system as an augmented matrix, one row per equation</dd></div>
+    </dl>
+    <p><strong>Goal:</strong> zeros below the diagonal, column by column. Then the last equation has one unknown, and we solve upwards.</p>
+    <p><strong>Step 1: clear column 1 below the first pivot.</strong> The pivot is the 1 in the top-left corner. Row 2 has a 2 there, so subtract 2 times row 1. Row 3 has a 1, so subtract 1 times row 1:</p>
+    <p>\[ \begin{aligned} R_2 &amp;\leftarrow R_2 - 2R_1: &amp; (2, 1, -1 \mid 1) - (2, 2, 2 \mid 12) &amp;= (0, -1, -3 \mid -11) \\ R_3 &amp;\leftarrow R_3 - R_1: &amp; (1, -1, 2 \mid 5) - (1, 1, 1 \mid 6) &amp;= (0, -2, 1 \mid -1) \end{aligned} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(R_1, R_2, R_3\)</dt><dd>rows 1, 2 and 3 of the augmented matrix</dd></div>
+      <div><dt>\(\leftarrow\)</dt><dd>"becomes"</dd></div>
+      <div><dt>\((\dots \mid \dots)\)</dt><dd>one row written out: coefficients, then the right-hand side after the bar</dd></div>
+      <div><dt>multiplier</dt><dd>the number we multiply the pivot row by: the entry to clear divided by the pivot (here \(2/1\) and \(1/1\))</dd></div>
+    </dl>
+    <p><strong>Step 2: clear column 2 below the second pivot.</strong> The new pivot is the \(-1\) in row 2. Row 3 has \(-2\) there. The multiplier is \(-2 / -1 = 2\):</p>
+    <p>\[ R_3 \leftarrow R_3 - 2R_2: \quad (0, -2, 1 \mid -1) - (0, -2, -6 \mid -22) = (0, 0, 7 \mid 21) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(2R_2\)</dt><dd>row 2 doubled: \((0, -2, -6 \mid -22)\)</dd></div>
+      <div><dt>\((0, 0, 7 \mid 21)\)</dt><dd>the new row 3, which now says \(7z = 21\)</dd></div>
+    </dl>
+    <p>The system is now <strong>upper triangular</strong> (all zeros below the diagonal):</p>
+    <p>\[ \left[\begin{array}{ccc|c} 1 &amp; 1 &amp; 1 &amp; 6 \\ 0 &amp; -1 &amp; -3 &amp; -11 \\ 0 &amp; 0 &amp; 7 &amp; 21 \end{array}\right] \]</p>
+    <dl class="math-legend">
+      <div><dt>\(1, -1, 7\)</dt><dd>the three pivots, on the diagonal</dd></div>
+      <div><dt>zeros below</dt><dd>what elimination was for: each lower row has fewer unknowns</dd></div>
+    </dl>
+    <p><strong>Step 3: back substitution.</strong> Solve from the bottom row up:</p>
+    <ul>
+      <li>Row 3: \(7z = 21\), so \(z = 3\).</li>
+      <li>Row 2: \(-y - 3z = -11\), so \(-y - 9 = -11\) and \(y = 2\).</li>
+      <li>Row 1: \(x + y + z = 6\), so \(x = 6 - 2 - 3 = 1\).</li>
+    </ul>
+    <p><strong>Check in the original equations:</strong> \(1 + 2 + 3 = 6\), \(2 + 2 - 3 = 1\), \(1 - 2 + 6 = 5\). All true, so \((x, y, z) = (1, 2, 3)\).</p>
+    <div class="callout">
+      <p><strong>Elimination is a matrix factorization.</strong> Keep the multipliers (2, 1 and 2) in a lower-triangular matrix \(L\) with 1s on its diagonal, and call the triangular result \(U\). Then \(A = LU\). Libraries compute \(L\) and \(U\) once and reuse them for many right-hand sides \(\mathbf{b}\), which is much cheaper than starting over. The LU decomposition gets its own page later in this subject.</p>
+    </div>
+  </section>
+
+  <section id="echelon">
+    <h2>8. Row Echelon Form, Pivots and Free Variables</h2>
+    <p>The triangular shape above is a special case of <strong>row echelon form</strong>. A matrix is in row echelon form when:</p>
+    <ol>
+      <li>all rows of only zeros are at the bottom, and</li>
+      <li>each row's first non-zero entry (its <strong>pivot</strong>) is to the right of the pivot in the row above.</li>
+    </ol>
+    <p>The entries form a staircase. If you go further and make every pivot equal to 1 and clear the entries <em>above</em> each pivot too, you get <strong>reduced row echelon form</strong> (RREF). For our example, RREF is the identity matrix with the answer in the last column:</p>
+    <p>\[ \left[\begin{array}{ccc|c} 1 &amp; 0 &amp; 0 &amp; 1 \\ 0 &amp; 1 &amp; 0 &amp; 2 \\ 0 &amp; 0 &amp; 1 &amp; 3 \end{array}\right] \]</p>
+    <dl class="math-legend">
+      <div><dt>left block</dt><dd>the identity matrix: each row now mentions exactly one unknown</dd></div>
+      <div><dt>last column</dt><dd>the solution: \(x = 1\), \(y = 2\), \(z = 3\)</dd></div>
+    </dl>
+    <p>Elimination to RREF is called <strong>Gauss-Jordan elimination</strong>. The <a href="math-inverse-determinant.html">inverse page</a> uses it to compute inverses.</p>
+    <p><strong>Pivots count the rank.</strong> Row operations do not change which columns are independent, so <strong>the number of pivots is the rank</strong> of \(A\). Columns with a pivot are pivot columns. Columns without one belong to <strong>free variables</strong>.</p>
+  </section>
+
+  <section id="solution-sets">
+    <h2>9. Reading the Solution Set</h2>
+    <p>After elimination, look at the rows of the augmented matrix. Three things can happen.</p>
+    <h3>Case A: a row says 0 = something non-zero</h3>
+    <p>Take \(x + y = 2\) and \(2x + 2y = 5\). The move \(R_2 \leftarrow R_2 - 2R_1\) gives the row \((0, 0 \mid 1)\), which says \(0x + 0y = 1\). That is impossible. The system is <strong>inconsistent</strong>: no solution. Geometrically, the lines are parallel.</p>
+    <h3>Case B: a pivot in every column</h3>
+    <p>No free variables, so back substitution gives exactly one answer, as in section 7.</p>
+    <h3>Case C: consistent, with free variables</h3>
+    <p>Take two equations in three unknowns:</p>
+    <p>\[ \begin{aligned} x + 2y + z &amp;= 4 \\ 2x + 4y + 3z &amp;= 9 \end{aligned} \quad\xrightarrow{\;R_2 \leftarrow R_2 - 2R_1\;}\quad \left[\begin{array}{ccc|c} 1 &amp; 2 &amp; 1 &amp; 4 \\ 0 &amp; 0 &amp; 1 &amp; 1 \end{array}\right] \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\xrightarrow{\;\dots\;}\)</dt><dd>"after doing the move written on the arrow"</dd></div>
+      <div><dt>pivots</dt><dd>in column 1 (the 1 for \(x\)) and column 3 (the 1 for \(z\))</dd></div>
+      <div><dt>no pivot in column 2</dt><dd>so \(y\) is a free variable</dd></div>
+    </dl>
+    <p>Row 2 says \(z = 1\). Row 1 says \(x + 2y + 1 = 4\), so \(x = 3 - 2y\). Let \(y = t\), any number. Every solution has the form:</p>
+    <p>\[ \begin{bmatrix} x \\ y \\ z \end{bmatrix} = \underbrace{\begin{bmatrix} 3 \\ 0 \\ 1 \end{bmatrix}}_{\mathbf{x}_p} + t \underbrace{\begin{bmatrix} -2 \\ 1 \\ 0 \end{bmatrix}}_{\mathbf{x}_n}, \qquad t \in \mathbb{R} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{x}_p\)</dt><dd>a particular solution: one answer, found by setting \(t = 0\)</dd></div>
+      <div><dt>\(\mathbf{x}_n\)</dt><dd>a null-space vector: \(A\mathbf{x}_n = \mathbf{0}\)</dd></div>
+      <div><dt>\(t\)</dt><dd>the free variable's value; each choice gives another solution</dd></div>
+      <div><dt>\(t \in \mathbb{R}\)</dt><dd>\(t\) can be any real number</dd></div>
+    </dl>
+    <p>Check \(\mathbf{x}_p\): \(3 + 0 + 1 = 4\) and \(6 + 0 + 3 = 9\). Check \(\mathbf{x}_n\): \(-2 + 2 + 0 = 0\) and \(-4 + 4 + 0 = 0\). This is the general rule: <strong>all solutions = one particular solution + the whole null space</strong>. The solution set is the null space shifted away from the origin.</p>
+    <h3>The rank test</h3>
+    <p>All three cases fit one test, often called the Rouché-Capelli theorem:</p>
+    <p>\[ \begin{aligned} \operatorname{rank}(A) &lt; \operatorname{rank}([A \mid \mathbf{b}]) &amp;\;\Rightarrow\; \text{no solution} \\ \operatorname{rank}(A) = \operatorname{rank}([A \mid \mathbf{b}]) = n &amp;\;\Rightarrow\; \text{exactly one solution} \\ \operatorname{rank}(A) = \operatorname{rank}([A \mid \mathbf{b}]) &lt; n &amp;\;\Rightarrow\; \text{infinitely many, with } n - \operatorname{rank}(A) \text{ free variables} \end{aligned} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\operatorname{rank}(A)\)</dt><dd>the number of pivots in the coefficient part</dd></div>
+      <div><dt>\([A \mid \mathbf{b}]\)</dt><dd>the augmented matrix</dd></div>
+      <div><dt>\(n\)</dt><dd>the number of unknowns (columns of \(A\))</dd></div>
+      <div><dt>\(\Rightarrow\)</dt><dd>"then"</dd></div>
+    </dl>
+    <p>In words: if adding \(\mathbf{b}\) as a column creates a new pivot, then \(\mathbf{b}\) is outside the column space and nothing works. Otherwise there is a solution, and each missing pivot adds one free direction.</p>
+  </section>
+
+  <section id="cost">
+    <h2>10. Cost and Numerical Care</h2>
+    <p><strong>Cost.</strong> Clearing column \(k\) touches about \((n - k)^2\) entries, each with one multiply and one subtract. Adding these up over all columns gives:</p>
+    <p>\[ \text{FLOPs}(\text{elimination}) \approx \tfrac{2}{3} n^3, \qquad \text{FLOPs}(\text{back substitution}) \approx n^2 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(n\)</dt><dd>the number of equations and unknowns (a square system)</dd></div>
+      <div><dt>\(\text{FLOPs}\)</dt><dd>floating-point operations: multiplies plus adds</dd></div>
+      <div><dt>\(\tfrac{2}{3} n^3\)</dt><dd>from \(2 \sum_k (n - k)^2 \approx 2 \cdot n^3 / 3\)</dd></div>
+    </dl>
+    <p>For \(n = 1000\): about \(6.7 \times 10^8\) FLOPs, a fraction of a second on a laptop. For \(n = 100{,}000\) it is about \(6.7 \times 10^{14}\), which is why huge systems use special structure or iterative methods instead.</p>
+    <p><strong>Pivoting.</strong> Dividing by a tiny pivot is dangerous on a computer. Take</p>
+    <p>\[ \begin{aligned} 10^{-20}x + y &amp;= 1 \\ x + y &amp;= 2 \end{aligned} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(10^{-20}\)</dt><dd>a tiny number: 0.00000000000000000001</dd></div>
+      <div><dt>true answer</dt><dd>very close to \(x = 1\), \(y = 1\)</dd></div>
+    </dl>
+    <p>Using \(10^{-20}\) as the pivot, the multiplier is \(10^{20}\). Row 2 becomes \((1 - 10^{20})y = 2 - 10^{20}\). In 64-bit floating point both sides round to \(-10^{20}\), so \(y = 1\). Then row 1 gives \(x = (1 - y)/10^{-20} = 0\). Completely wrong. The fix, <strong>partial pivoting</strong>, swaps rows so the pivot is the largest number available in its column. Swap first, and the pivot is 1: you get \(y \approx 1\), \(x \approx 1\). Every serious library does this.</p>
+    <p>Even with pivoting, some systems are sensitive by nature: a tiny change in \(\mathbf{b}\) moves the answer a lot. That happens when the matrix is close to having dependent columns. The <a href="math-inverse-determinant.html#conditioning">inverse page</a> shows an example and names the measure, the condition number.</p>
+  </section>
+
+  <section id="least-squares">
+    <h2>11. Too Many Equations: Least Squares</h2>
+    <p>Data gives you more equations than unknowns. Fit a line \(y = b + wx\) through three points \((0, 1)\), \((1, 3)\), \((2, 4)\). That asks for:</p>
+    <p>\[ \underbrace{\begin{bmatrix} 1 &amp; 0 \\ 1 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}}_{X} \begin{bmatrix} b \\ w \end{bmatrix} = \underbrace{\begin{bmatrix} 1 \\ 3 \\ 4 \end{bmatrix}}_{\mathbf{y}} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(X\)</dt><dd>the data matrix: a column of 1s (for the intercept) and a column of \(x\) values</dd></div>
+      <div><dt>\(b,\ w\)</dt><dd>the intercept and slope we want</dd></div>
+      <div><dt>\(\mathbf{y}\)</dt><dd>the observed \(y\) values</dd></div>
+    </dl>
+    <p>Three equations, two unknowns, and the points are not on one line, so there is no exact solution: \(\mathbf{y}\) is not in the column space of \(X\). Instead we pick the weights that make the total squared error as small as possible. Those weights solve a smaller, square system called the <strong>normal equations</strong>:</p>
+    <p>\[ X^\top X \,\mathbf{w} = X^\top \mathbf{y} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(X^\top\)</dt><dd>the transpose of \(X\): rows become columns</dd></div>
+      <div><dt>\(X^\top X\)</dt><dd>a small square matrix, size (number of weights) by (number of weights)</dd></div>
+      <div><dt>\(\mathbf{w}\)</dt><dd>the weight vector, here \((b, w)\)</dd></div>
+    </dl>
+    <p>Here \(X^\top X = \begin{bmatrix} 3 &amp; 3 \\ 3 &amp; 5 \end{bmatrix}\) and \(X^\top\mathbf{y} = (8, 11)\). Solve \(3b + 3w = 8\) and \(3b + 5w = 11\): subtract to get \(2w = 3\), so \(w = 1.5\) and \(b = 3.5 / 3 \approx 1.167\). The predictions are about 1.167, 2.667 and 4.167, and the errors \(-0.167, 0.333, -0.167\) add up to zero, as they always do for a least-squares fit with an intercept.</p>
+    <p>Why this formula works (the errors end up at right angles to every column of \(X\)) is the topic of the projections and least squares page, coming later in this subject. For now, notice that linear regression is "just" a linear system. If two features are dependent, \(X^\top X\) has a free variable and the weights are not unique, as the <a href="math-span-basis-rank.html#ml">rank page</a> warned.</p>
+  </section>
+
+  <section id="ml">
+    <h2>12. Where This Shows Up in ML</h2>
+    <ul>
+      <li><strong>Linear and ridge regression.</strong> Ridge regression solves \((X^\top X + \lambda I)\mathbf{w} = X^\top\mathbf{y}\), where \(\lambda\) is a positive number chosen by you and \(I\) is the identity. Adding \(\lambda I\) removes free variables, so there is always one answer. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">Classical ML</a>.</li>
+      <li><strong>Newton's method and second-order optimizers</strong> take a step \(\Delta\) by solving \(H\Delta = -\mathbf{g}\), where \(H\) is the matrix of second derivatives and \(\mathbf{g}\) is the gradient. Full Newton is too expensive for big networks, so methods like K-FAC and Shampoo use smaller, structured stand-ins for \(H\) that are cheap to solve with.</li>
+      <li><strong>Gaussian processes and kernel methods</strong> make predictions by solving \((K + \sigma^2 I)\boldsymbol{\alpha} = \mathbf{y}\), where \(K\) holds the similarity of every pair of training points and \(\sigma^2\) is the noise level. With \(n\) points that costs about \(n^3\), the main reason exact GPs do not scale past tens of thousands of points.</li>
+      <li><strong>Graph ML.</strong> Label propagation and some spectral methods solve systems with the graph Laplacian. See <a href="../../../Graph ML/learn/Core/graph-ml-spectral-methods.html">Spectral Methods</a>.</li>
+    </ul>
+    <h3>Linear attention as an online least-squares solver <span class="chip chip-trend">trending</span></h3>
+    <p>Some 2025 language models replace most softmax-attention layers with "linear attention" layers that keep a fixed-size memory matrix \(S\). In <strong>DeltaNet</strong> (<a href="https://arxiv.org/abs/2406.06484" rel="noopener noreferrer">Yang et al., 2024</a>) the memory should map each key \(\mathbf{k}_t\) to its value \(\mathbf{v}_t\), that is, it wants \(S\mathbf{k}_t \approx \mathbf{v}_t\) for every past token. That is a big system of linear equations for \(S\), usually with no exact solution. Instead of solving it all at once, each new token nudges \(S\) one small step toward fitting the newest equation:</p>
+    <p>\[ S_t = S_{t-1} - \beta_t \big(S_{t-1}\mathbf{k}_t - \mathbf{v}_t\big)\mathbf{k}_t^\top \]</p>
+    <dl class="math-legend">
+      <div><dt>\(S_t\)</dt><dd>the memory matrix after reading token \(t\)</dd></div>
+      <div><dt>\(\mathbf{k}_t,\ \mathbf{v}_t\)</dt><dd>the key and value vectors of token \(t\)</dd></div>
+      <div><dt>\(S_{t-1}\mathbf{k}_t - \mathbf{v}_t\)</dt><dd>the error: what the memory predicts for this key, minus the true value</dd></div>
+      <div><dt>\(\beta_t\)</dt><dd>a learned step size between 0 and 1: how strongly to correct</dd></div>
+      <div><dt>\(\mathbf{k}_t^\top\)</dt><dd>the key as a row, so error times key is an outer product, a rank-1 update</dd></div>
+    </dl>
+    <p>This is one step of gradient descent on the squared error \(\tfrac{1}{2}\lVert S\mathbf{k}_t - \mathbf{v}_t \rVert^2\) (an online least-squares fit). <strong>Gated DeltaNet</strong> (<a href="https://arxiv.org/abs/2412.06464" rel="noopener noreferrer">Yang, Kautz and Hatamizadeh, Dec 2024</a>) adds a decay gate so old memories fade. The Qwen team's <a href="https://www.alibabacloud.com/blog/qwen3-next-towards-ultimate-training-%26-inference-efficiency_602580" rel="noopener noreferrer">Qwen3-Next (September 2025)</a> uses Gated DeltaNet in 3 of every 4 layers, and Moonshot AI's <a href="https://arxiv.org/abs/2510.26692" rel="noopener noreferrer">Kimi Linear (October 2025)</a> uses a refined version called Kimi Delta Attention. The memory stays the same size however long the context gets, which is the whole point.</p>
+  </section>
+
+  <section id="code">
+    <h2>13. In Code</h2>
+    <pre><code class="language-python">import numpy as np
+
+A = np.array([[1., 1., 1.], [2., 1., -1.], [1., -1., 2.]])
+b = np.array([6., 1., 5.])
+print(np.linalg.solve(A, b))           # [1. 2. 3.]
+
+def gauss_solve(A, b):
+    """Gaussian elimination with partial pivoting, then back substitution."""
+    M = np.hstack([A.astype(float), b.reshape(-1, 1).astype(float)])
+    n = len(b)
+    for k in range(n):
+        p = k + np.argmax(np.abs(M[k:, k]))  # row with the largest pivot candidate
+        if np.isclose(M[p, k], 0.0):
+            raise ValueError("no unique solution (a column has no pivot)")
+        M[[k, p]] = M[[p, k]]                # swap it into place
+        for i in range(k + 1, n):
+            M[i] -= (M[i, k] / M[k, k]) * M[k]
+    x = np.zeros(n)
+    for i in range(n - 1, -1, -1):           # back substitution, bottom row first
+        x[i] = (M[i, -1] - M[i, i + 1:n] @ x[i + 1:]) / M[i, i]
+    return x
+
+print(gauss_solve(A, b))               # [1. 2. 3.]
+
+# Least squares: more equations than unknowns
+X = np.array([[1., 0.], [1., 1.], [1., 2.]])
+y = np.array([1., 3., 4.])
+w, *_ = np.linalg.lstsq(X, y, rcond=None)
+print(w)                               # [1.1667 1.5]: intercept and slope
+</code></pre>
+    <p>Use <code>np.linalg.solve</code> for square systems and <code>np.linalg.lstsq</code> for least squares. Do not compute an inverse and multiply; the <a href="math-inverse-determinant.html#never-invert">inverse page</a> explains why.</p>
+  </section>
+
+  <section id="mistakes">
+    <h2>14. Common Mistakes</h2>
+    <ul>
+      <li><strong>Forgetting the right-hand side.</strong> Every row operation must be applied to the last column of the augmented matrix too.</li>
+      <li><strong>Using an operation that cannot be undone.</strong> Multiplying a row by 0 destroys an equation and can add fake solutions.</li>
+      <li><strong>Calling a zero row a contradiction.</strong> A row \((0, 0, 0 \mid 0)\) says \(0 = 0\): harmless, it just means one equation was redundant. Only \((0, \dots, 0 \mid c)\) with \(c \neq 0\) means no solution.</li>
+      <li><strong>Thinking more equations than unknowns means no solution, or fewer means many.</strong> Rank decides, not counts. Three equations in two unknowns can have one solution if one equation is redundant.</li>
+      <li><strong>Skipping the check.</strong> Put the answer back into the original equations. It takes ten seconds and catches most slips.</li>
+      <li><strong>Dividing by a tiny pivot in code.</strong> Always pivot, or use a library that does.</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>15. Practice Problems</h2>
+    <h3>Problem 1: two by two</h3>
+    <p>Solve \(2x + y = 7\), \(x - y = -1\) by elimination.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Add the two equations: \(3x = 6\), so \(x = 2\). Then \(y = x + 1 = 3\). Check: \(4 + 3 = 7\) and \(2 - 3 = -1\).</p>
+    </details>
+    <h3>Problem 2: three by three</h3>
+    <p>Solve \(x + 2y + z = 8\), \(2x + y + z = 7\), \(x + y + 2z = 9\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(R_2 \leftarrow R_2 - 2R_1\): \((0, -3, -1 \mid -9)\). \(R_3 \leftarrow R_3 - R_1\): \((0, -1, 1 \mid 1)\). Then \(R_3 \leftarrow R_3 - \tfrac{1}{3}R_2\): \((0, 0, \tfrac{4}{3} \mid 4)\), so \(z = 3\). Row 2: \(-3y - 3 = -9\), so \(y = 2\). Row 1: \(x = 8 - 4 - 3 = 1\). Check: \(1 + 4 + 3 = 8\), \(2 + 2 + 3 = 7\), \(1 + 2 + 6 = 9\).</p>
+    </details>
+    <h3>Problem 3: which case?</h3>
+    <p>Does \(x + 2y = 3\), \(2x + 4y = 7\) have zero, one or infinitely many solutions? What if the 7 is a 6?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(R_2 \leftarrow R_2 - 2R_1\) gives \((0, 0 \mid 1)\): no solution. With 6 instead, the row is \((0, 0 \mid 0)\): infinitely many solutions, \(x = 3 - 2t\), \(y = t\).</p>
+    </details>
+    <h3>Problem 4: general solution</h3>
+    <p>Find all solutions of \(x - y + 2z = 1\), \(2x - 2y + 5z = 4\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(R_2 \leftarrow R_2 - 2R_1\): \((0, 0, 1 \mid 2)\), so \(z = 2\). Row 1: \(x - y + 4 = 1\), so \(x = y - 3\). With \(y = t\): \((x, y, z) = (-3, 0, 2) + t(1, 1, 0)\). Check the particular solution: \(-3 - 0 + 4 = 1\) and \(-6 - 0 + 10 = 4\). Check the null vector: \(1 - 1 + 0 = 0\) and \(2 - 2 + 0 = 0\).</p>
+    </details>
+    <h3>Problem 5: rank test</h3>
+    <p>A system has 5 unknowns. After elimination there are 3 pivots in \(A\) and no contradiction row. How many solutions are there, and how many free variables?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\operatorname{rank}(A) = \operatorname{rank}([A \mid \mathbf{b}]) = 3 &lt; 5\), so infinitely many solutions with \(5 - 3 = 2\) free variables. The solution set is a 2-D plane (shifted away from the origin unless \(\mathbf{b} = \mathbf{0}\)).</p>
+    </details>
+    <h3>Problem 6: cost</h3>
+    <p>About how many FLOPs does elimination take for a \(4096 \times 4096\) system?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\tfrac{2}{3} \times 4096^3 \approx \tfrac{2}{3} \times 6.87 \times 10^{10} \approx 4.6 \times 10^{10}\) FLOPs. A modern GPU does that in well under a second.</p>
+    </details>
+    <h3>Problem 7: least squares</h3>
+    <p>Fit \(y = b + wx\) to \((0, 0)\), \((1, 1)\), \((2, 1)\) with the normal equations.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(X^\top X = \begin{bmatrix} 3 &amp; 3 \\ 3 &amp; 5 \end{bmatrix}\) (the same \(x\) values as section 11) and \(X^\top \mathbf{y} = (0 + 1 + 1,\ 0 + 1 + 2) = (2, 3)\). Solve \(3b + 3w = 2\), \(3b + 5w = 3\): \(2w = 1\), \(w = 0.5\), \(b = (2 - 1.5)/3 = 1/6 \approx 0.167\). Errors: \(0 - 0.167\), \(1 - 0.667\), \(1 - 1.167\), which are \(-0.167, 0.333, -0.167\) and add to zero.</p>
+    </details>
+  </section>
+
+  <section id="cheat-sheet">
+    <h2>16. Cheat Sheet</h2>
+    <table>
+      <thead><tr><th>Idea</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Matrix form</td><td>\(A\mathbf{x} = \mathbf{b}\); \(A\) is \(m \times n\)</td></tr>
+        <tr><td>Solvable?</td><td>exactly when \(\mathbf{b}\) is in the column space of \(A\)</td></tr>
+        <tr><td>Row operations</td><td>swap, scale by non-zero, add a multiple of another row</td></tr>
+        <tr><td>Multiplier</td><td>entry to clear divided by the pivot</td></tr>
+        <tr><td>Rank</td><td>number of pivots after elimination</td></tr>
+        <tr><td>No solution</td><td>a row \((0, \dots, 0 \mid c)\) with \(c \neq 0\)</td></tr>
+        <tr><td>Unique solution</td><td>a pivot in every column</td></tr>
+        <tr><td>Infinitely many</td><td>consistent, with \(n - \operatorname{rank}(A)\) free variables</td></tr>
+        <tr><td>All solutions</td><td>particular solution + null space</td></tr>
+        <tr><td>Cost</td><td>about \(\tfrac{2}{3}n^3\) FLOPs, plus \(n^2\) for back substitution</td></tr>
+        <tr><td>Numerics</td><td>partial pivoting: largest available pivot</td></tr>
+        <tr><td>Least squares</td><td>\(X^\top X\mathbf{w} = X^\top\mathbf{y}\); in code, <code>lstsq</code></td></tr>
+      </tbody>
+    </table>
+    <p class="refer-link"><small>Sources: <a href="https://mml-book.github.io/" rel="noopener noreferrer">Mathematics for Machine Learning, section 2.3</a> &middot; <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" rel="noopener noreferrer">MIT 18.06 Linear Algebra (Strang), lectures 1 to 8</a> &middot; <a href="https://cs229.stanford.edu/notes2022fall/cs229-linear_algebra_review.pdf" rel="noopener noreferrer">CS229 Linear Algebra Review</a> &middot; <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html" rel="noopener noreferrer">NumPy linalg.solve docs</a> &middot; <a href="https://arxiv.org/abs/2406.06484" rel="noopener noreferrer">Yang et al., DeltaNet (2024)</a> &middot; <a href="https://arxiv.org/abs/2412.06464" rel="noopener noreferrer">Gated Delta Networks (2024)</a> &middot; <a href="https://arxiv.org/abs/2510.26692" rel="noopener noreferrer">Kimi Linear (2025)</a></small></p>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="math-span-basis-rank.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Span, Linear Independence, Basis &amp; Rank</span></a>
+    <a class="prev-next-next" href="math-inverse-determinant.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">The Inverse &amp; the Determinant</span></a>
+    <p class="prev-next-step">Page 5 of 6 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="math-span-basis-rank.html">Span, Basis &amp; Rank</a> &middot; <a href="math-inverse-determinant.html">Inverse &amp; Determinant</a> &middot; <a href="../../../Interactive Labs/linear-systems.html">Linear Systems lab</a> &middot; <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">Classical ML</a></p>
+    <p><a href="../math-for-ml-learn.html">Back to Math for ML &amp; DL Learn</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../../index.html"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/search.js" defer></script>
+</body>
+</html>

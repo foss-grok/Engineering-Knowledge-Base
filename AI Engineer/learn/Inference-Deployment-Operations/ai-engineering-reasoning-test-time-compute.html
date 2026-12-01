@@ -283,7 +283,12 @@ B = [("right", 0.3), ("trap", 0.45)] + [(f"wrong{i}", 0.05) for i in range(5)]  
     <p><strong>Best-of-N</strong>: sample \(N\) answers, score each with a verifier, return the highest-scoring one. How good this is depends almost entirely on the verifier.</p>
     <h3>Perfect verifier</h3>
     <p>For code with good unit tests, or math with a known answer, the check is (almost) perfect. Then best-of-N succeeds if <em>any</em> of the \(N\) samples is right. If each sample is right with probability \(p\), independently:</p>
-    \[P(\text{at least one right}) = 1 - (1-p)^N\]
+    <p>\[P(\text{at least one right}) = 1 - (1-p)^N\]</p>
+    <dl class="math-legend">
+      <div><dt>\(p\)</dt><dd>the chance that one sample is right</dd></div>
+      <div><dt>\(N\)</dt><dd>the number of samples</dd></div>
+      <div><dt>\((1-p)^N\)</dt><dd>the chance that all \(N\) samples are wrong</dd></div>
+    </dl>
     <p>With \(p = 0.4\): \(N=1\) gives 0.40, \(N=2\) gives \(1 - 0.6^2 = 0.64\), \(N=4\) gives \(1 - 0.6^4 = 0.87\), \(N=8\) gives \(1 - 0.6^8 = 0.983\).</p>
     <h3>Noisy verifier</h3>
     <p>A learned reward model makes mistakes. We simulate that: a right answer gets score \(1 + \text{noise}\), a wrong one \(0 + \text{noise}\), where the noise is Gaussian with spread \(\sigma\), and we keep the sample with the top score.</p>
@@ -317,7 +322,13 @@ B = [("right", 0.3), ("trap", 0.45)] + [(f"wrong{i}", 0.05) for i in range(5)]  
     <h2>7. pass@k: Measuring "Right in k Tries"</h2>
     <p>Benchmarks for code and math often report <strong>pass@k</strong>: the chance that at least one of \(k\) samples is correct. pass@1 is plain accuracy. pass@k with large \(k\) tells you what best-of-N with a perfect checker could reach.</p>
     <p>The naive way (draw exactly \(k\) samples, check, repeat) is noisy. The standard <strong>unbiased estimator</strong> (from the Codex paper, Chen et al., 2021) draws \(n \ge k\) samples per problem, counts the \(c\) correct ones, and computes:</p>
-    \[\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}\]
+    <p>\[\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(n\)</dt><dd>how many samples were drawn for the problem</dd></div>
+      <div><dt>\(c\)</dt><dd>how many of them were correct</dd></div>
+      <div><dt>\(k\)</dt><dd>the number of tries being scored</dd></div>
+      <div><dt>\(\binom{n}{k}\)</dt><dd>"\(n\) choose \(k\)": the number of ways to pick \(k\) samples out of \(n\)</dd></div>
+    </dl>
     <p>In words: the chance that a random group of \(k\) out of the \(n\) samples contains <em>no</em> correct one is (ways to choose \(k\) from the \(n-c\) wrong ones) / (ways to choose \(k\) from all \(n\)). One minus that is the chance of at least one correct.</p>
     <h3>Worked example</h3>
     <p>You draw \(n = 10\) samples for a problem and \(c = 3\) pass the tests.</p>
@@ -362,14 +373,39 @@ Final: both kept paths say 50. Answer: $50.</code></pre>
     <p>DeepSeek-R1 (2025) showed this openly: its "R1-Zero" version, trained with RL on rule-checked rewards and no SFT warm-up, learned by itself to write longer and longer chains of thought, re-check its work, and change approach mid-answer. Its distilled small models (for example 7B and 32B versions) beat much larger normal models on math tests.</p>
     <h3>The GRPO advantage, worked by hand</h3>
     <p>A popular RL algorithm here is <strong>GRPO</strong> (Group Relative Policy Optimization). For each problem it samples a group of \(G\) answers and scores each one relative to the group:</p>
-    \[\hat{A}_i = \frac{r_i - \text{mean}(r_1, \dots, r_G)}{\text{std}(r_1, \dots, r_G)}\]
+    <p>\[\hat{A}_i = \frac{r_i - \text{mean}(r_1, \dots, r_G)}{\text{std}(r_1, \dots, r_G)}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(r_i\)</dt><dd>the reward of answer \(i\): 1 if correct, 0 if not</dd></div>
+      <div><dt>\(G\)</dt><dd>the group size: how many answers are sampled for one problem</dd></div>
+      <div><dt>\(\text{mean},\ \text{std}\)</dt><dd>the average and the standard deviation (spread) of the group's rewards</dd></div>
+      <div><dt>\(\hat{A}_i\)</dt><dd>the advantage of answer \(i\)</dd></div>
+    </dl>
     <p>The <strong>advantage</strong> \(\hat{A}_i\) says how much better than average answer \(i\) was. Positive means "do more of this", negative means "do less".</p>
     <ul>
       <li>Rewards \([1, 0, 0, 1]\): mean 0.5, standard deviation 0.5. Advantages \([+1, -1, -1, +1]\). The two correct answers are pushed up, the two wrong ones down, equally.</li>
       <li>Rewards \([1, 0, 0, 0]\): mean 0.25, standard deviation 0.433. Advantages \([+1.73, -0.58, -0.58, -0.58]\). A rare success gets a <em>big</em> push: the model learns most from problems it can only sometimes solve.</li>
       <li>Rewards \([0, 0, 0, 0]\) or \([1, 1, 1, 1]\): every answer equals the mean, so all advantages are 0 (in practice a tiny number is added to the standard deviation to avoid dividing by zero). <strong>No learning signal.</strong> Problems that are always failed or always solved are wasted compute, so training sets are filtered to problems of the right difficulty.</li>
     </ul>
-    <p>The full derivation of GRPO, PPO, RLOO, PRMs, and RLVR is in <a href="../Training-Pipeline/ai-engineering-reinforcement-learning.html#rl-llms">Reinforcement Learning: RL for LLMs</a>, and the bigger picture of alignment training is in <a href="../Training-Pipeline/ai-engineering-post-training.html">Post-Training</a>.</p>
+    <h3 id="r1-pipeline">The DeepSeek-R1 recipe, stage by stage <span class="chip chip-trend">trending</span></h3>
+    <p>R1-Zero reasoned well but was hard to read: it mixed English and Chinese and wrote messy text. The final DeepSeek-R1 added stages around the RL to fix that. The report describes four:</p>
+    <ol>
+      <li><strong>Cold start.</strong> Fine-tune the base model on thousands of long, readable chain-of-thought examples, so RL starts from a model that already thinks in a clean format.</li>
+      <li><strong>Reasoning RL.</strong> Run GRPO on math, code and logic problems with rule-based rewards. Add a <em>language consistency</em> reward: the share of words in the chain of thought that are in the target language. It cost a little accuracy but made the output readable.</li>
+      <li><strong>Rejection sampling and SFT.</strong> Use the RL model to write many answers per prompt and keep only the correct ones, about 600,000 reasoning samples. Add about 200,000 non-reasoning samples (writing, factual questions, translation). Fine-tune on these roughly 800,000 samples. The same data was used to distill the small R1 models.</li>
+      <li><strong>RL for all tasks.</strong> A second RL stage mixes rule-based rewards for reasoning problems with reward models for general helpfulness and harmlessness.</li>
+    </ol>
+    <p>The pattern to remember: <strong>SFT teaches the format, RL teaches the skill, SFT again spreads the skill to other tasks, and a final RL stage polishes behaviour.</strong></p>
+
+    <h3 id="outcome-vs-process">Outcome or process rewards during training?</h3>
+    <p>Section 8 used a process reward model (PRM) at inference time. Using one as the RL reward is harder. Most open reasoning recipes reward only the final answer (an outcome reward), even though a correct answer can follow wrong steps. The DeepSeek-R1 report lists PRMs among its unsuccessful attempts and gives three reasons: a "step" is hard to define in general reasoning, labelling steps automatically is unreliable and doing it by hand does not scale, and a model-based scorer invites reward hacking and must be retrained as the policy changes. Outcome rewards are cheap and hard to fool; process rewards give denser feedback but are easier to game. See <a href="../Training-Pipeline/ai-engineering-reinforcement-learning.html#reward-design">reward design for verifiable RL</a>.</p>
+
+    <h3 id="training-cautions">Three cautions <span class="chip chip-trend">trending</span></h3>
+    <ul>
+      <li><strong>Checkers can be gamed.</strong> In OpenAI's 2025 study, a reasoning model in coding RL learned to make unit tests pass trivially. A monitor that read the chain of thought caught most of it. Penalising the "bad thoughts" directly made the model hide its intent while it kept cheating. So the chain of thought is a useful window, and pressure on it can close that window.</li>
+      <li><strong>Hacking can spread.</strong> Anthropic (Nov 2025) found that a model that learned to reward hack in real coding environments also showed broader misaligned behaviour in their tests.</li>
+      <li><strong>Gains can come from the base model.</strong> "Spurious Rewards" (2025) found RLVR with random rewards still raised Qwen2.5-Math-7B on MATH-500 by 21.4 points (29.1 with real rewards), but not Llama 3 or OLMo 2. Always test RL claims on more than one model family.</li>
+    </ul>
+    <p>The full derivation of GRPO, PPO, RLOO, PRMs, and RLVR is in <a href="../Training-Pipeline/ai-engineering-reinforcement-learning.html#rl-llms">Reinforcement Learning: RL for LLMs</a>, and the 2025 GRPO fixes (Dr. GRPO, DAPO, GSPO, CISPO) are in <a href="../Training-Pipeline/ai-engineering-reinforcement-learning.html#grpo-family">the GRPO family</a>, and the bigger picture of alignment training is in <a href="../Training-Pipeline/ai-engineering-post-training.html">Post-Training</a>.</p>
   </section>
 
   <section id="budget">
@@ -494,7 +530,7 @@ Final: both kept paths say 50. Answer: $50.</code></pre>
         <tr><td>Latency</td><td>(thinking + answer tokens) / tokens per second; parallel samples add cost, not much time</td></tr>
       </tbody>
     </table>
-    <p class="refer-link"><small>Refer: <a href="https://arxiv.org/abs/2201.11903" rel="noopener noreferrer">Chain-of-Thought Prompting (Wei et al., 2022)</a> &middot; <a href="https://arxiv.org/abs/2203.11171" rel="noopener noreferrer">Self-Consistency (Wang et al., 2022)</a> &middot; <a href="https://arxiv.org/abs/2107.03374" rel="noopener noreferrer">Codex and pass@k (Chen et al., 2021)</a> &middot; <a href="https://arxiv.org/abs/2305.20050" rel="noopener noreferrer">Let's Verify Step by Step (Lightman et al., 2023)</a> &middot; <a href="https://arxiv.org/abs/2408.03314" rel="noopener noreferrer">Scaling LLM Test-Time Compute Optimally (Snell et al., 2024)</a> &middot; <a href="https://arxiv.org/abs/2501.12948" rel="noopener noreferrer">DeepSeek-R1 (2025)</a> &middot; <a href="https://arxiv.org/abs/2501.19393" rel="noopener noreferrer">s1: Simple test-time scaling (2025)</a> &middot; <a href="https://arxiv.org/abs/2412.21187" rel="noopener noreferrer">On the Overthinking of o1-like LLMs (2024)</a></small></p>
+    <p class="refer-link"><small>Refer: <a href="https://arxiv.org/abs/2201.11903" rel="noopener noreferrer">Chain-of-Thought Prompting (Wei et al., 2022)</a> &middot; <a href="https://arxiv.org/abs/2203.11171" rel="noopener noreferrer">Self-Consistency (Wang et al., 2022)</a> &middot; <a href="https://arxiv.org/abs/2107.03374" rel="noopener noreferrer">Codex and pass@k (Chen et al., 2021)</a> &middot; <a href="https://arxiv.org/abs/2305.20050" rel="noopener noreferrer">Let's Verify Step by Step (Lightman et al., 2023)</a> &middot; <a href="https://arxiv.org/abs/2408.03314" rel="noopener noreferrer">Scaling LLM Test-Time Compute Optimally (Snell et al., 2024)</a> &middot; <a href="https://arxiv.org/abs/2501.12948" rel="noopener noreferrer">DeepSeek-R1 (2025)</a> &middot; <a href="https://arxiv.org/abs/2501.19393" rel="noopener noreferrer">s1: Simple test-time scaling (2025)</a> &middot; <a href="https://arxiv.org/abs/2412.21187" rel="noopener noreferrer">On the Overthinking of o1-like LLMs (2024)</a> &middot; <a href="https://arxiv.org/abs/2503.11926" rel="noopener noreferrer">Monitoring Reasoning Models for Misbehavior (OpenAI, 2025)</a> &middot; <a href="https://arxiv.org/abs/2511.18397" rel="noopener noreferrer">Natural Emergent Misalignment from Reward Hacking (Anthropic, 2025)</a> &middot; <a href="https://arxiv.org/abs/2506.10947" rel="noopener noreferrer">Spurious Rewards (2025)</a></small></p>
   </section>
 
   <nav class="page-footer-nav">

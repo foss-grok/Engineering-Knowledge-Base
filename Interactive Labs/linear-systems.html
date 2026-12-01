@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <title>Linear Systems Lab: Gaussian Elimination Step by Step | Interactive Labs</title>
+  <meta name="description" content="Interactive Gaussian elimination. Type 2 or 3 linear equations and step through every row operation with exact fractions: pivots, row swaps, row echelon form, rank, determinant, and whether the system has one solution, none or infinitely many, with the row picture for 2 equations.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>
+    .ls-inputs { display: grid; gap: 0.4rem; align-items: center; margin: 0.5rem 0; }
+    .ls-inputs input { width: 100%; text-align: center; font-family: var(--font-mono); }
+    .ls-inputs input.ls-bad { border-color: var(--bad); }
+    .ls-bar { color: var(--text-muted, var(--dg-muted)); font-weight: 700; padding: 0 0.1rem; }
+    .ls-hint { font-size: 0.9rem; }
+    .ls-phase { font-size: 0.85rem; font-weight: 500; }
+    .ls-matrix { border-collapse: collapse; font-family: var(--font-mono); font-size: 1rem; margin: 0.25rem 0; }
+    .ls-matrix th { color: var(--dg-muted); font-weight: 600; padding: 0.35rem 0.6rem 0.35rem 0; text-align: left; border: 0; background: none; }
+    .ls-matrix td { padding: 0.35rem 0.7rem; text-align: right; min-width: 3.2rem; border: 1px solid var(--border); background: var(--bg-soft); }
+    .ls-matrix td.ls-rhs { border-left: 3px solid var(--dg-stroke); }
+    .ls-matrix td.ls-changed { background: color-mix(in srgb, var(--dg-accent-2) 18%, var(--bg-soft)); }
+    .ls-matrix td.ls-piv { outline: 2px solid var(--dg-accent); outline-offset: -2px; font-weight: 700; }
+    .ls-log { margin: 0; padding-left: 1.4rem; font-size: 0.92rem; }
+    .ls-log li { margin: 0.2rem 0; }
+    .ls-wrap { background: var(--dg-bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem; max-width: 26rem; }
+    .ls-plane { width: 100%; height: auto; display: block; }
+    .ls-grid { stroke: var(--dg-stroke); stroke-width: 0.6; opacity: 0.5; }
+    .ls-axis { stroke: var(--dg-arrow); stroke-width: 1.4; }
+    .ls-l1 { stroke: var(--dg-accent); stroke-width: 2.5; }
+    .ls-l2 { stroke: var(--dg-accent-2); stroke-width: 2.5; stroke-dasharray: 8 5; }
+    .ls-dot { fill: var(--dg-accent-3); }
+    .ls-label { fill: var(--dg-text); font: 700 14px var(--font-sans, sans-serif); paint-order: stroke; stroke: var(--dg-bg); stroke-width: 4px; }
+  </style>
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://engineering.msaqlain.com/Interactive%20Labs/linear-systems.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Linear Systems Lab: Gaussian Elimination Step by Step | Interactive Labs">
+  <meta property="og:description" content="Interactive Gaussian elimination. Type 2 or 3 linear equations and step through every row operation with exact fractions: pivots, row swaps, row echelon form, rank, determinant, and whether the system has one solution, none or infinitely many, with the row picture for 2 equations.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Interactive%20Labs/linear-systems.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Linear Systems Lab: Gaussian Elimination Step by Step | Interactive Labs">
+  <meta name="twitter:description" content="Interactive Gaussian elimination. Type 2 or 3 linear equations and step through every row operation with exact fractions: pivots, row swaps, row echelon form, rank, determinant, and whether the system has one solution, none or infinitely many, with the row picture for 2 equations.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","headline":"Solve a Linear System, Step by Step","name":"Linear Systems Lab: Gaussian Elimination Step by Step | Interactive Labs","description":"Interactive Gaussian elimination. Type 2 or 3 linear equations and step through every row operation with exact fractions: pivots, row swaps, row echelon form, rank, determinant, and whether the system has one solution, none or infinitely many, with the row picture for 2 equations.","url":"https://engineering.msaqlain.com/Interactive%20Labs/linear-systems.html","mainEntityOfPage":"https://engineering.msaqlain.com/Interactive%20Labs/linear-systems.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"},"learningResourceType":"Interactive lab","isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Labs","item":"https://engineering.msaqlain.com/Interactive%20Labs/index.html"},{"@type":"ListItem","position":3,"name":"Linear Systems","item":"https://engineering.msaqlain.com/Interactive%20Labs/linear-systems.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="lab-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html" aria-label="Engineering Knowledge Base home"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../Math-for-ML/math-for-ml.html">Math for ML</a>
+      <a href="../interview-guide/index.html">Interview Guide</a>
+      <a href="../Interactive Labs/index.html" aria-current="true">Labs</a>
+      <a href="../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../index.html">Home</a> &rsaquo; <a href="index.html">Labs</a> &rsaquo; Linear Systems</p>
+  </nav>
+  <h1>Solve a Linear System, Step by Step</h1>
+  <p>Type a system of 2 or 3 equations, then step through Gaussian elimination one row operation at a time. Watch the pivots appear, see the rank and the determinant, and find out whether the system has one solution, none or infinitely many. All arithmetic uses exact fractions, so you see the same numbers you would get by hand.</p>
+</header>
+
+<main>
+  <div class="lab" id="ls-lab">
+    <div class="lab-controls">
+      <div class="lab-panel">
+        <h2>The system</h2>
+        <div class="field">
+          <span class="field-label">Size</span>
+          <div class="seg" id="ls-size">
+            <button type="button" data-n="2">2 equations</button>
+            <button type="button" data-n="3" class="active" aria-pressed="true">3 equations</button>
+          </div>
+        </div>
+        <div id="ls-inputs" class="ls-inputs" aria-label="Augmented matrix: coefficients, then the right-hand side"></div>
+        <p class="muted ls-hint">Each row is one equation. The last column (after the bar) is the right-hand side. Whole numbers, decimals and fractions such as 1/3 all work.</p>
+        <div class="field">
+          <span class="field-label">Try these</span>
+          <div class="seg" id="ls-presets">
+            <button type="button" data-p="page">page example</button>
+            <button type="button" data-p="swap">needs a swap</button>
+            <button type="button" data-p="none">no solution</button>
+            <button type="button" data-p="many">infinitely many</button>
+            <button type="button" data-p="two">2 by 2</button>
+            <button type="button" data-p="near">nearly singular</button>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="ls-pivot"> Partial pivoting (always use the largest pivot)</label>
+        <div class="btn-row">
+          <button type="button" class="lab-btn" id="ls-step">Next step</button>
+          <button type="button" class="lab-btn" id="ls-run">Run to the end</button>
+          <button type="button" class="lab-btn" id="ls-reset">Reset</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lab-panel">
+        <h2>Augmented matrix <span class="muted ls-phase" id="ls-phase"></span></h2>
+        <div class="lab-table-wrap"><table class="ls-matrix" id="ls-matrix" aria-live="polite"></table></div>
+        <p class="explain" id="ls-explain" aria-live="polite"></p>
+      </div>
+      <div class="lab-panel">
+        <h2>Result</h2>
+        <div class="stats" id="ls-stats" aria-live="polite"></div>
+        <p class="explain mono" id="ls-solution" aria-live="polite"></p>
+      </div>
+      <div class="lab-panel" id="ls-plot-panel">
+        <h2>Row picture (2 equations)</h2>
+        <div class="ls-wrap"><svg class="ls-plane" id="ls-svg" viewBox="0 0 400 400" role="img" aria-labelledby="ls-svg-t"><title id="ls-svg-t">Each equation drawn as a line; the solution is where the lines meet</title></svg></div>
+      </div>
+      <div class="lab-panel">
+        <h2>Steps so far</h2>
+        <ol class="ls-log" id="ls-log"></ol>
+      </div>
+    </div>
+  </div>
+
+  <section class="lab-notes" id="how-it-works">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Forward elimination.</strong> Go column by column. Find a row with a non-zero entry in the current column (the pivot), swap it up if needed, then subtract multiples of it from the rows below so that column becomes zero under the pivot. The multiplier is the entry to clear divided by the pivot.</li>
+      <li><strong>Row echelon form.</strong> When no columns are left, the matrix is a staircase. The number of pivots is the <strong>rank</strong>. For a square system, the <strong>determinant</strong> is the product of the pivots, with the sign flipped once for each swap (0 if a pivot is missing).</li>
+      <li><strong>Back to reduced form.</strong> Scale each pivot to 1 and clear the entries above it (Gauss-Jordan). Now each row names one pivot variable.</li>
+      <li><strong>Reading the answer.</strong> A row that says 0 = (non-zero) means no solution. Otherwise, columns without a pivot are free variables: every solution is one particular solution plus any mix of the null-space directions.</li>
+      <li><strong>Partial pivoting</strong> picks the row with the largest pivot instead of the first non-zero one. With exact fractions it changes the steps, not the answer. On a computer with rounding it is what keeps the answer accurate.</li>
+    </ol>
+    <h2>Things to try</h2>
+    <ul>
+      <li>Load "page example" and step through. You should get the pivots 1, −1 and 7, determinant −7 and the answer (1, 2, 3), as on the guide page.</li>
+      <li>Load "needs a swap". The first entry is 0, so a row swap is forced, and it flips the sign of the determinant.</li>
+      <li>Load "no solution" and run to the end. Look for the row that says 0 = 1. Then compare rank A with rank [A | b].</li>
+      <li>Load "infinitely many". One column has no pivot. The answer is a particular solution plus a free direction, and that direction is in the null space.</li>
+      <li>Load "2 by 2" and watch the row picture: two lines that cross. Change the second row to 2, 4 | 10 and the lines become the same line.</li>
+      <li>Load "nearly singular" and change the last number from 2.0001 to 2.0002. The answer jumps from (1, 1) to (0, 2).</li>
+    </ul>
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-linear-systems.html">Systems of Linear Equations &amp; Gaussian Elimination: the full guide</a></li>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-span-basis-rank.html">Span, Linear Independence, Basis &amp; Rank</a></li>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-inverse-determinant.html">The Inverse &amp; the Determinant</a></li>
+      <li><a href="vectors-matrices.html">Lab: Vectors &amp; Matrices, with the determinant as an area</a></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  // ---------- exact fractions ----------
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function F(n, d) {
+    if (d === undefined) d = 1;
+    if (d === 0) throw new Error('division by zero');
+    if (d < 0) { n = -n; d = -d; }
+    var g = gcd(n, d);
+    return { n: n / g, d: d / g };
+  }
+  var ZERO = F(0), ONE = F(1);
+  function add(a, b) { return F(a.n * b.d + b.n * a.d, a.d * b.d); }
+  function sub(a, b) { return F(a.n * b.d - b.n * a.d, a.d * b.d); }
+  function mul(a, b) { return F(a.n * b.n, a.d * b.d); }
+  function div(a, b) { return F(a.n * b.d, a.d * b.n); }
+  function isZero(a) { return a.n === 0; }
+  function absv(a) { return Math.abs(a.n / a.d); }
+  function neg(a) { return F(-a.n, a.d); }
+  function show(a) { var s = a.d === 1 ? String(a.n) : a.n + '/' + a.d; return s.replace('-', '−'); }
+  function parse(str) {
+    str = String(str).trim().replace('−', '-');
+    if (str === '') return null;
+    var m = str.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+    if (m) { if (+m[2] === 0) return null; return F(parseInt(m[1], 10), parseInt(m[2], 10)); }
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(str)) return null;
+    var neg1 = str[0] === '-'; if (neg1) str = str.slice(1);
+    var parts = str.split('.'), dec = parts[1] || '';
+    if (dec.length > 6) return null;
+    var d = Math.pow(10, dec.length), n = parseInt((parts[0] || '0') + dec, 10);
+    if (!isFinite(n) || n > 1e9) return null;
+    return F(neg1 ? -n : n, d);
+  }
+  function safe(M) {
+    for (var i = 0; i < M.length; i++) for (var j = 0; j < M[i].length; j++)
+      if (Math.abs(M[i][j].n) > 1e15 || M[i][j].d > 1e15) return false;
+    return true;
+  }
+
+  // ---------- presets ----------
+  var PRESETS = {
+    page: { n: 3, rows: ['1 1 1 6', '2 1 -1 1', '1 -1 2 5'] },
+    swap: { n: 3, rows: ['0 2 1 7', '1 1 1 6', '2 1 3 13'] },
+    none: { n: 3, rows: ['1 2 1 4', '2 4 2 9', '1 1 1 3'] },
+    many: { n: 3, rows: ['1 2 1 4', '2 4 3 9', '3 6 4 13'] },
+    two:  { n: 2, rows: ['1 2 5', '3 -1 1'] },
+    near: { n: 2, rows: ['1 1 2', '1 1.0001 2.0001'] }
+  };
+
+  var el = function (id) { return document.getElementById(id); };
+  var n = 3, usePivot = false;
+  var M0 = null, M = null, steps = [], at = 0, log = [];
+
+  function buildInputs(rows) {
+    var box = el('ls-inputs'); box.innerHTML = '';
+    box.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr)) auto minmax(0, 1fr)';
+    var names = ['x', 'y', 'z'];
+    for (var i = 0; i < n; i++) {
+      var vals = rows ? rows[i].split(/\s+/) : [];
+      for (var j = 0; j <= n; j++) {
+        if (j === n) { var bar = document.createElement('span'); bar.className = 'ls-bar'; bar.textContent = '|'; bar.setAttribute('aria-hidden', 'true'); box.appendChild(bar); }
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.inputMode = 'decimal'; inp.id = 'ls-a-' + i + '-' + j;
+        inp.value = vals[j] !== undefined ? vals[j] : (i === j ? '1' : '0');
+        inp.setAttribute('aria-label', 'equation ' + (i + 1) + (j < n ? ', coefficient of ' + names[j] : ', right-hand side'));
+        inp.addEventListener('input', reset);
+        box.appendChild(inp);
+      }
+    }
+  }
+
+  function readMatrix() {
+    var A = [];
+    for (var i = 0; i < n; i++) {
+      var row = [];
+      for (var j = 0; j <= n; j++) {
+        var inp = el('ls-a-' + i + '-' + j), v = parse(inp.value);
+        inp.classList.toggle('ls-bad', v === null);
+        if (v === null) return null;
+        row.push(v);
+      }
+      A.push(row);
+    }
+    return A;
+  }
+  function copy(A) { return A.map(function (r) { return r.slice(); }); }
+
+  // Plan every row operation in advance; each step stores the matrix after it.
+  function plan(A) {
+    var S = [], B = copy(A), rows = B.length, cols = rows, r = 0, pivots = [], swaps = 0;
+    for (var c = 0; c < cols && r < rows; c++) {
+      var p = -1;
+      for (var i = r; i < rows; i++) {
+        if (isZero(B[i][c])) continue;
+        if (p < 0 || (usePivot && absv(B[i][c]) > absv(B[p][c]))) p = i;
+        if (!usePivot && p >= 0) break;
+      }
+      if (p < 0) { S.push({ kind: 'skip', col: c, row: r, text: 'Column ' + (c + 1) + ' has no non-zero entry at or below row ' + (r + 1) + ', so it gets no pivot. Its variable will be free.', M: copy(B), phase: 1 }); continue; }
+      if (p !== r) {
+        var t = B[r]; B[r] = B[p]; B[p] = t; swaps++;
+        S.push({ kind: 'swap', a: r, b: p, col: c, text: 'Swap R' + (r + 1) + ' and R' + (p + 1) + (usePivot ? ': R' + (p + 1) + ' has the largest entry in column ' + (c + 1) + '.' : ': the entry in column ' + (c + 1) + ' of R' + (r + 1) + ' is 0, so we need a row that has one.') + ' A swap flips the sign of the determinant.', M: copy(B), pivot: [r, c], phase: 1 });
+      }
+      for (var k = r + 1; k < rows; k++) {
+        if (isZero(B[k][c])) continue;
+        var m = div(B[k][c], B[r][c]);
+        for (var j = 0; j <= cols; j++) B[k][j] = sub(B[k][j], mul(m, B[r][j]));
+        S.push({ kind: 'elim', target: k, src: r, m: m, col: c, text: 'R' + (k + 1) + ' ← R' + (k + 1) + ' − (' + show(m) + ')·R' + (r + 1) + '. Multiplier = ' + show(m) + ' (the entry to clear divided by the pivot). Column ' + (c + 1) + ' is now 0 in R' + (k + 1) + '.', M: copy(B), pivot: [r, c], phase: 1 });
+        if (!safe(B)) return null;
+      }
+      pivots.push([r, c]); r++;
+    }
+    var echelon = { pivots: pivots.slice(), swaps: swaps, M: copy(B) };
+    S.push({ kind: 'echelon', text: 'Row echelon form reached. Pivots: ' + (pivots.length ? pivots.map(function (pc) { return show(B[pc[0]][pc[1]]); }).join(', ') : 'none') + '. Now clear above each pivot (Gauss-Jordan).', M: copy(B), phase: 1 });
+    for (var q = pivots.length - 1; q >= 0; q--) {
+      var pr = pivots[q][0], pc = pivots[q][1], pv = B[pr][pc];
+      if (!(pv.n === 1 && pv.d === 1)) {
+        var inv = div(ONE, pv);
+        for (var j2 = 0; j2 <= cols; j2++) B[pr][j2] = mul(B[pr][j2], inv);
+        S.push({ kind: 'scale', target: pr, col: pc, text: 'R' + (pr + 1) + ' ← (' + show(inv) + ')·R' + (pr + 1) + ' so the pivot becomes 1.', M: copy(B), pivot: [pr, pc], phase: 2 });
+      }
+      for (var k2 = pr - 1; k2 >= 0; k2--) {
+        if (isZero(B[k2][pc])) continue;
+        var m2 = B[k2][pc];
+        for (var j3 = 0; j3 <= cols; j3++) B[k2][j3] = sub(B[k2][j3], mul(m2, B[pr][j3]));
+        S.push({ kind: 'elim', target: k2, src: pr, m: m2, col: pc, text: 'R' + (k2 + 1) + ' ← R' + (k2 + 1) + ' − (' + show(m2) + ')·R' + (pr + 1) + ' clears column ' + (pc + 1) + ' above the pivot.', M: copy(B), pivot: [pr, pc], phase: 2 });
+        if (!safe(B)) return null;
+      }
+    }
+    S.push({ kind: 'done', text: 'Reduced row echelon form. Read the answer below.', M: copy(B), phase: 3 });
+    return { steps: S, echelon: echelon, rref: B };
+  }
+
+  function analyse(res) {
+    var B = res.rref, rows = B.length, cols = rows;
+    var pivCols = res.echelon.pivots.map(function (pc) { return pc[1]; });
+    var rankA = pivCols.length, incons = false;
+    for (var i = 0; i < rows; i++) {
+      var allZero = true;
+      for (var j = 0; j < cols; j++) if (!isZero(B[i][j])) { allZero = false; break; }
+      if (allZero && !isZero(B[i][cols])) incons = true;
+    }
+    var rankAb = rankA + (incons ? 1 : 0);
+    var det = null;
+    if (rankA < cols) det = ZERO; else {
+      det = ONE;
+      res.echelon.pivots.forEach(function (pc) { det = mul(det, res.echelon.M[pc[0]][pc[1]]); });
+      if (res.echelon.swaps % 2) det = neg(det);
+    }
+    var names = ['x', 'y', 'z'], out = { rankA: rankA, rankAb: rankAb, det: det };
+    if (incons) { out.kind = 'none'; return out; }
+    var xp = [], free = [];
+    for (var c = 0; c < cols; c++) { xp.push(ZERO); if (pivCols.indexOf(c) < 0) free.push(c); }
+    res.echelon.pivots.forEach(function (pc, idx) { xp[pc[1]] = B[idx][cols]; });
+    var dirs = free.map(function (fc) {
+      var v = []; for (var c2 = 0; c2 < cols; c2++) v.push(ZERO);
+      v[fc] = ONE;
+      res.echelon.pivots.forEach(function (pc, idx) { v[pc[1]] = neg(B[idx][fc]); });
+      return { name: 't' + (free.length > 1 ? (free.indexOf(fc) + 1) : ''), free: names[fc], v: v };
+    });
+    out.kind = free.length ? 'many' : 'one'; out.xp = xp; out.dirs = dirs;
+    return out;
+  }
+
+  function vec(v) { return '(' + v.map(show).join(', ') + ')'; }
+
+  function render() {
+    var s = at > 0 ? steps[at - 1] : null, B = s ? s.M : M0;
+    var tbl = el('ls-matrix'); tbl.innerHTML = '';
+    var cap = document.createElement('caption'); cap.className = 'sr-only'; cap.textContent = 'Augmented matrix after ' + at + ' step(s)'; tbl.appendChild(cap);
+    for (var i = 0; i < n; i++) {
+      var tr = document.createElement('tr');
+      var th = document.createElement('th'); th.scope = 'row'; th.textContent = 'R' + (i + 1); tr.appendChild(th);
+      for (var j = 0; j <= n; j++) {
+        var td = document.createElement('td'); td.textContent = show(B[i][j]);
+        if (j === n) td.className = 'ls-rhs';
+        if (s && s.pivot && s.pivot[0] === i && s.pivot[1] === j) td.classList.add('ls-piv');
+        if (s && (s.target === i || (s.kind === 'swap' && (s.a === i || s.b === i)))) td.classList.add('ls-changed');
+        tr.appendChild(td);
+      }
+      tbl.appendChild(tr);
+    }
+    var phaseNames = { 1: '(forward elimination)', 2: '(clearing above the pivots)', 3: '(reduced row echelon form)' };
+    el('ls-phase').textContent = s ? phaseNames[s.phase] : '(start)';
+    el('ls-explain').textContent = s ? 'Step ' + at + ' of ' + steps.length + ': ' + s.text : 'Press "Next step" to start. ' + steps.length + ' steps planned.';
+    var lg = el('ls-log'); lg.innerHTML = '';
+    for (var k = 0; k < at; k++) { var li = document.createElement('li'); li.textContent = steps[k].text; lg.appendChild(li); }
+    el('ls-step').disabled = at >= steps.length;
+    el('ls-run').disabled = at >= steps.length;
+    renderResult(at >= steps.length);
+    renderPlot();
+  }
+
+  function renderResult(done) {
+    var st = el('ls-stats'), sol = el('ls-solution');
+    if (!done) {
+      st.innerHTML = '<div class="stat"><b>…</b><span>rank A</span></div><div class="stat"><b>…</b><span>rank [A | b]</span></div><div class="stat"><b>…</b><span>det A</span></div>';
+      sol.textContent = 'Finish the steps to read the answer.';
+      return;
+    }
+    var a = analyse(result);
+    var verdict = a.kind === 'one' ? 'exactly one solution' : a.kind === 'none' ? 'no solution' : 'infinitely many solutions';
+    st.innerHTML = '<div class="stat"><b>' + a.rankA + '</b><span>rank A (pivots)</span></div>' +
+      '<div class="stat"><b>' + a.rankAb + '</b><span>rank [A | b]</span></div>' +
+      '<div class="stat"><b>' + show(a.det) + '</b><span>det A' + (isZero(a.det) ? ' (singular: no inverse)' : '') + '</span></div>' +
+      '<div class="stat"><b>' + (a.kind === 'one' ? '1' : a.kind === 'none' ? '0' : '∞') + '</b><span>' + verdict + '</span></div>';
+    var names = ['x', 'y', 'z'].slice(0, n);
+    if (a.kind === 'none') sol.textContent = 'A row reads 0 = (non-zero), so the equations contradict each other. rank A = ' + a.rankA + ' < rank [A | b] = ' + a.rankAb + ': b is not in the column space of A.';
+    else if (a.kind === 'one') sol.textContent = '(' + names.join(', ') + ') = ' + vec(a.xp) + '. A pivot in every column, so no free variables.';
+    else sol.textContent = '(' + names.join(', ') + ') = ' + vec(a.xp) + a.dirs.map(function (d) { return ' + ' + d.name + '·' + vec(d.v); }).join('') +
+      ' for any ' + a.dirs.map(function (d) { return d.name; }).join(', ') + '. Free: ' + a.dirs.map(function (d) { return d.free; }).join(', ') + ' (' + (n - a.rankA) + ' = ' + n + ' − rank). Each direction is in the null space of A.';
+  }
+
+  function renderPlot() {
+    var panel = el('ls-plot-panel'); panel.hidden = n !== 2;
+    if (n !== 2) return;
+    var svg = el('ls-svg'), NS = 'http://www.w3.org/2000/svg', R = 6, S = 400, sc = S / (2 * R);
+    while (svg.lastChild && svg.lastChild.tagName !== 'title') svg.removeChild(svg.lastChild);
+    function X(x) { return (x + R) * sc; } function Y(y) { return (R - y) * sc; }
+    function add(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; }
+    for (var g = -R; g <= R; g++) {
+      add('line', { x1: X(g), y1: 0, x2: X(g), y2: S, 'class': g === 0 ? 'ls-axis' : 'ls-grid' });
+      add('line', { x1: 0, y1: Y(g), x2: S, y2: Y(g), 'class': g === 0 ? 'ls-axis' : 'ls-grid' });
+    }
+    var A = M0, colors = ['ls-l1', 'ls-l2'];
+    for (var i = 0; i < 2; i++) {
+      var a = A[i][0].n / A[i][0].d, b = A[i][1].n / A[i][1].d, c = A[i][2].n / A[i][2].d, p1, p2;
+      if (Math.abs(b) > 1e-12) { p1 = [-R, (c - a * -R) / b]; p2 = [R, (c - a * R) / b]; }
+      else if (Math.abs(a) > 1e-12) { p1 = [c / a, -R]; p2 = [c / a, R]; }
+      else continue;
+      add('line', { x1: X(p1[0]), y1: Y(p1[1]), x2: X(p2[0]), y2: Y(p2[1]), 'class': colors[i] });
+    }
+    if (at >= steps.length) {
+      var res = analyse(result);
+      if (res.kind === 'one') {
+        var px = res.xp[0].n / res.xp[0].d, py = res.xp[1].n / res.xp[1].d;
+        if (Math.abs(px) <= R && Math.abs(py) <= R) {
+          add('circle', { cx: X(px), cy: Y(py), r: 6, 'class': 'ls-dot' });
+          var t = add('text', { x: X(px) + (px > 3 ? -10 : 10), y: Y(py) - 10, 'class': 'ls-label', 'text-anchor': px > 3 ? 'end' : 'start' });
+          t.textContent = '(' + show(res.xp[0]) + ', ' + show(res.xp[1]) + ')';
+        }
+      }
+    }
+  }
+
+  var result = null;
+  function reset() {
+    var A = readMatrix();
+    M0 = A; at = 0;
+    if (!A) {
+      steps = []; result = null;
+      el('ls-matrix').innerHTML = ''; el('ls-log').innerHTML = ''; el('ls-phase').textContent = '(fix the outlined entries)';
+      el('ls-explain').textContent = 'Some entries are not numbers (they are outlined). Use whole numbers, decimals or fractions like 2/3.';
+      el('ls-stats').innerHTML = ''; el('ls-solution').textContent = '';
+      el('ls-step').disabled = el('ls-run').disabled = true;
+      el('ls-plot-panel').hidden = true;
+      return;
+    }
+    result = plan(A);
+    if (!result) { steps = []; el('ls-explain').textContent = 'These numbers grow too large for exact fractions. Try smaller entries.'; return; }
+    steps = result.steps;
+    render();
+  }
+
+  function setSize(k, rows) {
+    n = k;
+    Array.prototype.forEach.call(el('ls-size').querySelectorAll('button'), function (b) {
+      var on = +b.getAttribute('data-n') === n; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    buildInputs(rows); reset();
+  }
+
+  el('ls-size').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSize(+b.getAttribute('data-n')); });
+  el('ls-presets').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var p = PRESETS[b.getAttribute('data-p')]; setSize(p.n, p.rows); });
+  el('ls-pivot').addEventListener('change', function () { usePivot = this.checked; reset(); });
+  el('ls-step').addEventListener('click', function () { if (at < steps.length) { at++; render(); } });
+  el('ls-run').addEventListener('click', function () { at = steps.length; render(); });
+  el('ls-reset').addEventListener('click', reset);
+
+  setSize(3, PRESETS.page.rows);
+})();
+</script>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/search.js" defer></script>
+</body>
+</html>

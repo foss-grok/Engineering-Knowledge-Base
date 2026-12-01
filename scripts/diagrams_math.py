@@ -540,9 +540,213 @@ def order_matters():
     return f, M, "Applying the same two maps in a different order gives a different result, so SR and RS are different matrices."
 
 
+# ───────────────────────── Linear algebra: span, basis and rank ─────────────────────────
+SB = LA + "math-span-basis-rank.html"
+
+
+def span_cases():
+    f = Figure("m-span", 720, 330, "The span of one vector, two independent vectors, and two dependent vectors",
+               "Left: the span of v = (2, 1) is the whole line through the origin along v; 2v and -1v lie on it. "
+               "Middle: u = (1, 2) and v = (3, 1) point in different directions, so their span is the whole plane; "
+               "for example w = (5, 5) = 2u + 1v. Right: u = (1, 2) and 2u = (2, 4) point along the same line, so together they still span only that line.")
+    # left: one vector
+    a = f.axes((20, 50, 210, 220), (-2.5, 2.5), (-1.5, 2.5))
+    a.grid(1, ticks=False)
+    a.seg((-2.5, -1.25), (2.5, 1.25), "dg-v0", True)
+    a.vec((0, 0), (2, 1), 1)
+    a.dot((-1, -0.5), "dg-dot-1")
+    a.label((2, 1), "v", "dg-c1", "end", dx=-6, dy=-8)
+    a.label((-1, -0.5), "−1·v", "dg-n", "start", dx=6, dy=16)
+    f.text(125, 30, "span{v}: a line", "dg-t")
+    # middle: two independent vectors reach (5, 5)
+    b = f.axes((255, 50, 210, 220), (-0.5, 6), (-0.5, 6))
+    b.grid(1, ticks=False)
+    b.polygon([(0, 0), (2, 4), (5, 5), (3, 1)], "dg-fill-0")
+    b.vec((0, 0), (1, 2), 1)
+    b.vec((1, 2), (2, 4), 1, dash=True)
+    b.vec((2, 4), (5, 5), 2, dash=True)
+    b.vec((0, 0), (3, 1), 2)
+    b.vec((0, 0), (5, 5), 3)
+    b.label((1, 2), "u", "dg-c1", "end", dx=-6)
+    b.label((3, 1), "v", "dg-c2", "start", dx=6, dy=4)
+    b.label((5, 5), "w = 2u + v", "dg-c3", "end", dx=-4, dy=-10)
+    f.text(360, 30, "span{u, v}: the plane", "dg-t")
+    # right: two dependent vectors
+    c = f.axes((490, 50, 210, 220), (-2.5, 2.5), (-1.5, 4.5))
+    c.grid(1, ticks=False)
+    c.seg((-0.75, -1.5), (2.25, 4.5), "dg-v0", True)
+    c.vec((0, 0), (2, 4), 2, guard=True)
+    c.vec((0, 0), (1, 2), 1)
+    c.label((1, 2), "u", "dg-c1", "start", dx=8, dy=6)
+    c.label((2, 4), "2u", "dg-c2", "start", dx=8, dy=6)
+    f.text(595, 30, "span{u, 2u}: still a line", "dg-t")
+    f.text(360, 300, "Dashed line: every multiple of the vector. Two vectors that point different ways reach every point.", "dg-s")
+    f.text(360, 322, "A second vector that is a multiple of the first adds nothing new: the span stays a line.", "dg-s")
+    return f, SB, "One vector spans a line. Two independent vectors span the plane. A dependent second vector adds no new direction."
+
+
+def col_null():
+    f = Figure("m-col-null", 720, 340, "Column space and null space of a rank-1 matrix",
+               "The matrix A with rows (1, 2) and (2, 4) has rank 1. Left, the input plane: the null space is the line through (-2, 1); "
+               "every input on it is sent to (0, 0). The inputs p = (1, 0) and q = (-1, 1) differ by (-2, 1). "
+               "Right, the output plane: every output lies on the column space, the line through (1, 2). Both p and q land on the same point (1, 2).")
+    a = f.axes((30, 50, 300, 240), (-2.5, 2.5), (-1.5, 2.5))
+    a.grid(1)
+    a.seg((-2.5, 1.25), (2.5, -1.25), "dg-v0", True)
+    a.vec((0, 0), (-2, 1), 3)
+    a.dot((1, 0), "dg-dot-1")
+    a.dot((-1, 1), "dg-dot-1")
+    a.label((-2, 1), "(−2, 1)", "dg-c3", "middle", dy=28)
+    a.label((1, 0), "p = (1, 0)", "dg-c1", "start", dx=6, dy=-8)
+    a.label((-1, 1), "q = (−1, 1)", "dg-c1", "middle", dy=-12)
+    a.label((0.2, -1.15), "null space", "dg-c3", "start")
+    f.text(180, 30, "input: A sends this line to 0", "dg-t")
+    b = f.axes((390, 50, 300, 240), (-1.2, 2.6), (-0.6, 2.6))
+    b.grid(1)
+    b.seg((-0.3, -0.6), (1.3, 2.6), "dg-v0", True)
+    b.vec((0, 0), (1, 2), 1)
+    b.dot((1, 2), "dg-dot-2")
+    b.label((1, 2), "Ap = Aq = (1, 2)", "dg-c1", "start", dx=10, dy=4)
+    b.label((0.8, 0.5), "column space", "dg-c2", "start")
+    f.text(540, 30, "output: everything lands on a line", "dg-t")
+    f.text(360, 318, "A = [1 2; 2 4]. Rank 1: outputs fill a line. Null space: a line. 1 + 1 = 2 input dimensions.", "dg-s")
+    return f, SB, "A rank-1 matrix squashes the plane onto a line. Inputs that differ by a null-space vector land on the same output."
+
+
+# ───────────────────────── Linear algebra: linear systems ─────────────────────────
+LS = LA + "math-linear-systems.html"
+
+
+def row_col():
+    f = Figure("m-row-column", 720, 340, "The row picture and the column picture of one system",
+               "The system x + 2y = 5 and 3x - y = 1. Left, the row picture: each equation is a line, and the two lines cross at (1, 2), the solution. "
+               "Right, the column picture: the columns (1, 3) and (2, -1) are combined with weights x = 1 and y = 2, and 1 times (1, 3) plus 2 times (2, -1) lands exactly on b = (5, 1).")
+    a = f.axes((30, 50, 300, 240), (-0.5, 4), (-0.8, 4))
+    a.grid(1)
+    a.curve(lambda x: (5 - x) / 2, -0.5, 4, "dg-plot")
+    a.curve(lambda x: 3 * x - 1, -0.5, 4, "dg-plot-2")
+    a.dot((1, 2), "dg-dot")
+    a.label((1, 2), "(1, 2)", "dg-n", "start", dx=12, dy=-4)
+    a.label((3.3, 1.55), "x + 2y = 5", "dg-c1", "middle")
+    a.label((1.62, 3.6), "3x − y = 1", "dg-c2", "start", dx=10)
+    f.text(180, 30, "rows: two lines meet", "dg-t")
+    b = f.axes((390, 50, 300, 240), (-0.5, 5.5), (-1.5, 3.5))
+    b.grid(1)
+    b.vec((0, 0), (1, 3), 1)
+    b.vec((1, 3), (3, 2), 2, dash=True)
+    b.vec((3, 2), (5, 1), 2, dash=True)
+    b.vec((0, 0), (2, -1), 2)
+    b.vec((0, 0), (5, 1), 3)
+    b.label((1, 3), "col 1 = (1, 3)", "dg-c1", "start", dx=8, dy=-4)
+    b.label((2, -1), "col 2 = (2, −1)", "dg-c2", "start", dx=8, dy=6)
+    b.label((5, 1), "b = (5, 1)", "dg-c3", "end", dx=-2, dy=34)
+    f.text(540, 30, "columns: 1·col 1 + 2·col 2 = b", "dg-t")
+    f.text(360, 318, "Same answer, two views: x = 1, y = 2 is where the lines cross and the mix of columns that makes b.", "dg-s")
+    return f, LS, "Rows: each equation is a line and the solution is where they cross. Columns: the solution is the recipe that mixes the columns into b."
+
+
+def three_cases():
+    f = Figure("m-three-cases", 720, 320, "A linear system has one solution, no solution, or infinitely many",
+               "Left: x + y = 2 and x - y = 0 cross at one point, (1, 1). Middle: x + y = 2 and x + y = 4 are parallel and never meet: no solution. "
+               "Right: x + y = 2 and 2x + 2y = 4 are the same line: every point on it is a solution.")
+    panels = [
+        ("one solution", [(lambda x: 2 - x, "dg-plot"), (lambda x: x, "dg-plot-2")], (1, 1)),
+        ("no solution", [(lambda x: 2 - x, "dg-plot"), (lambda x: 4 - x, "dg-plot-2")], None),
+        ("infinitely many", [(lambda x: 2 - x, "dg-plot-2")], None),
+    ]
+    for i, (title, lines, pt) in enumerate(panels):
+        x0 = 20 + i * 235
+        a = f.axes((x0, 50, 210, 210), (-1, 4.5), (-1, 4.5))
+        a.grid(1, ticks=False)
+        for fn, cls in lines:
+            a.curve(fn, -1, 4.5, cls)
+        if pt:
+            a.dot(pt, "dg-dot")
+            a.label(pt, "(1, 1)", "dg-n", "start", dx=14, dy=4)
+        f.text(x0 + 105, 30, title, "dg-t")
+    f.text(125, 284, "x + y = 2,  x − y = 0", "dg-s")
+    f.text(360, 284, "x + y = 2,  x + y = 4", "dg-s")
+    f.text(595, 284, "x + y = 2,  2x + 2y = 4", "dg-s")
+    f.text(360, 310, "Lines cross once, never, or lie on top of each other. Elimination tells you which, in any number of dimensions.", "dg-s")
+    return f, LS, "Two lines in a plane meet once, never (parallel), or everywhere (the same line). The same three cases hold for any linear system."
+
+
+# ───────────────────────── Linear algebra: inverse and determinant ─────────────────────────
+ID = LA + "math-inverse-determinant.html"
+
+
+def det_area():
+    f = Figure("m-det-area", 720, 340, "The determinant is the area of the parallelogram made by the columns",
+               "Left: the columns (3, 1) and (1, 2) span a parallelogram. Right: the same parallelogram inside its 4 by 3 bounding box. "
+               "The box has area 12. Removing two triangles of area 1.5, two triangles of area 1 and two rectangles of area 1 leaves 12 - 3 - 2 - 2 = 5, "
+               "which equals ad - bc = 3 times 2 minus 1 times 1.")
+    a = f.axes((30, 50, 300, 240), (-0.5, 4.5), (-0.5, 3.5))
+    a.grid(1)
+    a.polygon([(0, 0), (3, 1), (4, 3), (1, 2)], "dg-fill-3")
+    a.vec((0, 0), (3, 1), 1)
+    a.vec((0, 0), (1, 2), 2)
+    a.label((3, 1), "(3, 1)", "dg-c1", "start", dx=6, dy=10)
+    a.label((1, 2), "(1, 2)", "dg-c2", "end", dx=-6, dy=-4)
+    a.label((2, 1.5), "area 5", "dg-n")
+    f.text(180, 30, "columns (3, 1) and (1, 2)", "dg-t")
+    b = f.axes((390, 50, 300, 240), (-0.5, 4.5), (-0.5, 3.5))
+    b.grid(1)
+    b.polygon([(0, 0), (4, 0), (4, 3), (0, 3)], "dg-fill-0")
+    b.polygon([(0, 0), (3, 1), (4, 3), (1, 2)], "dg-fill-3")
+    b.seg((0, 0), (3, 1), "dg-v1", False)
+    b.seg((3, 1), (4, 3), "dg-v2", False)
+    b.seg((4, 3), (1, 2), "dg-v1", False)
+    b.seg((1, 2), (0, 0), "dg-v2", False)
+    b.label((2, 0.3), "1.5", "dg-n")
+    b.label((2, 2.7), "1.5", "dg-n")
+    b.label((0.3, 1.2), "1", "dg-n")
+    b.label((3.7, 1.8), "1", "dg-n")
+    b.label((3.5, 0.45), "1", "dg-n")
+    b.label((0.5, 2.55), "1", "dg-n")
+    f.text(540, 30, "box 4 × 3 = 12, minus the corners", "dg-t")
+    f.text(360, 318, "12 − 2(1.5) − 2(1) − 2(1) = 5 = 3·2 − 1·1 = ad − bc", "dg-s")
+    return f, ID, "Cut the corner pieces off the bounding box and the area left is exactly ad − bc."
+
+
+def det_cases():
+    f = Figure("m-det-cases", 720, 330, "What the determinant says: scale, flip or squash",
+               "Three images of the unit square. Left: A = [2 0; 0 1.5] stretches it into a 2 by 1.5 rectangle, determinant 3. "
+               "Middle: the mirror [0 1; 1 0] swaps the axes; area stays 1 but the order of the two edges flips, determinant -1. "
+               "Right: [1 2; 0.5 1] squashes the square onto a line segment, determinant 0, so no inverse exists.")
+    sq = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    cases = [
+        ("det = 3: areas × 3", ((2, 0), (0, 1.5)), "dg-fill-1"),
+        ("det = −1: flipped", ((0, 1), (1, 0)), "dg-fill-2"),
+        ("det = 0: squashed", ((1, 2), (0.5, 1)), "dg-fill-3"),
+    ]
+    for i, (title, A, cls) in enumerate(cases):
+        x0 = 20 + i * 235
+        a = f.axes((x0, 50, 210, 210), (-0.6, 3.2), (-0.6, 3.2))
+        a.grid(1, ticks=False)
+        a.polygon(sq, "dg-fill-0")
+        img = [(A[0][0] * x + A[0][1] * y, A[1][0] * x + A[1][1] * y) for x, y in sq]
+        c1 = (A[0][0], A[1][0])
+        c2 = (A[0][1], A[1][1])
+        if i < 2:
+            a.polygon(img, cls)
+            a.vec((0, 0), c1, 1)
+            a.vec((0, 0), c2, 2)
+        else:
+            a.seg((0, 0), (3, 1.5), "dg-v3", False)
+            a.vec((0, 0), c2, 2)
+            a.vec((0, 0), c1, 1)
+        f.text(x0 + 105, 30, title, "dg-t")
+    f.text(125, 284, "columns (2, 0) and (0, 1.5)", "dg-s")
+    f.text(360, 284, "columns (0, 1) and (1, 0)", "dg-s")
+    f.text(595, 284, "columns (1, 0.5) and (2, 1)", "dg-s")
+    f.text(360, 312, "Grey: the unit square. Color: where it goes. Arrow 1 is column 1, arrow 2 is column 2.", "dg-s")
+    return f, ID, "The size of the determinant is the area scale. A negative sign means the plane was flipped. Zero means it was squashed flat."
+
+
 DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             vec_arrow, vec_add, norm_balls, dot_proj, cos_cases,
-            matmul_shapes, lin_map, rotation, order_matters]
+            matmul_shapes, lin_map, rotation, order_matters,
+            span_cases, col_null, row_col, three_cases, det_area, det_cases]
 
 
 def main():

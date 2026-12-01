@@ -94,8 +94,12 @@ TRACKS = {
         "Foundations/math-notation-sets-functions.html",
         "Linear-Algebra/math-vectors-norms-dot-product.html",
         "Linear-Algebra/math-matrices-linear-maps.html",
+        "Linear-Algebra/math-span-basis-rank.html",
+        "Linear-Algebra/math-linear-systems.html",
+        "Linear-Algebra/math-inverse-determinant.html",
     ]),
     "interview-guide/ai-engineer": ("index.html", [
+        "classic-ml.html",
         "llm-fundamentals.html",
         "ml-coding.html",
         "prompting-structured-outputs.html",
