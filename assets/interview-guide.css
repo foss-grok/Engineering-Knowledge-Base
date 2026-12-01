@@ -28,7 +28,7 @@
 
 /* Question cards: <details class="qa"> with the question in <summary> */
 .ig-page details.qa > summary {
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.45;
 }
 .ig-page details.qa > div > p.qa-src {
@@ -71,7 +71,7 @@
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   background: var(--bg-soft);
   vertical-align: middle;

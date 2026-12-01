@@ -147,7 +147,8 @@ def head_block(page: Path, rel: str, text: str) -> str:
     lines = [HEAD_S, "  " + THEME_SCRIPT,
              '  <meta name="color-scheme" content="dark light">',
              '  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">',
-             '  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">']
+             '  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">',
+             f'  <link rel="preload" href="{prefix_for(page)}assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>']
     lines += math_tags(page, text)
     if page.name == "404.html":
         lines.append("  " + HEAD_E)
