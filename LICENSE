@@ -1,0 +1,22 @@
+Engineering Knowledge Base is dual-licensed.
+
+Copyright (c) 2026 Mohammed Saqlain
+
+1. Software (the MIT License)
+   The software that builds and runs the site is licensed under the MIT
+   License. This includes the Python scripts in scripts/, the site and lab
+   JavaScript, the CSS, the interactive labs, and the shared HTML layout
+   machinery. The full text is in LICENSE-CODE.
+
+2. Educational content (CC BY 4.0)
+   The written guides, interview pack, diagrams, and other educational
+   material (including the prose and figures in the HTML pages, and the
+   images that illustrate them) are licensed under Creative Commons
+   Attribution 4.0 International. The full text is in LICENSE-CONTENT.
+
+Where a single file contains both, the prose and diagrams are CC BY 4.0
+and the executable code is MIT.
+
+Attribution for the content should name Mohammed Saqlain and link to
+https://engineering.msaqlain.com or
+https://github.com/saqlain2204/Engineering-Knowledge-Base.

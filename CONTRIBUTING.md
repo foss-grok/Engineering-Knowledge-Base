@@ -123,3 +123,12 @@ The `site-checks` GitHub Actions workflow runs all of these on every pull reques
 - Avoid em dashes in new prose.
 
 Open an [issue](https://github.com/saqlain2204/Engineering-Knowledge-Base/issues) for questions.
+
+## License
+
+Written guides, interview material and diagrams are licensed under CC BY 4.0
+([LICENSE-CONTENT](LICENSE-CONTENT)). Scripts, JavaScript, CSS and the
+interactive labs are licensed under the MIT License
+([LICENSE-CODE](LICENSE-CODE)). See [LICENSE](LICENSE) for how the two fit
+together. By contributing, you agree to license your work under the same
+terms.

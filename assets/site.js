@@ -433,3 +433,27 @@
     init();
   }
 })();
+
+// Subtle footer link to the GitHub repo, so visitors can star the project.
+(function () {
+  'use strict';
+
+  function init() {
+    var list = document.querySelector('.site-footer-links');
+    if (!list || list.querySelector('[data-star-link]')) return;
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = 'https://github.com/saqlain2204/Engineering-Knowledge-Base';
+    a.rel = 'noopener noreferrer';
+    a.setAttribute('data-star-link', '1');
+    a.textContent = 'Star on GitHub';
+    li.appendChild(a);
+    list.appendChild(li);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

@@ -1,0 +1,27 @@
+name: Content or feature idea
+description: Suggest a new guide, lab, diagram, or interview topic.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Please check the existing subject hubs first, so we do not duplicate a page that is already there.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of request
+      options:
+        - New learn guide
+        - New interactive lab
+        - New interview pack or topic
+        - New diagram
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should be added, who it helps, and where it would sit on the site.
+    validations:
+      required: true
