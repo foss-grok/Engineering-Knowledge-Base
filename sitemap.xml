@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html</loc>
@@ -46,11 +46,11 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-trees-ensembles.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Foundations-and-Architecture/ai-engineering-unsupervised-learning.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Frameworks/ai-engineering-frameworks-langchain.html</loc>
@@ -90,7 +90,7 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Inference-Deployment-Operations/ai-engineering-reasoning-test-time-compute.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html</loc>
@@ -130,7 +130,7 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Training-Pipeline/ai-engineering-post-training.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html</loc>
@@ -138,7 +138,7 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/ai-engineering-learn.html</loc>
@@ -446,7 +446,11 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/index.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/Interactive%20Labs/linear-systems.html</loc>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/llm-memory.html</loc>
@@ -474,23 +478,35 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Foundations/math-notation-sets-functions.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-inverse-determinant.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-linear-systems.html</loc>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-matrices-linear-maps.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-span-basis-rank.html</loc>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/</loc>
@@ -498,50 +514,54 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/agents-mcp.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/classic-ml.html</loc>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/evaluation.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/index.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/inference-serving.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/llm-fundamentals.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/llmops-guardrails-security.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/ml-coding.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/post-training.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/prompting-structured-outputs.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/rag.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/system-design.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/index.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
 </urlset>

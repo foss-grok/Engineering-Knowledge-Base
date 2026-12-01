@@ -123,6 +123,11 @@
     <h2>3. Picking a Split: Gini Impurity by Hand</h2>
     <p>We need a number that says "how mixed is this group?". The most common one is <strong>Gini impurity</strong>:</p>
     <div class="equation">\[ \text{Gini} = 1 - p_{\text{pass}}^2 - p_{\text{fail}}^2 \qquad \Big(\text{with } k \text{ classes: } \text{Gini} = 1 - \sum_{k} p_k^2\Big) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(p_{\text{pass}},\ p_{\text{fail}}\)</dt><dd>the share of rows in the group that passed and that failed</dd></div>
+      <div><dt>\(p_k\)</dt><dd>the share of rows in class \(k\), when there are more than two classes</dd></div>
+      <div><dt>\(\text{Gini}\)</dt><dd>0 for a pure group; larger when the classes are more mixed</dd></div>
+    </dl>
     <p>Here \(p_{\text{pass}}\) is the share of rows in the group that passed. Some values:</p>
     <table>
       <thead><tr><th>Group</th><th>\(p_{\text{pass}}\)</th><th>Gini</th><th>Meaning</th></tr></thead>

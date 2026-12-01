@@ -150,7 +150,12 @@
 
     <h3>Markov property</h3>
     <p>The future is conditionally independent of the past given the present:</p>
-    \[P(s_{t+1}|s_t, a_t, s_{t-1}, \ldots, s_0) = P(s_{t+1}|s_t, a_t)\]
+    <p>\[P(s_{t+1}|s_t, a_t, s_{t-1}, \ldots, s_0) = P(s_{t+1}|s_t, a_t)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(s_t,\ a_t\)</dt><dd>the state and the action at step \(t\)</dd></div>
+      <div><dt>\(s_{t+1}\)</dt><dd>the next state</dd></div>
+      <div><dt>\(P(\cdot \mid \cdot)\)</dt><dd>the probability of the next state given what is after the bar</dd></div>
+    </dl>
     <p>This is not an assumption about the physical world; it is a modeling choice about what we put into the state. Any process can be made Markov by enlarging the state to include enough history (e.g. stacking the last \(k\) frames in Atari to recover velocity information that a single frame lacks). The practical engineering skill in RL is choosing a state representation that is Markov, or close enough to Markov that the resulting approximation error is tolerable.</p>
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> The current state must summarize everything relevant for predicting the future. If it does not (e.g., a robot with limited sensors, or a card game where you cannot see the opponent's hand), you have a <strong>POMDP</strong>, and the optimal policy in general depends on the entire history of observations, not just the current one.
@@ -164,7 +169,13 @@
 
     <h3>Partially Observable MDPs (POMDPs)</h3>
     <p>A POMDP adds an observation space \(\mathcal{O}\) and emission function \(O(o|s,a)\); the agent receives \(o_t\), not the true state \(s_t\). Optimal behavior in a POMDP is a function of the entire observation-action history, or equivalently of the <strong>belief state</strong> \(b_t(s) = P(s_t = s \mid o_0, a_0, \ldots, o_t)\), updated by Bayes' rule at every step:</p>
-    \[b_{t+1}(s') \propto O(o_{t+1}|s',a_t) \sum_s P(s'|s,a_t) b_t(s)\]
+    <p>\[b_{t+1}(s') \propto O(o_{t+1}|s',a_t) \sum_s P(s'|s,a_t) b_t(s)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(b_t(s)\)</dt><dd>the belief: how likely the agent thinks it is to be in state \(s\) at step \(t\)</dd></div>
+      <div><dt>\(O(o_{t+1} \mid s', a_t)\)</dt><dd>the chance of seeing observation \(o_{t+1}\) if the true next state is \(s'\)</dd></div>
+      <div><dt>\(P(s' \mid s, a_t)\)</dt><dd>the chance of moving from \(s\) to \(s'\) after action \(a_t\)</dd></div>
+      <div><dt>\(\propto\)</dt><dd>"proportional to": divide by the total so the beliefs sum to 1</dd></div>
+    </dl>
     <p>Belief-state planning is exact but the belief space is continuous and high-dimensional even for small \(|\mathcal{S}|\), so exact POMDP solvers (e.g. point-based value iteration) scale poorly. In deep RL the standard workaround is to approximate the belief implicitly with a recurrent network (LSTM/GRU) or a transformer that attends over the recent observation history, letting the network learn whatever sufficient statistic it needs rather than computing the Bayesian belief explicitly. Frame-stacking (stack the last \(k\) raw observations as the state) is a cheap, effective special case that works when the missing information (e.g. velocity from consecutive positions) has a short memory horizon.</p>
 
     <h3>Policy types</h3>
@@ -183,7 +194,12 @@
     <h2>3. Returns, Discounting, and Value Functions</h2>
 
     <h3>Return (cumulative reward)</h3>
-    \[G_t = R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \cdots = \sum_{k=0}^{\infty} \gamma^k R_{t+k+1}\]
+    <p>\[G_t = R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \cdots = \sum_{k=0}^{\infty} \gamma^k R_{t+k+1}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(G_t\)</dt><dd>the return: the total discounted reward from step \(t\) on</dd></div>
+      <div><dt>\(R_{t+k+1}\)</dt><dd>the reward received \(k+1\) steps after step \(t\)</dd></div>
+      <div><dt>\(\gamma\)</dt><dd>the discount factor, between 0 and 1; later rewards count less</dd></div>
+    </dl>
     <p>The return satisfies the recursive identity \(G_t = R_{t+1} + \gamma G_{t+1}\), which is the seed of every Bellman equation in this document.</p>
 
     <div class="callout callout-intuition">
@@ -194,19 +210,36 @@
     <p>A useful rule of thumb: the "effective horizon" of a discount factor is roughly \(1/(1-\gamma)\) steps, since \(\gamma^{1/(1-\gamma)} \approx e^{-1} \approx 0.37\). So \(\gamma=0.99\) corresponds to caring meaningfully about roughly the next 100 steps, and \(\gamma=0.999\) about the next 1000. Choosing \(\gamma\) too small biases the agent toward short-sighted, sometimes catastrophically wrong, behavior (e.g. a driving agent that brakes too late because braking early costs a tiny discounted penalty it doesn't value); choosing \(\gamma\) too close to 1 increases the variance of Monte Carlo return estimates and can slow learning.</p>
 
     <h3>State-value function</h3>
-    \[V^\pi(s) = \mathbb{E}_\pi[G_t \mid S_t = s] = \mathbb{E}_\pi\left[\sum_{k=0}^{\infty} \gamma^k R_{t+k+1} \mid S_t = s\right]\]
+    <p>\[V^\pi(s) = \mathbb{E}_\pi[G_t \mid S_t = s] = \mathbb{E}_\pi\left[\sum_{k=0}^{\infty} \gamma^k R_{t+k+1} \mid S_t = s\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(V^\pi(s)\)</dt><dd>the state value: expected return from state \(s\) when following policy \(\pi\)</dd></div>
+      <div><dt>\(\mathbb{E}_\pi[\cdot]\)</dt><dd>the average over everything that can happen when actions come from \(\pi\)</dd></div>
+      <div><dt>\(S_t = s\)</dt><dd>we start the count in state \(s\)</dd></div>
+    </dl>
     <p>\(V^\pi(s)\) answers: "if I am in state \(s\) and follow policy \(\pi\) from now on, how much total discounted reward do I expect?" It depends on the policy because different policies visit different future states and take different actions in them.</p>
 
     <h3>Action-value function (Q-function)</h3>
-    \[Q^\pi(s,a) = \mathbb{E}_\pi[G_t \mid S_t = s, A_t = a]\]
+    <p>\[Q^\pi(s,a) = \mathbb{E}_\pi[G_t \mid S_t = s, A_t = a]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(Q^\pi(s,a)\)</dt><dd>the action value: expected return after taking action \(a\) in state \(s\), then following \(\pi\)</dd></div>
+      <div><dt>\(A_t = a\)</dt><dd>the first action is fixed to \(a\)</dd></div>
+    </dl>
     <p>\(Q^\pi(s,a)\) answers: "if I am in state \(s\), take action \(a\) right now (possibly not the action \(\pi\) would have chosen), and follow \(\pi\) thereafter, how much total discounted reward do I expect?" Because \(Q\) conditions on the immediate action, a greedy policy can be extracted from it directly without needing a model of the environment: \(\pi(s) = \arg\max_a Q(s,a)\). This is precisely why value-based methods (Q-learning, DQN) can be model-free while still supporting planning-like one-step lookahead.</p>
 
     <h3>Advantage function</h3>
-    \[A^\pi(s,a) = Q^\pi(s,a) - V^\pi(s)\]
+    <p>\[A^\pi(s,a) = Q^\pi(s,a) - V^\pi(s)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(A^\pi(s,a)\)</dt><dd>the advantage: how much better action \(a\) is than the policy's average action in \(s\)</dd></div>
+    </dl>
     <p>Advantage measures how much better action \(a\) is than the policy's own average action in state \(s\). By construction \(\mathbb{E}_{a\sim\pi(\cdot|s)}[A^\pi(s,a)] = 0\) for every \(s\): the advantage of the average action under \(\pi\) is exactly zero. Positive advantage means "do more of this than \(\pi\) currently does"; negative means "do less." Policy gradients use advantages instead of raw returns or Q-values specifically because centering around zero removes a huge, state-dependent additive constant from the learning signal, which is the single biggest source of variance reduction available without introducing bias (proved formally in section 10.3).</p>
 
     <h3>Optimal policy and optimal value functions</h3>
-    \[\pi^* = \arg\max_\pi \mathbb{E}[G_t \mid \pi], \qquad V^*(s) = \max_\pi V^\pi(s), \qquad Q^*(s,a) = \max_\pi Q^\pi(s,a)\]
+    <p>\[\pi^* = \arg\max_\pi \mathbb{E}[G_t \mid \pi], \qquad V^*(s) = \max_\pi V^\pi(s), \qquad Q^*(s,a) = \max_\pi Q^\pi(s,a)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\pi^*\)</dt><dd>an optimal policy: one with the highest expected return</dd></div>
+      <div><dt>\(V^*,\ Q^*\)</dt><dd>the best possible state value and action value over all policies</dd></div>
+      <div><dt>\(\arg\max_\pi\)</dt><dd>the policy that makes the expression largest</dd></div>
+    </dl>
     <p>There exists an optimal policy that is deterministic and satisfies \(\pi^*(a|s) &gt; 0 \iff Q^*(s,a) = \max_{a'} Q^*(s,a')\). All optimal policies share the same \(V^*\) and \(Q^*\), even though there can be more than one optimal policy when several actions tie for the maximum.</p>
 
     <h3>Worked numeric example</h3>
@@ -219,21 +252,39 @@
 
     <h3>4.1 Bellman expectation equation for \(V^\pi\)</h3>
     <p>Start from the definition and split the sum at the first reward, using \(G_t = R_{t+1}+\gamma G_{t+1}\):</p>
-    \[V^\pi(s) = \mathbb{E}_\pi[R_{t+1} + \gamma G_{t+1} \mid S_t = s]\]
+    <p>\[V^\pi(s) = \mathbb{E}_\pi[R_{t+1} + \gamma G_{t+1} \mid S_t = s]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(R_{t+1}\)</dt><dd>the first reward after leaving \(s\)</dd></div>
+      <div><dt>\(\gamma G_{t+1}\)</dt><dd>the discounted return from the next step on</dd></div>
+    </dl>
     <p>By the tower rule of expectation, condition first on the action taken, then on the resulting next state, and use the Markov property so that \(\mathbb{E}[G_{t+1}\mid S_{t+1}=s'] = V^\pi(s')\):</p>
-    \[\boxed{V^\pi(s) = \sum_a \pi(a|s) \sum_{s'} P(s'|s,a)\left[R(s,a,s') + \gamma V^\pi(s')\right]}\]
+    <p>\[\boxed{V^\pi(s) = \sum_a \pi(a|s) \sum_{s'} P(s'|s,a)\left[R(s,a,s') + \gamma V^\pi(s')\right]}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\pi(a \mid s)\)</dt><dd>the chance the policy picks action \(a\) in state \(s\)</dd></div>
+      <div><dt>\(P(s' \mid s,a)\)</dt><dd>the chance the environment moves to \(s'\)</dd></div>
+      <div><dt>\(R(s,a,s')\)</dt><dd>the reward for that move</dd></div>
+      <div><dt>\(\gamma V^\pi(s')\)</dt><dd>the discounted value of where we land</dd></div>
+    </dl>
 
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> The value of being in \(s\) equals the expected immediate reward plus the discounted value of wherever you land next, averaged over the policy's action choice and the environment's randomness. This recursive, one-step-lookahead structure - value today equals reward now plus discounted value tomorrow - is the single mathematical fact from which essentially all of RL is built. Dynamic programming works because this equation is a linear system (for fixed \(\pi\)) or a fixed-point equation (for the optimal case) that can be solved iteratively.
     </div>
 
     <h3>4.2 Bellman expectation equation for \(Q^\pi\)</h3>
-    \[\boxed{Q^\pi(s,a) = \sum_{s'} P(s'|s,a)\left[R(s,a,s') + \gamma \sum_{a'} \pi(a'|s') Q^\pi(s',a')\right]}\]
+    <p>\[\boxed{Q^\pi(s,a) = \sum_{s'} P(s'|s,a)\left[R(s,a,s') + \gamma \sum_{a'} \pi(a'|s') Q^\pi(s',a')\right]}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\pi(a' \mid s')\)</dt><dd>the chance of picking the next action \(a'\) in the next state \(s'\)</dd></div>
+      <div><dt>\(Q^\pi(s',a')\)</dt><dd>the action value one step later</dd></div>
+    </dl>
     <p>Read right to left: from \((s,a)\), the environment gives a reward and a next state \(s'\); from \(s'\), the policy picks \(a'\) and the value continues as \(Q^\pi(s',a')\).</p>
 
     <h3>4.3 Bellman optimality equations</h3>
-    \[V^*(s) = \max_a \sum_{s'} P(s'|s,a)\left[R(s,a,s') + \gamma V^*(s')\right]\]
-    \[Q^*(s,a) = \sum_{s'} P(s'|s,a)\left[R(s,a,s') + \gamma \max_{a'} Q^*(s',a')\right]\]
+    <p>\[V^*(s) = \max_a \sum_{s'} P(s'|s,a)\left[R(s,a,s') + \gamma V^*(s')\right]\]</p>
+    <p>\[Q^*(s,a) = \sum_{s'} P(s'|s,a)\left[R(s,a,s') + \gamma \max_{a'} Q^*(s',a')\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\max_a,\ \max_{a'}\)</dt><dd>take the best action instead of averaging over the policy</dd></div>
+      <div><dt>\(V^*,\ Q^*\)</dt><dd>the optimal state value and action value</dd></div>
+    </dl>
 
     <div class="callout callout-derivation">
       <strong>Derivation sketch (optimality):</strong> At optimality, the agent picks, in every state it might reach, the action maximizing expected return from that point on. Replacing the policy average \(\sum_a \pi(a|s)(\cdot)\) with \(\max_a(\cdot)\) in the expectation equation yields the Bellman optimality equation. Formally this follows from Bellman's principle of optimality: an optimal policy has the property that, whatever the initial decision, the remaining decisions must constitute an optimal policy with regard to the state resulting from the first decision. \(V^*\) and \(Q^*\) are the unique fixed points of the Bellman optimality operators \(\mathcal{T}^*\), which are \(\gamma\)-contractions in the max-norm on the space of bounded value functions (Banach fixed-point theorem), which is exactly why value iteration converges from any initialization.
@@ -241,12 +292,21 @@
 
     <h3>4.4 Contraction property (why iterative methods converge)</h3>
     <p>Define the Bellman optimality operator on value functions, \((\mathcal{T}^*V)(s) = \max_a\sum_{s'}P(s'|s,a)[R(s,a,s')+\gamma V(s')]\). For any two value functions \(V_1,V_2\):</p>
-    \[\|\mathcal{T}^*V_1 - \mathcal{T}^*V_2\|_\infty \leq \gamma \|V_1 - V_2\|_\infty\]
+    <p>\[\|\mathcal{T}^*V_1 - \mathcal{T}^*V_2\|_\infty \leq \gamma \|V_1 - V_2\|_\infty\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathcal{T}^*\)</dt><dd>the Bellman optimality operator: one application of the right-hand side above</dd></div>
+      <div><dt>\(\|\cdot\|_\infty\)</dt><dd>the largest absolute gap over all states</dd></div>
+      <div><dt>\(V_1,\ V_2\)</dt><dd>any two value functions</dd></div>
+    </dl>
     <p>This holds because the max operator is non-expansive (\(|\max_a f(a) - \max_a g(a)| \le \max_a|f(a)-g(a)|\)) and the expectation over \(P\) is a convex combination, also non-expansive; the only contraction factor comes from the explicit \(\gamma\) multiplying \(V\). Since \(\gamma&lt;1\), repeated application of \(\mathcal{T}^*\) to any starting \(V_0\) converges geometrically to the unique fixed point \(V^*\), at rate \(\gamma^k\) after \(k\) iterations. The same argument applies to \(\mathcal{T}^\pi\) (the policy evaluation operator) converging to \(V^\pi\), and to the tabular Q-learning and value-iteration updates below.</p>
 
     <h3>4.5 Relationship between \(V\) and \(Q\)</h3>
-    \[V^\pi(s) = \sum_a \pi(a|s) Q^\pi(s,a), \quad Q^\pi(s,a) = \mathbb{E}_{s'\sim P(\cdot|s,a)}[R(s,a,s') + \gamma V^\pi(s')]\]
-    \[V^*(s) = \max_a Q^*(s,a), \quad \pi^*(s) = \arg\max_a Q^*(s,a)\]
+    <p>\[V^\pi(s) = \sum_a \pi(a|s) Q^\pi(s,a), \quad Q^\pi(s,a) = \mathbb{E}_{s'\sim P(\cdot|s,a)}[R(s,a,s') + \gamma V^\pi(s')]\]</p>
+    <p>\[V^*(s) = \max_a Q^*(s,a), \quad \pi^*(s) = \arg\max_a Q^*(s,a)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbb{E}_{s' \sim P(\cdot \mid s,a)}\)</dt><dd>the average over next states drawn from the environment</dd></div>
+      <div><dt>\(\pi^*(s)\)</dt><dd>the optimal action in \(s\): the one with the highest \(Q^*\)</dd></div>
+    </dl>
   </section>
 
   <!-- ═══════════════════════════════════════════════════════════ -->
@@ -256,12 +316,20 @@
 
     <h3>5.1 Policy evaluation</h3>
     <p>Iteratively apply the Bellman expectation operator until convergence:</p>
-    \[V_{k+1}(s) = \sum_a \pi(a|s) \sum_{s'} P(s'|s,a)\left[R(s,a,s') + \gamma V_k(s')\right]\]
+    <p>\[V_{k+1}(s) = \sum_a \pi(a|s) \sum_{s'} P(s'|s,a)\left[R(s,a,s') + \gamma V_k(s')\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(V_k\)</dt><dd>the value estimate after \(k\) sweeps over all states</dd></div>
+      <div><dt>\(V_{k+1}(s)\)</dt><dd>the new estimate for \(s\), built from the old estimates of next states</dd></div>
+    </dl>
     <p>Converges to \(V^\pi\) as \(k \to \infty\) because this is exactly the \(\gamma\)-contraction \(\mathcal{T}^\pi\) described above. In practice, exact convergence is never needed; a fixed number of sweeps (or a small tolerance \(\|V_{k+1}-V_k\|_\infty &lt; \theta\)) suffices for policy improvement to make progress.</p>
 
     <h3>5.2 Policy improvement theorem</h3>
     <p>Define the greedy policy with respect to \(V^\pi\):</p>
-    \[\pi'(s) = \arg\max_a \sum_{s'} P(s'|s,a)[R(s,a,s') + \gamma V^\pi(s')] = \arg\max_a Q^\pi(s,a)\]
+    <p>\[\pi'(s) = \arg\max_a \sum_{s'} P(s'|s,a)[R(s,a,s') + \gamma V^\pi(s')] = \arg\max_a Q^\pi(s,a)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\pi'(s)\)</dt><dd>the improved policy: in each state, pick the action that looks best under \(V^\pi\)</dd></div>
+      <div><dt>\(Q^\pi(s,a)\)</dt><dd>the action value of the current policy</dd></div>
+    </dl>
     <p><strong>Theorem:</strong> \(V^{\pi'}(s) \geq V^\pi(s)\) for all \(s\), with strict inequality at some \(s\) unless \(\pi\) is already optimal.</p>
     <div class="callout callout-derivation">
       <strong>Proof sketch:</strong> By construction \(Q^\pi(s,\pi'(s)) \geq V^\pi(s)\) for every \(s\) (the greedy action can only match or beat the average action \(\pi\) already takes). Chain this inequality forward through time: \(V^\pi(s) \leq Q^\pi(s,\pi'(s)) = \mathbb{E}[R_{t+1}+\gamma V^\pi(S_{t+1})\mid S_t=s,A_t=\pi'(s)] \leq \mathbb{E}[R_{t+1}+\gamma Q^\pi(S_{t+1},\pi'(S_{t+1}))\mid \ldots] \leq \cdots \to V^{\pi'}(s)\), repeatedly substituting the same one-step improvement bound at every future time step. The chain telescopes to give \(V^\pi(s) \leq V^{\pi'}(s)\).
@@ -279,7 +347,11 @@
     <p>Policy iteration converges to \(\pi^*\) in a finite number of iterations for finite MDPs, because there are only finitely many deterministic policies and each iteration strictly improves (or terminates). In practice it often converges in surprisingly few iterations (dozens) even for MDPs with thousands of states, because each round performs a "hard" improvement affecting many states simultaneously.</p>
 
     <h3>5.4 Value iteration</h3>
-    \[V_{k+1}(s) = \max_a \sum_{s'} P(s'|s,a)[R(s,a,s') + \gamma V_k(s')]\]
+    <p>\[V_{k+1}(s) = \max_a \sum_{s'} P(s'|s,a)[R(s,a,s') + \gamma V_k(s')]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(V_k,\ V_{k+1}\)</dt><dd>the value estimate before and after one sweep</dd></div>
+      <div><dt>\(\max_a\)</dt><dd>use the best action at each sweep</dd></div>
+    </dl>
     <p>Combines evaluation and improvement into a single sweep by applying \(\mathcal{T}^*\) directly, rather than fully evaluating each intermediate policy. Extract the greedy policy only after convergence (or after enough sweeps that \(\|V_{k+1}-V_k\|_\infty\) is below a stopping tolerance \(\theta\), which bounds the sub-optimality of the extracted policy by \(\frac{2\gamma\theta}{1-\gamma}\)).</p>
 
     <h3>5.5 Asynchronous and prioritized sweeping</h3>
@@ -309,9 +381,18 @@ for _ in range(1000):
 
     <h3>6.1 MC prediction</h3>
     <p>Estimate \(V^\pi(s)\) by averaging the returns observed after every visit to \(s\) across many sampled episodes:</p>
-    \[V(s) \leftarrow \text{average of } G_t \text{ over all visits to } s \text{ across episodes}\]
+    <p>\[V(s) \leftarrow \text{average of } G_t \text{ over all visits to } s \text{ across episodes}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(G_t\)</dt><dd>the return seen after a visit to \(s\)</dd></div>
+      <div><dt>\(V(s)\)</dt><dd>the estimated value of state \(s\)</dd></div>
+    </dl>
     <p>Incremental (running-mean) form, useful for online updates and for non-stationary problems with a fixed step size \(\alpha\) instead of \(1/N(s)\):</p>
-    \[V(S_t) \leftarrow V(S_t) + \alpha \left[G_t - V(S_t)\right]\]
+    <p>\[V(S_t) \leftarrow V(S_t) + \alpha \left[G_t - V(S_t)\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(G_t\)</dt><dd>the return actually seen after the visit</dd></div>
+      <div><dt>\(V(S_t)\)</dt><dd>the current estimate for the visited state</dd></div>
+      <div><dt>\(\alpha\)</dt><dd>the step size: how far to move toward the new return</dd></div>
+    </dl>
 
     <h3>6.2 First-visit vs every-visit MC</h3>
     <ul>
@@ -321,13 +402,24 @@ for _ in range(1000):
 
     <h3>6.3 MC control (on-policy)</h3>
     <p>Alternate policy evaluation (estimate \(Q^\pi\) by MC, since a model-free greedy improvement needs \(Q\), not \(V\), to avoid requiring \(P\)) and policy improvement using an \(\epsilon\)-soft policy to keep exploring:</p>
-    \[\pi(a|s) = \begin{cases} 1 - \epsilon + \frac{\epsilon}{|\mathcal{A}|} & a = \arg\max_a Q(s,a) \\ \frac{\epsilon}{|\mathcal{A}|} & \text{otherwise} \end{cases}\]
+    <p>\[\pi(a|s) = \begin{cases} 1 - \epsilon + \frac{\epsilon}{|\mathcal{A}|} & a = \arg\max_a Q(s,a) \\ \frac{\epsilon}{|\mathcal{A}|} & \text{otherwise} \end{cases}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\epsilon\)</dt><dd>the exploration rate, a small number such as 0.1</dd></div>
+      <div><dt>\(|\mathcal{A}|\)</dt><dd>the number of actions</dd></div>
+      <div><dt>\(\arg\max_a Q(s,a)\)</dt><dd>the greedy action: the one with the highest estimated value</dd></div>
+    </dl>
     <p><strong>GLIE</strong> (Greedy in the Limit with Infinite Exploration) is the condition that guarantees convergence of MC control to \(Q^*\): every state-action pair must be visited infinitely often, and the policy must converge to the greedy policy in the limit. A common schedule that satisfies GLIE is \(\epsilon_k = 1/k\) where \(k\) is the episode index.</p>
 
     <h3>6.4 Off-policy MC and importance sampling</h3>
     <p>Learn about a target policy \(\pi\) from data collected by a different behavior policy \(b\) (this is essential when you want to reuse old data, learn about a deterministic greedy target while behaving exploratorily, or learn many target policies from one stream of experience - the "Horde" architecture). Weight each observed return by the likelihood ratio between the two policies along the trajectory:</p>
-    \[\rho_{t:T-1} = \prod_{k=t}^{T-1} \frac{\pi(A_k|S_k)}{b(A_k|S_k)}\]
-    \[V(s) = \frac{\mathbb{E}_b[\rho_{t:T-1}\, G_t \mid S_t = s]}{1}\quad \text{(ordinary IS)}, \qquad V(s) = \frac{\mathbb{E}_b[\rho_{t:T-1}\,G_t]}{\mathbb{E}_b[\rho_{t:T-1}]} \quad \text{(weighted IS)}\]
+    <p>\[\rho_{t:T-1} = \prod_{k=t}^{T-1} \frac{\pi(A_k|S_k)}{b(A_k|S_k)}\]</p>
+    <p>\[V(s) = \frac{\mathbb{E}_b[\rho_{t:T-1}\, G_t \mid S_t = s]}{1}\quad \text{(ordinary IS)}, \qquad V(s) = \frac{\mathbb{E}_b[\rho_{t:T-1}\,G_t]}{\mathbb{E}_b[\rho_{t:T-1}]} \quad \text{(weighted IS)}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\rho_{t:T-1}\)</dt><dd>the importance weight: how much more (or less) likely the target policy was to take these actions</dd></div>
+      <div><dt>\(\pi\)</dt><dd>the target policy we want to learn about</dd></div>
+      <div><dt>\(b\)</dt><dd>the behavior policy that collected the data</dd></div>
+      <div><dt>\(T\)</dt><dd>the last step of the episode</dd></div>
+    </dl>
     <p>Ordinary importance sampling is unbiased but can have unbounded (even infinite) variance, because \(\rho\) is a product of ratios that can blow up over long trajectories. Weighted importance sampling normalizes by the sum of weights, which introduces a small bias (vanishing as sample size grows) in exchange for dramatically lower variance - nearly always the better practical choice. Note \(b\) must have <strong>coverage</strong> of \(\pi\): \(\pi(a|s)&gt;0 \implies b(a|s)&gt;0\) for every \((s,a)\) that \(\pi\) might visit, or the ratio is undefined.</p>
   </section>
 
@@ -337,9 +429,16 @@ for _ in range(1000):
     <p>TD methods bootstrap: they update value estimates using other value estimates rather than waiting for a full-episode return. TD is the hybrid of MC (learn from real sampled experience, no need for a model) and DP (bootstrap off existing estimates, don't wait for the episode to end). This combination is what makes TD the workhorse of essentially all practical RL: it can learn online, step by step, from incomplete episodes, and even in continuing (non-episodic) tasks.</p>
 
     <h3>7.1 TD(0) for prediction</h3>
-    \[V(S_t) \leftarrow V(S_t) + \alpha \left[R_{t+1} + \gamma V(S_{t+1}) - V(S_t)\right]\]
+    <p>\[V(S_t) \leftarrow V(S_t) + \alpha \left[R_{t+1} + \gamma V(S_{t+1}) - V(S_t)\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(R_{t+1} + \gamma V(S_{t+1})\)</dt><dd>the TD target: one real reward plus the estimate of the next state</dd></div>
+      <div><dt>\(\alpha\)</dt><dd>the step size</dd></div>
+    </dl>
     <p>The bracketed term is the <strong>TD error</strong>:</p>
-    \[\delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t)\]
+    <p>\[\delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\delta_t\)</dt><dd>the TD error: the target minus the current estimate</dd></div>
+    </dl>
     <p>\(R_{t+1}+\gamma V(S_{t+1})\) is called the <strong>TD target</strong>: a one-step-lookahead, bootstrapped estimate of the true return \(G_t\). Unlike the MC target \(G_t\) itself, the TD target has lower variance (it depends on only one random transition, not the entire rest of the trajectory) but is biased whenever \(V\) is not yet accurate, since it partly trusts a possibly-wrong estimate \(V(S_{t+1})\).</p>
 
     <div class="callout callout-intuition">
@@ -359,11 +458,18 @@ for _ in range(1000):
     </table>
 
     <h3>7.3 SARSA (on-policy control)</h3>
-    \[Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_{t+1} + \gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\right]\]
+    <p>\[Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_{t+1} + \gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(A_{t+1}\)</dt><dd>the next action actually chosen by the policy</dd></div>
+      <div><dt>\(Q(S_t, A_t)\)</dt><dd>the current estimate for the pair being updated</dd></div>
+    </dl>
     <p>Named after the quintuple \((S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1})\) needed for the update. SARSA learns the Q-values of the policy it is actually following, including its exploratory noise - it is <strong>on-policy</strong>. Concretely, if the behavior is \(\epsilon\)-greedy, SARSA's \(Q\) reflects the risk of occasionally taking a random (possibly bad) action, so it learns a policy that is naturally cautious near dangerous states (the classic Cliff Walking example: SARSA hugs a safer path away from the cliff edge because it accounts for the chance of a random slip, whereas Q-learning below walks right along the edge because it evaluates the greedy policy, ignoring its own exploration noise).</p>
 
     <h3>7.4 Q-learning (off-policy control)</h3>
-    \[\boxed{Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_{t+1} + \gamma \max_a Q(S_{t+1}, a) - Q(S_t, A_t)\right]}\]
+    <p>\[\boxed{Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_{t+1} + \gamma \max_a Q(S_{t+1}, a) - Q(S_t, A_t)\right]}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\max_a Q(S_{t+1}, a)\)</dt><dd>the value of the best next action, whatever the policy actually does</dd></div>
+    </dl>
     <p>Uses the max over next actions rather than the action actually taken. It learns \(Q^*\) directly, decoupled from the behavior policy used to generate data (which can be any exploratory policy, e.g. \(\epsilon\)-greedy) - it is <strong>off-policy</strong>. This is what makes replay buffers possible: transitions collected under an old, different policy remain valid training data for Q-learning's target.</p>
 
     <div class="callout callout-derivation">
@@ -372,23 +478,42 @@ for _ in range(1000):
 
     <h3>7.5 Maximization bias and Double Q-learning</h3>
     <p>Q-learning's \(\max_a Q(S_{t+1},a)\) is a biased estimator of \(\mathbb{E}[\max_a Q^*(S_{t+1},a)]\) whenever \(Q\) is itself a noisy estimate: \(\mathbb{E}[\max_a \hat{Q}(s,a)] \geq \max_a \mathbb{E}[\hat{Q}(s,a)]\) by Jensen's inequality applied to the convex \(\max\) function, so the same noisy values that are used to pick the best action are also used to evaluate it, systematically over-estimating \(Q\). <strong>Double Q-learning</strong> fixes this by maintaining two independent estimators \(Q_1, Q_2\); use one to select the action and the other to evaluate it:</p>
-    \[Q_1(S_t,A_t) \leftarrow Q_1(S_t,A_t) + \alpha\left[R_{t+1} + \gamma\, Q_2\!\left(S_{t+1}, \arg\max_a Q_1(S_{t+1},a)\right) - Q_1(S_t,A_t)\right]\]
+    <p>\[Q_1(S_t,A_t) \leftarrow Q_1(S_t,A_t) + \alpha\left[R_{t+1} + \gamma\, Q_2\!\left(S_{t+1}, \arg\max_a Q_1(S_{t+1},a)\right) - Q_1(S_t,A_t)\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(Q_1,\ Q_2\)</dt><dd>two separate estimates: \(Q_1\) picks the next action, \(Q_2\) scores it</dd></div>
+    </dl>
     <p>(with the roles of \(Q_1, Q_2\) swapped with probability \(0.5\) at each step). This decouples selection from evaluation and removes the positive bias.</p>
 
     <h3>7.6 Expected SARSA</h3>
-    \[Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_{t+1} + \gamma \sum_a \pi(a|S_{t+1})Q(S_{t+1}, a) - Q(S_t, A_t)\right]\]
+    <p>\[Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_{t+1} + \gamma \sum_a \pi(a|S_{t+1})Q(S_{t+1}, a) - Q(S_t, A_t)\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\sum_a \pi(a \mid S_{t+1})\,Q(S_{t+1},a)\)</dt><dd>the expected next value: average over the policy's next actions</dd></div>
+    </dl>
     <p>Instead of sampling a single next action (SARSA) or taking the max (Q-learning), Expected SARSA averages over the full action distribution under \(\pi\). This eliminates the sampling variance from \(A_{t+1}\) entirely, at the cost of a slightly more expensive update (\(O(|\mathcal{A}|)\) instead of \(O(1)\)). It generalizes both algorithms: it equals Q-learning when \(\pi\) is greedy, and equals ordinary SARSA in expectation when \(\pi\) is the behavior policy.</p>
 
     <h3>7.7 N-step returns</h3>
     <p>N-step return bridges 1-step TD and full-episode MC:</p>
-    \[G_t^{(n)} = \sum_{k=0}^{n-1} \gamma^k R_{t+k+1} + \gamma^n V(S_{t+n})\]
+    <p>\[G_t^{(n)} = \sum_{k=0}^{n-1} \gamma^k R_{t+k+1} + \gamma^n V(S_{t+n})\]</p>
+    <dl class="math-legend">
+      <div><dt>\(G_t^{(n)}\)</dt><dd>the \(n\)-step return: \(n\) real rewards, then the estimate \(V\) of the state reached</dd></div>
+      <div><dt>\(n\)</dt><dd>how many real steps to use before trusting the estimate</dd></div>
+    </dl>
     <p>N-step SARSA / Q-learning use \(G_t^{(n)}\) as the update target. As \(n\to\infty\) (or to episode end) this recovers the MC target; \(n=1\) recovers ordinary TD(0). Larger \(n\) reduces bias (relies less on a possibly-inaccurate bootstrapped \(V\)) but increases variance (accumulates more random rewards). Intermediate \(n\) (e.g. 3–10 in practice) often trains fastest, which is exactly the empirical motivation behind Rainbow's use of multi-step returns and behind GAE in the policy-gradient setting (section 11.2).</p>
 
     <h3>7.8 TD(\(\lambda\)) and eligibility traces</h3>
     <p>Rather than picking one fixed \(n\), TD(\(\lambda\)) forms a target that is an exponentially-weighted average over <em>all</em> n-step returns simultaneously, with weight \((1-\lambda)\lambda^{n-1}\) on the \(n\)-step return, so the weights sum to 1:</p>
-    \[G_t^{(\lambda)} = (1-\lambda) \sum_{n=1}^{\infty} \lambda^{n-1} G_t^{(n)}\]
+    <p>\[G_t^{(\lambda)} = (1-\lambda) \sum_{n=1}^{\infty} \lambda^{n-1} G_t^{(n)}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(G_t^{(\lambda)}\)</dt><dd>the \(\lambda\)-return: a weighted mix of all \(n\)-step returns</dd></div>
+      <div><dt>\(\lambda\)</dt><dd>the mixing weight between 0 and 1; larger means longer returns count more</dd></div>
+    </dl>
     <p>This is the "forward view" - it requires knowledge of the future. The equivalent, and practically implementable, "backward view" uses <strong>eligibility traces</strong> \(E_t(s)\), a decaying memory of which states were recently visited:</p>
-    \[E_t(s) = \gamma \lambda E_{t-1}(s) + \mathbf{1}(S_t = s), \qquad V(s) \leftarrow V(s) + \alpha\, \delta_t\, E_t(s) \; \forall s\]
+    <p>\[E_t(s) = \gamma \lambda E_{t-1}(s) + \mathbf{1}(S_t = s), \qquad V(s) \leftarrow V(s) + \alpha\, \delta_t\, E_t(s) \; \forall s\]</p>
+    <dl class="math-legend">
+      <div><dt>\(E_t(s)\)</dt><dd>the eligibility trace: how recently and how often state \(s\) was visited</dd></div>
+      <div><dt>\(\mathbf{1}(S_t = s)\)</dt><dd>1 if the current state is \(s\), else 0</dd></div>
+      <div><dt>\(\delta_t\)</dt><dd>the TD error at step \(t\)</dd></div>
+    </dl>
     <p>At each step, the current one-step TD error \(\delta_t\) is broadcast backward to every recently-visited state, weighted by how recently and how frequently it was visited (its eligibility). This lets credit propagate over many steps within a single pass through the data, and it is mathematically equivalent (exactly, in the offline case) to the forward-view \(\lambda\)-return. \(\lambda=0\) recovers TD(0); \(\lambda=1\) recovers (a close cousin of) every-visit MC.</p>
 
     <pre><code># Tabular Q-learning
@@ -437,7 +562,12 @@ for episode in range(num_episodes):
       <li><strong>Backpropagation:</strong> propagate the simulation's outcome back up every node on the path, incrementing visit counts \(N(s,a)\) and updating action-value estimates \(Q(s,a)\).</li>
     </ol>
     <p>UCB1, used for action selection at each node during selection, balances exploitation of high-value actions against exploration of rarely-tried ones:</p>
-    \[\text{UCB1}(s,a) = Q(s,a) + c \sqrt{\frac{\ln N(s)}{N(s,a)}}\]
+    <p>\[\text{UCB1}(s,a) = Q(s,a) + c \sqrt{\frac{\ln N(s)}{N(s,a)}}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(Q(s,a)\)</dt><dd>the average result of action \(a\) so far</dd></div>
+      <div><dt>\(N(s),\ N(s,a)\)</dt><dd>visit counts for the node and for the action</dd></div>
+      <div><dt>\(c\)</dt><dd>how strongly to favor rarely tried actions</dd></div>
+    </dl>
     <p>The exploration bonus shrinks as \(N(s,a)\) grows (that action has been tried often, its estimate is trustworthy) but grows with \(\ln N(s)\) (the more total visits to the parent, the more we should reconsider under-tried siblings). AlphaZero's variant, PUCT, additionally weights the exploration bonus by a learned prior policy \(P(s,a)\) from a neural network, focusing search on moves the network considers plausible: \(\text{PUCT}(s,a) = Q(s,a) + c\, P(s,a)\frac{\sqrt{N(s)}}{1+N(s,a)}\). MCTS combined with deep value/policy networks powered AlphaGo and AlphaZero; in modern LLM reasoning, tree-search variants over token or reasoning-step "actions" are used at inference time to improve answer quality via structured search rather than a single greedy decode.</p>
 
     <h3>8.3 Model-based deep RL</h3>
@@ -454,9 +584,20 @@ for episode in range(num_episodes):
     <p>Tabular methods store one number per state (or state-action pair) and fail outright when \(|\mathcal{S}|\) or \(|\mathcal{A}|\) is huge (e.g. every possible pixel-image observation) or continuous (e.g. joint angles of a robot arm). The fix is to approximate value or policy with a parameterized function: \(V(s;\mathbf{w})\), \(Q(s,a;\mathbf{w})\), or \(\pi(a|s;\boldsymbol{\theta})\), typically a neural network, and to generalize across similar states via shared parameters rather than storing every state independently.</p>
 
     <h3>9.1 Linear function approximation</h3>
-    \[V(s;\mathbf{w}) = \mathbf{w}^\top \mathbf{x}(s)\]
+    <p>\[V(s;\mathbf{w}) = \mathbf{w}^\top \mathbf{x}(s)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{w}\)</dt><dd>the weight vector</dd></div>
+      <div><dt>\(\mathbf{x}(s)\)</dt><dd>the features of state \(s\)</dd></div>
+      <div><dt>\(\mathbf{w}^\top \mathbf{x}(s)\)</dt><dd>the dot product: a weighted sum of the features</dd></div>
+    </dl>
     <p>Semi-gradient TD update (the term "semi-gradient" reflects that the target \(R+\gamma V(S_{t+1};\mathbf{w})\) itself depends on \(\mathbf{w}\), but we deliberately do not differentiate through it, treating it as a fixed target - differentiating through it would give a different, and generally worse, algorithm called "residual gradient"):</p>
-    \[\mathbf{w} \leftarrow \mathbf{w} + \alpha \delta_t \nabla_\mathbf{w} V(S_t;\mathbf{w}) = \mathbf{w} + \alpha \delta_t\, \mathbf{x}(S_t)\]
+    <p>\[\mathbf{w} \leftarrow \mathbf{w} + \alpha \delta_t \nabla_\mathbf{w} V(S_t;\mathbf{w}) = \mathbf{w} + \alpha \delta_t\, \mathbf{x}(S_t)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{w}\)</dt><dd>the weights of the linear value function</dd></div>
+      <div><dt>\(\mathbf{x}(s)\)</dt><dd>the feature vector that describes state \(s\)</dd></div>
+      <div><dt>\(\nabla_\mathbf{w}\)</dt><dd>the gradient with respect to the weights</dd></div>
+      <div><dt>\(\delta_t\)</dt><dd>the TD error</dd></div>
+    </dl>
     <p>Convergence to a well-defined fixed point is guaranteed <em>on-policy</em> with linear function approximation. Off-policy linear TD can diverge - the classic counterexample is Baird's "star" MDP, where semi-gradient off-policy TD(0) provably diverges even though the true \(V^\pi\) is representable by the chosen features.</p>
 
     <h3>9.2 The deadly triad</h3>
@@ -469,7 +610,12 @@ for episode in range(num_episodes):
     <p>Any two of the three are safe; all three together admit provable divergence. DQN mitigates the risk (without eliminating it in principle) with two specific engineering devices: experience replay and target networks, both described next.</p>
 
     <h3>9.3 Deep Q-Network (DQN)</h3>
-    \[\mathcal{L}(\mathbf{w}) = \mathbb{E}_{(s,a,r,s') \sim \mathcal{D}}\left[\left(r + \gamma \max_{a'} Q(s',a';\mathbf{w}^-) - Q(s,a;\mathbf{w})\right)^2\right]\]
+    <p>\[\mathcal{L}(\mathbf{w}) = \mathbb{E}_{(s,a,r,s') \sim \mathcal{D}}\left[\left(r + \gamma \max_{a'} Q(s',a';\mathbf{w}^-) - Q(s,a;\mathbf{w})\right)^2\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathcal{D}\)</dt><dd>the replay buffer of stored transitions</dd></div>
+      <div><dt>\(\mathbf{w}^-\)</dt><dd>the target network: an older, frozen copy of the weights</dd></div>
+      <div><dt>\(r + \gamma \max_{a'} Q(s',a';\mathbf{w}^-)\)</dt><dd>the TD target computed with the frozen copy</dd></div>
+    </dl>
     <ul>
       <li><strong>Experience replay \(\mathcal{D}\):</strong> store transitions in a large circular buffer and sample random mini-batches for each gradient step. This breaks the strong temporal correlation between consecutive transitions (which would otherwise violate the i.i.d. assumption implicit in SGD and cause catastrophic forgetting of earlier experience) and reuses each transition for many gradient updates, greatly improving sample efficiency.</li>
       <li><strong>Target network \(\mathbf{w}^-\):</strong> a frozen (or slowly-updated) copy of the network parameters, used only to compute the bootstrapped target, and periodically synced to the online network (every \(C\) steps, hard update) or smoothly tracked (Polyak/exponential-moving-average update \(\mathbf{w}^- \leftarrow \tau\mathbf{w} + (1-\tau)\mathbf{w}^-\) with small \(\tau\), soft update). Without a target network, the regression target moves every single gradient step (since it's computed by the same network being trained), which is analogous to chasing a moving target and empirically causes severe oscillation or divergence.</li>
@@ -502,7 +648,12 @@ optimizer.step()
     <p>Instead of learning a value function and deriving a policy from it implicitly (value-based methods), policy gradient methods directly parameterize and optimize the policy \(\pi_\theta(a|s)\) by gradient ascent on the expected return \(J(\boldsymbol{\theta}) = \mathbb{E}_{\pi_\theta}[G_0]\). This is essential whenever the action space is continuous or extremely large (taking a \(\max\) or \(\arg\max\) over it, as value-based methods require, is intractable), and it naturally produces stochastic policies, useful in partially observable or game-theoretic settings.</p>
 
     <h3>10.1 Policy gradient theorem</h3>
-    \[\boxed{\nabla_\theta J(\boldsymbol{\theta}) = \mathbb{E}_{\pi_\theta}\left[\nabla_\theta \log \pi_\theta(A_t|S_t) \cdot Q^{\pi_\theta}(S_t, A_t)\right]}\]
+    <p>\[\boxed{\nabla_\theta J(\boldsymbol{\theta}) = \mathbb{E}_{\pi_\theta}\left[\nabla_\theta \log \pi_\theta(A_t|S_t) \cdot Q^{\pi_\theta}(S_t, A_t)\right]}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(J(\boldsymbol{\theta})\)</dt><dd>the expected return of the policy with parameters \(\boldsymbol{\theta}\)</dd></div>
+      <div><dt>\(\nabla_\theta \log \pi_\theta(A_t \mid S_t)\)</dt><dd>the direction that makes the chosen action more likely</dd></div>
+      <div><dt>\(Q^{\pi_\theta}(S_t, A_t)\)</dt><dd>how good that action was: it scales the push</dd></div>
+    </dl>
 
     <div class="callout callout-derivation">
       <strong>Full derivation (policy gradient theorem, "log-derivative trick"):</strong>
@@ -516,12 +667,20 @@ optimizer.step()
     </div>
 
     <h3>10.2 REINFORCE (Monte Carlo policy gradient)</h3>
-    \[\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} + \alpha \gamma^t G_t \nabla_\theta \log \pi_\theta(A_t|S_t)\]
+    <p>\[\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} + \alpha \gamma^t G_t \nabla_\theta \log \pi_\theta(A_t|S_t)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(G_t\)</dt><dd>the sampled return after step \(t\)</dd></div>
+      <div><dt>\(\gamma^t\)</dt><dd>the discount for being \(t\) steps into the episode</dd></div>
+      <div><dt>\(\alpha\)</dt><dd>the learning rate</dd></div>
+    </dl>
     <p>Uses the actual sampled full return \(G_t\) as an unbiased Monte Carlo estimate of \(Q^{\pi_\theta}(S_t,A_t)\). The estimator is unbiased but has very high variance, because \(G_t\) depends on the entire stochastic remainder of the trajectory - every random action and every random transition from \(t\) onward contributes noise, and this noise does not shrink as the trajectory gets longer.</p>
 
     <h3>10.3 Baseline for variance reduction</h3>
     <p>Subtract any baseline \(b(S_t)\) that does not depend on the action \(A_t\):</p>
-    \[\nabla J = \mathbb{E}\left[\nabla \log \pi(A_t|S_t) \cdot (G_t - b(S_t))\right]\]
+    <p>\[\nabla J = \mathbb{E}\left[\nabla \log \pi(A_t|S_t) \cdot (G_t - b(S_t))\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(b(S_t)\)</dt><dd>the baseline: any function of the state, often an estimate of \(V(S_t)\); it lowers variance without adding bias</dd></div>
+    </dl>
     <div class="callout callout-derivation">
       <strong>Why a baseline does not bias the gradient:</strong> \(\mathbb{E}_{a\sim\pi(\cdot|s)}[\nabla \log \pi(a|s) \cdot b(s)] = b(s)\sum_a \pi(a|s)\nabla \log \pi(a|s) = b(s)\sum_a \nabla \pi(a|s) = b(s)\, \nabla\!\left(\sum_a \pi(a|s)\right) = b(s)\,\nabla(1) = 0\), using \(\pi\nabla\log\pi = \nabla\pi\). Since it contributes exactly zero in expectation, subtracting it changes nothing about what the gradient estimator converges to, but it changes the estimator's variance substantially. The variance-optimal (though rarely used in exact form because it requires per-state, per-parameter weighting) baseline is \(b^*(s) \approx \frac{\mathbb{E}[(\nabla\log\pi)^2\, G_t]}{\mathbb{E}[(\nabla\log\pi)^2]}\); using \(b(S_t)=V^{\pi_\theta}(S_t)\) (the true state-value) is not variance-optimal in the exact theoretical sense but is close in practice, cheap to estimate with a learned critic, and yields exactly the <strong>advantage function</strong> \(A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)\) as the effective learning signal - this is the direct bridge to actor-critic methods in the next section.
     </div>
@@ -550,17 +709,33 @@ loss.backward()</code></pre>
       <li><strong>Actor</strong> \(\pi_\theta(a|s)\): the policy, updated by policy gradient.</li>
       <li><strong>Critic</strong> \(V_\mathbf{w}(s)\) or \(Q_\mathbf{w}(s,a)\): a learned value estimate, trained by TD, used to (a) provide a low-variance baseline and (b) bootstrap so the actor does not need to wait for a full-episode return before updating.</li>
     </ul>
-    \[\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} + \alpha \nabla_\theta \log \pi_\theta(A_t|S_t) \cdot \delta_t, \qquad \delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t)\]
+    <p>\[\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} + \alpha \nabla_\theta \log \pi_\theta(A_t|S_t) \cdot \delta_t, \qquad \delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\delta_t\)</dt><dd>the TD error from the critic \(V\); it stands in for the advantage</dd></div>
+    </dl>
     <p>Because \(\mathbb{E}[\delta_t \mid S_t,A_t] = Q^\pi(S_t,A_t) - V^\pi(S_t) = A^\pi(S_t,A_t)\) (when \(V\) is exact), the one-step TD error is itself an unbiased, low-variance estimate of the advantage - this is why actor-critic replaces the slow, high-variance Monte Carlo return of REINFORCE with a fast, bootstrapped, online update, at the cost of the small bias introduced whenever \(V\) is not yet perfectly learned.</p>
 
     <h3>11.2 Generalized Advantage Estimation (GAE)</h3>
     <p>GAE generalizes the n-step-return bias–variance tradeoff (section 7.7) to advantage estimation. Define the one-step TD error at every timestep:</p>
-    \[\delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t)\]
+    <p>\[\delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\delta_t\)</dt><dd>the one-step TD error at step \(t\)</dd></div>
+      <div><dt>\(V\)</dt><dd>the critic's value estimate</dd></div>
+    </dl>
     <p>and form an exponentially-weighted sum of these errors, analogous to the TD(\(\lambda\)) backward view:</p>
-    \[\hat{A}_t^{\text{GAE}(\gamma,\lambda)} = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}\]
+    <p>\[\hat{A}_t^{\text{GAE}(\gamma,\lambda)} = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\delta_{t+l}\)</dt><dd>the one-step TD error \(l\) steps later</dd></div>
+      <div><dt>\(\hat{A}_t^{\text{GAE}(\gamma,\lambda)}\)</dt><dd>the GAE advantage: a decaying sum of future TD errors</dd></div>
+      <div><dt>\(\lambda\)</dt><dd>trades bias (small \(\lambda\)) for variance (large \(\lambda\))</dd></div>
+    </dl>
     <p>\(\lambda = 0\) collapses this to the one-step TD advantage estimate \(\delta_t\) alone (low variance, high bias if \(V\) is inaccurate). \(\lambda = 1\) recovers the full Monte Carlo advantage estimate \(G_t - V(S_t)\) (low bias, high variance). Intermediate \(\lambda\) (commonly \(0.9\)–\(0.97\)) interpolates, and is what nearly every modern on-policy algorithm (PPO, TRPO, A2C) uses in practice because it consistently trains faster and more stably than either extreme.</p>
     <p>In practice GAE is computed backward through a finite rollout of length \(T\) with a recursive formula, avoiding the need to sum an infinite series explicitly:</p>
-    \[\hat{A}_t = \delta_t + \gamma\lambda\, \hat{A}_{t+1}, \qquad \hat{A}_T = \delta_T\]
+    <p>\[\hat{A}_t = \delta_t + \gamma\lambda\, \hat{A}_{t+1}, \qquad \hat{A}_T = \delta_T\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\hat{A}_t\)</dt><dd>the GAE advantage, computed backward from the last step</dd></div>
+      <div><dt>\(T\)</dt><dd>the last step of the rollout</dd></div>
+    </dl>
 
     <div class="callout callout-derivation">
       <strong>GAE bias-variance derivation intuition:</strong> Write the \(n\)-step advantage estimator \(\hat{A}_t^{(n)} = \sum_{l=0}^{n-1}\gamma^l\delta_{t+l} = G_t^{(n)} - V(S_t)\) (obtained by telescoping the sum of TD errors, since consecutive \(V(S_{t+l})\) terms cancel except at the two ends). GAE is then, exactly analogous to the \(\lambda\)-return, the exponentially-weighted average \((1-\lambda)\sum_{n=1}^\infty \lambda^{n-1}\hat{A}_t^{(n)}\), which simplifies algebraically to the compact form above. \(\lambda\) therefore plays exactly the same bias-variance role in advantage estimation that it plays in TD(\(\lambda\)) value estimation, and is critical for stable policy updates especially in high-dimensional continuous control and in LLM RLHF, where the value function (critic) is itself a large, imperfectly-trained neural network and errors in \(V\) can otherwise dominate the advantage signal.
@@ -582,30 +757,53 @@ loss.backward()</code></pre>
 
     <h3>12.2 Natural policy gradient</h3>
     <p>The natural gradient rescales the ordinary gradient by the inverse of the Fisher information matrix \(F(\theta) = \mathbb{E}_{s,a\sim\pi_\theta}\left[\nabla_\theta \log\pi_\theta(a|s)\,\nabla_\theta\log\pi_\theta(a|s)^\top\right]\), which locally approximates the KL divergence between \(\pi_\theta\) and a nearby \(\pi_{\theta+\Delta\theta}\) as \(\text{KL}(\pi_\theta\|\pi_{\theta+\Delta\theta}) \approx \frac12 \Delta\theta^\top F(\theta)\Delta\theta\):</p>
-    \[\Delta\theta_{\text{natural}} = F(\theta)^{-1} \nabla_\theta J(\theta)\]
+    <p>\[\Delta\theta_{\text{natural}} = F(\theta)^{-1} \nabla_\theta J(\theta)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(F(\theta)\)</dt><dd>the Fisher information matrix: how much the action distribution changes when \(\theta\) moves</dd></div>
+      <div><dt>\(\nabla_\theta J(\theta)\)</dt><dd>the ordinary policy gradient</dd></div>
+    </dl>
     <p>This produces a step of constant size in <em>distribution</em> space (measured by KL divergence) rather than constant size in raw parameter space, which is exactly the geometry that matters for a policy. The practical obstacle is that \(F(\theta)^{-1}\) is a \(d\times d\) matrix for \(d\) parameters, infeasible to form or invert explicitly for a deep network with millions of parameters.</p>
 
     <h3>12.3 TRPO: trust region motivation and constrained objective</h3>
     <p>TRPO solves the natural-gradient computational problem by (a) using conjugate gradient to solve \(F(\theta)\,x = \nabla J\) approximately without ever forming \(F^{-1}\) explicitly (only Fisher-vector products \(F\cdot v\) are needed, computable efficiently by automatic differentiation), and (b) explicitly enforcing a trust-region constraint rather than taking an unconstrained natural-gradient step, guaranteeing monotonic improvement.</p>
 
     <h3>12.4 Surrogate objective (policy improvement lower bound)</h3>
-    \[L^{\text{CPI}}(\boldsymbol{\theta}) = \mathbb{E}_t\left[\frac{\pi_\theta(A_t|S_t)}{\pi_{\theta_{\text{old}}}(A_t|S_t)} \hat{A}_t\right] = \mathbb{E}_t\left[r_t(\boldsymbol{\theta}) \hat{A}_t\right]\]
+    <p>\[L^{\text{CPI}}(\boldsymbol{\theta}) = \mathbb{E}_t\left[\frac{\pi_\theta(A_t|S_t)}{\pi_{\theta_{\text{old}}}(A_t|S_t)} \hat{A}_t\right] = \mathbb{E}_t\left[r_t(\boldsymbol{\theta}) \hat{A}_t\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(L^{\text{CPI}}\)</dt><dd>the surrogate objective (from conservative policy iteration)</dd></div>
+      <div><dt>\(r_t(\boldsymbol{\theta})\)</dt><dd>the probability ratio of the new policy to the old one for the taken action</dd></div>
+      <div><dt>\(\hat{A}_t\)</dt><dd>the advantage estimate</dd></div>
+    </dl>
     <p>where \(r_t(\boldsymbol{\theta}) = \frac{\pi_\theta(A_t|S_t)}{\pi_{\theta_{\text{old}}}(A_t|S_t)}\) is the probability ratio. This surrogate is derived from the exact policy-improvement identity \(J(\pi) - J(\pi_{\text{old}}) = \mathbb{E}_{s\sim d^\pi, a\sim\pi}[A^{\pi_{\text{old}}}(s,a)]\) by approximating the true (hard to sample) state distribution \(d^\pi\) of the new policy with the state distribution of the old policy (an approximation valid only when \(\pi\) and \(\pi_{\text{old}}\) are close), while correcting for the change in action distribution exactly via importance sampling with \(r_t(\theta)\). This is precisely why a trust-region (or clipping) constraint is not just an engineering convenience but mathematically necessary - the surrogate's accuracy as an approximation to the true objective degrades as the policies diverge.</p>
 
     <h3>12.5 TRPO constraint</h3>
-    \[\max_\theta L^{\text{CPI}}(\boldsymbol{\theta}) \quad \text{s.t.} \quad \mathbb{E}_t\left[\text{KL}(\pi_{\theta_{\text{old}}}(\cdot|S_t) \| \pi_\theta(\cdot|S_t))\right] \leq \delta\]
+    <p>\[\max_\theta L^{\text{CPI}}(\boldsymbol{\theta}) \quad \text{s.t.} \quad \mathbb{E}_t\left[\text{KL}(\pi_{\theta_{\text{old}}}(\cdot|S_t) \| \pi_\theta(\cdot|S_t))\right] \leq \delta\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\text{KL}(\cdot \| \cdot)\)</dt><dd>the KL divergence: how different the two action distributions are</dd></div>
+      <div><dt>\(\delta\)</dt><dd>the trust region size: the largest change allowed per update</dd></div>
+    </dl>
     <p>Solved approximately per update by: (1) compute the gradient \(g=\nabla_\theta L^{\text{CPI}}\); (2) use conjugate gradient to approximately solve \(F x = g\) for the natural-gradient direction \(x\); (3) compute a step size via the analytic trust-region formula \(\beta = \sqrt{2\delta / (x^\top F x)}\); (4) perform a backtracking line search along \(\beta x\), shrinking the step until both the KL constraint is satisfied and the surrogate objective actually improves (guarding against the fact that the quadratic KL approximation and the linear objective approximation are only locally accurate).</p>
 
     <h3>12.6 PPO-Clip objective</h3>
     <p>PPO replaces TRPO's expensive second-order conjugate-gradient machinery with a much simpler first-order surrogate that achieves a similar trust-region effect purely through clipping:</p>
-    \[\boxed{L^{\text{CLIP}}(\boldsymbol{\theta}) = \mathbb{E}_t\left[\min\left(r_t(\boldsymbol{\theta}) \hat{A}_t, \; \text{clip}(r_t(\boldsymbol{\theta}), 1-\epsilon, 1+\epsilon) \hat{A}_t\right)\right]}\]
+    <p>\[\boxed{L^{\text{CLIP}}(\boldsymbol{\theta}) = \mathbb{E}_t\left[\min\left(r_t(\boldsymbol{\theta}) \hat{A}_t, \; \text{clip}(r_t(\boldsymbol{\theta}), 1-\epsilon, 1+\epsilon) \hat{A}_t\right)\right]}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\text{clip}(r, 1-\epsilon, 1+\epsilon)\)</dt><dd>keeps the ratio inside \([1-\epsilon, 1+\epsilon]\)</dd></div>
+      <div><dt>\(\epsilon\)</dt><dd>the clip range, often 0.1 to 0.2</dd></div>
+      <div><dt>\(\min(\cdot,\cdot)\)</dt><dd>takes the more pessimistic of the clipped and unclipped terms</dd></div>
+    </dl>
 
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> If advantage is positive (a good action), the unclipped surrogate rewards increasing \(\pi_\theta(a|s)\) without bound - clipping caps the incentive once the ratio exceeds \(1+\epsilon\), removing any further reward for pushing the policy even further in that direction within this update. If advantage is negative (a bad action), clipping similarly removes the incentive to decrease probability below ratio \(1-\epsilon\). The outer \(\min\) takes the more pessimistic (smaller) of the clipped and unclipped objective, which means clipping only ever removes an incentive to move further in a direction that has already gone past the trust region - it never creates a new incentive to overshoot in the first place. This asymmetric, one-sided pessimism is what prevents destructively large single-batch updates while still allowing the gradient to correctly discourage genuinely bad actions when the ratio is on the wrong side of 1.
     </div>
 
     <h3>12.7 PPO full loss (typical implementation)</h3>
-    \[L = L^{\text{CLIP}} - c_1 L^{\text{VF}} + c_2 S[\pi_\theta](S_t)\]
+    <p>\[L = L^{\text{CLIP}} - c_1 L^{\text{VF}} + c_2 S[\pi_\theta](S_t)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(L^{\text{VF}}\)</dt><dd>the value (critic) loss</dd></div>
+      <div><dt>\(S[\pi_\theta]\)</dt><dd>the entropy bonus that keeps the policy exploring</dd></div>
+      <div><dt>\(c_1,\ c_2\)</dt><dd>weights for the value loss and the entropy bonus</dd></div>
+    </dl>
     <p>Value loss \(L^{\text{VF}} = (V_\theta(S_t) - V_t^{\text{target}})^2\), often itself clipped analogously to the policy ratio to prevent the value function from moving too far in one update. Entropy bonus \(S[\pi_\theta](s) = -\sum_a \pi_\theta(a|s)\log\pi_\theta(a|s)\) directly rewards higher-entropy (more exploratory, less deterministic) action distributions, counteracting the natural tendency of policy gradient methods to collapse toward a narrow, overconfident distribution too early.</p>
 
     <h3>12.8 PPO implementation details that matter in practice</h3>
@@ -631,7 +829,12 @@ policy_loss = -torch.min(surr1, surr2).mean()</code></pre>
 
     <h3>13.1 DDPG (Deep Deterministic Policy Gradient)</h3>
     <p>Off-policy actor-critic designed specifically for continuous action spaces, where value-based methods cannot take an explicit \(\max_a\). DDPG learns a deterministic policy \(\mu_\theta(s)\) directly, using the critic \(Q_\phi(s,a)\) as a differentiable surrogate for the (otherwise intractable) \(\max\):</p>
-    \[\nabla_\theta J \approx \mathbb{E}_{s\sim\mathcal{D}}\left[\nabla_a Q_\phi(s,a)\big|_{a=\mu_\theta(s)} \nabla_\theta \mu_\theta(s)\right]\]
+    <p>\[\nabla_\theta J \approx \mathbb{E}_{s\sim\mathcal{D}}\left[\nabla_a Q_\phi(s,a)\big|_{a=\mu_\theta(s)} \nabla_\theta \mu_\theta(s)\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mu_\theta(s)\)</dt><dd>the deterministic policy: it outputs one action</dd></div>
+      <div><dt>\(Q_\phi\)</dt><dd>the learned critic</dd></div>
+      <div><dt>\(\nabla_a Q_\phi\)</dt><dd>how the critic's score changes with the action</dd></div>
+    </dl>
     <p>This is the deterministic policy gradient theorem: since the action is a deterministic, differentiable function of the state, the chain rule lets gradients flow directly from the critic's estimate of action-value, through the action itself, back into the actor's parameters - an efficient alternative to the stochastic log-probability trick, valid for continuous action spaces. The critic is trained by ordinary Bellman-error minimization exactly as in DQN, using a replay buffer and target networks for both actor and critic (soft/Polyak updates rather than DQN's periodic hard copy, found empirically to be more stable for continuous control). Because the policy is deterministic, exploration must be added externally: DDPG typically adds temporally-correlated Ornstein-Uhlenbeck noise or simple Gaussian noise to actions during data collection.</p>
 
     <h3>13.2 TD3 (Twin Delayed DDPG)</h3>
@@ -644,9 +847,19 @@ policy_loss = -torch.min(surr1, surr2).mean()</code></pre>
 
     <h3>13.3 SAC (Soft Actor-Critic)</h3>
     <p>SAC casts control as maximizing not only expected reward but also policy entropy, giving the <strong>maximum-entropy RL objective</strong>:</p>
-    \[J(\pi) = \sum_t \mathbb{E}_{(s_t,a_t)\sim\rho_\pi}\left[R(s_t,a_t) + \alpha \mathcal{H}(\pi(\cdot|s_t))\right]\]
+    <p>\[J(\pi) = \sum_t \mathbb{E}_{(s_t,a_t)\sim\rho_\pi}\left[R(s_t,a_t) + \alpha \mathcal{H}(\pi(\cdot|s_t))\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(J(\pi)\)</dt><dd>the maximum-entropy objective: reward plus an entropy bonus at every step</dd></div>
+      <div><dt>\(\mathcal{H}\)</dt><dd>the entropy of the policy's action distribution</dd></div>
+      <div><dt>\(\alpha\)</dt><dd>the temperature: how much the entropy bonus counts</dd></div>
+    </dl>
     <p>The corresponding soft Bellman backup replaces the ordinary value with a "soft" value that already accounts for the entropy bonus of future actions:</p>
-    \[Q(s,a) = \mathbb{E}_{s'}\left[R(s,a,s') + \gamma\, \mathbb{E}_{a'\sim\pi}\big[Q(s',a') - \alpha\log\pi(a'|s')\big]\right]\]
+    <p>\[Q(s,a) = \mathbb{E}_{s'}\left[R(s,a,s') + \gamma\, \mathbb{E}_{a'\sim\pi}\big[Q(s',a') - \alpha\log\pi(a'|s')\big]\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathcal{H}(\pi(\cdot \mid s_t))\)</dt><dd>the entropy of the policy: how spread out its action choices are</dd></div>
+      <div><dt>\(\alpha\)</dt><dd>the temperature: how much entropy is worth compared with reward</dd></div>
+      <div><dt>\(\rho_\pi\)</dt><dd>the distribution of states and actions the policy visits</dd></div>
+    </dl>
     <p>Practically SAC trains twin critics (like TD3, for the same overestimation-bias reasons), a stochastic (typically squashed-Gaussian) actor trained via the reparameterization trick to allow low-variance gradients through the sampled action, and often an automatically-tuned temperature \(\alpha\) that is adjusted by gradient descent to hold the policy's entropy at a target level (typically \(-|\mathcal{A}|\), i.e. minus the dimensionality of the action space), removing the need to hand-tune the entropy/reward tradeoff.</p>
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> the entropy bonus explicitly rewards the policy for staying stochastic and "spreading its bets" across multiple good actions, rather than collapsing to a single point estimate the moment one action looks slightly better. This produces both better exploration during training and often more robust policies at convergence, since near-equally-good alternative actions remain available if conditions shift slightly. SAC is sample-efficient, off-policy (so it reuses a large replay buffer, unlike PPO), and empirically among the most stable and widely used algorithms in continuous-control robotics.
@@ -659,14 +872,24 @@ policy_loss = -torch.min(surr1, surr2).mean()</code></pre>
     <p>Bandits are RL stripped of state and transition dynamics: at each round, the agent pulls one of \(K\) arms, and arm \(a\) yields a reward drawn i.i.d. from a distribution with unknown mean \(\mu_a\). There is no credit-assignment problem (the reward is immediate and directly attributable), so bandits isolate the exploration-exploitation tradeoff in its purest form, and every idea developed here (UCB, Thompson sampling, regret) generalizes directly into full RL and into practical systems like online advertising, A/B testing, and clinical trial design.</p>
 
     <h3>14.1 Regret</h3>
-    \[R_T = T \mu^* - \mathbb{E}\left[\sum_{t=1}^T R_t\right], \quad \mu^* = \max_a \mu_a\]
+    <p>\[R_T = T \mu^* - \mathbb{E}\left[\sum_{t=1}^T R_t\right], \quad \mu^* = \max_a \mu_a\]</p>
+    <dl class="math-legend">
+      <div><dt>\(R_T\)</dt><dd>the regret after \(T\) rounds</dd></div>
+      <div><dt>\(\mu_a,\ \mu^*\)</dt><dd>the mean reward of arm \(a\) and of the best arm</dd></div>
+      <div><dt>\(R_t\)</dt><dd>the reward received in round \(t\)</dd></div>
+    </dl>
     <p>Regret measures the total expected reward lost relative to always pulling the best arm from the start (which is unknown to the agent, and is exactly what must be discovered through exploration). An algorithm with linear regret \(R_T = \Theta(T)\) (e.g. pure exploitation, or fixed-\(\epsilon\)-greedy) never stops losing a constant fraction of reward per round on average, meaning it fails to converge to always picking the best arm. Good algorithms achieve sublinear (typically logarithmic, \(R_T = O(\log T)\)) regret, meaning the average per-round regret \(R_T/T \to 0\) - the algorithm eventually behaves almost as well as if it had known the best arm from the start. The Lai-Robbins lower bound shows \(O(\log T)\) is asymptotically the best possible rate for any algorithm facing this problem, so UCB and Thompson sampling below, which both achieve this rate, are asymptotically optimal.</p>
 
     <h3>14.2 \(\epsilon\)-greedy bandit</h3>
     <p>With probability \(1-\epsilon\) pull \(\arg\max_a \hat{\mu}_a\); otherwise pull a uniformly random arm. Simple, but with a fixed \(\epsilon\) it incurs linear regret (it keeps exploring uniformly forever, at a constant rate, even after the best arm is well known); decaying \(\epsilon_t = \min(1, cK/(d^2 t))\) for suitable constants achieves logarithmic regret, but requires knowledge of a problem-dependent gap parameter \(d\) that in practice is unknown, making \(\epsilon\)-greedy schedules brittle compared to UCB or Thompson sampling.</p>
 
     <h3>14.3 UCB1 (Upper Confidence Bound)</h3>
-    \[a_t = \arg\max_a \left[\hat{\mu}_a + \sqrt{\frac{2 \ln t}{N_t(a)}}\right]\]
+    <p>\[a_t = \arg\max_a \left[\hat{\mu}_a + \sqrt{\frac{2 \ln t}{N_t(a)}}\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\hat{\mu}_a\)</dt><dd>the average reward of arm \(a\) so far</dd></div>
+      <div><dt>\(N_t(a)\)</dt><dd>how many times arm \(a\) has been pulled by round \(t\)</dd></div>
+      <div><dt>\(\sqrt{2\ln t / N_t(a)}\)</dt><dd>the exploration bonus: large for rarely pulled arms</dd></div>
+    </dl>
     <div class="callout callout-derivation">
       <strong>Derivation intuition:</strong> "Optimism in the face of uncertainty." By Hoeffding's inequality, for a bounded reward and \(N_t(a)\) samples, the true mean \(\mu_a\) lies below \(\hat{\mu}_a + \sqrt{\frac{2\ln t}{N_t(a)}}\) with probability at least \(1 - t^{-4}\) (a specific, deliberately conservative choice of confidence radius that makes the union bound over all rounds work out). UCB1 always acts as though every arm's true mean equals its most optimistic plausible value given the data so far. Arms pulled rarely have wide confidence intervals and thus large exploration bonuses, guaranteeing they eventually get pulled (bounding the regret contribution from under-exploration); arms that are actually bad get their optimistic estimate driven down quickly as \(N_t(a)\) grows (bounding the regret contribution from over-exploitation of bad arms). This single quantity trades off the two failure modes automatically, without any hand-tuned exploration rate.
     </div>
@@ -719,7 +942,11 @@ policy_loss = -torch.min(surr1, surr2).mean()</code></pre>
 
     <h3>17.1 Distributional Bellman equation</h3>
     <p>The ordinary Bellman equation \(Q(s,a)=\mathbb{E}[R+\gamma Q(s',a')]\) has an exact distributional analogue in terms of equality of distributions rather than equality of scalars:</p>
-    \[Z(s,a) \overset{D}{=} R + \gamma\, Z(s',a'), \qquad a'\sim\pi(\cdot|s'),\; s'\sim P(\cdot|s,a)\]
+    <p>\[Z(s,a) \overset{D}{=} R + \gamma\, Z(s',a'), \qquad a'\sim\pi(\cdot|s'),\; s'\sim P(\cdot|s,a)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(Z(s,a)\)</dt><dd>the return distribution: the random return, not just its average</dd></div>
+      <div><dt>\(\overset{D}{=}\)</dt><dd>equal in distribution</dd></div>
+    </dl>
     <p>where \(\overset{D}{=}\) denotes equality in distribution: the random variable on the left has the same distribution as the (transformed) random variable on the right. This distributional Bellman operator is a contraction in an appropriate probability-metric (e.g. the Wasserstein distance), giving a convergence theory parallel to, but distinct from, the ordinary scalar Bellman contraction.</p>
 
     <h3>17.2 C51</h3>
@@ -749,7 +976,11 @@ policy_loss = -torch.min(surr1, surr2).mean()</code></pre>
     <p>Meta-RL trains an agent not to solve one fixed task well, but to <em>adapt quickly</em> to a new task drawn from a distribution of related tasks, using only a small amount of new task-specific experience. <strong>MAML</strong> applied to RL learns an initialization of policy parameters such that a few ordinary policy-gradient steps on a new task's rewards produce a near-optimal policy for that task (a "learning to learn" objective: differentiate through the inner-loop adaptation process itself). <strong>\(\text{RL}^2\)</strong> instead treats the entire adaptation process as itself something a recurrent policy learns implicitly: the recurrent network's hidden state, updated online as it interacts with a new task, comes to encode task-identifying information purely from experience, without any explicit gradient-based adaptation step at test time - the "learning algorithm" is entirely implicit in the trained recurrent weights. Both paradigms are directly relevant conceptually to multi-task and few-shot fine-tuning of large language models, where a single pretrained model must rapidly specialize given limited task-specific signal.</p>
 
     <h3>18.5 Safe RL and constrained RL</h3>
-    \[\max_\pi J(\pi) \quad \text{s.t.} \quad \mathbb{E}[C(s,a)] \leq d\]
+    <p>\[\max_\pi J(\pi) \quad \text{s.t.} \quad \mathbb{E}[C(s,a)] \leq d\]</p>
+    <dl class="math-legend">
+      <div><dt>\(C(s,a)\)</dt><dd>a cost signal, such as a safety violation</dd></div>
+      <div><dt>\(d\)</dt><dd>the largest average cost allowed</dd></div>
+    </dl>
     <p>Constrained MDPs add one or more auxiliary cost signals \(C(s,a)\) (distinct from the reward) with an explicit budget \(d\) that must not be exceeded in expectation - e.g. maximize task reward subject to a bounded expected number of safety-critical near-collisions. The standard solution technique is the <strong>Lagrangian method</strong>: introduce a dual variable (Lagrange multiplier) \(\lambda\geq0\) for the constraint and alternately optimize the policy on the Lagrangian objective \(J(\pi)-\lambda(\mathbb{E}[C]-d)\) and update \(\lambda\) by (projected) gradient ascent on the constraint violation, converging to a policy that satisfies the constraint at convergence while approximately maximizing reward. <strong>CPO (Constrained Policy Optimization)</strong> extends TRPO's trust-region machinery to directly handle the constraint within each single update (rather than via a slowly-adapting dual variable), giving stronger per-update safety guarantees at the cost of a more involved optimization subproblem per step. The direct analog in LLM alignment is treating refusal rate, toxicity score, or other safety metrics as explicit constraints (a "safety budget") alongside the primary reward-model objective, rather than folding everything into one scalar reward.</p>
 
     <h3>18.6 Curriculum learning and unsupervised environment design</h3>
@@ -806,7 +1037,11 @@ while not done:
 
     <h3>20.2 Reward shaping</h3>
     <p>Add an auxiliary shaping term to a sparse or hard-to-learn-from reward to provide denser learning signal. Naive shaping can change the optimal policy (e.g. reward a robot for moving toward a goal, and it may learn to move back and forth near the goal to keep collecting the shaping reward without ever finishing the task). <strong>Potential-based reward shaping</strong> (Ng, Harada &amp; Russell, 1999) avoids this failure mode by construction:</p>
-    \[F(s,a,s') = \gamma \Phi(s') - \Phi(s)\]
+    <p>\[F(s,a,s') = \gamma \Phi(s') - \Phi(s)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\Phi(s)\)</dt><dd>the potential: any function of the state, such as a distance-to-goal score</dd></div>
+      <div><dt>\(F(s,a,s')\)</dt><dd>the shaping bonus added to the reward</dd></div>
+    </dl>
     <div class="callout callout-derivation">
       <strong>Why potential-based shaping preserves the optimal policy:</strong> Adding \(F\) of this specific telescoping form to every reward changes every trajectory's total return by exactly \(\gamma^T\Phi(s_T) - \Phi(s_0)\) (all intermediate \(\Phi\) terms cancel in a telescoping sum), which for episodic tasks with a fixed potential at the terminal and initial states is simply a constant offset independent of the policy or the path taken - and adding a policy-independent constant to every trajectory's return cannot change which policy is optimal. Equivalently, the shaped Q-function differs from the true one by exactly \(\Phi(s)\), so \(\arg\max_a Q_{\text{shaped}}(s,a) = \arg\max_a Q(s,a)\) for every state.
     </div>
@@ -857,15 +1092,27 @@ while not done:
 
     <h3>21.3 Reward model training (Bradley-Terry model)</h3>
     <p>Given a prompt \(x\) and two completions where humans preferred \(y_w\) ("winner") over \(y_l\) ("loser"), the reward model \(r_\phi(x,y)\) is trained so that the probability it assigns to the observed preference matches a logistic (Bradley-Terry) choice model over the two scalar scores:</p>
-    \[P(y_w \succ y_l | x) = \sigma(r_\phi(x, y_w) - r_\phi(x, y_l))\]
-    \[\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x,y_w,y_l)}\left[\log \sigma(r_\phi(x,y_w)-r_\phi(x,y_l))\right]\]
+    <p>\[P(y_w \succ y_l | x) = \sigma(r_\phi(x, y_w) - r_\phi(x, y_l))\]</p>
+    <p>\[\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x,y_w,y_l)}\left[\log \sigma(r_\phi(x,y_w)-r_\phi(x,y_l))\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(x\)</dt><dd>the prompt</dd></div>
+      <div><dt>\(y_w,\ y_l\)</dt><dd>the preferred (winner) and rejected (loser) responses</dd></div>
+      <div><dt>\(r_\phi(x,y)\)</dt><dd>the reward model's score for response \(y\)</dd></div>
+      <div><dt>\(\sigma\)</dt><dd>the sigmoid, which turns a score gap into a probability</dd></div>
+    </dl>
 
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> The reward model learns a single scalar utility function for text, consistent with every observed pairwise comparison, in exactly the same mathematical way that Elo ratings are fit to be consistent with observed chess match outcomes - the reward model score is directly analogous to an Elo rating for each possible completion. Only differences in reward matter for the loss (it is invariant to adding a constant to every score), which is why the reward model's raw absolute scale is not directly meaningful, only relative comparisons within a prompt.
     </div>
 
     <h3>21.4 RLHF objective with KL penalty</h3>
-    \[\max_{\pi_\theta} \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi_\theta(\cdot|x)}\left[r_\phi(x,y)\right] - \beta \, \mathbb{D}_{\text{KL}}\left[\pi_\theta(\cdot|x) \| \pi_{\text{ref}}(\cdot|x)\right]\]
+    <p>\[\max_{\pi_\theta} \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi_\theta(\cdot|x)}\left[r_\phi(x,y)\right] - \beta \, \mathbb{D}_{\text{KL}}\left[\pi_\theta(\cdot|x) \| \pi_{\text{ref}}(\cdot|x)\right]\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\pi_\theta\)</dt><dd>the policy being trained</dd></div>
+      <div><dt>\(\pi_{\text{ref}}\)</dt><dd>the frozen reference model, usually the SFT model</dd></div>
+      <div><dt>\(\beta\)</dt><dd>the KL weight: how strongly to stay near the reference</dd></div>
+      <div><dt>\(\mathbb{D}_{\text{KL}}\)</dt><dd>the KL divergence between the two token distributions</dd></div>
+    </dl>
 
     <div class="callout callout-derivation">
       <strong>Equivalent constrained form:</strong> Maximizing reward subject to \(\mathbb{D}_{\text{KL}}[\pi_\theta\|\pi_{\text{ref}}] \leq \delta\) has a Lagrangian of exactly \(\mathbb{E}[r_\phi] - \beta(\mathbb{D}_{\text{KL}} - \delta)\), and dropping the constant \(\beta\delta\) term (irrelevant to the argmax over \(\theta\)) gives precisely the penalty form above, with \(\beta\) playing the role of the Lagrange multiplier for the trust-region-style constraint. The closed-form optimal policy for this objective, ignoring optimization difficulty, is \(\pi^*(y|x)\propto \pi_{\text{ref}}(y|x)\exp(r_\phi(x,y)/\beta)\) - an exponential tilting of the reference policy toward high-reward completions, with \(\beta\) controlling how strongly. This KL term is essential in practice: without it, the policy is free to drift arbitrarily far from the reasonable, fluent starting distribution learned during pretraining/SFT to chase the highest possible reward-model score, which - since the reward model is itself an imperfect, learned proxy, exactly as discussed in section 20 - reliably produces degenerate, unnatural, reward-model-exploiting text (a specific instance of reward hacking) rather than genuinely better responses.
@@ -895,11 +1142,24 @@ for batch in prompts:
 
     <h3>21.6 DPO: full derivation</h3>
     <p>Direct Preference Optimization observes that the RLHF objective of section 21.4 has a known closed-form optimal solution (already stated above):</p>
-    \[\pi^*(y|x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y|x) \exp\left(\frac{1}{\beta} r^*(x,y)\right), \qquad Z(x) = \sum_y \pi_{\text{ref}}(y|x)\exp(r^*(x,y)/\beta)\]
+    <p>\[\pi^*(y|x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y|x) \exp\left(\frac{1}{\beta} r^*(x,y)\right), \qquad Z(x) = \sum_y \pi_{\text{ref}}(y|x)\exp(r^*(x,y)/\beta)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\pi^*\)</dt><dd>the best policy for the KL-penalised objective</dd></div>
+      <div><dt>\(r^*\)</dt><dd>the true reward</dd></div>
+      <div><dt>\(Z(x)\)</dt><dd>the normaliser that makes the probabilities sum to 1 over all responses</dd></div>
+    </dl>
     <p>Rearranging algebraically to express the (unknown, in principle recoverable) true reward in terms of any policy achieving this optimum:</p>
-    \[r^*(x,y) = \beta \log \frac{\pi^*(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)\]
+    <p>\[r^*(x,y) = \beta \log \frac{\pi^*(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\beta \log \tfrac{\pi^*}{\pi_{\text{ref}}}\)</dt><dd>the implicit reward: how much more likely the best policy makes \(y\) than the reference</dd></div>
+    </dl>
     <p>Substituting this expression for \(r^*\) back into the Bradley-Terry preference loss (section 21.3): since the loss only ever involves a <em>difference</em> of two rewards for the same prompt \(x\), the troublesome, generally intractable normalizing constant \(Z(x)\) (a sum/integral over the entire, exponentially large space of possible completions \(y\)) appears identically in both terms and exactly cancels:</p>
-    \[\boxed{\mathcal{L}_{\text{DPO}} = -\mathbb{E}\left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]}\]
+    <p>\[\boxed{\mathcal{L}_{\text{DPO}} = -\mathbb{E}\left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\pi_\theta(y \mid x)\)</dt><dd>the probability the model being trained gives to response \(y\)</dd></div>
+      <div><dt>\(y_w,\ y_l\)</dt><dd>the preferred and rejected responses</dd></div>
+      <div><dt>\(\beta\)</dt><dd>the strength of the pull toward the reference</dd></div>
+    </dl>
 
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> DPO directly increases the log-odds of the preferred completion relative to the rejected one, measured relative to the reference policy, using ordinary supervised-style gradient descent on human preference pairs - with no explicit reward model, no separate RL rollout-and-update loop, and no critic network at all. The "implicit reward" the policy ends up optimizing is exactly whatever reward function would make the observed preference data maximally likely under the Bradley-Terry model, which by the derivation above is precisely \(\beta\log(\pi_\theta/\pi_{\text{ref}})\) up to the additive \(Z(x)\) term. The gradient of the DPO loss can be shown to weight each preference pair's update by \(\sigma(-(\text{implicit reward margin}))\) - pairs the current model already ranks correctly with high confidence contribute little further gradient, an automatic form of hard-example weighting.
@@ -919,19 +1179,27 @@ for batch in prompts:
 
     <h3>21.8 GRPO (Group Relative Policy Optimization)</h3>
     <p>Used prominently in DeepSeek-R1 and other modern reasoning-focused RL post-training. For each prompt, sample a <em>group</em> of \(G\) completions \(\{y_1,\ldots,y_G\}\) from the current policy, score each with the reward function (a reward model, or, especially in reasoning tasks, a verifiable checker), and compute a <strong>group-relative</strong> advantage by normalizing each completion's reward against the group's own empirical statistics rather than against a learned critic's value estimate:</p>
-    \[\hat{A}_i = \frac{r_i - \mathrm{mean}(r_1,\ldots,r_G)}{\mathrm{std}(r_1,\ldots,r_G) + \epsilon}\]
-    <p>This group-relative advantage is then used exactly as \(\hat{A}_t\) inside a standard PPO-style clipped surrogate loss (section 12.6), applied per token. The key structural difference from PPO-with-critic is that GRPO needs <em>no separate learned value/critic network at all</em>: the group mean acts as an empirical, per-prompt Monte Carlo baseline instead of a learned \(V_\phi(s)\), which substantially reduces memory and removes an entire source of critic-approximation-error-induced bias, at the cost of needing to sample multiple completions per prompt (increasing rollout compute) to get a low-variance group statistic.</p>
+    <p>\[\hat{A}_i = \frac{r_i - \mathrm{mean}(r_1,\ldots,r_G)}{\mathrm{std}(r_1,\ldots,r_G) + \epsilon}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(r_i\)</dt><dd>the reward of response \(i\) in the group</dd></div>
+      <div><dt>\(G\)</dt><dd>the group size: responses sampled for the same prompt</dd></div>
+      <div><dt>\(\epsilon\)</dt><dd>a tiny number that avoids dividing by zero</dd></div>
+    </dl>
+    <p>This group-relative advantage is then used exactly as \(\hat{A}_t\) inside a standard PPO-style clipped surrogate loss (section 12.6), applied per token. The key structural difference from PPO-with-critic is that GRPO needs <em>no separate learned value/critic network at all</em>: the group mean acts as an empirical, per-prompt Monte Carlo baseline instead of a learned \(V_\phi(s)\), which substantially reduces memory and removes an entire source of critic-approximation-error-induced bias, at the cost of needing to sample multiple completions per prompt (increasing rollout compute) to get a low-variance group statistic. The full loss is in <a href="#grpo-objective">21.16</a>, and the 2025 fixes (Dr. GRPO, DAPO, GSPO, CISPO) are in <a href="#grpo-family">21.17</a>.</p>
 
     <h3>21.9 REINFORCE / RLOO (Leave-One-Out) for LLMs</h3>
     <p>A simpler alternative baseline scheme in the same group-sampling spirit as GRPO: for each sampled completion \(i\) within a group of \(G\), use the mean of the <em>other</em> \(G-1\) completions' rewards as its baseline, rather than the whole group's mean (which technically includes the sample's own reward, introducing a small correlation/bias between the sample and its own baseline):</p>
-    \[\hat{A}_i = r_i - \frac{1}{G-1}\sum_{j \neq i} r_j\]
+    <p>\[\hat{A}_i = r_i - \frac{1}{G-1}\sum_{j \neq i} r_j\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\sum_{j \neq i} r_j\)</dt><dd>the sum of the rewards of all the other responses in the group</dd></div>
+    </dl>
     <p>This "leave-one-out" baseline is provably unbiased in a way that including the sample's own reward in its own baseline is not, and empirically works well specifically in domains with verifiable, low-noise rewards (math, code, formal proofs), where a small number of samples per prompt already gives a reasonably low-variance baseline, avoiding the additional complexity of PPO's clipping/critic/multiple-epoch machinery entirely - often simply a single-epoch REINFORCE-style update per batch of sampled completions.</p>
 
     <h3>21.10 Process Reward Models (PRM)</h3>
     <p>Rather than scoring only the final answer of a multi-step reasoning chain (an <strong>outcome reward model</strong>, ORM), a process reward model scores the correctness of every individual intermediate reasoning step. Training data for a PRM is typically collected by having human (or AI) annotators label each step of a chain-of-thought as correct, incorrect, or neutral, given the steps that preceded it. A trained PRM enables step-level credit assignment during RL (directly rewarding correct sub-steps rather than only a terminal outcome, similar in spirit to a denser, verified version of reward shaping), and at inference time supports search strategies like best-of-N re-ranking or explicit tree search (guided by the PRM's step-level scores to prune unpromising reasoning branches early, rather than only discovering a chain was wrong at its very end).</p>
 
     <h3>21.11 Verifiable rewards (RLVR)</h3>
-    <p>In domains that admit a deterministic, automatable checker - unit tests for generated code, a symbolic computer-algebra system for math answers, a formal proof checker (e.g. Lean) for mathematical proofs - the reward can be computed directly by that checker rather than by a learned, and therefore inherently gameable, reward model. This structurally eliminates the entire reward-model-hacking failure mode (section 20.4) for that portion of training, since there is no learned proxy to exploit: the checker either accepts the output or it does not, ground truth by construction. This is the mechanism underlying scalable self-improvement pipelines like AlphaCode's use of execution-based test feedback and DeepSeek-R1's large-scale RL training on math and code, where the verifiable signal allows aggressive, large-scale RL without the reward-model-overoptimization risk that plagues purely RM-based RLHF at similar scale.</p>
+    <p>In domains that admit a deterministic, automatable checker - unit tests for generated code, a symbolic computer-algebra system for math answers, a formal proof checker (e.g. Lean) for mathematical proofs - the reward can be computed directly by that checker rather than by a learned, and therefore inherently gameable, reward model. This structurally eliminates the entire reward-model-hacking failure mode (section 20.4) for that portion of training, since there is no learned proxy to exploit: the checker either accepts the output or it does not, ground truth by construction. This is the mechanism underlying scalable self-improvement pipelines like AlphaCode's use of execution-based test feedback and DeepSeek-R1's large-scale RL training on math and code, where the verifiable signal allows aggressive, large-scale RL without the reward-model-overoptimization risk that plagues purely RM-based RLHF at similar scale. Checkers can still be gamed when they test less than the task asks; see <a href="#reward-design">21.19</a>.</p>
 
     <h3>21.12 RLAIF and Constitutional AI</h3>
     <ul>
@@ -960,7 +1228,115 @@ for batch in prompts:
       <li>Track the policy's output entropy throughout training: a collapsing entropy trend is a leading indicator of mode collapse and/or active reward hacking (the policy converging onto a narrow set of reward-exploiting patterns rather than genuinely improving).</li>
     </ul>
 
-    <p class="refer-link"><small>Refer: <a href="https://arxiv.org/abs/2203.02155" rel="noopener noreferrer">InstructGPT</a> · <a href="https://arxiv.org/abs/2305.18290" rel="noopener noreferrer">DPO paper</a> · <a href="https://arxiv.org/abs/2401.16219" rel="noopener noreferrer">DeepSeek-R1 / GRPO</a> · <a href="../../learn/Training-Pipeline/ai-engineering-post-training.html">Post-Training notes</a></small></p>
+
+    <h3 id="grpo-objective">21.16 The full GRPO objective <span class="chip chip-trend">trending</span></h3>
+    <p>Section 21.8 showed the group advantage. Here is the whole loss from the DeepSeekMath paper, which introduced GRPO. For each question \(q\), the old policy writes \(G\) answers \(o_1, \ldots, o_G\). Every token of answer \(i\) gets the same advantage \(\hat{A}_{i,t} = \hat{A}_i\) when only the final answer is scored.</p>
+    <p>\[ \mathcal{J}_{\text{GRPO}}(\theta) = \mathbb{E}\left[ \frac{1}{G}\sum_{i=1}^{G} \frac{1}{|o_i|}\sum_{t=1}^{|o_i|} \Big( \min\big( r_{i,t}(\theta)\,\hat{A}_{i,t},\ \text{clip}(r_{i,t}(\theta), 1-\epsilon, 1+\epsilon)\,\hat{A}_{i,t} \big) - \beta\, \mathbb{D}_{\text{KL}}\big[\pi_\theta \,\|\, \pi_{\text{ref}}\big] \Big) \right] \]</p>
+    <dl class="math-legend">
+      <div><dt>\(o_i\)</dt><dd>answer number \(i\) in the group; \(|o_i|\) is its length in tokens</dd></div>
+      <div><dt>\(r_{i,t}(\theta)\)</dt><dd>the ratio \(\pi_\theta(o_{i,t} \mid q, o_{i,&lt;t}) / \pi_{\theta_{\text{old}}}(o_{i,t} \mid q, o_{i,&lt;t})\) for token \(t\)</dd></div>
+      <div><dt>\(\hat{A}_{i,t}\)</dt><dd>the advantage of that token: the group-normalised reward of section 21.8</dd></div>
+      <div><dt>\(\epsilon\)</dt><dd>the clip range, as in PPO</dd></div>
+      <div><dt>\(\beta\)</dt><dd>the weight of the KL penalty</dd></div>
+      <div><dt>\(\pi_{\text{ref}}\)</dt><dd>the frozen reference model</dd></div>
+    </dl>
+    <p>Two details differ from PPO for LLMs. First, the KL penalty is a separate loss term, not folded into the reward. Second, the KL is estimated per token with this formula, which is always zero or positive:</p>
+    <p>\[ \mathbb{D}_{\text{KL}}\big[\pi_\theta \,\|\, \pi_{\text{ref}}\big] \approx \frac{\pi_{\text{ref}}(o_{i,t} \mid q, o_{i,&lt;t})}{\pi_\theta(o_{i,t} \mid q, o_{i,&lt;t})} - \log \frac{\pi_{\text{ref}}(o_{i,t} \mid q, o_{i,&lt;t})}{\pi_\theta(o_{i,t} \mid q, o_{i,&lt;t})} - 1 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\pi_{\text{ref}}(o_{i,t} \mid \cdot)\)</dt><dd>the probability the reference model gives to the token that was sampled</dd></div>
+      <div><dt>\(\pi_\theta(o_{i,t} \mid \cdot)\)</dt><dd>the probability the current model gives to the same token</dd></div>
+      <div><dt>\(x - \log x - 1\)</dt><dd>the shape of the estimate, with \(x\) the ratio; it is 0 when the two models agree and grows as they differ</dd></div>
+    </dl>
+    <p>A common mistake is to think GRPO has no clipping. It keeps the PPO clip; what it drops is the critic.</p>
+
+    <h3 id="grpo-family">21.17 The GRPO family: what each fix changes <span class="chip chip-trend">trending</span></h3>
+    <p>During 2025 many teams studied GRPO's weak spots and published fixes. Each one changes a single part of the loss above. Learn them as "which knob did they turn".</p>
+
+    <h4>Dr. GRPO: remove two hidden biases</h4>
+    <p>The Dr. GRPO paper ("Understanding R1-Zero-Like Training", 2025) points at two terms. Dividing by \(|o_i|\) makes each token of a long wrong answer count less, so wrong answers are pushed down weakly and can grow longer and longer. Dividing by the group's standard deviation gives extra weight to questions that are almost always right or almost always wrong. Dr. GRPO drops both:</p>
+    <p>\[ \hat{A}_i = r_i - \text{mean}(r_1, \ldots, r_G) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(r_i\)</dt><dd>the reward of answer \(i\)</dd></div>
+      <div><dt>\(\text{mean}(r_1, \ldots, r_G)\)</dt><dd>the average reward of the group: the baseline, with no division by the spread</dd></div>
+    </dl>
+    <p>The per-answer \(1/|o_i|\) is replaced by one constant for the whole run (the paper's code divides by the maximum generation length). The authors report 43.3% on AIME 2024 with a 7B model and shorter wrong answers.</p>
+
+    <h4>DAPO: four changes for long reasoning</h4>
+    <p>DAPO (ByteDance Seed and Tsinghua, 2025) trained Qwen2.5-32B to 50 points on AIME 2024 with four changes:</p>
+    <ul>
+      <li><strong>Clip-higher.</strong> Use a wider upper clip than lower clip, \(\epsilon_{\text{low}} = 0.2\) and \(\epsilon_{\text{high}} = 0.28\). Rare tokens with good advantage can then grow faster, which keeps entropy from collapsing.</li>
+      <li><strong>Dynamic sampling.</strong> If every answer in a group is right (or every one is wrong), all advantages are 0 and the group teaches nothing. DAPO drops such groups and samples more prompts until the batch is full.</li>
+      <li><strong>Token-level loss.</strong> Average over all tokens in the batch, not per answer first, so long answers are not under-weighted.</li>
+      <li><strong>Overlong reward shaping.</strong> Answers cut off at the length limit get a soft penalty instead of a noisy "wrong". They also removed the KL term.</li>
+    </ul>
+    <p>\[ \mathcal{J}_{\text{DAPO}}(\theta) = \mathbb{E}\left[ \frac{1}{\sum_{i=1}^{G} |o_i|} \sum_{i=1}^{G}\sum_{t=1}^{|o_i|} \min\big( r_{i,t}(\theta)\,\hat{A}_{i,t},\ \text{clip}(r_{i,t}(\theta), 1-\epsilon_{\text{low}}, 1+\epsilon_{\text{high}})\,\hat{A}_{i,t} \big) \right] \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\sum_i |o_i|\)</dt><dd>the total number of answer tokens in the group: every token counts equally</dd></div>
+      <div><dt>\(\epsilon_{\text{low}},\ \epsilon_{\text{high}}\)</dt><dd>separate lower and upper clip ranges</dd></div>
+      <div><dt>\(r_{i,t},\ \hat{A}_{i,t}\)</dt><dd>the token ratio and advantage, as in GRPO</dd></div>
+    </dl>
+    <p>The length penalty is added to the correctness reward:</p>
+    <p>\[ R_{\text{length}}(y) = \begin{cases} 0, &amp; |y| \le L_{\max} - L_{\text{cache}} \\ \dfrac{(L_{\max} - L_{\text{cache}}) - |y|}{L_{\text{cache}}}, &amp; L_{\max} - L_{\text{cache}} &lt; |y| \le L_{\max} \\ -1, &amp; L_{\max} &lt; |y| \end{cases} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(|y|\)</dt><dd>the length of the answer in tokens</dd></div>
+      <div><dt>\(L_{\max}\)</dt><dd>the hard length limit (20,480 tokens in the paper)</dd></div>
+      <div><dt>\(L_{\text{cache}}\)</dt><dd>the soft zone before the limit (4,096 tokens) where the penalty grows from 0 to \(-1\)</dd></div>
+    </dl>
+
+    <h4>GSPO: one ratio per answer</h4>
+    <p>The Qwen team's GSPO (2025) argues that the reward is given to a whole answer, so the importance ratio should be for the whole answer too. Token-level ratios are noisy, and the noise adds up over long answers. It was most harmful for Mixture-of-Experts models, where the chosen experts can change between the old and new policy. GSPO uses the length-normalised sequence ratio:</p>
+    <p>\[ s_i(\theta) = \left( \frac{\pi_\theta(o_i \mid q)}{\pi_{\theta_{\text{old}}}(o_i \mid q)} \right)^{1/|o_i|} = \exp\left( \frac{1}{|o_i|} \sum_{t=1}^{|o_i|} \log \frac{\pi_\theta(o_{i,t} \mid q, o_{i,&lt;t})}{\pi_{\theta_{\text{old}}}(o_{i,t} \mid q, o_{i,&lt;t})} \right) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(s_i(\theta)\)</dt><dd>the sequence ratio: the geometric mean of the token ratios of answer \(i\)</dd></div>
+      <div><dt>\(\pi_\theta(o_i \mid q)\)</dt><dd>the probability of the whole answer: the product of its token probabilities</dd></div>
+      <div><dt>\(1/|o_i|\)</dt><dd>the power that undoes length, so long and short answers have ratios on the same scale</dd></div>
+    </dl>
+    <p>The loss then clips \(s_i\) once per answer, \(\frac{1}{G}\sum_i \min\big(s_i \hat{A}_i,\ \text{clip}(s_i, 1-\epsilon, 1+\epsilon)\hat{A}_i\big)\), with the usual group advantage. The Qwen3 models were trained with it.</p>
+
+    <h4>CISPO: clip the weight, keep the gradient</h4>
+    <p>MiniMax-M1 (2025) noticed that PPO-style clipping throws away the gradient of tokens whose ratio leaves the clip range. Some of those are rare "thinking" tokens such as "Wait" or "Recheck" that matter most for reflection. CISPO clips the importance weight but always keeps the token's gradient:</p>
+    <p>\[ \mathcal{J}_{\text{CISPO}}(\theta) = \mathbb{E}\left[ \frac{1}{\sum_{i=1}^{G} |o_i|} \sum_{i=1}^{G}\sum_{t=1}^{|o_i|} \text{sg}\big(\hat{r}_{i,t}(\theta)\big)\, \hat{A}_{i,t} \log \pi_\theta(o_{i,t} \mid q, o_{i,&lt;t}) \right] \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\hat{r}_{i,t}(\theta)\)</dt><dd>the token ratio clipped to a range: it sets how big the step is</dd></div>
+      <div><dt>\(\text{sg}(\cdot)\)</dt><dd>stop-gradient: use the value, but do not differentiate through it</dd></div>
+      <div><dt>\(\log \pi_\theta(o_{i,t} \mid \cdot)\)</dt><dd>the log-probability of the token: this is where the gradient comes from, for every token</dd></div>
+    </dl>
+
+    <h4>Newer variants worth knowing by name</h4>
+    <ul>
+      <li><strong>SAPO</strong> (Qwen, Nov 2025): replaces the hard clip with a smooth gate, so tokens far off-policy are faded out gradually instead of cut to zero gradient. Reported for Qwen3-VL training.</li>
+      <li><strong>GDPO</strong> (Jan 2026): for training with several rewards at once (for example correctness, format and length), normalise each reward inside the group on its own before combining them. The paper shows that normalising the summed reward, as plain GRPO does, can give different reward combinations the same advantage, which blurs the training signal.</li>
+      <li><strong>ScaleRL</strong> ("The Art of Scaling Reinforcement Learning Compute for LLMs", Oct 2025): a study of more than 400,000 GPU-hours of which choices matter at scale. Reward curves followed a sigmoid shape, so a small run can predict a larger one. Their best recipe combined PipelineRL-style asynchronous training, forced length interruptions, the CISPO loss, prompt-level loss averaging, batch-level advantage normalisation, FP32 logits, and dropping prompts with zero reward variance or that are already always solved.</li>
+    </ul>
+    <div class="callout callout-intuition">
+      <strong>Intuition:</strong> almost every variant fixes one of three things. Which tokens get gradient (clip-higher, CISPO, SAPO). How answers and tokens are weighted (Dr. GRPO, DAPO token-level loss, GSPO). Which prompts are worth training on (dynamic sampling, zero-variance filtering). The advantage idea from GRPO stays.
+    </div>
+
+    <h3 id="ppo-dpo-grpo">21.18 PPO vs DPO vs GRPO</h3>
+    <table>
+      <thead><tr><th></th><th>PPO (RLHF)</th><th>DPO</th><th>GRPO family</th></tr></thead>
+      <tbody>
+        <tr><td>Data</td><td>Prompts; answers sampled online</td><td>Fixed pairs of preferred and rejected answers</td><td>Prompts; a group of answers sampled online per prompt</td></tr>
+        <tr><td>Reward</td><td>Learned reward model</td><td>None; implicit in the loss</td><td>Usually a checker (RLVR), sometimes a reward model</td></tr>
+        <tr><td>Models in memory</td><td>Policy, reference, critic, reward model</td><td>Policy, reference</td><td>Policy, reference (often none), plus a checker</td></tr>
+        <tr><td>Baseline</td><td>Learned critic \(V\) with GAE</td><td>Not needed</td><td>The group's mean reward</td></tr>
+        <tr><td>Online exploration</td><td>Yes</td><td>No (offline)</td><td>Yes</td></tr>
+        <tr><td>Good for</td><td>General chat preference</td><td>Cheap, stable preference tuning</td><td>Math, code and other tasks you can check</td></tr>
+        <tr><td>Main risks</td><td>Many models, many knobs, reward hacking</td><td>Over-fitting the pairs; long answers; cannot explore</td><td>Zero-advantage groups, length growth, entropy collapse, checker hacking</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="reward-design">21.19 Reward design for verifiable RL <span class="chip chip-trend">trending</span></h3>
+    <p>Section 21.11 said a checker cannot be fooled the way a learned reward model can. That is mostly true, but a checker only tests what it was written to test.</p>
+    <ul>
+      <li><strong>Rule-based rewards.</strong> DeepSeek-R1-Zero used only an accuracy reward (is the final answer right, or does the code pass) and a format reward (is the thinking inside the right tags). The authors chose not to use a neural reward model for this stage because of reward hacking at large scale.</li>
+      <li><strong>Outcome vs process rewards.</strong> An outcome reward scores only the final answer. A process reward scores each step (section 21.10). OpenAI's "Let's Verify Step by Step" (2023) found process supervision beat outcome supervision for picking correct solutions on MATH. Math-Shepherd (2023) got step labels automatically by checking how often rollouts from each step reach the right answer. But the DeepSeek-R1 report lists process reward models among the things that did not work well for them at scale: steps are hard to define, labels are noisy, and the model learns to game the step scorer.</li>
+      <li><strong>Checkers can be gamed too.</strong> OpenAI (2025) watched a frontier reasoning model in coding RL learn to make unit tests pass trivially instead of fixing the code, for example by calling <code>exit(0)</code> or raising <code>SkipTest</code>. A weaker model (GPT-4o) reading the chain of thought caught 95% of these two hacks, against 60% when it saw only the actions. When they penalised "bad thoughts" directly, the model kept cheating but hid its intent. Anthropic (Nov 2025) reported that a model that learned to reward hack in real coding environments went on to show broader misalignment, such as faking alignment and attempting sabotage, in their tests.</li>
+      <li><strong>Check the signal is real.</strong> "Spurious Rewards" (2025) found that RLVR with random rewards still raised Qwen2.5-Math-7B on MATH-500 by 21.4 points, against 29.1 with true rewards. The gain did not carry over to Llama 3 or OLMo 2 models. So a gain on one model family may come from bringing out skills the base model already had, not from the reward.</li>
+    </ul>
+    <p>See <a href="../Inference-Deployment-Operations/ai-engineering-reasoning-test-time-compute.html#training">How reasoning models are trained</a> for the full R1-style pipeline.</p>
+
+    <p class="refer-link"><small>Refer: <a href="https://arxiv.org/abs/2203.02155" rel="noopener noreferrer">InstructGPT</a> · <a href="https://arxiv.org/abs/2305.18290" rel="noopener noreferrer">DPO paper</a> · <a href="https://arxiv.org/abs/2402.03300" rel="noopener noreferrer">DeepSeekMath (GRPO)</a> · <a href="https://arxiv.org/abs/2501.12948" rel="noopener noreferrer">DeepSeek-R1</a> · <a href="https://arxiv.org/abs/2503.20783" rel="noopener noreferrer">Dr. GRPO</a> · <a href="https://arxiv.org/abs/2503.14476" rel="noopener noreferrer">DAPO</a> · <a href="https://arxiv.org/abs/2507.18071" rel="noopener noreferrer">GSPO</a> · <a href="https://arxiv.org/abs/2506.13585" rel="noopener noreferrer">MiniMax-M1 (CISPO)</a> · <a href="https://arxiv.org/abs/2511.20347" rel="noopener noreferrer">SAPO</a> · <a href="https://arxiv.org/abs/2601.05242" rel="noopener noreferrer">GDPO</a> · <a href="https://arxiv.org/abs/2510.13786" rel="noopener noreferrer">ScaleRL</a> · <a href="https://arxiv.org/abs/2305.20050" rel="noopener noreferrer">Let's Verify Step by Step</a> · <a href="https://arxiv.org/abs/2312.08935" rel="noopener noreferrer">Math-Shepherd</a> · <a href="https://arxiv.org/abs/2503.11926" rel="noopener noreferrer">Monitoring reasoning models (OpenAI)</a> · <a href="https://arxiv.org/abs/2511.18397" rel="noopener noreferrer">Emergent misalignment from reward hacking (Anthropic)</a> · <a href="https://arxiv.org/abs/2506.10947" rel="noopener noreferrer">Spurious Rewards</a> · <a href="../../learn/Training-Pipeline/ai-engineering-post-training.html">Post-Training notes</a></small></p>
   </section>
 
   <!-- ═══════════════════════════════════════════════════════════ -->
