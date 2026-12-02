@@ -7,13 +7,11 @@ AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html
 AI Engineer/learn/Foundations-and-Architecture/ai-engineering-llms.html
 AI Engineer/learn/Foundations-and-Architecture/ai-engineering-slms.html
 AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html
-AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html
 AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html
 AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html
 AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-metrics.html
 AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html
 AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-rag.html
-AI Engineer/learn/Training-Pipeline/ai-engineering-fine-tuning.html
 AI Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html
 CS-Fundamentals/learn/Computer-Networks/cn-tcp-deep-dive.html
 CS-Fundamentals/learn/Operating-Systems/os-file-systems-io.html

@@ -12,6 +12,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
   <script defer src="../../../assets/katex/katex.min.js"></script>
   <script defer src="../../../assets/katex/auto-render.min.js"></script>
@@ -446,7 +447,7 @@
     </dl>
     <p>Computing a general determinant costs about \(n^3\), far too slow for images with thousands of pixels. So flows such as RealNVP and Glow design each layer to have a <strong>triangular</strong> Jacobian, whose determinant is just the product of the diagonal (section 9).</p>
     <h3>Ridge regression always has an answer</h3>
-    <p>If features are dependent, \(X^\top X\) is singular (\(\det = 0\)) and plain least squares has no unique answer. Ridge regression solves with \(X^\top X + \lambda I\) instead, for some \(\lambda &gt; 0\). That matrix is always invertible, and larger \(\lambda\) also improves its condition number. The reason, in terms of eigenvalues, comes on the eigenvalues page. See <a href="math-linear-systems.html#ml">linear systems in ML</a>.</p>
+    <p>If features are dependent, \(X^\top X\) is singular (\(\det = 0\)) and plain least squares has no unique answer. Ridge regression solves with \(X^\top X + \lambda I\) instead, for some \(\lambda &gt; 0\). That matrix is always invertible, and larger \(\lambda\) also improves its condition number. The reason, in terms of eigenvalues, is on the <a href="math-eigenvalues-eigenvectors.html#ridge">eigenvalues page</a>. See <a href="math-linear-systems.html#ml">linear systems in ML</a>.</p>
     <h3>Orthogonal matrices: RoPE and Muon <span class="chip chip-trend">trending</span></h3>
     <p>Rotation matrices have determinant 1 and inverse equal to their transpose. RoPE rotates query and key vectors by position-dependent angles, so it never changes their length, and "undoing" a rotation is free (see <a href="math-matrices-linear-maps.html#gallery">rotation</a>). The <a href="https://kellerjordan.github.io/posts/muon/" rel="noopener noreferrer">Muon optimizer</a> (Dec 2024) replaces each weight update with the nearest (semi-)orthogonal matrix. For a square update \(O\), that means \(O^\top O = I\): the update moves the weights equally in every direction it uses, with \(|\det O| = 1\), so it neither inflates nor collapses any volume. Moonshot AI trained its 1-trillion-parameter <a href="https://arxiv.org/abs/2507.20534" rel="noopener noreferrer">Kimi K2 (July 2025)</a> with MuonClip, a Muon variant with an extra fix for exploding attention logits.</p>
   </section>
@@ -559,7 +560,8 @@ print(np.linalg.solve(C, [2., 2.0001]), np.linalg.solve(C, [2., 2.0002]))  # abo
   <!-- prev-next:start -->
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="math-linear-systems.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Systems of Linear Equations &amp; Gaussian Elimination</span></a>
-    <p class="prev-next-step">Page 6 of 6 in the suggested reading order</p>
+    <a class="prev-next-next" href="math-orthogonality-projections.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Orthogonality, Projections &amp; Least Squares</span></a>
+    <p class="prev-next-step">Page 6 of 8 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 

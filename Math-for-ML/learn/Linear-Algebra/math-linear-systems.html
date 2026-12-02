@@ -12,6 +12,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
   <script defer src="../../../assets/katex/katex.min.js"></script>
   <script defer src="../../../assets/katex/auto-render.min.js"></script>
@@ -443,7 +444,7 @@
       <div><dt>\(\mathbf{w}\)</dt><dd>the weight vector, here \((b, w)\)</dd></div>
     </dl>
     <p>Here \(X^\top X = \begin{bmatrix} 3 &amp; 3 \\ 3 &amp; 5 \end{bmatrix}\) and \(X^\top\mathbf{y} = (8, 11)\). Solve \(3b + 3w = 8\) and \(3b + 5w = 11\): subtract to get \(2w = 3\), so \(w = 1.5\) and \(b = 3.5 / 3 \approx 1.167\). The predictions are about 1.167, 2.667 and 4.167, and the errors \(-0.167, 0.333, -0.167\) add up to zero, as they always do for a least-squares fit with an intercept.</p>
-    <p>Why this formula works (the errors end up at right angles to every column of \(X\)) is the topic of the projections and least squares page, coming later in this subject. For now, notice that linear regression is "just" a linear system. If two features are dependent, \(X^\top X\) has a free variable and the weights are not unique, as the <a href="math-span-basis-rank.html#ml">rank page</a> warned.</p>
+    <p>Why this formula works (the errors end up at right angles to every column of \(X\)) is the topic of the <a href="math-orthogonality-projections.html#least-squares">projections and least squares page</a>. For now, notice that linear regression is "just" a linear system. If two features are dependent, \(X^\top X\) has a free variable and the weights are not unique, as the <a href="math-span-basis-rank.html#ml">rank page</a> warned.</p>
   </section>
 
   <section id="ml">
@@ -586,7 +587,7 @@ print(w)                               # [1.1667 1.5]: intercept and slope
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="math-span-basis-rank.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Span, Linear Independence, Basis &amp; Rank</span></a>
     <a class="prev-next-next" href="math-inverse-determinant.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">The Inverse &amp; the Determinant</span></a>
-    <p class="prev-next-step">Page 5 of 6 in the suggested reading order</p>
+    <p class="prev-next-step">Page 5 of 8 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 

@@ -28,7 +28,7 @@
 
 - **130+ pages** of written guides, from first principles to production topics
 - **Five subjects:** AI Engineering, Math for ML and DL, CS Fundamentals, Docker and Kubernetes, and Graph Machine Learning
-- **8 interactive labs** that run in the browser, with no account and no libraries
+- **10 interactive labs** that run in the browser, with no account and no libraries
 - **An AI Engineer interview pack** with an overview and 10 topic pages, built from real interview reports
 - Typeset formulas with a "where" line for each symbol, and SVG diagrams (not ASCII boxes)
 
@@ -130,7 +130,7 @@ Docker, Kubernetes (architecture, workloads, scheduling, autoscaling, networking
 | Track | Path | Pages |
 |-------|------|------:|
 | Hub (with the full syllabus) | [`Math-for-ML/math-for-ml.html`](Math-for-ML/math-for-ml.html) | 1 |
-| Learn | [`Math-for-ML/learn/`](Math-for-ML/learn/) | 7 |
+| Learn | [`Math-for-ML/learn/`](Math-for-ML/learn/) | 9 |
 
 The math of ML and deep learning from zero, grouped by part (`Foundations/`, `Linear-Algebra/`, and later `Calculus/`, `Probability/`, and so on). Every display formula has a "where" legend that explains each symbol. Diagrams live in `scripts/diagrams_math.py` (`python3 scripts/diagrams_math.py`, `--check` in CI).
 
@@ -141,7 +141,7 @@ Prep packs for technical interviews, one per role. Each pack has an overview (th
 | Pack | Path | Pages |
 |------|------|-------|
 | Hub | [`interview-guide/index.html`](interview-guide/index.html) | 1 |
-| AI Engineer | [`interview-guide/ai-engineer/`](interview-guide/ai-engineer/) | 12 (overview + 11 topics) |
+| AI Engineer | [`interview-guide/ai-engineer/`](interview-guide/ai-engineer/) | 13 (overview + 12 topics) |
 | ML Engineer, Backend, MLOps, Research Engineer | planned | |
 
 To add a pack, follow [`interview-guide/ROLE-PACK-TEMPLATE.md`](interview-guide/ROLE-PACK-TEMPLATE.md). Pack diagrams live in `scripts/diagrams_interview.py` (`python3 scripts/diagrams_interview.py`, `--check` in CI), pack styles in `assets/interview-guide.css`, and `check-links.py` fails if a pack page is missing from its pack's `index.html`.
@@ -153,6 +153,7 @@ To add a pack, follow [`interview-guide/ROLE-PACK-TEMPLATE.md`](interview-guide/
 | Hub | [`Interactive Labs/index.html`](Interactive%20Labs/index.html) |
 | Vectors and matrices (dot product, projection, 2-D transforms) | [`Interactive Labs/vectors-matrices.html`](Interactive%20Labs/vectors-matrices.html) |
 | Linear systems (Gaussian elimination step by step, rank, solutions) | [`Interactive Labs/linear-systems.html`](Interactive%20Labs/linear-systems.html) |
+| Eigenvector explorer (eigenvalues, eigen-lines, power iteration) | [`Interactive Labs/eigenvectors.html`](Interactive%20Labs/eigenvectors.html) |
 | Self-attention, step by step | [`Interactive Labs/attention.html`](Interactive%20Labs/attention.html) |
 | LLM sampling (temperature, top-k, top-p, min-p) | [`Interactive Labs/sampling.html`](Interactive%20Labs/sampling.html) |
 | LLM GPU memory (weights, KV cache, context length) | [`Interactive Labs/llm-memory.html`](Interactive%20Labs/llm-memory.html) |

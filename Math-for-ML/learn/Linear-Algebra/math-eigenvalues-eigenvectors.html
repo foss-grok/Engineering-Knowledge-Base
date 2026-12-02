@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+  <title>Eigenvalues &amp; Eigenvectors for Machine Learning | Math for ML &amp; DL</title>
+  <meta name="description" content="Eigenvalues and eigenvectors from zero for ML: directions a matrix only stretches, the characteristic equation, trace and determinant shortcuts, repeated and complex eigenvalues, diagonalization, matrix powers and Markov chains, power iteration, the spectral theorem for symmetric matrices, the Hessian and the learning-rate limit 2 over lambda, the edge of stability, exploding and vanishing RNN states, negative eigenvalues in linear RNNs, spectral normalization, PCA and Shampoo and SOAP. Worked numbers, diagrams, a lab, code and practice problems.">
+  <link rel="stylesheet" href="../../../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Eigenvalues &amp; Eigenvectors for Machine Learning | Math for ML &amp; DL">
+  <meta property="og:description" content="Eigenvalues and eigenvectors from zero for ML: directions a matrix only stretches, the characteristic equation, trace and determinant shortcuts, repeated and complex eigenvalues, diagonalization, matrix powers and Markov chains, power iteration, the spectral theorem for symmetric matrices, the Hessian and the learning-rate limit 2 over lambda, the edge of stability, exploding and vanishing RNN states, negative eigenvalues in linear RNNs, spectral normalization, PCA and Shampoo and SOAP. Worked numbers, diagrams, a lab, code and practice problems.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Eigenvalues &amp; Eigenvectors for Machine Learning | Math for ML &amp; DL">
+  <meta name="twitter:description" content="Eigenvalues and eigenvectors from zero for ML: directions a matrix only stretches, the characteristic equation, trace and determinant shortcuts, repeated and complex eigenvalues, diagonalization, matrix powers and Markov chains, power iteration, the spectral theorem for symmetric matrices, the Hessian and the learning-rate limit 2 over lambda, the edge of stability, exploding and vanishing RNN states, negative eigenvalues in linear RNNs, spectral normalization, PCA and Shampoo and SOAP. Worked numbers, diagrams, a lab, code and practice problems.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Eigenvalues & Eigenvectors","name":"Eigenvalues & Eigenvectors for Machine Learning | Math for ML & DL","description":"Eigenvalues and eigenvectors from zero for ML: directions a matrix only stretches, the characteristic equation, trace and determinant shortcuts, repeated and complex eigenvalues, diagonalization, matrix powers and Markov chains, power iteration, the spectral theorem for symmetric matrices, the Hessian and the learning-rate limit 2 over lambda, the edge of stability, exploding and vanishing RNN states, negative eigenvalues in linear RNNs, spectral normalization, PCA and Shampoo and SOAP. Worked numbers, diagrams, a lab, code and practice problems.","url":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html","mainEntityOfPage":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"},{"@type":"ListItem","position":3,"name":"Learn","item":"https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html"},{"@type":"ListItem","position":4,"name":"Eigenvalues & Eigenvectors","item":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html" aria-current="true">Math for ML</a>
+      <a href="../../../interview-guide/index.html">Interview Guide</a>
+      <a href="../../../Interactive Labs/index.html">Labs</a>
+      <a href="../../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../../index.html">Home</a> &rsaquo; <a href="../../math-for-ml.html">Math for ML &amp; DL</a> &rsaquo; <a href="../math-for-ml-learn.html">Learn</a> &rsaquo; Eigenvalues &amp; Eigenvectors</p>
+  </nav>
+  <h1>Eigenvalues &amp; Eigenvectors</h1>
+  <p>Most vectors change direction when a matrix acts on them. A few special ones do not: the matrix only stretches, shrinks or flips them. Those are the <strong>eigenvectors</strong>, and the stretch factors are the <strong>eigenvalues</strong>. They tell you what a matrix does in the long run, why a learning rate that is too big makes training blow up, why RNN signals explode or vanish, and how PCA, PageRank and some of the newest optimizers work. This page builds them from a picture, computes them by hand, and then shows where they appear in ML. You can play with them in the <a href="../../../Interactive Labs/eigenvectors.html">Eigenvector Explorer lab</a>.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why This Matters</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#idea">Directions That Do Not Turn</a></li>
+    <li><a href="#characteristic">Finding Eigenvalues: the Characteristic Equation</a></li>
+    <li><a href="#trace-det">Trace and Determinant Shortcuts</a></li>
+    <li><a href="#cases">Repeated and Complex Eigenvalues</a></li>
+    <li><a href="#diagonalize">Diagonalization: a Better Basis</a></li>
+    <li><a href="#powers">Matrix Powers and the Long Run</a></li>
+    <li><a href="#power-iteration">Power Iteration</a></li>
+    <li><a href="#symmetric">Symmetric Matrices: the Spectral Theorem</a></li>
+    <li><a href="#ml">Where This Shows Up in ML</a></li>
+    <li><a href="#optimizers">Eigenbases Inside Optimizers: Shampoo and SOAP</a></li>
+    <li><a href="#code">In Code</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#practice">Practice Problems</a></li>
+    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="why">
+    <h2>1. Why This Matters</h2>
+    <p>A matrix can look like a grid of unrelated numbers. Eigenvectors find the hidden axes where it acts simply: along each one, the matrix is just multiplication by a number. Once you know those axes, hard questions become easy. What happens if you apply the matrix 1,000 times? Does a process settle down or blow up? Which direction in the data has the most spread?</p>
+    <p>In ML, the eigenvalues of the <strong>Hessian</strong> (the matrix of second derivatives of the loss) set the largest learning rate that does not diverge. Eigenvalues of a recurrent weight matrix decide whether a signal explodes or fades over time. The top eigenvector of a covariance matrix is the first principal component. This page uses ideas from earlier pages: matrix-vector products, the null space and the determinant (<a href="math-inverse-determinant.html">inverse and determinant</a>), and orthogonal matrices (<a href="math-orthogonality-projections.html#orthogonal-matrices">orthogonality page</a>).</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <ul>
+      <li><strong>Eigenvector</strong>: a non-zero vector whose direction a matrix does not change (it may flip it to point the opposite way).</li>
+      <li><strong>Eigenvalue</strong> \(\lambda\) (Greek "lambda"): the number the eigenvector gets multiplied by.</li>
+      <li><strong>Eigenspace</strong>: all eigenvectors for one eigenvalue, plus the zero vector. It is a line, a plane, or more.</li>
+      <li><strong>Characteristic equation</strong>: the equation whose roots are the eigenvalues.</li>
+      <li><strong>Trace</strong> \(\operatorname{tr} A\): the sum of the diagonal entries.</li>
+      <li><strong>Diagonal matrix</strong> \(\Lambda\) (capital lambda): zeros everywhere except the diagonal.</li>
+      <li><strong>Spectrum</strong>: the set of all eigenvalues of a matrix. "Spectral" methods use them.</li>
+      <li><strong>Symmetric matrix</strong>: equal to its own transpose, \(A = A^\top\).</li>
+    </ul>
+  </section>
+
+  <section id="idea">
+    <h2>3. Directions That Do Not Turn</h2>
+    <p>Take \(A = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}\). Try three inputs:</p>
+    <ul>
+      <li>\(A(1, 0) = (2, 1)\). The arrow turned: it pointed along the \(x\)-axis and now points up and to the right.</li>
+      <li>\(A(1, 1) = (3, 3) = 3\,(1, 1)\). Same direction, three times as long.</li>
+      <li>\(A(1, -1) = (1, -1) = 1\,(1, -1)\). Same direction, same length.</li>
+    </ul>
+    <p>The vectors \((1, 1)\) and \((1, -1)\) are eigenvectors of \(A\), with eigenvalues 3 and 1. The definition:</p>
+    <p>\[ A\mathbf{v} = \lambda\mathbf{v}, \qquad \mathbf{v} \neq \mathbf{0} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A\)</dt><dd>a square \(n \times n\) matrix (only square matrices have eigenvalues)</dd></div>
+      <div><dt>\(\mathbf{v}\)</dt><dd>an eigenvector: the matrix sends it to a multiple of itself</dd></div>
+      <div><dt>\(\lambda\)</dt><dd>the eigenvalue: the multiple; it can be positive, negative, zero or even complex</dd></div>
+      <div><dt>\(\mathbf{v} \neq \mathbf{0}\)</dt><dd>the zero vector is excluded, because \(A\mathbf{0} = \lambda\mathbf{0}\) for every \(\lambda\)</dd></div>
+    </dl>
+    <p>Any multiple of an eigenvector is also one: \(A(5\mathbf{v}) = 5A\mathbf{v} = \lambda(5\mathbf{v})\). So an eigenvector is really a whole line of directions. We usually pick a simple or a unit-length representative.</p>
+    <p>What \(\lambda\) means for the arrow: \(\lambda &gt; 1\) stretches, \(0 &lt; \lambda &lt; 1\) shrinks, \(\lambda = 1\) leaves it alone, \(\lambda = 0\) crushes it to zero (it is in the null space), and \(\lambda &lt; 0\) flips it to point the other way.</p>
+    <!-- diagram:m-eigen-idea:start -->
+<figure class="diagram" id="fig-m-eigen-idea">
+<div class="dg-scroll">
+<svg viewBox="0 0 680 440" width="680" height="440" role="img" aria-labelledby="dg-m-eigen-idea-t dg-m-eigen-idea-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-eigen-idea-t">Most vectors turn; eigenvectors only stretch</title>
+<desc id="dg-m-eigen-idea-d">The matrix A = [2 1; 1 2] applied to three vectors. (1, 0) goes to (2, 1): it turned. (1, 1) goes to (3, 3): same direction, 3 times longer, eigenvalue 3. (1, -1) goes to (1, -1): unchanged, eigenvalue 1. Dashed arrows are inputs, solid arrows are outputs.</desc>
+<defs>
+<marker id="dg-m-eigen-idea-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-eigen-idea-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-eigen-idea-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-eigen-idea-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="86.2" y1="400" x2="86.2" y2="20"/>
+<line class="dg-grid" x1="163.1" y1="400" x2="163.1" y2="20"/>
+<line class="dg-grid" x1="240" y1="400" x2="240" y2="20"/>
+<line class="dg-grid" x1="316.9" y1="400" x2="316.9" y2="20"/>
+<line class="dg-grid" x1="393.8" y1="400" x2="393.8" y2="20"/>
+<line class="dg-grid" x1="40" y1="354.4" x2="440" y2="354.4"/>
+<line class="dg-grid" x1="40" y1="278.4" x2="440" y2="278.4"/>
+<line class="dg-grid" x1="40" y1="202.4" x2="440" y2="202.4"/>
+<line class="dg-grid" x1="40" y1="126.4" x2="440" y2="126.4"/>
+<line class="dg-grid" x1="40" y1="50.4" x2="440" y2="50.4"/>
+<line class="dg-axis" x1="40" y1="278.4" x2="440" y2="278.4"/>
+<line class="dg-axis" x1="163.1" y1="400" x2="163.1" y2="20"/>
+<line class="dg-v0" x1="47.7" y1="392.4" x2="393.8" y2="50.4" stroke-dasharray="5 4"/>
+<line class="dg-v0" x1="47.7" y1="164.4" x2="240" y2="354.4" stroke-dasharray="5 4"/>
+<line class="dg-v1" x1="163.1" y1="278.4" x2="393.8" y2="50.4" marker-end="url(#dg-m-eigen-idea-h1)"/>
+<line class="dg-v1" x1="163.1" y1="278.4" x2="240" y2="202.4" stroke-dasharray="6 4" marker-end="url(#dg-m-eigen-idea-h1)"/>
+<line class="dg-v3" x1="163.1" y1="278.4" x2="316.9" y2="202.4" marker-end="url(#dg-m-eigen-idea-h3)"/>
+<line class="dg-v3" x1="163.1" y1="278.4" x2="240" y2="278.4" stroke-dasharray="6 4" marker-end="url(#dg-m-eigen-idea-h3)"/>
+<line class="dg-v2" x1="163.1" y1="278.4" x2="240" y2="354.4" marker-end="url(#dg-m-eigen-idea-h2)"/>
+<text class="dg-tick" x="86.2" y="292.4" text-anchor="middle">-1</text>
+<text class="dg-tick" x="240" y="292.4" text-anchor="middle">1</text>
+<text class="dg-tick" x="316.9" y="292.4" text-anchor="middle">2</text>
+<text class="dg-tick" x="393.8" y="292.4" text-anchor="middle">3</text>
+<text class="dg-tick" x="157.1" y="358.4" text-anchor="end">-1</text>
+<text class="dg-tick" x="157.1" y="206.4" text-anchor="end">1</text>
+<text class="dg-tick" x="157.1" y="130.4" text-anchor="end">2</text>
+<text class="dg-tick" x="157.1" y="54.4" text-anchor="end">3</text>
+<text class="dg-c1" x="407.8" y="56.4" text-anchor="start">A(1, 1) = (3, 3): λ = 3</text>
+<text class="dg-c3" x="326.9" y="208.4" text-anchor="start">A(1, 0) = (2, 1): turned</text>
+<text class="dg-c3" x="240" y="312.4" text-anchor="middle">(1, 0)</text>
+<text class="dg-c2" x="252" y="362.4" text-anchor="start">A(1, −1) = (1, −1): λ = 1</text>
+<text class="dg-s" x="340" y="432" text-anchor="middle">Dashed: inputs. Solid: outputs. On the two grey eigen-lines the output stays on the line.</text>
+</svg>
+</div>
+<figcaption>Along an eigenvector the matrix is just multiplication by a number, the eigenvalue.</figcaption>
+</figure>
+<!-- diagram:m-eigen-idea:end -->
+  </section>
+
+  <section id="characteristic">
+    <h2>4. Finding Eigenvalues: the Characteristic Equation</h2>
+    <p>Move everything in \(A\mathbf{v} = \lambda\mathbf{v}\) to one side. Writing \(\lambda\mathbf{v}\) as \(\lambda I\mathbf{v}\) lets us factor out \(\mathbf{v}\):</p>
+    <p>\[ (A - \lambda I)\,\mathbf{v} = \mathbf{0} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(I\)</dt><dd>the identity matrix, so \(\lambda I\) has \(\lambda\) on the diagonal and 0 elsewhere</dd></div>
+      <div><dt>\(A - \lambda I\)</dt><dd>\(A\) with \(\lambda\) subtracted from each diagonal entry</dd></div>
+    </dl>
+    <p>We want a non-zero \(\mathbf{v}\) here. That means \(A - \lambda I\) has a non-zero null space, so it is singular, so its determinant is zero (see <a href="math-inverse-determinant.html#invertible">the invertible matrix theorem</a>). The eigenvalues are exactly the numbers that make this true:</p>
+    <p>\[ \det(A - \lambda I) = 0 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\det(A - \lambda I)\)</dt><dd>a polynomial in \(\lambda\) of degree \(n\), called the characteristic polynomial</dd></div>
+      <div><dt>\(= 0\)</dt><dd>the characteristic equation; its \(n\) roots (counted with repeats, possibly complex) are the eigenvalues</dd></div>
+    </dl>
+    <p><strong>The 2 by 2 case.</strong> For \(A = \begin{bmatrix} a &amp; b \\ c &amp; d \end{bmatrix}\), the determinant of \(\begin{bmatrix} a - \lambda &amp; b \\ c &amp; d - \lambda \end{bmatrix}\) is \((a - \lambda)(d - \lambda) - bc\). Expand it:</p>
+    <p>\[ \lambda^2 - (a + d)\,\lambda + (ad - bc) = 0 \quad\Longrightarrow\quad \lambda = \frac{(a + d) \pm \sqrt{(a + d)^2 - 4(ad - bc)}}{2} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(a + d\)</dt><dd>the trace of \(A\) (sum of the diagonal)</dd></div>
+      <div><dt>\(ad - bc\)</dt><dd>the determinant of \(A\)</dd></div>
+      <div><dt>\(\pm\sqrt{\cdots}\)</dt><dd>the quadratic formula: plus gives one root, minus the other</dd></div>
+      <div><dt>\((a + d)^2 - 4(ad - bc)\)</dt><dd>the discriminant: positive gives two real eigenvalues, zero gives one repeated, negative gives a complex pair</dd></div>
+    </dl>
+    <p><strong>Worked.</strong> \(A = \begin{bmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{bmatrix}\): trace 7, determinant \(12 - 2 = 10\). The equation \(\lambda^2 - 7\lambda + 10 = 0\) factors as \((\lambda - 5)(\lambda - 2) = 0\), so \(\lambda_1 = 5\) and \(\lambda_2 = 2\).</p>
+    <p><strong>Then the eigenvectors.</strong> For each eigenvalue, find the null space of \(A - \lambda I\) by elimination (see the <a href="math-linear-systems.html#solution-sets">linear systems page</a>):</p>
+    <ul>
+      <li>\(\lambda = 5\): \(A - 5I = \begin{bmatrix} -1 &amp; 1 \\ 2 &amp; -2 \end{bmatrix}\). Row 2 is \(-2\) times row 1, so one equation is left: \(-v_1 + v_2 = 0\). Take \(\mathbf{v}_1 = (1, 1)\). Check: \(A(1, 1) = (5, 5)\).</li>
+      <li>\(\lambda = 2\): \(A - 2I = \begin{bmatrix} 2 &amp; 1 \\ 2 &amp; 1 \end{bmatrix}\), so \(2v_1 + v_2 = 0\). Take \(\mathbf{v}_2 = (1, -2)\). Check: \(A(1, -2) = (4 - 2, 2 - 6) = (2, -4) = 2(1, -2)\).</li>
+    </ul>
+    <p>The rows of \(A - \lambda I\) always become dependent at an eigenvalue. If elimination leaves you with only the zero solution, the \(\lambda\) you used is wrong. For bigger matrices nobody solves the polynomial by hand (and for \(n \geq 5\) there is no general formula). Software uses iterative methods built on the ideas in sections 9 and 10.</p>
+  </section>
+
+  <section id="trace-det">
+    <h2>5. Trace and Determinant Shortcuts</h2>
+    <p>Comparing the characteristic polynomial with \((\lambda - \lambda_1)(\lambda - \lambda_2) = \lambda^2 - (\lambda_1 + \lambda_2)\lambda + \lambda_1\lambda_2\) gives two checks that hold for any size \(n\):</p>
+    <p>\[ \lambda_1 + \lambda_2 + \dots + \lambda_n = \operatorname{tr} A, \qquad \lambda_1 \lambda_2 \cdots \lambda_n = \det A \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\lambda_1, \dots, \lambda_n\)</dt><dd>all \(n\) eigenvalues, repeats included</dd></div>
+      <div><dt>\(\operatorname{tr} A\)</dt><dd>the trace: sum of the diagonal entries</dd></div>
+      <div><dt>\(\det A\)</dt><dd>the determinant</dd></div>
+    </dl>
+    <p>For \(\begin{bmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{bmatrix}\): \(5 + 2 = 7\) and \(5 \times 2 = 10\). These catch most arithmetic slips. They also explain two facts at once: a matrix is singular exactly when some eigenvalue is 0 (the product is 0), and the determinant is the volume scale because each eigen-direction is scaled by its \(\lambda\).</p>
+    <p>Two more quick facts. A triangular matrix has its eigenvalues on its diagonal (the determinant of a triangular \(A - \lambda I\) is the product of the diagonal). And \(A\) and \(A^\top\) have the same eigenvalues, though usually different eigenvectors.</p>
+  </section>
+
+  <section id="cases">
+    <h2>6. Repeated and Complex Eigenvalues</h2>
+    <p>Two real, different eigenvalues is the friendly case. Two others matter.</p>
+    <p><strong>Complex: a rotation.</strong> The 90-degree rotation \(R = \begin{bmatrix} 0 &amp; -1 \\ 1 &amp; 0 \end{bmatrix}\) turns <em>every</em> vector, so no real eigenvector can exist. The algebra agrees: trace 0, determinant 1, so \(\lambda^2 + 1 = 0\) and \(\lambda = \pm i\), where \(i\) is the imaginary unit with \(i^2 = -1\). Complex eigenvalues mean "turning". For a rotation by angle \(\theta\) they are \(\cos\theta \pm i\sin\theta\), whose size is 1: turning without stretching. RoPE uses exactly these rotations (see <a href="math-matrices-linear-maps.html#gallery">rotation</a>).</p>
+    <p><strong>Repeated, and missing an eigenvector: a shear.</strong> \(S = \begin{bmatrix} 1 &amp; 1 \\ 0 &amp; 1 \end{bmatrix}\) is triangular, so both eigenvalues are 1. But \(S - I = \begin{bmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{bmatrix}\) has a null space that is only the line through \((1, 0)\). One line of eigenvectors, not two. Such a matrix is called <strong>defective</strong>. Not every repeated eigenvalue is a problem: \(2I\) has eigenvalue 2 twice and every vector is an eigenvector.</p>
+    <!-- diagram:m-eigen-cases:start -->
+<figure class="diagram" id="fig-m-eigen-cases">
+<div class="dg-scroll">
+<svg viewBox="0 0 720 330" width="720" height="330" role="img" aria-labelledby="dg-m-eigen-cases-t dg-m-eigen-cases-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-eigen-cases-t">Two eigen-lines, one, or none</title>
+<desc id="dg-m-eigen-cases-d">Left: the symmetric matrix [2 1; 1 2] turns the unit circle into an ellipse whose axes are its two perpendicular eigen-lines, eigenvalues 3 and 1. Middle: the shear [1 1; 0 1] has a single eigen-line, the x-axis, eigenvalue 1 twice. Right: a 90 degree rotation moves every vector off its line, so it has no real eigenvector; its eigenvalues are i and -i.</desc>
+<defs>
+<marker id="dg-m-eigen-cases-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-eigen-cases-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-eigen-cases-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-eigen-cases-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="26.6" y1="256" x2="26.6" y2="46"/>
+<line class="dg-grid" x1="59.4" y1="256" x2="59.4" y2="46"/>
+<line class="dg-grid" x1="92.2" y1="256" x2="92.2" y2="46"/>
+<line class="dg-grid" x1="125" y1="256" x2="125" y2="46"/>
+<line class="dg-grid" x1="157.8" y1="256" x2="157.8" y2="46"/>
+<line class="dg-grid" x1="190.6" y1="256" x2="190.6" y2="46"/>
+<line class="dg-grid" x1="223.4" y1="256" x2="223.4" y2="46"/>
+<line class="dg-grid" x1="20" y1="249.4" x2="230" y2="249.4"/>
+<line class="dg-grid" x1="20" y1="216.6" x2="230" y2="216.6"/>
+<line class="dg-grid" x1="20" y1="183.8" x2="230" y2="183.8"/>
+<line class="dg-grid" x1="20" y1="151" x2="230" y2="151"/>
+<line class="dg-grid" x1="20" y1="118.2" x2="230" y2="118.2"/>
+<line class="dg-grid" x1="20" y1="85.4" x2="230" y2="85.4"/>
+<line class="dg-grid" x1="20" y1="52.6" x2="230" y2="52.6"/>
+<line class="dg-axis" x1="20" y1="151" x2="230" y2="151"/>
+<line class="dg-axis" x1="125" y1="256" x2="125" y2="46"/>
+<line class="dg-grid" x1="261.6" y1="256" x2="261.6" y2="46"/>
+<line class="dg-grid" x1="294.4" y1="256" x2="294.4" y2="46"/>
+<line class="dg-grid" x1="327.2" y1="256" x2="327.2" y2="46"/>
+<line class="dg-grid" x1="360" y1="256" x2="360" y2="46"/>
+<line class="dg-grid" x1="392.8" y1="256" x2="392.8" y2="46"/>
+<line class="dg-grid" x1="425.6" y1="256" x2="425.6" y2="46"/>
+<line class="dg-grid" x1="458.4" y1="256" x2="458.4" y2="46"/>
+<line class="dg-grid" x1="255" y1="249.4" x2="465" y2="249.4"/>
+<line class="dg-grid" x1="255" y1="216.6" x2="465" y2="216.6"/>
+<line class="dg-grid" x1="255" y1="183.8" x2="465" y2="183.8"/>
+<line class="dg-grid" x1="255" y1="151" x2="465" y2="151"/>
+<line class="dg-grid" x1="255" y1="118.2" x2="465" y2="118.2"/>
+<line class="dg-grid" x1="255" y1="85.4" x2="465" y2="85.4"/>
+<line class="dg-grid" x1="255" y1="52.6" x2="465" y2="52.6"/>
+<line class="dg-axis" x1="255" y1="151" x2="465" y2="151"/>
+<line class="dg-axis" x1="360" y1="256" x2="360" y2="46"/>
+<line class="dg-grid" x1="496.6" y1="256" x2="496.6" y2="46"/>
+<line class="dg-grid" x1="529.4" y1="256" x2="529.4" y2="46"/>
+<line class="dg-grid" x1="562.2" y1="256" x2="562.2" y2="46"/>
+<line class="dg-grid" x1="595" y1="256" x2="595" y2="46"/>
+<line class="dg-grid" x1="627.8" y1="256" x2="627.8" y2="46"/>
+<line class="dg-grid" x1="660.6" y1="256" x2="660.6" y2="46"/>
+<line class="dg-grid" x1="693.4" y1="256" x2="693.4" y2="46"/>
+<line class="dg-grid" x1="490" y1="249.4" x2="700" y2="249.4"/>
+<line class="dg-grid" x1="490" y1="216.6" x2="700" y2="216.6"/>
+<line class="dg-grid" x1="490" y1="183.8" x2="700" y2="183.8"/>
+<line class="dg-grid" x1="490" y1="151" x2="700" y2="151"/>
+<line class="dg-grid" x1="490" y1="118.2" x2="700" y2="118.2"/>
+<line class="dg-grid" x1="490" y1="85.4" x2="700" y2="85.4"/>
+<line class="dg-grid" x1="490" y1="52.6" x2="700" y2="52.6"/>
+<line class="dg-axis" x1="490" y1="151" x2="700" y2="151"/>
+<line class="dg-axis" x1="595" y1="256" x2="595" y2="46"/>
+<line class="dg-v1" x1="33.1" y1="242.9" x2="216.9" y2="59.1" stroke-dasharray="5 4"/>
+<line class="dg-v3" x1="52.8" y1="78.8" x2="197.2" y2="223.2" stroke-dasharray="5 4"/>
+<line class="dg-v1" x1="258.3" y1="151" x2="461.7" y2="151" stroke-dasharray="5 4"/>
+<polyline class="dg-plot-2" points="157.8,151 157.7,148.4 157.4,145.9 156.9,143.3 156.2,140.9 155.3,138.4 154.2,136.1 153,133.9 151.5,131.7 150,129.7 148.2,127.8 146.3,126 144.3,124.5 142.1,123 139.9,121.8 137.6,120.7 135.1,119.8 132.7,119.1 130.1,118.6 127.6,118.3 125,118.2 122.4,118.3 119.9,118.6 117.3,119.1 114.9,119.8 112.4,120.7 110.1,121.8 107.9,123 105.7,124.5 103.7,126 101.8,127.8 100,129.7 98.5,131.7 97,133.9 95.8,136.1 94.7,138.4 93.8,140.9 93.1,143.3 92.6,145.9 92.3,148.4 92.2,151 92.3,153.6 92.6,156.1 93.1,158.7 93.8,161.1 94.7,163.6 95.8,165.9 97,168.1 98.5,170.3 100,172.3 101.8,174.2 103.7,176 105.7,177.5 107.9,179 110.1,180.2 112.4,181.3 114.9,182.2 117.3,182.9 119.9,183.4 122.4,183.7 125,183.8 127.6,183.7 130.1,183.4 132.7,182.9 135.1,182.2 137.6,181.3 139.9,180.2 142.1,179 144.3,177.5 146.3,176 148.2,174.2 150,172.3 151.5,170.3 153,168.1 154.2,165.9 155.3,163.6 156.2,161.1 156.9,158.7 157.4,156.1 157.7,153.6 157.8,151"/>
+<polyline class="dg-plot" points="190.6,118.2 193,113.1 195,108.3 196.5,103.8 197.6,99.5 198.2,95.6 198.4,92 198.1,88.7 197.4,85.9 196.2,83.4 194.6,81.4 192.6,79.8 190.1,78.6 187.3,77.9 184,77.6 180.4,77.8 176.5,78.4 172.2,79.5 167.7,81 162.9,83 157.8,85.4 152.6,88.2 147.1,91.3 141.6,94.8 135.9,98.7 130.2,102.9 124.4,107.4 118.7,112.2 113,117.2 107.3,122.4 101.8,127.8 96.4,133.3 91.2,139 86.2,144.7 81.4,150.4 76.9,156.2 72.7,161.9 68.8,167.6 65.3,173.1 62.2,178.6 59.4,183.8 57,188.9 55,193.7 53.5,198.2 52.4,202.5 51.8,206.4 51.6,210 51.9,213.3 52.6,216.1 53.8,218.6 55.4,220.6 57.4,222.2 59.9,223.4 62.7,224.1 66,224.4 69.6,224.2 73.5,223.6 77.8,222.5 82.3,221 87.1,219 92.2,216.6 97.4,213.8 102.9,210.7 108.4,207.2 114.1,203.3 119.8,199.1 125.6,194.6 131.3,189.8 137,184.8 142.7,179.6 148.2,174.2 153.6,168.7 158.8,163 163.8,157.3 168.6,151.6 173.1,145.8 177.3,140.1 181.2,134.4 184.7,128.9 187.8,123.4 190.6,118.2"/>
+<polyline class="dg-plot-2" points="392.8,151 392.7,148.4 392.4,145.9 391.9,143.3 391.2,140.9 390.3,138.4 389.2,136.1 388,133.9 386.5,131.7 385,129.7 383.2,127.8 381.3,126 379.3,124.5 377.1,123 374.9,121.8 372.6,120.7 370.1,119.8 367.7,119.1 365.1,118.6 362.6,118.3 360,118.2 357.4,118.3 354.9,118.6 352.3,119.1 349.9,119.8 347.4,120.7 345.1,121.8 342.9,123 340.7,124.5 338.7,126 336.8,127.8 335,129.7 333.5,131.7 332,133.9 330.8,136.1 329.7,138.4 328.8,140.9 328.1,143.3 327.6,145.9 327.3,148.4 327.2,151 327.3,153.6 327.6,156.1 328.1,158.7 328.8,161.1 329.7,163.6 330.8,165.9 332,168.1 333.5,170.3 335,172.3 336.8,174.2 338.7,176 340.7,177.5 342.9,179 345.1,180.2 347.4,181.3 349.9,182.2 352.3,182.9 354.9,183.4 357.4,183.7 360,183.8 362.6,183.7 365.1,183.4 367.7,182.9 370.1,182.2 372.6,181.3 374.9,180.2 377.1,179 379.3,177.5 381.3,176 383.2,174.2 385,172.3 386.5,170.3 388,168.1 389.2,165.9 390.3,163.6 391.2,161.1 391.9,158.7 392.4,156.1 392.7,153.6 392.8,151"/>
+<polyline class="dg-plot" points="392.8,151 395.3,148.4 397.5,145.9 399.6,143.3 401.3,140.9 402.9,138.4 404.1,136.1 405.1,133.9 405.8,131.7 406.3,129.7 406.4,127.8 406.3,126 405.8,124.5 405.1,123 404.1,121.8 402.9,120.7 401.3,119.8 399.6,119.1 397.5,118.6 395.3,118.3 392.8,118.2 390.1,118.3 387.3,118.6 384.2,119.1 381.1,119.8 377.8,120.7 374.3,121.8 370.8,123 367.3,124.5 363.6,126 360,127.8 356.4,129.7 352.7,131.7 349.2,133.9 345.7,136.1 342.2,138.4 338.9,140.9 335.8,143.3 332.7,145.9 329.9,148.4 327.2,151 324.7,153.6 322.5,156.1 320.4,158.7 318.7,161.1 317.1,163.6 315.9,165.9 314.9,168.1 314.2,170.3 313.7,172.3 313.6,174.2 313.7,176 314.2,177.5 314.9,179 315.9,180.2 317.1,181.3 318.7,182.2 320.4,182.9 322.5,183.4 324.7,183.7 327.2,183.8 329.9,183.7 332.7,183.4 335.8,182.9 338.9,182.2 342.2,181.3 345.7,180.2 349.2,179 352.7,177.5 356.4,176 360,174.2 363.6,172.3 367.3,170.3 370.8,168.1 374.3,165.9 377.8,163.6 381.1,161.1 384.2,158.7 387.3,156.1 390.1,153.6 392.8,151"/>
+<polyline class="dg-plot-2" points="627.8,151 627.7,148.4 627.4,145.9 626.9,143.3 626.2,140.9 625.3,138.4 624.2,136.1 623,133.9 621.5,131.7 620,129.7 618.2,127.8 616.3,126 614.3,124.5 612.1,123 609.9,121.8 607.6,120.7 605.1,119.8 602.7,119.1 600.1,118.6 597.6,118.3 595,118.2 592.4,118.3 589.9,118.6 587.3,119.1 584.9,119.8 582.4,120.7 580.1,121.8 577.9,123 575.7,124.5 573.7,126 571.8,127.8 570,129.7 568.5,131.7 567,133.9 565.8,136.1 564.7,138.4 563.8,140.9 563.1,143.3 562.6,145.9 562.3,148.4 562.2,151 562.3,153.6 562.6,156.1 563.1,158.7 563.8,161.1 564.7,163.6 565.8,165.9 567,168.1 568.5,170.3 570,172.3 571.8,174.2 573.7,176 575.7,177.5 577.9,179 580.1,180.2 582.4,181.3 584.9,182.2 587.3,182.9 589.9,183.4 592.4,183.7 595,183.8 597.6,183.7 600.1,183.4 602.7,182.9 605.1,182.2 607.6,181.3 609.9,180.2 612.1,179 614.3,177.5 616.3,176 618.2,174.2 620,172.3 621.5,170.3 623,168.1 624.2,165.9 625.3,163.6 626.2,161.1 626.9,158.7 627.4,156.1 627.7,153.6 627.8,151"/>
+<polyline class="dg-plot" points="595,118.2 592.4,118.3 589.9,118.6 587.3,119.1 584.9,119.8 582.4,120.7 580.1,121.8 577.9,123 575.7,124.5 573.7,126 571.8,127.8 570,129.7 568.5,131.7 567,133.9 565.8,136.1 564.7,138.4 563.8,140.9 563.1,143.3 562.6,145.9 562.3,148.4 562.2,151 562.3,153.6 562.6,156.1 563.1,158.7 563.8,161.1 564.7,163.6 565.8,165.9 567,168.1 568.5,170.3 570,172.3 571.8,174.2 573.7,176 575.7,177.5 577.9,179 580.1,180.2 582.4,181.3 584.9,182.2 587.3,182.9 589.9,183.4 592.4,183.7 595,183.8 597.6,183.7 600.1,183.4 602.7,182.9 605.1,182.2 607.6,181.3 609.9,180.2 612.1,179 614.3,177.5 616.3,176 618.2,174.2 620,172.3 621.5,170.3 623,168.1 624.2,165.9 625.3,163.6 626.2,161.1 626.9,158.7 627.4,156.1 627.7,153.6 627.8,151 627.7,148.4 627.4,145.9 626.9,143.3 626.2,140.9 625.3,138.4 624.2,136.1 623,133.9 621.5,131.7 620,129.7 618.2,127.8 616.3,126 614.3,124.5 612.1,123 609.9,121.8 607.6,120.7 605.1,119.8 602.7,119.1 600.1,118.6 597.6,118.3 595,118.2"/>
+<line class="dg-v1" x1="595" y1="151" x2="654.1" y2="151" stroke-dasharray="6 4" marker-end="url(#dg-m-eigen-cases-h1)"/>
+<line class="dg-v3" x1="595" y1="151" x2="595" y2="91.9" marker-end="url(#dg-m-eigen-cases-h3)"/>
+<text class="dg-t" x="125" y="30" text-anchor="middle">[2 1; 1 2]: two lines</text>
+<text class="dg-s" x="125" y="280" text-anchor="middle">λ = 3 and λ = 1, perpendicular</text>
+<text class="dg-t" x="360" y="30" text-anchor="middle">[1 1; 0 1]: one line</text>
+<text class="dg-s" x="360" y="280" text-anchor="middle">λ = 1 twice, only the x-axis</text>
+<text class="dg-t" x="595" y="30" text-anchor="middle">rotate 90°: no line</text>
+<text class="dg-s" x="595" y="280" text-anchor="middle">λ = ±i, every vector turns</text>
+<text class="dg-s" x="360" y="314" text-anchor="middle">Circle: unit vectors. Oval: where they go. Dashed lines: eigen-lines. Right: an input (dashed), its output.</text>
+</svg>
+</div>
+<figcaption>Symmetric matrices always have perpendicular eigen-lines. Shears can lose one. Rotations have none in the real plane.</figcaption>
+</figure>
+<!-- diagram:m-eigen-cases:end -->
+  </section>
+
+  <section id="diagonalize">
+    <h2>7. Diagonalization: a Better Basis</h2>
+    <p>Suppose an \(n \times n\) matrix has \(n\) independent eigenvectors. Put them as the columns of \(V\) and the eigenvalues on the diagonal of \(\Lambda\). Then \(AV\) has columns \(A\mathbf{v}_i = \lambda_i\mathbf{v}_i\), which is the same as \(V\Lambda\). Multiply on the right by \(V^{-1}\):</p>
+    <p>\[ A = V\Lambda V^{-1}, \qquad \Lambda = \begin{bmatrix} \lambda_1 &amp; &amp; \\ &amp; \ddots &amp; \\ &amp; &amp; \lambda_n \end{bmatrix} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(V\)</dt><dd>the matrix whose columns are the eigenvectors \(\mathbf{v}_1, \dots, \mathbf{v}_n\); invertible because they are independent</dd></div>
+      <div><dt>\(\Lambda\)</dt><dd>diagonal, with the eigenvalues in the same order as the columns of \(V\); blank entries are 0</dd></div>
+      <div><dt>\(V^{-1}\)</dt><dd>the inverse of \(V\)</dd></div>
+    </dl>
+    <p><strong>Read it right to left.</strong> \(V^{-1}\mathbf{x}\) writes \(\mathbf{x}\) in eigenvector coordinates. \(\Lambda\) scales each coordinate by its own eigenvalue, with no mixing. \(V\) translates back. In the eigenvector basis, the matrix is just "multiply each coordinate by a number".</p>
+    <p><strong>Worked.</strong> For \(A = \begin{bmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{bmatrix}\): \(V = \begin{bmatrix} 1 &amp; 1 \\ 1 &amp; -2 \end{bmatrix}\), \(\Lambda = \begin{bmatrix} 5 &amp; 0 \\ 0 &amp; 2 \end{bmatrix}\), and \(V^{-1} = \tfrac{1}{-3}\begin{bmatrix} -2 &amp; -1 \\ -1 &amp; 1 \end{bmatrix} = \tfrac{1}{3}\begin{bmatrix} 2 &amp; 1 \\ 1 &amp; -1 \end{bmatrix}\). Multiply out \(V\Lambda V^{-1}\): \(V\Lambda = \begin{bmatrix} 5 &amp; 2 \\ 5 &amp; -4 \end{bmatrix}\), and \(\tfrac{1}{3}\begin{bmatrix} 5 &amp; 2 \\ 5 &amp; -4 \end{bmatrix}\begin{bmatrix} 2 &amp; 1 \\ 1 &amp; -1 \end{bmatrix} = \tfrac{1}{3}\begin{bmatrix} 12 &amp; 3 \\ 6 &amp; 9 \end{bmatrix} = \begin{bmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{bmatrix}\).</p>
+    <p>Eigenvectors for <em>different</em> eigenvalues are always independent, so a matrix with \(n\) different eigenvalues can always be diagonalized. Defective matrices like the shear cannot.</p>
+  </section>
+
+  <section id="powers">
+    <h2>8. Matrix Powers and the Long Run</h2>
+    <p>Applying \(A\) many times is where diagonalization pays off. The \(V^{-1}V\) pairs in the middle cancel:</p>
+    <p>\[ A^k = (V\Lambda V^{-1})(V\Lambda V^{-1})\cdots(V\Lambda V^{-1}) = V\Lambda^k V^{-1}, \qquad \Lambda^k = \begin{bmatrix} \lambda_1^k &amp; &amp; \\ &amp; \ddots &amp; \\ &amp; &amp; \lambda_n^k \end{bmatrix} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A^k\)</dt><dd>\(A\) multiplied by itself \(k\) times</dd></div>
+      <div><dt>\(\Lambda^k\)</dt><dd>just each eigenvalue raised to the power \(k\)</dd></div>
+    </dl>
+    <p>Equivalently: write the starting vector in eigenvector coordinates, \(\mathbf{x} = c_1\mathbf{v}_1 + \dots + c_n\mathbf{v}_n\). Then:</p>
+    <p>\[ A^k\mathbf{x} = c_1\lambda_1^k\,\mathbf{v}_1 + c_2\lambda_2^k\,\mathbf{v}_2 + \dots + c_n\lambda_n^k\,\mathbf{v}_n \]</p>
+    <dl class="math-legend">
+      <div><dt>\(c_i\)</dt><dd>how much of eigenvector \(\mathbf{v}_i\) the starting vector \(\mathbf{x}\) contains</dd></div>
+      <div><dt>\(\lambda_i^k\)</dt><dd>how much that part has been scaled after \(k\) steps</dd></div>
+    </dl>
+    <p><strong>Worked.</strong> With \(A = \begin{bmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{bmatrix}\) and \(\mathbf{x} = (3, 0)\): solving \(c_1(1, 1) + c_2(1, -2) = (3, 0)\) gives \(c_1 = 2\), \(c_2 = 1\). So \(A^3\mathbf{x} = 2 \cdot 125\,(1, 1) + 1 \cdot 8\,(1, -2) = (250 + 8,\ 250 - 16) = (258, 234)\). Multiplying \(A\) three times by hand gives the same.</p>
+    <p><strong>The rule of the long run.</strong> As \(k\) grows, the term with the largest \(|\lambda|\) wins. If every \(|\lambda_i| &lt; 1\), \(A^k\mathbf{x}\) shrinks to zero. If some \(|\lambda_i| &gt; 1\), it blows up along that eigenvector. If the largest is exactly 1, it settles. The largest \(|\lambda|\) is called the <strong>spectral radius</strong>, and it decides stability.</p>
+    <h3>A Markov chain settles on an eigenvector</h3>
+    <p>Weather model: if today is sunny, tomorrow is sunny with probability 0.9; if rainy, tomorrow is sunny with probability 0.5. Each column holds the "from" state:</p>
+    <p>\[ P = \begin{bmatrix} 0.9 &amp; 0.5 \\ 0.1 &amp; 0.5 \end{bmatrix}, \qquad \mathbf{s}_{t+1} = P\,\mathbf{s}_t \]</p>
+    <dl class="math-legend">
+      <div><dt>\(P\)</dt><dd>the transition matrix: entry \((i, j)\) is the chance of moving from state \(j\) to state \(i\); each column adds to 1</dd></div>
+      <div><dt>\(\mathbf{s}_t\)</dt><dd>the probabilities of (sunny, rainy) on day \(t\)</dd></div>
+    </dl>
+    <p>Trace 1.4 and determinant \(0.45 - 0.05 = 0.4\) give eigenvalues 1 and 0.4. The eigenvector for 1 solves \(-0.1 s_1 + 0.5 s_2 = 0\), so it is \((5, 1)\), or \((5/6, 1/6) \approx (0.833, 0.167)\) after scaling to add to 1. Start from a rainy day, \((0, 1)\): the next days are \((0.5, 0.5)\), \((0.7, 0.3)\), \((0.78, 0.22)\), \((0.812, 0.188)\). The gap to 0.833 shrinks by the factor 0.4 every day (0.333, 0.133, 0.053, 0.021), because that is the other eigenvalue. PageRank is the same idea on the web's link graph: a page's rank is its entry in the eigenvector for eigenvalue 1.</p>
+  </section>
+
+  <section id="power-iteration">
+    <h2>9. Power Iteration</h2>
+    <p>Section 8 suggests an algorithm. Keep multiplying a random vector by \(A\) and rescaling it: the largest eigenvalue's direction takes over. This is <strong>power iteration</strong>:</p>
+    <p>\[ \mathbf{x}_{k+1} = \frac{A\mathbf{x}_k}{\|A\mathbf{x}_k\|}, \qquad \lambda \approx \frac{\mathbf{x}_k^\top A\mathbf{x}_k}{\mathbf{x}_k^\top \mathbf{x}_k} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{x}_k\)</dt><dd>the current guess for the top eigenvector, kept at length 1</dd></div>
+      <div><dt>\(\|A\mathbf{x}_k\|\)</dt><dd>the length after multiplying; dividing by it stops the numbers from blowing up or vanishing</dd></div>
+      <div><dt>\(\frac{\mathbf{x}_k^\top A\mathbf{x}_k}{\mathbf{x}_k^\top \mathbf{x}_k}\)</dt><dd>the <strong>Rayleigh quotient</strong>: the eigenvalue estimate; exact when \(\mathbf{x}_k\) is an eigenvector</dd></div>
+    </dl>
+    <p><strong>Worked</strong> with \(A = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}\) from \(\mathbf{x}_0 = (1, 0)\) (skipping the rescaling, which does not change the direction):</p>
+    <table>
+      <thead><tr><th>Step \(k\)</th><th>\(A^k\mathbf{x}_0\)</th><th>Angle to \((1, 1)\)</th><th>Rayleigh quotient</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>(1, 0)</td><td>45.0°</td><td>2.000</td></tr>
+        <tr><td>1</td><td>(2, 1)</td><td>18.4°</td><td>2.800</td></tr>
+        <tr><td>2</td><td>(5, 4)</td><td>6.3°</td><td>2.976</td></tr>
+        <tr><td>3</td><td>(14, 13)</td><td>2.1°</td><td>2.997</td></tr>
+        <tr><td>4</td><td>(41, 40)</td><td>0.7°</td><td>3.000</td></tr>
+      </tbody>
+    </table>
+    <p>The angle shrinks by about 3 times per step, because the ratio of the two eigenvalues is \(\lambda_2/\lambda_1 = 1/3\). In general the error shrinks like \(|\lambda_2/\lambda_1|^k\): fast when the top eigenvalue stands out, slow when two are close. The eigenvalue estimate converges even faster for symmetric matrices (the error goes like the square of that ratio).</p>
+    <!-- diagram:m-power-iteration:start -->
+<figure class="diagram" id="fig-m-power-iteration">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="dg-m-power-iteration-t dg-m-power-iteration-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-power-iteration-t">Power iteration turns any start toward the top eigenvector</title>
+<desc id="dg-m-power-iteration-d">Unit vectors for the iterates of A = [2 1; 1 2] starting from (1, 0): angles to the eigenvector (1, 1) of 45, 18.4, 6.3 and 2.1 degrees. Each step cuts the angle by about a factor of 3, the ratio of the eigenvalues 3 and 1.</desc>
+<defs>
+<marker id="dg-m-power-iteration-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-power-iteration-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-power-iteration-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-power-iteration-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="220" y1="320" x2="220" y2="20"/>
+<line class="dg-grid" x1="320" y1="320" x2="320" y2="20"/>
+<line class="dg-grid" x1="420" y1="320" x2="420" y2="20"/>
+<line class="dg-grid" x1="150" y1="250" x2="490" y2="250"/>
+<line class="dg-grid" x1="150" y1="150" x2="490" y2="150"/>
+<line class="dg-grid" x1="150" y1="50" x2="490" y2="50"/>
+<line class="dg-axis" x1="150" y1="250" x2="490" y2="250"/>
+<line class="dg-axis" x1="220" y1="320" x2="220" y2="20"/>
+<line class="dg-v1" x1="220" y1="250" x2="430" y2="40" stroke-dasharray="5 4"/>
+<polyline class="dg-plot-2" points="420,250 419.8,242.1 419.4,234.3 418.6,226.5 417.5,218.7 416.2,211 414.5,203.3 412.5,195.7 410.2,188.2 407.6,180.8 404.8,173.5 401.6,166.3 398.2,159.2 394.5,152.3 390.5,145.5 386.3,138.9 381.8,132.4 377.1,126.2 372.1,120.1 366.9,114.2 361.4,108.6 355.8,103.1 349.9,97.9 343.8,92.9 337.6,88.2 331.1,83.7 324.5,79.5 317.7,75.5 310.8,71.8 303.7,68.4 296.5,65.2 289.2,62.4 281.8,59.8 274.3,57.5 266.7,55.5 259,53.8 251.3,52.5 243.5,51.4 235.7,50.6 227.9,50.2 220,50"/>
+<line class="dg-v0" x1="220" y1="250" x2="420" y2="250" stroke-dasharray="6 4" marker-end="url(#dg-m-power-iteration-h0)"/>
+<line class="dg-v3" x1="220" y1="250" x2="398.9" y2="160.6" marker-end="url(#dg-m-power-iteration-h3)"/>
+<line class="dg-v3" x1="220" y1="250" x2="376.2" y2="125.1" marker-end="url(#dg-m-power-iteration-h3)"/>
+<line class="dg-v3" x1="220" y1="250" x2="366.6" y2="113.9" marker-end="url(#dg-m-power-iteration-h3)"/>
+<text class="dg-n" x="428" y="242" text-anchor="start">x₀ = (1, 0)</text>
+<text class="dg-c3" x="408.9" y="166.6" text-anchor="start">x₁ ∝ (2, 1)</text>
+<text class="dg-c3" x="388.2" y="133.1" text-anchor="start">x₂ ∝ (5, 4)</text>
+<text class="dg-c1" x="394" y="50" text-anchor="end">eigenvector (1, 1)</text>
+<text class="dg-s" x="320" y="346" text-anchor="middle">Angle to (1, 1): 45° → 18.4° → 6.3° → 2.1°. Each step divides it by about λ₁ / λ₂ = 3.</text>
+</svg>
+</div>
+<figcaption>Repeated multiplication favors the largest eigenvalue, so the direction lines up with its eigenvector.</figcaption>
+</figure>
+<!-- diagram:m-power-iteration:end -->
+    <p>Power iteration needs only matrix-vector products, never the matrix entries themselves. That is why it works for huge matrices you cannot even store, such as the Hessian of a neural network (section 11). Variants find more eigenvalues: <strong>inverse iteration</strong> (power iteration with \(A^{-1}\)) finds the smallest, and the <strong>QR algorithm</strong>, which repeats \(A_k = Q_kR_k\), \(A_{k+1} = R_kQ_k\), finds all of them and is what <code>np.linalg.eig</code> runs inside LAPACK.</p>
+  </section>
+
+  <section id="symmetric">
+    <h2>10. Symmetric Matrices: the Spectral Theorem</h2>
+    <p>Covariance matrices, Hessians, graph Laplacians and every \(X^\top X\) are symmetric. Symmetric matrices are the best-behaved of all:</p>
+    <p>\[ A = A^\top \quad\Longrightarrow\quad A = Q\Lambda Q^\top, \qquad Q^\top Q = I \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A = A^\top\)</dt><dd>\(A\) is symmetric: entry \((i, j)\) equals entry \((j, i)\)</dd></div>
+      <div><dt>\(Q\)</dt><dd>an orthogonal matrix whose columns are unit eigenvectors, all perpendicular to each other</dd></div>
+      <div><dt>\(\Lambda\)</dt><dd>diagonal, with eigenvalues that are all <strong>real</strong> numbers</dd></div>
+      <div><dt>\(Q^\top\)</dt><dd>plays the role of \(V^{-1}\), so no inverse is needed</dd></div>
+    </dl>
+    <p>This is the <strong>spectral theorem</strong>: every symmetric matrix can be diagonalized, its eigenvalues are real, and its eigenvectors can be chosen orthonormal. Geometrically, a symmetric matrix stretches space along perpendicular axes, with no turning.</p>
+    <p><strong>Why eigenvectors are perpendicular</strong> (one line). If \(A\mathbf{u} = \lambda\mathbf{u}\) and \(A\mathbf{w} = \mu\mathbf{w}\) with \(\lambda \neq \mu\), then \(\lambda\,\mathbf{u}^\top\mathbf{w} = (A\mathbf{u})^\top\mathbf{w} = \mathbf{u}^\top A\mathbf{w} = \mu\,\mathbf{u}^\top\mathbf{w}\), using \(A^\top = A\). Since \(\lambda \neq \mu\), the only way out is \(\mathbf{u}^\top\mathbf{w} = 0\).</p>
+    <p><strong>Worked.</strong> \(\begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix} = Q\Lambda Q^\top\) with \(Q = \tfrac{1}{\sqrt{2}}\begin{bmatrix} 1 &amp; -1 \\ 1 &amp; 1 \end{bmatrix}\) and \(\Lambda = \begin{bmatrix} 3 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}\). The eigenvectors \((1, 1)\) and \((-1, 1)\) are perpendicular, as promised. Written as a sum of rank-1 pieces, \(A = 3\,\mathbf{q}_1\mathbf{q}_1^\top + 1\,\mathbf{q}_2\mathbf{q}_2^\top\): each piece is a projection (see <a href="math-orthogonality-projections.html#line">the projection matrix</a>) scaled by its eigenvalue.</p>
+    <p><strong>The Rayleigh quotient has a meaning here.</strong> For a symmetric \(A\), \(\frac{\mathbf{x}^\top A\mathbf{x}}{\mathbf{x}^\top\mathbf{x}}\) always lies between the smallest and largest eigenvalue, and reaches them exactly at the matching eigenvectors. So "find the direction where \(\mathbf{x}^\top A\mathbf{x}\) is biggest, for unit \(\mathbf{x}\)" is an eigenvector problem. That sentence is PCA. When all eigenvalues are positive, \(\mathbf{x}^\top A\mathbf{x} &gt; 0\) for every non-zero \(\mathbf{x}\) and \(A\) is called <strong>positive definite</strong>; that topic has its own page later in this part.</p>
+  </section>
+
+  <section id="ml">
+    <h2>11. Where This Shows Up in ML</h2>
+    <h3>The largest safe learning rate: \(2/\lambda_{\max}\)</h3>
+    <p>Near a minimum, a loss looks like a bowl, and the <strong>Hessian</strong> \(H\) (the symmetric matrix of second derivatives) describes its curvature. Its eigenvectors are the bowl's axes and its eigenvalues are how steep each axis is. Start in one dimension with \(f(w) = \tfrac{1}{2}\lambda w^2\), whose slope is \(\lambda w\). One gradient descent step with learning rate \(\eta\) gives:</p>
+    <p>\[ w_{t+1} = w_t - \eta\,\lambda\,w_t = (1 - \eta\lambda)\,w_t \quad\Longrightarrow\quad \text{converges} \iff |1 - \eta\lambda| &lt; 1 \iff 0 &lt; \eta &lt; \frac{2}{\lambda} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(w_t\)</dt><dd>the weight after \(t\) steps (here measured from the minimum at 0)</dd></div>
+      <div><dt>\(\eta\)</dt><dd>the learning rate (Greek "eta")</dd></div>
+      <div><dt>\(\lambda\)</dt><dd>the curvature: the second derivative, or a Hessian eigenvalue in many dimensions</dd></div>
+      <div><dt>\(1 - \eta\lambda\)</dt><dd>the factor each step multiplies the distance to the minimum by</dd></div>
+      <div><dt>\(\iff\)</dt><dd>"exactly when"</dd></div>
+    </dl>
+    <p>With \(\lambda = 10\): \(\eta = 0.05\) gives factor 0.5 (smooth descent), \(\eta = 0.15\) gives \(-0.5\) (zig-zag but converges), \(\eta = 0.25\) gives \(-1.5\) (each step 1.5 times further away: divergence). The limit is \(2/10 = 0.2\). In many dimensions, write the weights in the Hessian's eigenvector basis: each coordinate evolves on its own with factor \(1 - \eta\lambda_i\). The steepest direction, \(\lambda_{\max}\), breaks first, so stable training needs \(\eta &lt; 2/\lambda_{\max}\). The flattest direction, \(\lambda_{\min}\), is the slowest to converge. Their ratio \(\lambda_{\max}/\lambda_{\min}\) is the condition number of the problem, and a large one is why plain gradient descent zig-zags and why momentum and adaptive optimizers help (see <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">SGD, Adam and AdamW in the foundations guide</a>).</p>
+    <h3>The edge of stability <span class="chip chip-trend">trending</span></h3>
+    <p>Real networks are not fixed bowls: the Hessian changes as the weights move. Cohen et al. (<a href="https://arxiv.org/abs/2103.00065" rel="noopener noreferrer">ICLR 2021</a>) measured the top Hessian eigenvalue (the "sharpness") during full-batch training and found it rises until it reaches about \(2/\eta\), then hovers there, while the loss keeps going down in a bumpy way. They named this the <strong>edge of stability</strong>. So the rule above is not only a limit you stay under: training pushes itself up to it. A 2024 follow-up from the same group, "central flows" (<a href="https://arxiv.org/abs/2410.24206" rel="noopener noreferrer">arXiv 2410.24206</a>), models this motion directly, and the Muon write-up cites it when discussing why optimizers behave as they do. People measure the sharpness with power iteration on Hessian-vector products, which never form the Hessian (for example the <a href="https://arxiv.org/abs/1912.07145" rel="noopener noreferrer">PyHessian</a> toolkit).</p>
+    <h3>Exploding and vanishing signals in RNNs</h3>
+    <p>A linear recurrence \(\mathbf{h}_t = W\mathbf{h}_{t-1}\) gives \(\mathbf{h}_t = W^t\mathbf{h}_0\). By section 8, eigenvalues with \(|\lambda| &gt; 1\) explode and those with \(|\lambda| &lt; 1\) fade, exponentially in the number of steps. Gradients flowing backward through time obey the same rule. This is the classic exploding and vanishing gradient problem, and it is why LSTMs added gates and why orthogonal recurrent weights (all \(|\lambda| = 1\)) are a common start.</p>
+    <h3>Negative eigenvalues in linear RNNs <span class="chip chip-trend">trending</span></h3>
+    <p>Modern linear RNNs and state-space models (Mamba, GLA, DeltaNet) use input-dependent transition matrices that are diagonal, or "identity minus outer product", with eigenvalues kept in \([0, 1]\) for stability. Grazzi, Siems et al. (<a href="https://arxiv.org/abs/2411.12537" rel="noopener noreferrer">ICLR 2025</a>) proved that with only non-negative eigenvalues, such models in finite precision cannot solve <strong>parity</strong> (is the number of 1s in a bit string odd?). A tiny example shows why a negative eigenvalue helps. Use a one-number state \(h_0 = 1\) and the rule:</p>
+    <p>\[ h_t = a(x_t)\,h_{t-1}, \qquad a(1) = -1, \quad a(0) = 1 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(h_t\)</dt><dd>the state after reading \(t\) bits</dd></div>
+      <div><dt>\(x_t\)</dt><dd>the \(t\)-th input bit, 0 or 1</dd></div>
+      <div><dt>\(a(x_t)\)</dt><dd>the transition value chosen by the input: an eigenvalue of \(-1\) flips the state</dd></div>
+    </dl>
+    <p>For the bits 1, 0, 1, 1 the state goes \(-1, -1, 1, -1\): it ends at \(-1\), meaning "odd", and indeed there are three 1s. With values only in \([0, 1]\) the state can shrink or stay, but never flip sign, so it cannot keep this running answer. The fix is cheap: rescale the range to \([-1, 1]\) (for DeltaNet, \(I - 2\beta\,\mathbf{k}\mathbf{k}^\top\) instead of \(I - \beta\,\mathbf{k}\mathbf{k}^\top\)). The paper reports it solves parity and improves state-tracking tasks, and that 1.3B-parameter models with the change train stably with competitive language modeling. See the <a href="math-linear-systems.html#ml">linear systems page</a> for DeltaNet's update.</p>
+    <h3>PCA: eigenvectors of the covariance</h3>
+    <p>For centered data \(X\) (\(m\) rows), the covariance \(C = \tfrac{1}{m}X^\top X\) is symmetric. The variance of the data along a unit direction \(\mathbf{u}\) is \(\mathbf{u}^\top C\mathbf{u}\), a Rayleigh quotient, so the direction of most variance is the top eigenvector of \(C\), the next is the second eigenvector, and so on, all perpendicular. The eigenvalues are the variances along each one. PCA gets its own page later; see <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-unsupervised-learning.html">unsupervised learning</a> for the method.</p>
+    <h3 id="ridge">Ridge regression: shifting every eigenvalue</h3>
+    <p>If \(A\mathbf{v} = \lambda\mathbf{v}\), then \((A + cI)\mathbf{v} = A\mathbf{v} + c\mathbf{v} = (\lambda + c)\mathbf{v}\). So adding \(c\) times the identity keeps the same eigenvectors and adds \(c\) to every eigenvalue. The symmetric matrix \(X^\top X\) never has negative eigenvalues (because \(\mathbf{v}^\top X^\top X\mathbf{v} = \|X\mathbf{v}\|^2 \ge 0\)), but some can be 0 or tiny when features are nearly dependent. Ridge regression solves with \(X^\top X + \lambda I\) (here \(\lambda\) is the ridge strength, not an eigenvalue), which lifts every eigenvalue by \(\lambda\). None is 0 any more, so the matrix is invertible, and the ratio largest / smallest (the condition number of a symmetric matrix like this) drops. Worked: for \(X^\top X = \begin{bmatrix} 3 &amp; 3 \\ 3 &amp; 5 \end{bmatrix}\) (the regression on the <a href="math-orthogonality-projections.html#least-squares">least squares page</a>) the eigenvalues are \(4 \pm \sqrt{10} \approx 7.162\) and \(0.838\), ratio about 8.55. With ridge strength 1 they become \(8.162\) and \(1.838\), ratio about 4.44.</p>
+    <h3>Spectral normalization and the spectral norm</h3>
+    <p>The most a matrix \(W\) can stretch any vector is its <strong>spectral norm</strong>, the square root of the largest eigenvalue of the symmetric matrix \(W^\top W\). Spectral normalization (Miyato et al., <a href="https://arxiv.org/abs/1802.05957" rel="noopener noreferrer">ICLR 2018</a>) divides each GAN discriminator weight by it, so no layer stretches inputs by more than 1. It estimates the value with one power-iteration step per training step, reusing the vector from the last step. Example: \(W = \begin{bmatrix} 3 &amp; 0 \\ 4 &amp; 5 \end{bmatrix}\) has \(W^\top W = \begin{bmatrix} 25 &amp; 20 \\ 20 &amp; 25 \end{bmatrix}\), with eigenvalues 45 and 5, so the spectral norm is \(\sqrt{45} \approx 6.708\); power iteration gets 6.672 after one step and 6.708 after three. The same norm appears in Muon's theory (it steepest-descends in the spectral norm) and in Lipschitz bounds for robustness.</p>
+    <h3>Graphs</h3>
+    <p>The eigenvectors of a graph's Laplacian matrix reveal clusters and give "frequencies" on a graph. Spectral clustering and the first graph neural networks are built on them. See <a href="../../../Graph ML/learn/Core/graph-ml-spectral-methods.html">spectral methods in Graph ML</a>.</p>
+  </section>
+
+  <section id="optimizers">
+    <h2>12. Eigenbases Inside Optimizers: Shampoo and SOAP <span class="chip chip-trend">trending</span></h2>
+    <p><strong>The problem.</strong> Adam gives each weight its own step size, based on a running average of that weight's squared gradient. That is like assuming the loss bowl's axes line up with the coordinate axes. When the bowl is tilted (strong correlations between weights), per-coordinate scaling cannot fix the zig-zag.</p>
+    <p><strong>Shampoo's idea.</strong> For a weight matrix with gradient \(G\) (size \(m \times n\)), keep two running sums, \(L = \sum G G^\top\) (\(m \times m\)) and \(R = \sum G^\top G\) (\(n \times n\)). Both are symmetric, so the spectral theorem applies: \(L = Q_L \Lambda_L Q_L^\top\) and \(R = Q_R \Lambda_R Q_R^\top\). Their eigenvectors are estimates of the tilted axes. Shampoo preconditions the gradient with matrix powers of \(L\) and \(R\), which are computed from these eigendecompositions. A PyTorch Distributed Shampoo submission won the external-tuning track of the first MLCommons AlgoPerf training-algorithms competition (<a href="https://mlcommons.org/2024/08/mlc-algoperf-benchmark-competition/" rel="noopener noreferrer">August 2024</a>), training about 28% faster than the baseline across eight workloads.</p>
+    <p><strong>SOAP (Sep 2024).</strong> Vyas et al. (<a href="https://arxiv.org/abs/2409.11321" rel="noopener noreferrer">arXiv 2409.11321</a>) showed that Shampoo is close to running a simpler optimizer in that eigenbasis, and proposed doing exactly that with Adam:</p>
+    <p>\[ G' = Q_L^\top\, G\, Q_R \;\xrightarrow{\ \text{Adam step}\ }\; U' \;\longrightarrow\; U = Q_L\, U'\, Q_R^\top \]</p>
+    <dl class="math-legend">
+      <div><dt>\(G\)</dt><dd>the gradient of one weight matrix</dd></div>
+      <div><dt>\(Q_L,\ Q_R\)</dt><dd>orthogonal matrices of eigenvectors of \(L\) and \(R\), recomputed only every so often (the "preconditioning frequency")</dd></div>
+      <div><dt>\(G'\)</dt><dd>the gradient rotated into the eigenbasis, where the bowl's axes are (roughly) the coordinate axes</dd></div>
+      <div><dt>\(U'\)</dt><dd>Adam's update, computed in the rotated coordinates</dd></div>
+      <div><dt>\(U\)</dt><dd>the update rotated back to the original coordinates and applied to the weights</dd></div>
+    </dl>
+    <p>Because \(Q_L\) and \(Q_R\) are orthogonal, rotating in and out costs no accuracy and no inverses (\(Q^{-1} = Q^\top\)). In their language-model runs (360M and 660M parameters, large batches), SOAP needed over 40% fewer iterations and about 35% less wall-clock time than AdamW, and about 20% less than Shampoo. <strong>Limits:</strong> the eigendecompositions cost time and memory (that is why they are refreshed rarely), and results come from a few model sizes. Muon, from the <a href="math-orthogonality-projections.html#muon">orthogonality page</a>, can be seen as a cheaper cousin: it skips the running sums and orthogonalizes each update directly.</p>
+  </section>
+
+  <section id="code">
+    <h2>13. In Code</h2>
+    <pre><code class="language-python">import numpy as np
+
+A = np.array([[4., 1.], [2., 3.]])
+vals, vecs = np.linalg.eig(A)        # columns of vecs are unit eigenvectors
+vals, vecs = vals.real, vecs.real    # eig may return complex numbers; these are real
+print(vals)                          # [5. 2.]
+print(vecs[:, 0] / vecs[0, 0])       # [1. 1.]   (rescaled to read easily)
+print(vals.sum(), np.trace(A), vals.prod(), np.linalg.det(A))   # 7 7 10 10
+
+# symmetric: use eigh (real eigenvalues, orthonormal eigenvectors, sorted ascending)
+S = np.array([[2., 1.], [1., 2.]])
+w, Q = np.linalg.eigh(S)
+print(w, np.allclose(Q @ np.diag(w) @ Q.T, S), np.allclose(Q.T @ Q, np.eye(2)))  # [1. 3.] True True
+
+# matrix powers through the eigendecomposition
+x = np.array([3., 0.])
+print(vecs @ np.diag(vals**3) @ np.linalg.solve(vecs, x))   # [258. 234.]
+print(np.linalg.matrix_power(A, 3) @ x)                     # same answer, no eigenvectors
+
+def power_iteration(A, steps=50, seed=0):
+    x = np.random.default_rng(seed).normal(size=A.shape[0])
+    for _ in range(steps):
+        x = A @ x
+        x /= np.linalg.norm(x)
+    return x @ A @ x, x                           # Rayleigh quotient, eigenvector
+
+print(power_iteration(S))                        # (3.0, [0.707 0.707]) up to sign
+
+# Markov chain: the eigenvector for eigenvalue 1
+P = np.array([[0.9, 0.5], [0.1, 0.5]])
+w, V = np.linalg.eig(P)
+v = V[:, np.argmax(w.real)].real
+print(v / v.sum())                               # [0.8333 0.1667]
+
+# gradient descent on a bowl with curvature 10
+for lr in (0.05, 0.15, 0.25):
+    wgt = 1.0
+    for _ in range(20):
+        wgt -= lr * 10 * wgt
+    print(lr, abs(wgt))                          # shrinks, shrinks, explodes
+</code></pre>
+  </section>
+
+  <section id="mistakes">
+    <h2>14. Common Mistakes</h2>
+    <ul>
+      <li><strong>Calling the zero vector an eigenvector.</strong> It is excluded by definition. (An eigen<em>value</em> of 0 is fine: it means the matrix is singular.)</li>
+      <li><strong>Reading eigenvalues off the diagonal of a non-triangular matrix.</strong> That only works for triangular (and diagonal) matrices.</li>
+      <li><strong>Expecting real eigenvalues from every real matrix.</strong> Rotations have complex ones. Symmetric matrices are the ones guaranteed real.</li>
+      <li><strong>Assuming eigenvectors are perpendicular.</strong> Only for symmetric matrices: \((1, 1)\) and \((1, -2)\) above are not.</li>
+      <li><strong>Assuming every matrix can be diagonalized.</strong> The shear cannot.</li>
+      <li><strong>Mixing up eigenvalues of \(A + B\) or \(AB\).</strong> They are not the sums or products of the separate eigenvalues, unless the matrices share eigenvectors.</li>
+      <li><strong>Using <code>eig</code> on a symmetric matrix.</strong> Use <code>eigh</code>: it is faster, returns real values in order, and guarantees orthonormal eigenvectors.</li>
+      <li><strong>Forgetting that software picks the length and sign.</strong> \(\mathbf{v}\) and \(-\mathbf{v}\) are both correct; compare directions, not raw numbers.</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>15. Practice Problems</h2>
+    <h3>Problem 1: check an eigenvector</h3>
+    <p>Is \((1, 2)\) an eigenvector of \(\begin{bmatrix} 3 &amp; 1 \\ 0 &amp; 2 \end{bmatrix}\)? Is \((1, -1)\)?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(A(1, 2) = (5, 4)\), not a multiple of \((1, 2)\): no. \(A(1, -1) = (2, -2) = 2(1, -1)\): yes, with \(\lambda = 2\). (The matrix is triangular, so its eigenvalues are 3 and 2; the other eigenvector is \((1, 0)\).)</p>
+    </details>
+    <h3>Problem 2: eigenvalues and eigenvectors</h3>
+    <p>Find them for \(\begin{bmatrix} 1 &amp; 2 \\ 2 &amp; 1 \end{bmatrix}\). Check with the trace and determinant.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Trace 2, determinant \(1 - 4 = -3\): \(\lambda^2 - 2\lambda - 3 = (\lambda - 3)(\lambda + 1)\), so 3 and \(-1\). For 3: \((1, 1)\). For \(-1\): \(A + I = \begin{bmatrix} 2 &amp; 2 \\ 2 &amp; 2 \end{bmatrix}\), so \((1, -1)\). Checks: \(3 + (-1) = 2\), \(3 \times (-1) = -3\). The eigenvectors are perpendicular because the matrix is symmetric, and the \(-1\) means \((1, -1)\) gets flipped.</p>
+    </details>
+    <h3>Problem 3: complex or real?</h3>
+    <p>Without solving fully, say whether \(\begin{bmatrix} 1 &amp; -2 \\ 1 &amp; 3 \end{bmatrix}\) has real eigenvalues.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Trace 4, determinant \(3 + 2 = 5\). Discriminant \(16 - 20 = -4 &lt; 0\): a complex pair, \(2 \pm i\). The matrix turns every vector a little while stretching it by \(\sqrt{5}\), the size of \(2 \pm i\).</p>
+    </details>
+    <h3>Problem 4: a power</h3>
+    <p>Using \(A = \begin{bmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{bmatrix} = V\Lambda V^{-1}\) from section 7, find \(A^2(1, 1)\) and \(A^{10}(1, -2)\) with no matrix multiplication.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\((1, 1)\) is an eigenvector for 5, so \(A^2(1, 1) = 25(1, 1) = (25, 25)\). \((1, -2)\) is an eigenvector for 2, so \(A^{10}(1, -2) = 1024(1, -2) = (1024, -2048)\).</p>
+    </details>
+    <h3>Problem 5: learning rate</h3>
+    <p>A quadratic loss has Hessian \(\begin{bmatrix} 8 &amp; 0 \\ 0 &amp; 0.5 \end{bmatrix}\). What is the largest learning rate for which gradient descent converges? With that limit in mind, why is training slow along the second axis?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>The eigenvalues are 8 and 0.5. Stability needs \(\eta &lt; 2/8 = 0.25\). Along the second axis the factor is \(1 - 0.5\eta\), at best about \(1 - 0.125 = 0.875\) per step, so that direction shrinks only 12.5% per step. The condition number \(8/0.5 = 16\) measures this mismatch.</p>
+    </details>
+    <h3>Problem 6: the long-run state</h3>
+    <p>A two-state chain has \(P = \begin{bmatrix} 0.8 &amp; 0.3 \\ 0.2 &amp; 0.7 \end{bmatrix}\). Find the long-run probabilities and how fast you approach them.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Trace 1.5, determinant \(0.56 - 0.06 = 0.5\), so eigenvalues 1 and 0.5. For 1: \(-0.2 s_1 + 0.3 s_2 = 0\), so \((3, 2)\), or \((0.6, 0.4)\). The gap halves every step (second eigenvalue 0.5).</p>
+    </details>
+    <h3>Problem 7: power iteration by hand</h3>
+    <p>Run two steps of power iteration on \(\begin{bmatrix} 3 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}\) from \((1, 1)\). What happens to the ratio of the two entries, and what is the Rayleigh quotient after two steps?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\((1, 1) \to (3, 1) \to (9, 1)\). The ratio of first to second entry triples each step (\(3^k\)), so the direction approaches \((1, 0)\), the top eigenvector. Rayleigh quotient at \((9, 1)\): \(\frac{9 \cdot 27 + 1 \cdot 1}{81 + 1} = \frac{244}{82} \approx 2.976\), close to 3.</p>
+    </details>
+  </section>
+
+  <section id="cheat-sheet">
+    <h2>16. Cheat Sheet</h2>
+    <table>
+      <thead><tr><th>Idea</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Definition</td><td>\(A\mathbf{v} = \lambda\mathbf{v}\), \(\mathbf{v} \neq \mathbf{0}\)</td></tr>
+        <tr><td>Find \(\lambda\)</td><td>\(\det(A - \lambda I) = 0\); for 2 by 2: \(\lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0\)</td></tr>
+        <tr><td>Find \(\mathbf{v}\)</td><td>null space of \(A - \lambda I\)</td></tr>
+        <tr><td>Checks</td><td>sum of \(\lambda\) = trace; product = determinant</td></tr>
+        <tr><td>Triangular</td><td>eigenvalues on the diagonal</td></tr>
+        <tr><td>Complex pair</td><td>rotation part; size of \(\lambda\) is the stretch</td></tr>
+        <tr><td>Diagonalize</td><td>\(A = V\Lambda V^{-1}\) if \(n\) independent eigenvectors</td></tr>
+        <tr><td>Powers</td><td>\(A^k = V\Lambda^kV^{-1}\); largest \(|\lambda|\) decides the long run</td></tr>
+        <tr><td>Power iteration</td><td>multiply and normalize; error shrinks like \(|\lambda_2/\lambda_1|^k\)</td></tr>
+        <tr><td>Symmetric</td><td>\(A = Q\Lambda Q^\top\): real \(\lambda\), orthonormal eigenvectors</td></tr>
+        <tr><td>Rayleigh quotient</td><td>\(\frac{\mathbf{x}^\top A\mathbf{x}}{\mathbf{x}^\top\mathbf{x}}\) is between \(\lambda_{\min}\) and \(\lambda_{\max}\)</td></tr>
+        <tr><td>Gradient descent</td><td>stable when \(\eta &lt; 2/\lambda_{\max}(H)\)</td></tr>
+        <tr><td>In code</td><td><code>eigh</code> for symmetric, <code>eig</code> otherwise</td></tr>
+      </tbody>
+    </table>
+    <p class="refer-link"><small>Sources: <a href="https://mml-book.github.io/" rel="noopener noreferrer">Mathematics for Machine Learning, sections 4.2 to 4.4</a> &middot; <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" rel="noopener noreferrer">MIT 18.06 Linear Algebra (Strang), lectures 21 to 25</a> &middot; <a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" rel="noopener noreferrer">3Blue1Brown, Essence of Linear Algebra, chapter 14</a> &middot; <a href="https://arxiv.org/abs/2103.00065" rel="noopener noreferrer">Cohen et al., Edge of Stability (2021)</a> &middot; <a href="https://arxiv.org/abs/2411.12537" rel="noopener noreferrer">Grazzi et al., Negative Eigenvalues in Linear RNNs (2025)</a> &middot; <a href="https://arxiv.org/abs/1802.05957" rel="noopener noreferrer">Miyato et al., Spectral Normalization (2018)</a> &middot; <a href="https://arxiv.org/abs/2409.11321" rel="noopener noreferrer">Vyas et al., SOAP (2024)</a> &middot; <a href="https://mlcommons.org/2024/08/mlc-algoperf-benchmark-competition/" rel="noopener noreferrer">MLCommons AlgoPerf results (2024)</a></small></p>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="math-orthogonality-projections.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Orthogonality, Projections &amp; Least Squares</span></a>
+    <p class="prev-next-step">Page 8 of 8 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="../../../Interactive Labs/eigenvectors.html">Eigenvector Explorer lab</a> &middot; <a href="math-orthogonality-projections.html">Orthogonality &amp; Projections</a> &middot; <a href="math-inverse-determinant.html">Inverse &amp; Determinant</a> &middot; <a href="../../../Graph ML/learn/Core/graph-ml-spectral-methods.html">Spectral methods (Graph ML)</a></p>
+    <p><a href="../math-for-ml-learn.html">Back to Math for ML &amp; DL Learn</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../../index.html"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/search.js" defer></script>
+</body>
+</html>

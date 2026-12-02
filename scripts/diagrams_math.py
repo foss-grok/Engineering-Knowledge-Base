@@ -743,10 +743,205 @@ def det_cases():
     return f, ID, "The size of the determinant is the area scale. A negative sign means the plane was flipped. Zero means it was squashed flat."
 
 
+# ───────────────────────── Orthogonality, projections and least squares ─────────────────────────
+OP = LA + "math-orthogonality-projections.html"
+
+
+def right_angle(f, corner, u, v, size=12):
+    """Draw a small right-angle mark at pixel point corner, between pixel directions u and v."""
+    def unit(d):
+        n = math.hypot(*d)
+        return (d[0] / n, d[1] / n)
+    u, v = unit(u), unit(v)
+    p1 = (corner[0] + u[0] * size, corner[1] + u[1] * size)
+    p2 = (p1[0] + v[0] * size, p1[1] + v[1] * size)
+    p3 = (corner[0] + v[0] * size, corner[1] + v[1] * size)
+    f.polyline([p1, p2, p3], "dg-plot-3", guard=False)
+
+
+def proj_line():
+    f = Figure("m-proj-line", 640, 360, "Projecting b onto the line through a",
+               "a = (2, 1) sets the direction of a dashed line through the origin. b = (1, 3). The closest point of the line to b is "
+               "p = (2, 1). The error e = b - p = (-1, 2) is drawn dashed from p to b and meets the line at a right angle.")
+    a = f.axes((127, 20, 386, 290), (-1.3, 4.3), (-0.6, 3.6))
+    a.grid(1)
+    a.seg((-1.2, -0.6), (4.3, 2.15), "dg-v0", True)
+    a.vec((0, 0), (1, 3), 1)
+    a.vec((0, 0), (2, 1), 3)
+    a.seg((2, 1), (1, 3), "dg-v2", True)
+    right_angle(f, a.px(2, 1), (a.px(1.5, 0.75)[0] - a.px(2, 1)[0], a.px(1.5, 0.75)[1] - a.px(2, 1)[1]),
+                (a.px(1.8, 1.4)[0] - a.px(2, 1)[0], a.px(1.8, 1.4)[1] - a.px(2, 1)[1]), 16)
+    a.label((1, 3), "b = (1, 3)", "dg-c1", "start", dx=10, dy=-6)
+    a.label((2, 1), "p = (2, 1)", "dg-c3", "start", dx=10, dy=18)
+    a.label((1.5, 2), "e = (−1, 2)", "dg-c2", "start", dx=10)
+    a.label((3.0, 1.5), "line through a", "dg-s", "start", dx=6, dy=22)
+    f.text(320, 350, "a · b = 5 and a · a = 5, so p = (5 / 5) a = (2, 1). Check: e · a = −2 + 2 = 0.", "dg-s")
+    return f, OP, "The closest point is where the error meets the line at a right angle."
+
+
+def ls_geometry():
+    f = Figure("m-ls-geometry", 680, 340, "Least squares projects y onto the column space of X",
+               "A tilted plane stands for the column space of X: every possible prediction Xw. The target y sticks out of the plane. "
+               "Its projection p = Xw-hat lies in the plane, directly below y. The residual e = y - p goes straight up from the plane "
+               "at a right angle, so it is perpendicular to both columns x1 and x2.")
+    plane = [(60, 270), (430, 270), (620, 170), (250, 170)]
+    f.polygon(plane, "dg-fill-1")
+    O = (170, 245)
+    x1 = (330, 255)
+    x2 = (212, 182)
+    P = (420, 215)
+    Y = (420, 60)
+    f.arrow(O, x1, 1)
+    f.arrow(O, x2, 1)
+    f.arrow(O, Y, 2)
+    f.arrow(O, P, 3)
+    f.line(P, Y, "dg-v0", dash=True)
+    right_angle(f, P, (O[0] - P[0], O[1] - P[1]), (0, -1), 11)
+    f.dot(O, "dg-dot", 3)
+    f.text(160, 236, "0", "dg-n", "end")
+    f.text(338, 262, "x₁", "dg-c1", "start")
+    f.text(204, 180, "x₂", "dg-c1", "end")
+    f.text(432, 64, "y (the targets)", "dg-c2", "start")
+    f.text(432, 140, "e = y − p", "dg-n", "start")
+    f.text(432, 214, "p = Xŵ", "dg-c3", "start")
+    f.text(520, 258, "column space of X", "dg-s")
+    f.text(340, 318, "Every prediction Xw lies in the plane. The closest one to y is straight below it.", "dg-s")
+    return f, OP, "Least squares drops a perpendicular from y to the plane of possible predictions."
+
+
+def ls_fit():
+    f = Figure("m-ls-fit", 640, 340, "The least-squares line through three points",
+               "Points (0, 1), (1, 3) and (2, 4) with the fitted line y = 7/6 + 1.5x. Vertical dashed segments show the residuals: "
+               "-1/6 at x = 0, +1/3 at x = 1 and -1/6 at x = 2. They add up to zero.")
+    a = f.axes((60, 20, 520, 270), (-0.5, 2.6), (-0.4, 5))
+    a.grid(1, ticks=False)
+    for k in (1, 2):
+        X, Y = a.px(k, 0)
+        f.text(X, Y + 14, str(k), "dg-tick", check=False, tick=True)
+    for k in (2, 3, 4, 5):
+        X, Y = a.px(0, k)
+        f.text(X - 6, Y + 4, str(k), "dg-tick", anchor="end", check=False, tick=True)
+    a.curve(lambda x: 7 / 6 + 1.5 * x, -0.4, 2.55, "dg-plot")
+    pts = [(0, 1), (1, 3), (2, 4)]
+    for (x, y) in pts:
+        a.seg((x, y), (x, 7 / 6 + 1.5 * x), "dg-v2", True)
+        a.dot((x, y), "dg-dot-1")
+    a.label((0, 1), "(0, 1)", "dg-c1", "start", dx=10, dy=18)
+    a.label((1, 3), "(1, 3)", "dg-c1", "middle", dy=-12)
+    a.label((2, 4), "(2, 4)", "dg-c1", "start", dx=10, dy=24)
+    a.label((0, 1.08), "−1/6", "dg-c2", "end", dx=-10, dy=-12)
+    a.label((1, 2.83), "+1/3", "dg-c2", "end", dx=-8, dy=4)
+    a.label((2, 4.08), "−1/6", "dg-c2", "start", dx=8, dy=6)
+    a.label((2.35, 4.7), "y = 7/6 + 1.5x", "dg-n", "end", dx=-28, dy=-6)
+    f.text(320, 330, "Residuals −1/6 + 1/3 − 1/6 = 0: the error is perpendicular to the column of 1s.", "dg-s")
+    return f, OP, "The same fit seen as data: the dashed residuals are the entries of e."
+
+
+def gram_schmidt_fig():
+    f = Figure("m-gram-schmidt", 640, 340, "One Gram-Schmidt step in the plane",
+               "a1 = (3, 1) and a2 = (1, 2). The projection of a2 onto a1 is (1.5, 0.5). Subtracting it from a2 leaves "
+               "v2 = (-0.5, 1.5), which is perpendicular to a1. Dividing a1 and v2 by their lengths gives the orthonormal pair q1, q2.")
+    a = f.axes((74, 20, 492, 280), (-1.5, 3.6), (-0.5, 2.4))
+    a.grid(1)
+    a.vec((0, 0), (3, 1), 1)
+    a.vec((0, 0), (1, 2), 2)
+    a.vec((0, 0), (1.5, 0.5), 3)
+    a.seg((1.5, 0.5), (1, 2), "dg-v0", True)
+    a.vec((0, 0), (-0.5, 1.5), 3)
+    right_angle(f, a.px(0, 0), (a.px(1, 1 / 3)[0] - a.px(0, 0)[0], a.px(1, 1 / 3)[1] - a.px(0, 0)[1]),
+                (a.px(-0.2, 0.6)[0] - a.px(0, 0)[0], a.px(-0.2, 0.6)[1] - a.px(0, 0)[1]), 18)
+    a.label((3, 1), "a₁ = (3, 1)", "dg-c1", "end", dx=-4, dy=-14)
+    a.label((1, 2), "a₂ = (1, 2)", "dg-c2", "start", dx=8, dy=2)
+    a.label((1.5, 0.5), "projection (1.5, 0.5)", "dg-c3", "start", dx=6, dy=26)
+    a.label((-0.5, 1.5), "v₂ = a₂ − projection", "dg-c3", "end", dx=-8, dy=-6)
+    f.text(320, 330, "v₂ = (−0.5, 1.5) and v₂ · a₁ = −1.5 + 1.5 = 0. Then q₁ = a₁ / ‖a₁‖, q₂ = v₂ / ‖v₂‖.", "dg-s")
+    return f, OP, "Subtract the part of a₂ that lies along a₁. What is left is perpendicular to a₁."
+
+
+# ───────────────────────── Eigenvalues and eigenvectors ─────────────────────────
+EV = LA + "math-eigenvalues-eigenvectors.html"
+
+
+def eigen_idea():
+    f = Figure("m-eigen-idea", 680, 440, "Most vectors turn; eigenvectors only stretch",
+               "The matrix A = [2 1; 1 2] applied to three vectors. (1, 0) goes to (2, 1): it turned. (1, 1) goes to (3, 3): "
+               "same direction, 3 times longer, eigenvalue 3. (1, -1) goes to (1, -1): unchanged, eigenvalue 1. "
+               "Dashed arrows are inputs, solid arrows are outputs.")
+    a = f.axes((40, 20, 400, 380), (-1.6, 3.6), (-1.6, 3.4))
+    a.grid(1)
+    a.seg((-1.5, -1.5), (3, 3), "dg-v0", True)
+    a.seg((-1.5, 1.5), (1, -1), "dg-v0", True)
+    a.vec((0, 0), (3, 3), 1)
+    a.vec((0, 0), (1, 1), 1, dash=True)
+    a.vec((0, 0), (2, 1), 3)
+    a.vec((0, 0), (1, 0), 3, dash=True)
+    a.vec((0, 0), (1, -1), 2)
+    a.label((3, 3), "A(1, 1) = (3, 3): λ = 3", "dg-c1", "start", dx=14, dy=6)
+    a.label((2, 1), "A(1, 0) = (2, 1): turned", "dg-c3", "start", dx=10, dy=6)
+    a.label((1, 0), "(1, 0)", "dg-c3", "middle", dy=34)
+    a.label((1, -1), "A(1, −1) = (1, −1): λ = 1", "dg-c2", "start", dx=12, dy=8)
+    f.text(340, 432, "Dashed: inputs. Solid: outputs. On the two grey eigen-lines the output stays on the line.", "dg-s")
+    return f, EV, "Along an eigenvector the matrix is just multiplication by a number, the eigenvalue."
+
+
+def eigen_cases():
+    f = Figure("m-eigen-cases", 720, 330, "Two eigen-lines, one, or none",
+               "Left: the symmetric matrix [2 1; 1 2] turns the unit circle into an ellipse whose axes are its two perpendicular "
+               "eigen-lines, eigenvalues 3 and 1. Middle: the shear [1 1; 0 1] has a single eigen-line, the x-axis, eigenvalue 1 twice. "
+               "Right: a 90 degree rotation moves every vector off its line, so it has no real eigenvector; its eigenvalues are i and -i.")
+    circ = [(math.cos(t * math.pi / 40), math.sin(t * math.pi / 40)) for t in range(81)]
+    mats = [("[2 1; 1 2]: two lines", ((2, 1), (1, 2)), "λ = 3 and λ = 1, perpendicular"),
+            ("[1 1; 0 1]: one line", ((1, 1), (0, 1)), "λ = 1 twice, only the x-axis"),
+            ("rotate 90°: no line", ((0, -1), (1, 0)), "λ = ±i, every vector turns")]
+    for i, (t, M, cap) in enumerate(mats):
+        x0 = 20 + i * 235
+        a = f.axes((x0, 46, 210, 210), (-3.2, 3.2), (-3.2, 3.2))
+        a.grid(1, ticks=False)
+        f.polyline([a.px(*p) for p in circ], "dg-plot-2", guard=False)
+        img = [(M[0][0] * x + M[0][1] * y, M[1][0] * x + M[1][1] * y) for x, y in circ]
+        f.polyline([a.px(*p) for p in img], "dg-plot", guard=False)
+        if i == 0:
+            a.seg((-2.8, -2.8), (2.8, 2.8), "dg-v1", True)
+            a.seg((-2.2, 2.2), (2.2, -2.2), "dg-v3", True)
+        elif i == 1:
+            a.seg((-3.1, 0), (3.1, 0), "dg-v1", True)
+        else:
+            a.vec((0, 0), (1.8, 0), 1, dash=True)
+            a.vec((0, 0), (0, 1.8), 3)
+        f.text(x0 + 105, 30, t, "dg-t")
+        f.text(x0 + 105, 280, cap, "dg-s")
+    f.text(360, 314, "Circle: unit vectors. Oval: where they go. Dashed lines: eigen-lines. Right: an input (dashed), its output.", "dg-s")
+    return f, EV, "Symmetric matrices always have perpendicular eigen-lines. Shears can lose one. Rotations have none in the real plane."
+
+
+def power_iter_fig():
+    f = Figure("m-power-iteration", 640, 360, "Power iteration turns any start toward the top eigenvector",
+               "Unit vectors for the iterates of A = [2 1; 1 2] starting from (1, 0): angles to the eigenvector (1, 1) of 45, 18.4, 6.3 and 2.1 degrees. "
+               "Each step cuts the angle by about a factor of 3, the ratio of the eigenvalues 3 and 1.")
+    a = f.axes((150, 20, 340, 300), (-0.35, 1.35), (-0.35, 1.15))
+    a.grid(0.5, ticks=False)
+    arc = [(math.cos(t * math.pi / 80), math.sin(t * math.pi / 80)) for t in range(41)]
+    f.polyline([a.px(*p) for p in arc], "dg-plot-2", guard=False)
+    a.seg((0, 0), (1.05, 1.05), "dg-v1", True)
+    its = [(1, 0), (2, 1), (5, 4), (14, 13)]
+    cols = [0, 3, 3, 3]
+    for k, (x, y) in enumerate(its):
+        n = math.hypot(x, y)
+        a.vec((0, 0), (x / n, y / n), cols[k], dash=(k == 0))
+    a.label((1, 0), "x₀ = (1, 0)", "dg-n", "start", dx=8, dy=-8)
+    a.label((2 / math.sqrt(5), 1 / math.sqrt(5)), "x₁ ∝ (2, 1)", "dg-c3", "start", dx=10, dy=6)
+    a.label((5 / math.sqrt(41), 4 / math.sqrt(41)), "x₂ ∝ (5, 4)", "dg-c3", "start", dx=12, dy=8)
+    a.label((0.95, 1.0), "eigenvector (1, 1)", "dg-c1", "end", dx=-16)
+    f.text(320, 346, "Angle to (1, 1): 45° → 18.4° → 6.3° → 2.1°. Each step divides it by about λ₁ / λ₂ = 3.", "dg-s")
+    return f, EV, "Repeated multiplication favors the largest eigenvalue, so the direction lines up with its eigenvector."
+
+
 DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             vec_arrow, vec_add, norm_balls, dot_proj, cos_cases,
             matmul_shapes, lin_map, rotation, order_matters,
-            span_cases, col_null, row_col, three_cases, det_area, det_cases]
+            span_cases, col_null, row_col, three_cases, det_area, det_cases,
+            proj_line, ls_geometry, ls_fit, gram_schmidt_fig,
+            eigen_idea, eigen_cases, power_iter_fig]
 
 
 def main():
