@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+  <title>Orthogonality, Projections &amp; Least Squares (with QR) for Machine Learning | Math for ML &amp; DL</title>
+  <meta name="description" content="Orthogonality, projections and least squares from zero for ML: perpendicular vectors, orthonormal bases, orthogonal matrices, projecting onto a line and a subspace, the projection matrix, least squares as a projection, Gram-Schmidt, QR and why it beats the normal equations, PCGrad, removing a direction from activations, orthogonal initialization and the Muon optimizer's Newton-Schulz orthogonalization. Worked numbers, diagrams, code and practice problems.">
+  <link rel="stylesheet" href="../../../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-orthogonality-projections.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Orthogonality, Projections &amp; Least Squares (with QR) for Machine Learning | Math for ML &amp; DL">
+  <meta property="og:description" content="Orthogonality, projections and least squares from zero for ML: perpendicular vectors, orthonormal bases, orthogonal matrices, projecting onto a line and a subspace, the projection matrix, least squares as a projection, Gram-Schmidt, QR and why it beats the normal equations, PCGrad, removing a direction from activations, orthogonal initialization and the Muon optimizer's Newton-Schulz orthogonalization. Worked numbers, diagrams, code and practice problems.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-orthogonality-projections.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Orthogonality, Projections &amp; Least Squares (with QR) for Machine Learning | Math for ML &amp; DL">
+  <meta name="twitter:description" content="Orthogonality, projections and least squares from zero for ML: perpendicular vectors, orthonormal bases, orthogonal matrices, projecting onto a line and a subspace, the projection matrix, least squares as a projection, Gram-Schmidt, QR and why it beats the normal equations, PCGrad, removing a direction from activations, orthogonal initialization and the Muon optimizer's Newton-Schulz orthogonalization. Worked numbers, diagrams, code and practice problems.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Orthogonality, Projections & Least Squares","name":"Orthogonality, Projections & Least Squares (with QR) for Machine Learning | Math for ML & DL","description":"Orthogonality, projections and least squares from zero for ML: perpendicular vectors, orthonormal bases, orthogonal matrices, projecting onto a line and a subspace, the projection matrix, least squares as a projection, Gram-Schmidt, QR and why it beats the normal equations, PCGrad, removing a direction from activations, orthogonal initialization and the Muon optimizer's Newton-Schulz orthogonalization. Worked numbers, diagrams, code and practice problems.","url":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-orthogonality-projections.html","mainEntityOfPage":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-orthogonality-projections.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"},{"@type":"ListItem","position":3,"name":"Learn","item":"https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html"},{"@type":"ListItem","position":4,"name":"Orthogonality & Projections","item":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-orthogonality-projections.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html" aria-current="true">Math for ML</a>
+      <a href="../../../interview-guide/index.html">Interview Guide</a>
+      <a href="../../../Interactive Labs/index.html">Labs</a>
+      <a href="../../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../../index.html">Home</a> &rsaquo; <a href="../../math-for-ml.html">Math for ML &amp; DL</a> &rsaquo; <a href="../math-for-ml-learn.html">Learn</a> &rsaquo; Orthogonality &amp; Projections</p>
+  </nav>
+  <h1>Orthogonality, Projections &amp; Least Squares</h1>
+  <p>Two vectors are <strong>orthogonal</strong> when they meet at a right angle. That one idea gives you the closest point on a line or a plane (a <strong>projection</strong>), the best-fit line through noisy data (<strong>least squares</strong>), a clean way to build perpendicular axes (<strong>Gram-Schmidt</strong>) and the factorization that computers use to fit linear models (<strong>QR</strong>). It is also the heart of Muon, an optimizer that became popular for training large language models in 2025. This page builds all of it from pictures and small numbers.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why This Matters</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#orthogonal">Orthogonal Vectors</a></li>
+    <li><a href="#orthonormal">Orthonormal Bases: Coordinates for Free</a></li>
+    <li><a href="#orthogonal-matrices">Orthogonal Matrices</a></li>
+    <li><a href="#line">Projecting onto a Line</a></li>
+    <li><a href="#subspace">Projecting onto a Subspace</a></li>
+    <li><a href="#least-squares">Least Squares Is a Projection</a></li>
+    <li><a href="#gram-schmidt">Gram-Schmidt: Making Vectors Perpendicular</a></li>
+    <li><a href="#qr">The QR Decomposition</a></li>
+    <li><a href="#why-qr">Why Solvers Use QR, Not the Normal Equations</a></li>
+    <li><a href="#ml">Where This Shows Up in ML</a></li>
+    <li><a href="#muon">Muon: Orthogonalizing the Update</a></li>
+    <li><a href="#code">In Code</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#practice">Practice Problems</a></li>
+    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="why">
+    <h2>1. Why This Matters</h2>
+    <p>Most data does not fit a model exactly. Three points are rarely on one line, and a million rows are never on one plane. So we ask a softer question: what is the <em>closest</em> thing the model can produce? Closest, measured by straight-line distance, always means "drop a perpendicular". That is why right angles sit under linear regression, under PCA, under the way computers solve least squares, and under several 2024 to 2026 training tricks.</p>
+    <p>This page uses only ideas from earlier pages: the dot product and length (<a href="math-vectors-norms-dot-product.html">vectors page</a>), matrix products and the transpose (<a href="math-matrices-linear-maps.html">matrices page</a>), column space and rank (<a href="math-span-basis-rank.html">rank page</a>), and the normal equations you met at the end of the <a href="math-linear-systems.html#least-squares">linear systems page</a>. Here you will see <em>why</em> those equations work.</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <ul>
+      <li><strong>Orthogonal</strong>: at a right angle (90 degrees). For vectors: their dot product is 0.</li>
+      <li><strong>Unit vector</strong>: a vector of length 1. A hat marks it, as in \(\hat{\mathbf{u}}\).</li>
+      <li><strong>Orthonormal</strong>: a set of vectors that are all unit length and all orthogonal to each other.</li>
+      <li><strong>Orthogonal matrix</strong> \(Q\): a square matrix whose columns are orthonormal. It rotates or reflects, and never stretches.</li>
+      <li><strong>Projection</strong>: the closest point to a vector inside a line, plane or other subspace. Think of the shadow cast straight down.</li>
+      <li><strong>Residual</strong> (or error) \(\mathbf{e}\): what is left over, the vector from the projection to the original.</li>
+      <li><strong>Least squares</strong>: choosing weights so the sum of squared residuals is as small as possible.</li>
+      <li><strong>Upper triangular</strong>: a square matrix with only zeros below the diagonal.</li>
+    </ul>
+  </section>
+
+  <section id="orthogonal">
+    <h2>3. Orthogonal Vectors</h2>
+    <p>From the <a href="math-vectors-norms-dot-product.html#dot">vectors page</a>, \(\mathbf{a} \cdot \mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta\). A right angle means \(\cos\theta = 0\). So the test for a right angle is one line of arithmetic:</p>
+    <p>\[ \mathbf{a} \perp \mathbf{b} \quad\Longleftrightarrow\quad \mathbf{a}^\top \mathbf{b} = a_1 b_1 + a_2 b_2 + \dots + a_n b_n = 0 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{a} \perp \mathbf{b}\)</dt><dd>"\(\mathbf{a}\) is orthogonal (perpendicular) to \(\mathbf{b}\)"</dd></div>
+      <div><dt>\(\Longleftrightarrow\)</dt><dd>"exactly when": each side implies the other</dd></div>
+      <div><dt>\(\mathbf{a}^\top \mathbf{b}\)</dt><dd>the dot product written as a matrix product: a row times a column</dd></div>
+      <div><dt>\(a_i,\ b_i\)</dt><dd>the \(i\)-th entries of the two vectors; \(n\) is how many entries each has</dd></div>
+    </dl>
+    <p><strong>Example.</strong> \((2, 1)\) and \((-1, 2)\): \(2(-1) + 1(2) = 0\). They are perpendicular. In three dimensions, \((1, 1, 1)\) and \((-1, 0, 1)\): \(-1 + 0 + 1 = 0\). Also perpendicular. The zero vector is orthogonal to everything, which is why we usually ask for non-zero vectors.</p>
+    <p><strong>Pythagoras comes back.</strong> If \(\mathbf{a} \perp \mathbf{b}\), then expanding \(\|\mathbf{a} + \mathbf{b}\|^2 = (\mathbf{a} + \mathbf{b})^\top(\mathbf{a} + \mathbf{b})\) gives:</p>
+    <p>\[ \|\mathbf{a} + \mathbf{b}\|^2 = \|\mathbf{a}\|^2 + 2\,\mathbf{a}^\top\mathbf{b} + \|\mathbf{b}\|^2 = \|\mathbf{a}\|^2 + \|\mathbf{b}\|^2 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\|\mathbf{a}\|\)</dt><dd>the length (L2 norm) of \(\mathbf{a}\); squared, it is \(\mathbf{a}^\top\mathbf{a}\)</dd></div>
+      <div><dt>\(2\,\mathbf{a}^\top\mathbf{b}\)</dt><dd>the cross term; it is 0 because the vectors are orthogonal</dd></div>
+    </dl>
+    <p>With \((2, 1)\) and \((-1, 2)\): the sum is \((1, 3)\), and \(1 + 9 = 10 = 5 + 5\). This "lengths add in squares" rule is what makes least squares split cleanly later.</p>
+    <p><strong>Orthogonal vectors are independent.</strong> Suppose non-zero, mutually orthogonal vectors satisfy \(c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + c_3\mathbf{v}_3 = \mathbf{0}\). Take the dot product of both sides with \(\mathbf{v}_1\). Every cross term is 0, so \(c_1 \|\mathbf{v}_1\|^2 = 0\), which forces \(c_1 = 0\). The same works for every \(c_i\). So no vector in the set is a mix of the others (see <a href="math-span-basis-rank.html#independence">independence</a>). Right angles are the strongest form of "pointing in different directions".</p>
+  </section>
+
+  <section id="orthonormal">
+    <h2>4. Orthonormal Bases: Coordinates for Free</h2>
+    <p>Divide each vector by its length and you get unit vectors. A set of unit vectors that are all orthogonal to each other is <strong>orthonormal</strong>. In one formula:</p>
+    <p>\[ \mathbf{q}_i^\top \mathbf{q}_j = \begin{cases} 1 &amp; \text{if } i = j \\ 0 &amp; \text{if } i \neq j \end{cases} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{q}_i,\ \mathbf{q}_j\)</dt><dd>any two vectors from the set (the letter q is the usual name for orthonormal vectors)</dd></div>
+      <div><dt>\(i = j\)</dt><dd>a vector with itself: its squared length, which is 1</dd></div>
+      <div><dt>\(i \neq j\)</dt><dd>two different vectors: they are perpendicular, so the dot product is 0</dd></div>
+    </dl>
+    <p>Why care? With an ordinary basis, finding the coordinates of a vector means solving a linear system. With an orthonormal basis, each coordinate is just a dot product. If \(\mathbf{x} = c_1\mathbf{q}_1 + c_2\mathbf{q}_2\), dot both sides with \(\mathbf{q}_1\): the \(\mathbf{q}_2\) term vanishes and \(\mathbf{q}_1^\top\mathbf{q}_1 = 1\), so:</p>
+    <p>\[ c_i = \mathbf{q}_i^\top \mathbf{x} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(c_i\)</dt><dd>the \(i\)-th coordinate of \(\mathbf{x}\) in the orthonormal basis</dd></div>
+      <div><dt>\(\mathbf{x}\)</dt><dd>any vector in the space the basis spans</dd></div>
+    </dl>
+    <p><strong>Worked.</strong> Take \(\mathbf{q}_1 = \tfrac{1}{\sqrt{2}}(1, 1)\) and \(\mathbf{q}_2 = \tfrac{1}{\sqrt{2}}(-1, 1)\), the usual axes turned by 45 degrees. For \(\mathbf{x} = (3, 1)\): \(c_1 = \tfrac{3 + 1}{\sqrt{2}} = 2\sqrt{2}\) and \(c_2 = \tfrac{-3 + 1}{\sqrt{2}} = -\sqrt{2}\). Check: \(2\sqrt{2} \cdot \tfrac{1}{\sqrt{2}}(1, 1) - \sqrt{2} \cdot \tfrac{1}{\sqrt{2}}(-1, 1) = (2, 2) - (-1, 1) = (3, 1)\). No elimination needed.</p>
+  </section>
+
+  <section id="orthogonal-matrices">
+    <h2>5. Orthogonal Matrices</h2>
+    <p>Put orthonormal vectors side by side as the columns of a square matrix \(Q\). Entry \((i, j)\) of \(Q^\top Q\) is column \(i\) dotted with column \(j\), so the rule above says:</p>
+    <p>\[ Q^\top Q = I \qquad\text{so}\qquad Q^{-1} = Q^\top \]</p>
+    <dl class="math-legend">
+      <div><dt>\(Q\)</dt><dd>a square matrix with orthonormal columns, called an orthogonal matrix</dd></div>
+      <div><dt>\(Q^\top\)</dt><dd>its transpose; for these matrices it is also the inverse</dd></div>
+      <div><dt>\(I\)</dt><dd>the identity matrix</dd></div>
+    </dl>
+    <p>Inverting is normally expensive (see <a href="math-inverse-determinant.html#never-invert">the inverse page</a>). For an orthogonal matrix it costs nothing: just flip it. Three more facts follow in one line each:</p>
+    <ul>
+      <li><strong>Lengths do not change:</strong> \(\|Q\mathbf{x}\|^2 = \mathbf{x}^\top Q^\top Q \mathbf{x} = \mathbf{x}^\top\mathbf{x} = \|\mathbf{x}\|^2\).</li>
+      <li><strong>Angles do not change:</strong> \((Q\mathbf{x})^\top(Q\mathbf{y}) = \mathbf{x}^\top\mathbf{y}\), so dot products are kept too.</li>
+      <li><strong>The determinant is 1 or \(-1\):</strong> \(\det(Q^\top)\det(Q) = (\det Q)^2 = \det I = 1\). Plus 1 is a rotation, minus 1 includes a mirror flip.</li>
+    </ul>
+    <p><strong>Examples.</strong> The rotation by \(\theta\), \(\begin{bmatrix} \cos\theta &amp; -\sin\theta \\ \sin\theta &amp; \cos\theta \end{bmatrix}\), from the <a href="math-matrices-linear-maps.html#gallery">matrices page</a>. Any permutation matrix (it only reorders entries). And the <strong>Householder reflection</strong>, a mirror across the line or plane perpendicular to a unit vector \(\hat{\mathbf{u}}\):</p>
+    <p>\[ H = I - 2\,\hat{\mathbf{u}}\hat{\mathbf{u}}^\top \]</p>
+    <dl class="math-legend">
+      <div><dt>\(H\)</dt><dd>the Householder matrix: a reflection, so \(H^\top H = I\) and \(\det H = -1\)</dd></div>
+      <div><dt>\(\hat{\mathbf{u}}\)</dt><dd>a unit vector; \(H\) flips the part of any vector that points along it</dd></div>
+      <div><dt>\(\hat{\mathbf{u}}\hat{\mathbf{u}}^\top\)</dt><dd>an outer product, a rank-1 matrix (see <a href="math-span-basis-rank.html#low-rank">outer products</a>)</dd></div>
+    </dl>
+    <p>With \(\hat{\mathbf{u}} = \tfrac{1}{\sqrt{2}}(1, 1)\): \(\hat{\mathbf{u}}\hat{\mathbf{u}}^\top = \tfrac{1}{2}\begin{bmatrix} 1 &amp; 1 \\ 1 &amp; 1 \end{bmatrix}\), so \(H = \begin{bmatrix} 0 &amp; -1 \\ -1 &amp; 0 \end{bmatrix}\). It sends \((1, 1)\) to \((-1, -1)\) (flipped) and \((1, -1)\) to itself (on the mirror). Householder matrices are how LAPACK, the library under NumPy, computes QR (section 10), and the same "identity minus outer product" shape is the state update in DeltaNet-style linear attention (<a href="math-linear-systems.html#ml">linear systems in ML</a>).</p>
+    <p>A non-square matrix with orthonormal columns (tall, \(m \times n\) with \(m &gt; n\)) still has \(Q^\top Q = I\) (size \(n \times n\)), but \(QQ^\top \neq I\). You will see in section 7 that \(QQ^\top\) is a projection.</p>
+  </section>
+
+  <section id="line">
+    <h2>6. Projecting onto a Line</h2>
+    <p>You met the shadow of one vector on another on the <a href="math-vectors-norms-dot-product.html#projection">vectors page</a>. Now we derive it as a "closest point" problem, so it can grow to planes. Problem: given a vector \(\mathbf{b}\) and a line through the origin in the direction \(\mathbf{a}\), find the point \(\mathbf{p}\) on the line closest to \(\mathbf{b}\).</p>
+    <p>Every point on the line is \(\hat{x}\,\mathbf{a}\) for some number \(\hat{x}\). The closest one is where the error \(\mathbf{e} = \mathbf{b} - \hat{x}\mathbf{a}\) is perpendicular to the line. (If it were not, sliding along the line would shorten it.) So set the dot product with \(\mathbf{a}\) to zero and solve:</p>
+    <p>\[ \mathbf{a}^\top(\mathbf{b} - \hat{x}\,\mathbf{a}) = 0 \quad\Longrightarrow\quad \hat{x} = \frac{\mathbf{a}^\top\mathbf{b}}{\mathbf{a}^\top\mathbf{a}}, \qquad \mathbf{p} = \hat{x}\,\mathbf{a} = \frac{\mathbf{a}^\top\mathbf{b}}{\mathbf{a}^\top\mathbf{a}}\,\mathbf{a} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{a}\)</dt><dd>a non-zero vector that sets the direction of the line</dd></div>
+      <div><dt>\(\mathbf{b}\)</dt><dd>the vector we project</dd></div>
+      <div><dt>\(\hat{x}\)</dt><dd>the best multiple of \(\mathbf{a}\) (the hat means "best estimate")</dd></div>
+      <div><dt>\(\mathbf{p}\)</dt><dd>the projection: the point on the line closest to \(\mathbf{b}\)</dd></div>
+      <div><dt>\(\Longrightarrow\)</dt><dd>"which gives"</dd></div>
+    </dl>
+    <p><strong>Worked.</strong> \(\mathbf{a} = (2, 1)\), \(\mathbf{b} = (1, 3)\). Then \(\mathbf{a}^\top\mathbf{b} = 2 + 3 = 5\) and \(\mathbf{a}^\top\mathbf{a} = 4 + 1 = 5\), so \(\hat{x} = 1\) and \(\mathbf{p} = (2, 1)\). The error is \(\mathbf{e} = (1, 3) - (2, 1) = (-1, 2)\). Check the right angle: \(\mathbf{e}^\top\mathbf{a} = -2 + 2 = 0\). Check Pythagoras: \(\|\mathbf{b}\|^2 = 10 = \|\mathbf{p}\|^2 + \|\mathbf{e}\|^2 = 5 + 5\).</p>
+    <!-- diagram:m-proj-line:start -->
+<figure class="diagram" id="fig-m-proj-line">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="dg-m-proj-line-t dg-m-proj-line-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-proj-line-t">Projecting b onto the line through a</title>
+<desc id="dg-m-proj-line-d">a = (2, 1) sets the direction of a dashed line through the origin. b = (1, 3). The closest point of the line to b is p = (2, 1). The error e = b - p = (-1, 2) is drawn dashed from p to b and meets the line at a right angle.</desc>
+<defs>
+<marker id="dg-m-proj-line-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-proj-line-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-proj-line-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-proj-line-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="147.7" y1="310" x2="147.7" y2="20"/>
+<line class="dg-grid" x1="216.6" y1="310" x2="216.6" y2="20"/>
+<line class="dg-grid" x1="285.5" y1="310" x2="285.5" y2="20"/>
+<line class="dg-grid" x1="354.5" y1="310" x2="354.5" y2="20"/>
+<line class="dg-grid" x1="423.4" y1="310" x2="423.4" y2="20"/>
+<line class="dg-grid" x1="492.3" y1="310" x2="492.3" y2="20"/>
+<line class="dg-grid" x1="127" y1="268.6" x2="513" y2="268.6"/>
+<line class="dg-grid" x1="127" y1="199.5" x2="513" y2="199.5"/>
+<line class="dg-grid" x1="127" y1="130.5" x2="513" y2="130.5"/>
+<line class="dg-grid" x1="127" y1="61.4" x2="513" y2="61.4"/>
+<line class="dg-axis" x1="127" y1="268.6" x2="513" y2="268.6"/>
+<line class="dg-axis" x1="216.6" y1="310" x2="216.6" y2="20"/>
+<line class="dg-v0" x1="133.9" y1="310" x2="513" y2="120.1" stroke-dasharray="5 4"/>
+<line class="dg-v2" x1="354.5" y1="199.5" x2="285.5" y2="61.4" stroke-dasharray="5 4"/>
+<polyline class="dg-plot-3" points="340.2,206.7 333,192.4 347.3,185.2"/>
+<line class="dg-v1" x1="216.6" y1="268.6" x2="285.5" y2="61.4" marker-end="url(#dg-m-proj-line-h1)"/>
+<line class="dg-v3" x1="216.6" y1="268.6" x2="354.5" y2="199.5" marker-end="url(#dg-m-proj-line-h3)"/>
+<text class="dg-tick" x="147.7" y="282.6" text-anchor="middle">-1</text>
+<text class="dg-tick" x="285.5" y="282.6" text-anchor="middle">1</text>
+<text class="dg-tick" x="354.5" y="282.6" text-anchor="middle">2</text>
+<text class="dg-tick" x="423.4" y="282.6" text-anchor="middle">3</text>
+<text class="dg-tick" x="492.3" y="282.6" text-anchor="middle">4</text>
+<text class="dg-tick" x="210.6" y="203.5" text-anchor="end">1</text>
+<text class="dg-tick" x="210.6" y="134.5" text-anchor="end">2</text>
+<text class="dg-tick" x="210.6" y="65.4" text-anchor="end">3</text>
+<text class="dg-c1" x="295.5" y="55.4" text-anchor="start">b = (1, 3)</text>
+<text class="dg-c3" x="364.5" y="217.5" text-anchor="start">p = (2, 1)</text>
+<text class="dg-c2" x="330" y="130.5" text-anchor="start">e = (−1, 2)</text>
+<text class="dg-s" x="429.4" y="187" text-anchor="start">line through a</text>
+<text class="dg-s" x="320" y="350" text-anchor="middle">a · b = 5 and a · a = 5, so p = (5 / 5) a = (2, 1). Check: e · a = −2 + 2 = 0.</text>
+</svg>
+</div>
+<figcaption>The closest point is where the error meets the line at a right angle.</figcaption>
+</figure>
+<!-- diagram:m-proj-line:end -->
+    <h3>The projection matrix</h3>
+    <p>Regroup the formula as a matrix times \(\mathbf{b}\): \(\mathbf{p} = \mathbf{a}\,\frac{\mathbf{a}^\top\mathbf{b}}{\mathbf{a}^\top\mathbf{a}} = \frac{\mathbf{a}\mathbf{a}^\top}{\mathbf{a}^\top\mathbf{a}}\,\mathbf{b}\). The matrix in front does the projecting:</p>
+    <p>\[ P = \frac{\mathbf{a}\mathbf{a}^\top}{\mathbf{a}^\top\mathbf{a}}, \qquad P^2 = P, \qquad P^\top = P \]</p>
+    <dl class="math-legend">
+      <div><dt>\(P\)</dt><dd>the projection matrix onto the line through \(\mathbf{a}\)</dd></div>
+      <div><dt>\(\mathbf{a}\mathbf{a}^\top\)</dt><dd>an outer product: an \(n \times n\) matrix of rank 1</dd></div>
+      <div><dt>\(\mathbf{a}^\top\mathbf{a}\)</dt><dd>a single number, the squared length of \(\mathbf{a}\)</dd></div>
+      <div><dt>\(P^2 = P\)</dt><dd>projecting twice is the same as once: a point already on the line stays put</dd></div>
+      <div><dt>\(P^\top = P\)</dt><dd>\(P\) is symmetric</dd></div>
+    </dl>
+    <p>For \(\mathbf{a} = (2, 1)\): \(P = \tfrac{1}{5}\begin{bmatrix} 4 &amp; 2 \\ 2 &amp; 1 \end{bmatrix}\). Then \(P(1, 3) = \tfrac{1}{5}(4 + 6, 2 + 3) = (2, 1)\), as before. And \(I - P\) projects onto the perpendicular direction: \((I - P)\mathbf{b} = \mathbf{e}\). If \(\mathbf{a}\) is already a unit vector \(\hat{\mathbf{u}}\), the formula is simply \(P = \hat{\mathbf{u}}\hat{\mathbf{u}}^\top\), which is why unit vectors make everything simpler.</p>
+  </section>
+
+  <section id="subspace">
+    <h2>7. Projecting onto a Subspace</h2>
+    <p>Now the target is not a line but the column space of a matrix \(A\) (size \(m \times n\), with independent columns): every vector of the form \(A\hat{\mathbf{x}}\). The idea is exactly the same. The best point \(\mathbf{p} = A\hat{\mathbf{x}}\) is the one whose error \(\mathbf{b} - A\hat{\mathbf{x}}\) is perpendicular to <em>every</em> column of \(A\). Stacking those \(n\) dot products into one matrix product gives:</p>
+    <p>\[ A^\top(\mathbf{b} - A\hat{\mathbf{x}}) = \mathbf{0} \quad\Longrightarrow\quad A^\top A\,\hat{\mathbf{x}} = A^\top\mathbf{b} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A\)</dt><dd>an \(m \times n\) matrix whose columns span the subspace (here assumed independent)</dd></div>
+      <div><dt>\(\mathbf{b}\)</dt><dd>the vector we project, with \(m\) entries</dd></div>
+      <div><dt>\(\hat{\mathbf{x}}\)</dt><dd>the best weights, one per column (\(n\) entries)</dd></div>
+      <div><dt>\(A^\top(\cdot) = \mathbf{0}\)</dt><dd>each row of \(A^\top\) is a column of \(A\), so this says "the error is orthogonal to every column"</dd></div>
+      <div><dt>\(A^\top A\,\hat{\mathbf{x}} = A^\top\mathbf{b}\)</dt><dd>the <strong>normal equations</strong>, an \(n \times n\) system ("normal" is an old word for perpendicular)</dd></div>
+    </dl>
+    <p>When the columns of \(A\) are independent, \(A^\top A\) is invertible (problem 6 shows why), so:</p>
+    <p>\[ \hat{\mathbf{x}} = (A^\top A)^{-1}A^\top\mathbf{b}, \qquad \mathbf{p} = A\hat{\mathbf{x}} = \underbrace{A(A^\top A)^{-1}A^\top}_{P}\,\mathbf{b} \]</p>
+    <dl class="math-legend">
+      <div><dt>\((A^\top A)^{-1}\)</dt><dd>the inverse of the small \(n \times n\) matrix \(A^\top A\)</dd></div>
+      <div><dt>\(P\)</dt><dd>the projection matrix onto the column space of \(A\); it is \(m \times m\), symmetric, and \(P^2 = P\)</dd></div>
+      <div><dt>\(\underbrace{\cdots}_{P}\)</dt><dd>"call this part \(P\)"</dd></div>
+    </dl>
+    <p>Check that it matches section 6: with one column, \(A = \mathbf{a}\), the formula becomes \(\mathbf{a}(\mathbf{a}^\top\mathbf{a})^{-1}\mathbf{a}^\top = \frac{\mathbf{a}\mathbf{a}^\top}{\mathbf{a}^\top\mathbf{a}}\). And if the columns are orthonormal, \(A = Q\) with \(Q^\top Q = I\), the middle inverse disappears and \(P = QQ^\top\). That is the cleanest form, and it is the reason QR (section 10) is so useful.</p>
+    <p><strong>The error lives in the null space of \(A^\top\).</strong> The first equation says \(A^\top\mathbf{e} = \mathbf{0}\), so \(\mathbf{e}\) is in the null space of \(A^\top\) (see <a href="math-span-basis-rank.html#null-space">null space</a>). Every vector \(\mathbf{b}\) splits into a part in the column space of \(A\) and a part in the null space of \(A^\top\), and the two parts are perpendicular. These two spaces are called <strong>orthogonal complements</strong>: together they fill the whole space, with dimensions \(r\) and \(m - r\), where \(r\) is the rank.</p>
+  </section>
+
+  <section id="least-squares">
+    <h2>8. Least Squares Is a Projection</h2>
+    <p>Fit a line \(y = b_0 + w x\) to the points \((0, 1)\), \((1, 3)\), \((2, 4)\), the example from the <a href="math-linear-systems.html#least-squares">linear systems page</a>. The three equations \(X\mathbf{w} = \mathbf{y}\) have no exact solution. Least squares asks for the weights with the smallest total squared error:</p>
+    <p>\[ \hat{\mathbf{w}} = \arg\min_{\mathbf{w}} \|\mathbf{y} - X\mathbf{w}\|^2 = \arg\min_{\mathbf{w}} \sum_{i=1}^{m} \big(y_i - \mathbf{x}_i^\top\mathbf{w}\big)^2 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(X\)</dt><dd>the data matrix, one row per point: \(\begin{bmatrix} 1 &amp; 0 \\ 1 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}\) (a column of 1s for the intercept, then the \(x\) values)</dd></div>
+      <div><dt>\(\mathbf{y}\)</dt><dd>the targets, \((1, 3, 4)\)</dd></div>
+      <div><dt>\(\mathbf{w}\)</dt><dd>the weights \((b_0, w)\): intercept and slope</dd></div>
+      <div><dt>\(\arg\min_{\mathbf{w}}\)</dt><dd>"the \(\mathbf{w}\) that makes what follows smallest"</dd></div>
+      <div><dt>\(\mathbf{x}_i^\top\)</dt><dd>row \(i\) of \(X\); \(m = 3\) is the number of points</dd></div>
+    </dl>
+    <p>Here is the key step. As \(\mathbf{w}\) changes, \(X\mathbf{w}\) moves around the column space of \(X\), a plane inside 3-dimensional space. The squared error \(\|\mathbf{y} - X\mathbf{w}\|^2\) is the squared distance from \(\mathbf{y}\) to that point. The closest point of a plane is the projection. So <strong>least squares is projecting \(\mathbf{y}\) onto the column space of \(X\)</strong>, and the normal equations from section 7 give the answer, with no calculus at all.</p>
+    <!-- diagram:m-ls-geometry:start -->
+<figure class="diagram" id="fig-m-ls-geometry">
+<div class="dg-scroll">
+<svg viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="dg-m-ls-geometry-t dg-m-ls-geometry-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-ls-geometry-t">Least squares projects y onto the column space of X</title>
+<desc id="dg-m-ls-geometry-d">A tilted plane stands for the column space of X: every possible prediction Xw. The target y sticks out of the plane. Its projection p = Xw-hat lies in the plane, directly below y. The residual e = y - p goes straight up from the plane at a right angle, so it is perpendicular to both columns x1 and x2.</desc>
+<defs>
+<marker id="dg-m-ls-geometry-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ls-geometry-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ls-geometry-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ls-geometry-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<polygon class="dg-fill-1" points="60,270 430,270 620,170 250,170"/>
+<line class="dg-v0" x1="420" y1="215" x2="420" y2="60" stroke-dasharray="5 4"/>
+<polyline class="dg-plot-3" points="409.1,216.3 409.1,205.3 420,204"/>
+<line class="dg-v1" x1="170" y1="245" x2="330" y2="255" marker-end="url(#dg-m-ls-geometry-h1)"/>
+<line class="dg-v1" x1="170" y1="245" x2="212" y2="182" marker-end="url(#dg-m-ls-geometry-h1)"/>
+<line class="dg-v2" x1="170" y1="245" x2="420" y2="60" marker-end="url(#dg-m-ls-geometry-h2)"/>
+<line class="dg-v3" x1="170" y1="245" x2="420" y2="215" marker-end="url(#dg-m-ls-geometry-h3)"/>
+<circle class="dg-dot" cx="170" cy="245" r="3"/>
+<text class="dg-n" x="160" y="236" text-anchor="end">0</text>
+<text class="dg-c1" x="338" y="262" text-anchor="start">x₁</text>
+<text class="dg-c1" x="204" y="180" text-anchor="end">x₂</text>
+<text class="dg-c2" x="432" y="64" text-anchor="start">y (the targets)</text>
+<text class="dg-n" x="432" y="140" text-anchor="start">e = y − p</text>
+<text class="dg-c3" x="432" y="214" text-anchor="start">p = Xŵ</text>
+<text class="dg-s" x="520" y="258" text-anchor="middle">column space of X</text>
+<text class="dg-s" x="340" y="318" text-anchor="middle">Every prediction Xw lies in the plane. The closest one to y is straight below it.</text>
+</svg>
+</div>
+<figcaption>Least squares drops a perpendicular from y to the plane of possible predictions.</figcaption>
+</figure>
+<!-- diagram:m-ls-geometry:end -->
+    <p><strong>Worked.</strong> \(X^\top X = \begin{bmatrix} 3 &amp; 3 \\ 3 &amp; 5 \end{bmatrix}\) and \(X^\top\mathbf{y} = (8, 11)\). Solving gives \(\hat{\mathbf{w}} = (7/6,\ 3/2)\). Then:</p>
+    <ul>
+      <li>Projection (the predictions): \(\mathbf{p} = X\hat{\mathbf{w}} = (7/6,\ 8/3,\ 25/6) \approx (1.167, 2.667, 4.167)\).</li>
+      <li>Residual: \(\mathbf{e} = \mathbf{y} - \mathbf{p} = (-1/6,\ 1/3,\ -1/6)\).</li>
+      <li>Right angles: \(\mathbf{e}\) dotted with the column of 1s is \(-\tfrac{1}{6} + \tfrac{1}{3} - \tfrac{1}{6} = 0\); with the \(x\) column \((0, 1, 2)\) it is \(0 + \tfrac{1}{3} - \tfrac{1}{3} = 0\).</li>
+      <li>Pythagoras: \(\|\mathbf{y}\|^2 = 26 = \|\mathbf{p}\|^2 + \|\mathbf{e}\|^2 = 25.8\overline{3} + 0.1\overline{6}\).</li>
+    </ul>
+    <p>The first right angle is why residuals of a fit with an intercept always add up to zero: the column of 1s is one of the directions the error must be perpendicular to.</p>
+    <!-- diagram:m-ls-fit:start -->
+<figure class="diagram" id="fig-m-ls-fit">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 340" width="640" height="340" role="img" aria-labelledby="dg-m-ls-fit-t dg-m-ls-fit-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-ls-fit-t">The least-squares line through three points</title>
+<desc id="dg-m-ls-fit-d">Points (0, 1), (1, 3) and (2, 4) with the fitted line y = 7/6 + 1.5x. Vertical dashed segments show the residuals: -1/6 at x = 0, +1/3 at x = 1 and -1/6 at x = 2. They add up to zero.</desc>
+<defs>
+<marker id="dg-m-ls-fit-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ls-fit-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ls-fit-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ls-fit-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="143.9" y1="290" x2="143.9" y2="20"/>
+<line class="dg-grid" x1="311.6" y1="290" x2="311.6" y2="20"/>
+<line class="dg-grid" x1="479.4" y1="290" x2="479.4" y2="20"/>
+<line class="dg-grid" x1="60" y1="270" x2="580" y2="270"/>
+<line class="dg-grid" x1="60" y1="220" x2="580" y2="220"/>
+<line class="dg-grid" x1="60" y1="170" x2="580" y2="170"/>
+<line class="dg-grid" x1="60" y1="120" x2="580" y2="120"/>
+<line class="dg-grid" x1="60" y1="70" x2="580" y2="70"/>
+<line class="dg-grid" x1="60" y1="20" x2="580" y2="20"/>
+<line class="dg-axis" x1="60" y1="270" x2="580" y2="270"/>
+<line class="dg-axis" x1="143.9" y1="290" x2="143.9" y2="20"/>
+<line class="dg-v2" x1="143.9" y1="220" x2="143.9" y2="211.7" stroke-dasharray="5 4"/>
+<line class="dg-v2" x1="311.6" y1="120" x2="311.6" y2="136.7" stroke-dasharray="5 4"/>
+<line class="dg-v2" x1="479.4" y1="70" x2="479.4" y2="61.7" stroke-dasharray="5 4"/>
+<polyline class="dg-plot" points="76.8,241.7 80.9,239.8 85,238 89.1,236.1 93.3,234.3 97.4,232.4 101.5,230.6 105.6,228.8 109.8,226.9 113.9,225.1 118,223.2 122.1,221.4 126.3,219.5 130.4,217.7 134.5,215.9 138.6,214 142.8,212.2 146.9,210.3 151,208.5 155.1,206.6 159.2,204.8 163.4,202.9 167.5,201.1 171.6,199.3 175.7,197.4 179.9,195.6 184,193.7 188.1,191.9 192.2,190 196.4,188.2 200.5,186.4 204.6,184.5 208.7,182.7 212.9,180.8 217,179 221.1,177.1 225.2,175.3 229.3,173.4 233.5,171.6 237.6,169.8 241.7,167.9 245.8,166.1 250,164.2 254.1,162.4 258.2,160.5 262.3,158.7 266.5,156.9 270.6,155 274.7,153.2 278.8,151.3 283,149.5 287.1,147.6 291.2,145.8 295.3,143.9 299.5,142.1 303.6,140.3 307.7,138.4 311.8,136.6 315.9,134.7 320.1,132.9 324.2,131 328.3,129.2 332.4,127.4 336.6,125.5 340.7,123.7 344.8,121.8 348.9,120 353.1,118.1 357.2,116.3 361.3,114.4 365.4,112.6 369.6,110.8 373.7,108.9 377.8,107.1 381.9,105.2 386,103.4 390.2,101.5 394.3,99.7 398.4,97.9 402.5,96 406.7,94.2 410.8,92.3 414.9,90.5 419,88.6 423.2,86.8 427.3,84.9 431.4,83.1 435.5,81.3 439.7,79.4 443.8,77.6 447.9,75.7 452,73.9 456.2,72 460.3,70.2 464.4,68.4 468.5,66.5 472.6,64.7 476.8,62.8 480.9,61 485,59.1 489.1,57.3 493.3,55.4 497.4,53.6 501.5,51.8 505.6,49.9 509.8,48.1 513.9,46.2 518,44.4 522.1,42.5 526.3,40.7 530.4,38.9 534.5,37 538.6,35.2 542.7,33.3 546.9,31.5 551,29.6 555.1,27.8 559.2,25.9 563.4,24.1 567.5,22.3 571.6,20.4"/>
+<circle class="dg-dot-1" cx="143.9" cy="220" r="4"/>
+<circle class="dg-dot-1" cx="311.6" cy="120" r="4"/>
+<circle class="dg-dot-1" cx="479.4" cy="70" r="4"/>
+<text class="dg-tick" x="311.6" y="284" text-anchor="middle">1</text>
+<text class="dg-tick" x="479.4" y="284" text-anchor="middle">2</text>
+<text class="dg-tick" x="137.9" y="174" text-anchor="end">2</text>
+<text class="dg-tick" x="137.9" y="124" text-anchor="end">3</text>
+<text class="dg-tick" x="137.9" y="74" text-anchor="end">4</text>
+<text class="dg-tick" x="137.9" y="24" text-anchor="end">5</text>
+<text class="dg-c1" x="153.9" y="238" text-anchor="start">(0, 1)</text>
+<text class="dg-c1" x="311.6" y="108" text-anchor="middle">(1, 3)</text>
+<text class="dg-c1" x="489.4" y="94" text-anchor="start">(2, 4)</text>
+<text class="dg-c2" x="133.9" y="204" text-anchor="end">−1/6</text>
+<text class="dg-c2" x="303.6" y="132.5" text-anchor="end">+1/3</text>
+<text class="dg-c2" x="487.4" y="72" text-anchor="start">−1/6</text>
+<text class="dg-n" x="510.1" y="29" text-anchor="end">y = 7/6 + 1.5x</text>
+<text class="dg-s" x="320" y="330" text-anchor="middle">Residuals −1/6 + 1/3 − 1/6 = 0: the error is perpendicular to the column of 1s.</text>
+</svg>
+</div>
+<figcaption>The same fit seen as data: the dashed residuals are the entries of e.</figcaption>
+</figure>
+<!-- diagram:m-ls-fit:end -->
+    <p>The projection matrix for this \(X\) is \(P = X(X^\top X)^{-1}X^\top = \tfrac{1}{6}\begin{bmatrix} 5 &amp; 2 &amp; -1 \\ 2 &amp; 2 &amp; 2 \\ -1 &amp; 2 &amp; 5 \end{bmatrix}\). Statisticians call it the <strong>hat matrix</strong>, because it "puts the hat on" \(\mathbf{y}\): \(\hat{\mathbf{y}} = P\mathbf{y}\). Its diagonal entries (here 5/6, 2/6, 5/6) are the <strong>leverages</strong>: how strongly each point pulls the line toward itself. The two end points pull hardest. Its trace (the sum of the diagonal) is 2, the number of weights. That is no accident: the trace of a projection equals the dimension it projects onto.</p>
+  </section>
+
+  <section id="gram-schmidt">
+    <h2>9. Gram-Schmidt: Making Vectors Perpendicular</h2>
+    <p>Projections are easy with orthonormal columns. Real data does not come that way. <strong>Gram-Schmidt</strong> takes any independent vectors \(\mathbf{a}_1, \mathbf{a}_2, \dots\) and builds orthonormal \(\mathbf{q}_1, \mathbf{q}_2, \dots\) with the same span, one at a time. The rule: take the next vector, subtract its projections onto the directions you already have, and scale what is left to length 1.</p>
+    <p>\[ \mathbf{v}_k = \mathbf{a}_k - \sum_{j=1}^{k-1} (\mathbf{q}_j^\top\mathbf{a}_k)\,\mathbf{q}_j, \qquad \mathbf{q}_k = \frac{\mathbf{v}_k}{\|\mathbf{v}_k\|} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{a}_k\)</dt><dd>the \(k\)-th input vector</dd></div>
+      <div><dt>\(\mathbf{q}_j\)</dt><dd>the orthonormal vectors already built (\(j\) runs from 1 to \(k - 1\))</dd></div>
+      <div><dt>\((\mathbf{q}_j^\top\mathbf{a}_k)\,\mathbf{q}_j\)</dt><dd>the projection of \(\mathbf{a}_k\) onto \(\mathbf{q}_j\) (section 6, with a unit vector)</dd></div>
+      <div><dt>\(\mathbf{v}_k\)</dt><dd>the part of \(\mathbf{a}_k\) that is new: perpendicular to all earlier \(\mathbf{q}_j\)</dd></div>
+      <div><dt>\(\mathbf{q}_k\)</dt><dd>\(\mathbf{v}_k\) scaled to length 1</dd></div>
+    </dl>
+    <p><strong>A 2D picture.</strong> \(\mathbf{a}_1 = (3, 1)\), \(\mathbf{a}_2 = (1, 2)\). Step 1: \(\mathbf{q}_1 = (3, 1)/\sqrt{10}\). Step 2: the projection of \(\mathbf{a}_2\) on \(\mathbf{a}_1\) is \(\frac{3 + 2}{10}(3, 1) = (1.5, 0.5)\). Subtract: \(\mathbf{v}_2 = (1, 2) - (1.5, 0.5) = (-0.5, 1.5)\). Check: \(\mathbf{v}_2 \cdot \mathbf{a}_1 = -1.5 + 1.5 = 0\). Then \(\mathbf{q}_2 = \mathbf{v}_2/\|\mathbf{v}_2\| = (-1, 3)/\sqrt{10}\).</p>
+    <!-- diagram:m-gram-schmidt:start -->
+<figure class="diagram" id="fig-m-gram-schmidt">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 340" width="640" height="340" role="img" aria-labelledby="dg-m-gram-schmidt-t dg-m-gram-schmidt-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-gram-schmidt-t">One Gram-Schmidt step in the plane</title>
+<desc id="dg-m-gram-schmidt-d">a1 = (3, 1) and a2 = (1, 2). The projection of a2 onto a1 is (1.5, 0.5). Subtracting it from a2 leaves v2 = (-0.5, 1.5), which is perpendicular to a1. Dividing a1 and v2 by their lengths gives the orthonormal pair q1, q2.</desc>
+<defs>
+<marker id="dg-m-gram-schmidt-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-gram-schmidt-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-gram-schmidt-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-gram-schmidt-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="122.2" y1="300" x2="122.2" y2="20"/>
+<line class="dg-grid" x1="218.7" y1="300" x2="218.7" y2="20"/>
+<line class="dg-grid" x1="315.2" y1="300" x2="315.2" y2="20"/>
+<line class="dg-grid" x1="411.6" y1="300" x2="411.6" y2="20"/>
+<line class="dg-grid" x1="508.1" y1="300" x2="508.1" y2="20"/>
+<line class="dg-grid" x1="74" y1="251.7" x2="566" y2="251.7"/>
+<line class="dg-grid" x1="74" y1="155.2" x2="566" y2="155.2"/>
+<line class="dg-grid" x1="74" y1="58.6" x2="566" y2="58.6"/>
+<line class="dg-axis" x1="74" y1="251.7" x2="566" y2="251.7"/>
+<line class="dg-axis" x1="218.7" y1="300" x2="218.7" y2="20"/>
+<line class="dg-v0" x1="363.4" y1="203.4" x2="315.2" y2="58.6" stroke-dasharray="5 4"/>
+<polyline class="dg-plot-3" points="235.8,246 230.1,228.9 213,234.6"/>
+<line class="dg-v1" x1="218.7" y1="251.7" x2="508.1" y2="155.2" marker-end="url(#dg-m-gram-schmidt-h1)"/>
+<line class="dg-v2" x1="218.7" y1="251.7" x2="315.2" y2="58.6" marker-end="url(#dg-m-gram-schmidt-h2)"/>
+<line class="dg-v3" x1="218.7" y1="251.7" x2="363.4" y2="203.4" marker-end="url(#dg-m-gram-schmidt-h3)"/>
+<line class="dg-v3" x1="218.7" y1="251.7" x2="170.5" y2="106.9" marker-end="url(#dg-m-gram-schmidt-h3)"/>
+<text class="dg-tick" x="122.2" y="265.7" text-anchor="middle">-1</text>
+<text class="dg-tick" x="315.2" y="265.7" text-anchor="middle">1</text>
+<text class="dg-tick" x="411.6" y="265.7" text-anchor="middle">2</text>
+<text class="dg-tick" x="508.1" y="265.7" text-anchor="middle">3</text>
+<text class="dg-tick" x="212.7" y="159.2" text-anchor="end">1</text>
+<text class="dg-tick" x="212.7" y="62.6" text-anchor="end">2</text>
+<text class="dg-c1" x="504.1" y="141.2" text-anchor="end">a₁ = (3, 1)</text>
+<text class="dg-c2" x="323.2" y="60.6" text-anchor="start">a₂ = (1, 2)</text>
+<text class="dg-c3" x="369.4" y="229.4" text-anchor="start">projection (1.5, 0.5)</text>
+<text class="dg-c3" x="162.5" y="100.9" text-anchor="end">v₂ = a₂ − projection</text>
+<text class="dg-s" x="320" y="330" text-anchor="middle">v₂ = (−0.5, 1.5) and v₂ · a₁ = −1.5 + 1.5 = 0. Then q₁ = a₁ / ‖a₁‖, q₂ = v₂ / ‖v₂‖.</text>
+</svg>
+</div>
+<figcaption>Subtract the part of a₂ that lies along a₁. What is left is perpendicular to a₁.</figcaption>
+</figure>
+<!-- diagram:m-gram-schmidt:end -->
+    <p><strong>The regression columns.</strong> Now the columns of \(X\) above: \(\mathbf{a}_1 = (1, 1, 1)\), \(\mathbf{a}_2 = (0, 1, 2)\).</p>
+    <ol>
+      <li>\(\|\mathbf{a}_1\| = \sqrt{3}\), so \(\mathbf{q}_1 = \tfrac{1}{\sqrt{3}}(1, 1, 1)\).</li>
+      <li>\(\mathbf{q}_1^\top\mathbf{a}_2 = \tfrac{0 + 1 + 2}{\sqrt{3}} = \sqrt{3}\). Subtract \(\sqrt{3}\,\mathbf{q}_1 = (1, 1, 1)\): \(\mathbf{v}_2 = (-1, 0, 1)\). This is the \(x\) column with its mean (1) removed. Centering data is a Gram-Schmidt step against the column of 1s.</li>
+      <li>\(\|\mathbf{v}_2\| = \sqrt{2}\), so \(\mathbf{q}_2 = \tfrac{1}{\sqrt{2}}(-1, 0, 1)\).</li>
+    </ol>
+    <p>On a computer, the version above (classical Gram-Schmidt) slowly loses orthogonality to rounding errors. <strong>Modified Gram-Schmidt</strong> subtracts each projection from the running remainder, one at a time, instead of from the original \(\mathbf{a}_k\). It does the same arithmetic in exact math and is far more stable in floating point. Libraries go one step further and use Householder reflections.</p>
+  </section>
+
+  <section id="qr">
+    <h2>10. The QR Decomposition</h2>
+    <p>Gram-Schmidt secretly factors the matrix. Each \(\mathbf{a}_k\) is a mix of \(\mathbf{q}_1, \dots, \mathbf{q}_k\) only (never of later \(\mathbf{q}\)s), with coefficients \(r_{jk} = \mathbf{q}_j^\top\mathbf{a}_k\) and \(r_{kk} = \|\mathbf{v}_k\|\). Writing that for all columns at once:</p>
+    <p>\[ A = QR, \qquad Q^\top Q = I, \qquad R = \begin{bmatrix} r_{11} &amp; r_{12} &amp; \cdots &amp; r_{1n} \\ 0 &amp; r_{22} &amp; \cdots &amp; r_{2n} \\ \vdots &amp; &amp; \ddots &amp; \vdots \\ 0 &amp; 0 &amp; \cdots &amp; r_{nn} \end{bmatrix} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A\)</dt><dd>an \(m \times n\) matrix with independent columns</dd></div>
+      <div><dt>\(Q\)</dt><dd>\(m \times n\), with orthonormal columns \(\mathbf{q}_1, \dots, \mathbf{q}_n\)</dd></div>
+      <div><dt>\(R\)</dt><dd>\(n \times n\) and upper triangular; entry \(r_{jk} = \mathbf{q}_j^\top\mathbf{a}_k\) above the diagonal, \(r_{kk} = \|\mathbf{v}_k\| &gt; 0\) on it</dd></div>
+      <div><dt>\(\vdots,\ \ddots,\ \cdots\)</dt><dd>"and so on" down, diagonally and across</dd></div>
+    </dl>
+    <p>For our \(X\): \(Q = \begin{bmatrix} 1/\sqrt{3} &amp; -1/\sqrt{2} \\ 1/\sqrt{3} &amp; 0 \\ 1/\sqrt{3} &amp; 1/\sqrt{2} \end{bmatrix}\) and \(R = \begin{bmatrix} \sqrt{3} &amp; \sqrt{3} \\ 0 &amp; \sqrt{2} \end{bmatrix}\). Multiply back to check the first row: \(\tfrac{1}{\sqrt{3}}\sqrt{3} = 1\) and \(\tfrac{1}{\sqrt{3}}\sqrt{3} - \tfrac{1}{\sqrt{2}}\sqrt{2} = 0\). That is \((1, 0)\), the first row of \(X\).</p>
+    <h3>Least squares with QR</h3>
+    <p>Put \(A = QR\) into the normal equations: \(R^\top Q^\top Q R\hat{\mathbf{x}} = R^\top Q^\top\mathbf{b}\). Since \(Q^\top Q = I\) and \(R^\top\) is invertible, cancel it from both sides:</p>
+    <p>\[ R\,\hat{\mathbf{x}} = Q^\top\mathbf{b} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(R\)</dt><dd>upper triangular, so the system is solved from the bottom row up (back substitution)</dd></div>
+      <div><dt>\(Q^\top\mathbf{b}\)</dt><dd>the coordinates of \(\mathbf{b}\) along each \(\mathbf{q}_j\): just dot products (section 4)</dd></div>
+    </dl>
+    <p><strong>Worked.</strong> \(Q^\top\mathbf{y} = \big(\tfrac{1 + 3 + 4}{\sqrt{3}},\ \tfrac{-1 + 4}{\sqrt{2}}\big) = \big(\tfrac{8}{\sqrt{3}},\ \tfrac{3}{\sqrt{2}}\big)\). Bottom row: \(\sqrt{2}\,w = \tfrac{3}{\sqrt{2}}\), so \(w = 3/2\). Top row: \(\sqrt{3}\,b_0 + \sqrt{3}\,w = \tfrac{8}{\sqrt{3}}\), so \(b_0 + w = 8/3\) and \(b_0 = 8/3 - 3/2 = 7/6\). The same answer as the normal equations, without ever forming \(X^\top X\).</p>
+    <p>NumPy may return \(Q\) and \(R\) with some signs flipped (a column of \(Q\) times \(-1\) and the matching row of \(R\) times \(-1\)). Both are valid. The answer \(\hat{\mathbf{x}}\) is the same.</p>
+  </section>
+
+  <section id="why-qr">
+    <h2>11. Why Solvers Use QR, Not the Normal Equations</h2>
+    <p>Both routes give the same answer in exact arithmetic. With rounding, they do not. Recall the condition number \(\kappa\) from the <a href="math-inverse-determinant.html#conditioning">inverse page</a>: you lose about \(\log_{10}\kappa\) digits. Forming \(A^\top A\) squares it:</p>
+    <p>\[ \kappa(A^\top A) = \kappa(A)^2 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\kappa(A)\)</dt><dd>the condition number of \(A\): how much input errors can grow in the answer (for a non-square \(A\), it is defined with singular values, coming on the SVD page)</dd></div>
+      <div><dt>\(\kappa(A^\top A)\)</dt><dd>the condition number of the normal-equations matrix: the square</dd></div>
+    </dl>
+    <p>For our tiny \(X\), \(\kappa(X) \approx 2.92\) and \(\kappa(X^\top X) \approx 8.55 = 2.92^2\). Harmless. But for features that are nearly copies of each other, \(\kappa(X)\) can be \(10^6\). Then \(X^\top X\) has \(\kappa = 10^{12}\), and in 32-bit floats (about 7 digits) the normal equations give noise. QR works with \(Q\), which has \(\kappa = 1\), and \(R\), which has the same \(\kappa\) as \(A\), so it keeps about twice as many correct digits.</p>
+    <p>In practice: <code>np.linalg.lstsq</code> uses an SVD-based LAPACK routine (more robust still, and it handles dependent columns), <code>scipy.linalg.qr</code> and <code>torch.linalg.qr</code> use Householder reflections, and the normal equations are fine only when \(A^\top A\) is small and well conditioned, or when adding ridge regularization \(\lambda I\) (which lowers the condition number).</p>
+  </section>
+
+  <section id="ml">
+    <h2>12. Where This Shows Up in ML</h2>
+    <h3>Linear regression and its geometry</h3>
+    <p>Ordinary least squares, the first model in most ML courses, is the projection of section 8. The residuals are orthogonal to every feature column, the hat matrix gives leverages for spotting influential points, and centering a feature is a Gram-Schmidt step. See <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">classical ML</a> for the model itself.</p>
+    <h3>Removing a direction from a vector <span class="chip chip-trend">trending</span></h3>
+    <p>To delete one direction \(\hat{\mathbf{r}}\) (a unit vector) from a vector \(\mathbf{x}\), subtract its projection:</p>
+    <p>\[ \mathbf{x}' = \mathbf{x} - (\hat{\mathbf{r}}^\top\mathbf{x})\,\hat{\mathbf{r}} = (I - \hat{\mathbf{r}}\hat{\mathbf{r}}^\top)\,\mathbf{x} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{x}\)</dt><dd>an embedding or an internal activation vector of a model</dd></div>
+      <div><dt>\(\hat{\mathbf{r}}\)</dt><dd>a unit vector for the direction to remove</dd></div>
+      <div><dt>\(I - \hat{\mathbf{r}}\hat{\mathbf{r}}^\top\)</dt><dd>the projection onto everything perpendicular to \(\hat{\mathbf{r}}\)</dd></div>
+      <div><dt>\(\mathbf{x}'\)</dt><dd>the result: \(\hat{\mathbf{r}}^\top\mathbf{x}' = 0\)</dd></div>
+    </dl>
+    <p>Example: \(\hat{\mathbf{r}} = (0.6, 0.8)\), \(\mathbf{x} = (2, 1)\). \(\hat{\mathbf{r}}^\top\mathbf{x} = 1.2 + 0.8 = 2\), so \(\mathbf{x}' = (2, 1) - 2(0.6, 0.8) = (0.8, -0.6)\), and \(\hat{\mathbf{r}}^\top\mathbf{x}' = 0.48 - 0.48 = 0\).</p>
+    <p>Interpretability research uses exactly this. Arditi et al. (<a href="https://arxiv.org/abs/2406.11717" rel="noopener noreferrer">NeurIPS 2024</a>) found that in 13 open chat models up to 72B parameters, refusing harmful requests depends on a single direction in the model's internal activations: projecting it out stops refusals, and adding it makes the model refuse harmless requests. The lesson for safety work is that refusal from safety fine-tuning can be brittle, which is why later work tries to make it spread across many directions. Earlier, the same projection was used to remove a "gender direction" from word embeddings (Bolukbasi et al., <a href="https://arxiv.org/abs/1607.06520" rel="noopener noreferrer">2016</a>).</p>
+    <h3>Projecting conflicting gradients (PCGrad)</h3>
+    <p>When one model learns several tasks, two task gradients \(\mathbf{g}_1\) and \(\mathbf{g}_2\) can point against each other (\(\mathbf{g}_1^\top\mathbf{g}_2 &lt; 0\)), so a step that helps one hurts the other. PCGrad (Yu et al., <a href="https://arxiv.org/abs/2001.06782" rel="noopener noreferrer">NeurIPS 2020</a>) removes the conflicting part:</p>
+    <p>\[ \text{if } \mathbf{g}_1^\top\mathbf{g}_2 &lt; 0: \qquad \mathbf{g}_1 \leftarrow \mathbf{g}_1 - \frac{\mathbf{g}_1^\top\mathbf{g}_2}{\|\mathbf{g}_2\|^2}\,\mathbf{g}_2 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{g}_1,\ \mathbf{g}_2\)</dt><dd>the gradients of the loss for task 1 and task 2</dd></div>
+      <div><dt>\(\leftarrow\)</dt><dd>"replace with"</dd></div>
+      <div><dt>\(\frac{\mathbf{g}_1^\top\mathbf{g}_2}{\|\mathbf{g}_2\|^2}\,\mathbf{g}_2\)</dt><dd>the projection of \(\mathbf{g}_1\) onto \(\mathbf{g}_2\) (section 6)</dd></div>
+    </dl>
+    <p>With \(\mathbf{g}_1 = (1, 2)\), \(\mathbf{g}_2 = (1, -2)\): the dot product is \(-3\), \(\|\mathbf{g}_2\|^2 = 5\), so \(\mathbf{g}_1 \leftarrow (1, 2) + 0.6(1, -2) = (1.6, 0.8)\), which is now orthogonal to \(\mathbf{g}_2\). The same "project out the old directions" idea protects earlier tasks in continual learning (orthogonal gradient descent).</p>
+    <h3>Orthogonal initialization</h3>
+    <p>Because an orthogonal matrix keeps lengths, a deep stack of orthogonal layers neither blows up nor shrinks a signal. Saxe et al. (<a href="https://arxiv.org/abs/1312.6120" rel="noopener noreferrer">2013</a>) showed that orthogonal starting weights let very deep linear networks learn as fast as shallow ones. PyTorch has it as <code>torch.nn.init.orthogonal_</code>, which builds the matrix with a QR decomposition of random numbers. It is common for RNNs and in RL policy networks.</p>
+    <h3>Rotations in attention</h3>
+    <p>RoPE rotates queries and keys by position-dependent angles. Rotations are orthogonal, so lengths are kept and only the angle between a query and a key changes with distance (see <a href="math-matrices-linear-maps.html#gallery">rotation</a>).</p>
+  </section>
+
+  <section id="muon">
+    <h2>13. Muon: Orthogonalizing the Update <span class="chip chip-trend">trending</span></h2>
+    <p><strong>What it is.</strong> Muon ("MomentUm Orthogonalized by Newton-Schulz") is an optimizer for the 2D weight matrices inside a network, introduced by Keller Jordan and coauthors in <a href="https://kellerjordan.github.io/posts/muon/" rel="noopener noreferrer">December 2024</a>. It takes the usual momentum update \(G\) for a weight matrix and replaces it with the <strong>nearest orthogonal matrix</strong>, then steps in that direction. Embeddings, the output layer and 1D parameters such as norms and biases still use AdamW.</p>
+    <p><strong>The target.</strong> "Nearest" is measured with the Frobenius norm, the square root of the sum of all squared entries (it treats a matrix like one long vector):</p>
+    <p>\[ \mathrm{Ortho}(G) = \arg\min_{O} \|O - G\|_F \quad\text{subject to}\quad O^\top O = I \ \text{ or } \ OO^\top = I \]</p>
+    <dl class="math-legend">
+      <div><dt>\(G\)</dt><dd>the update matrix from momentum, same shape as the weight matrix</dd></div>
+      <div><dt>\(O\)</dt><dd>a candidate with orthonormal columns (if tall) or orthonormal rows (if wide)</dd></div>
+      <div><dt>\(\|\cdot\|_F\)</dt><dd>the Frobenius norm: square root of the sum of squared entries</dd></div>
+      <div><dt>\(\mathrm{Ortho}(G)\)</dt><dd>the closest such matrix, called the <strong>polar factor</strong> of \(G\)</dd></div>
+    </dl>
+    <p><strong>Intuition.</strong> Every matrix moves space along a few special directions, stretching each by some amount (the <strong>singular values</strong>, which get their own page next in this part). \(\mathrm{Ortho}(G)\) keeps the directions and sets every stretch to exactly 1. Jordan's note observes that raw updates for transformer weights are close to low rank: a few directions dominate. Orthogonalizing gives the rare but useful directions an equal-sized step.</p>
+    <p><strong>A tiny example.</strong> \(G = \begin{bmatrix} 0 &amp; 2 \\ 1 &amp; 0 \end{bmatrix}\) sends \((1, 0)\) to \((0, 1)\) (stretch 1) and \((0, 1)\) to \((2, 0)\) (stretch 2). Keep the directions, set both stretches to 1: \(\mathrm{Ortho}(G) = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{bmatrix}\), a permutation, which is orthogonal.</p>
+    <h3>How Muon computes it: Newton-Schulz</h3>
+    <p>The exact answer needs an SVD, which is slow on GPUs. Muon instead runs a few steps of a <strong>Newton-Schulz iteration</strong> that uses only matrix multiplications. First scale \(G\) so no stretch is above 1, then repeat:</p>
+    <p>\[ X_0 = \frac{G}{\|G\|_F}, \qquad X_{k+1} = a\,X_k + b\,(X_kX_k^\top)\,X_k + c\,(X_kX_k^\top)^2\,X_k \]</p>
+    <dl class="math-legend">
+      <div><dt>\(X_0\)</dt><dd>the starting point: \(G\) divided by its Frobenius norm, so every stretch is at most 1</dd></div>
+      <div><dt>\(X_k\)</dt><dd>the estimate after \(k\) steps</dd></div>
+      <div><dt>\(X_kX_k^\top\)</dt><dd>a square matrix that holds the squared stretches</dd></div>
+      <div><dt>\(a, b, c\)</dt><dd>three fixed numbers; the simple choice is \((2, -1.5, 0.5)\), and Muon uses \((3.4445, -4.7750, 2.0315)\)</dd></div>
+    </dl>
+    <p>Each step leaves the directions alone and changes every stretch \(\sigma\) by the same polynomial:</p>
+    <p>\[ \sigma \;\mapsto\; \varphi(\sigma) = a\sigma + b\sigma^3 + c\sigma^5 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\sigma\)</dt><dd>one stretch factor (singular value) of \(X_k\), between 0 and 1 after scaling</dd></div>
+      <div><dt>\(\mapsto\)</dt><dd>"is sent to"</dd></div>
+      <div><dt>\(\varphi\)</dt><dd>the polynomial one step applies; with \((2, -1.5, 0.5)\), \(\varphi(1) = 1\), so 1 is a fixed point that stretches are pulled toward</dd></div>
+    </dl>
+    <p><strong>Worked, by hand.</strong> For our \(G\), \(\|G\|_F = \sqrt{0 + 4 + 1 + 0} = \sqrt{5}\), so the stretches start at \(2/\sqrt{5} \approx 0.894\) and \(1/\sqrt{5} \approx 0.447\). Because this \(G\) is a permutation times a diagonal, \(X_kX_k^\top\) is diagonal and each step acts on the two non-zero entries directly. With \((a, b, c) = (2, -1.5, 0.5)\):</p>
+    <table>
+      <thead><tr><th>Step</th><th>Stretch 1</th><th>Stretch 2</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0.894</td><td>0.447</td></tr>
+        <tr><td>1</td><td>1.002</td><td>0.769</td></tr>
+        <tr><td>2</td><td>1.000</td><td>0.990</td></tr>
+        <tr><td>3</td><td>1.000</td><td>1.000</td></tr>
+      </tbody>
+    </table>
+    <p>After 3 steps, \(X_3 = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{bmatrix}\) to 3 decimals: the polar factor. A very small stretch, such as 0.05, needs more steps (0.05, 0.10, 0.20, 0.38, 0.69, 0.96), because near 0 each step only multiplies by \(\varphi'(0) = a = 2\). That is why Muon's tuned coefficients make \(a\) large (3.4445): small stretches grow fast. The price is that stretches do not settle at exactly 1. They wobble in roughly 0.7 to 1.2, which Jordan reports does not hurt training. Five steps are enough in practice, and they run stably in bfloat16.</p>
+    <h3>Results, versions and limits</h3>
+    <ul>
+      <li><strong>Speed records (Dec 2024):</strong> Muon set the NanoGPT and CIFAR-10 training speed records; a 1.5B-parameter model reached GPT-2 XL level on HellaSwag in 10 hours on 8 H100s versus 13.3 hours with AdamW (<a href="https://kellerjordan.github.io/posts/muon/" rel="noopener noreferrer">Jordan et al.</a>).</li>
+      <li><strong>Scale (Feb 2025):</strong> Moonshot AI added weight decay and a per-matrix update scale, reported about 2 times the compute efficiency of AdamW in scaling-law runs, and trained Moonlight, a 3B active / 16B total mixture-of-experts model on 5.7T tokens (<a href="https://arxiv.org/abs/2502.16982" rel="noopener noreferrer">arXiv 2502.16982</a>).</li>
+      <li><strong>Frontier scale (Jul 2025):</strong> Kimi K2 (1T total, 32B active parameters) was trained with MuonClip, Muon plus a fix that caps exploding attention logits (<a href="https://arxiv.org/abs/2507.20534" rel="noopener noreferrer">arXiv 2507.20534</a>).</li>
+      <li><strong>Better polynomials (May 2025, ICLR 2026):</strong> Polar Express picks a different, optimal polynomial at each step (a minimax problem), converging faster than fixed coefficients and giving lower validation loss for GPT-2 models in its tests (<a href="https://arxiv.org/abs/2505.16932" rel="noopener noreferrer">arXiv 2505.16932</a>).</li>
+      <li><strong>Limits:</strong> Muon is for hidden 2D weights only; the orthogonalization adds a few matrix multiplications per step (Jordan estimates under 1% of compute at large scale); and learning rates do not carry over from AdamW without the scale fix. It is an active research area, so check current results before relying on any one number.</li>
+    </ul>
+  </section>
+
+  <section id="code">
+    <h2>14. In Code</h2>
+    <pre><code class="language-python">import numpy as np
+
+# projection onto a line
+a, b = np.array([2., 1.]), np.array([1., 3.])
+p = (a @ b) / (a @ a) * a
+print(p, (b - p) @ a)                    # [2. 1.] 0.0
+
+# least squares three ways
+X = np.array([[1., 0.], [1., 1.], [1., 2.]])
+y = np.array([1., 3., 4.])
+w_normal = np.linalg.solve(X.T @ X, X.T @ y)      # normal equations
+Q, R = np.linalg.qr(X)                            # reduced QR: Q is 3x2, R is 2x2
+w_qr = np.linalg.solve(R, Q.T @ y)                # triangular solve with R
+w_lstsq = np.linalg.lstsq(X, y, rcond=None)[0]    # SVD-based, the safe default
+print(w_normal, w_qr, w_lstsq)                    # all [1.1667 1.5]
+
+e = y - X @ w_qr
+print(X.T @ e)                                    # about [0, 0]: residual is orthogonal to the columns
+P = X @ np.linalg.inv(X.T @ X) @ X.T
+print(np.allclose(P @ P, P), np.trace(P))         # True 2.0
+
+def gram_schmidt(A):
+    """Modified Gram-Schmidt. Columns of A must be independent."""
+    A = A.astype(float).copy()
+    m, n = A.shape
+    Q, R = np.zeros((m, n)), np.zeros((n, n))
+    for k in range(n):
+        v = A[:, k]
+        for j in range(k):
+            R[j, k] = Q[:, j] @ v
+            v = v - R[j, k] * Q[:, j]             # subtract from the running remainder
+        R[k, k] = np.linalg.norm(v)
+        Q[:, k] = v / R[k, k]
+    return Q, R
+
+Q2, R2 = gram_schmidt(X)
+print(np.allclose(Q2 @ R2, X), np.allclose(Q2.T @ Q2, np.eye(2)))   # True True
+
+def newton_schulz(G, steps=5, coeffs=(2.0, -1.5, 0.5)):
+    """Approximate the nearest orthogonal matrix to G, as in Muon."""
+    a, b, c = coeffs
+    X = G / np.linalg.norm(G)                     # Frobenius norm
+    for _ in range(steps):
+        A = X @ X.T
+        X = a * X + (b * A + c * A @ A) @ X
+    return X
+
+print(newton_schulz(np.array([[0., 2.], [1., 0.]])).round(3))   # [[0. 1.] [1. 0.]]
+</code></pre>
+  </section>
+
+  <section id="mistakes">
+    <h2>15. Common Mistakes</h2>
+    <ul>
+      <li><strong>Projecting onto a non-unit vector with \(\mathbf{a}\mathbf{a}^\top\).</strong> Without dividing by \(\mathbf{a}^\top\mathbf{a}\), the "projection" is stretched by the squared length.</li>
+      <li><strong>Thinking orthogonal means independent and vice versa.</strong> Orthogonal (non-zero) vectors are always independent, but independent vectors are usually not orthogonal: \((1, 0)\) and \((1, 1)\).</li>
+      <li><strong>Calling a matrix with orthogonal but not unit columns "orthogonal".</strong> Then \(Q^\top Q\) is diagonal, not \(I\), and \(Q^{-1} \neq Q^\top\).</li>
+      <li><strong>Assuming \(QQ^\top = I\) for a tall \(Q\).</strong> Only \(Q^\top Q = I\). \(QQ^\top\) is the projection onto the column space.</li>
+      <li><strong>Measuring vertical errors as perpendicular distance.</strong> Least squares minimizes errors in \(y\) (vertical), which is a perpendicular in the \(m\)-dimensional space of all targets, not perpendicular to the fitted line in the data plot.</li>
+      <li><strong>Solving big or ill-conditioned least squares with the normal equations.</strong> Use <code>lstsq</code> or QR; the normal equations square the condition number.</li>
+      <li><strong>Forgetting the intercept column.</strong> Without a column of 1s, the residuals need not add to zero and the fit is forced through the origin.</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>16. Practice Problems</h2>
+    <h3>Problem 1: right angles</h3>
+    <p>For which \(k\) are \((1, k, 2)\) and \((3, 1, -2)\) orthogonal?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(3 + k - 4 = 0\), so \(k = 1\). Check: \((1, 1, 2) \cdot (3, 1, -2) = 3 + 1 - 4 = 0\).</p>
+    </details>
+    <h3>Problem 2: a projection</h3>
+    <p>Project \(\mathbf{b} = (4, 2)\) onto the line through \(\mathbf{a} = (1, 1)\). Give \(\mathbf{p}\), \(\mathbf{e}\) and check the right angle.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\hat{x} = \tfrac{4 + 2}{1 + 1} = 3\), so \(\mathbf{p} = (3, 3)\) and \(\mathbf{e} = (1, -1)\). Check: \(\mathbf{e} \cdot \mathbf{a} = 1 - 1 = 0\). Pythagoras: \(20 = 18 + 2\).</p>
+    </details>
+    <h3>Problem 3: is it a projection matrix?</h3>
+    <p>Is \(M = \begin{bmatrix} 1 &amp; 1 \\ 0 &amp; 0 \end{bmatrix}\) a projection? Is it an orthogonal projection?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(M^2 = \begin{bmatrix} 1 &amp; 1 \\ 0 &amp; 0 \end{bmatrix} = M\), so projecting twice changes nothing: it is a projection onto the \(x\)-axis. But \(M^\top \neq M\), so it is not an orthogonal one. It sends \((0, 1)\) to \((1, 0)\), and the error \((-1, 1)\) is not perpendicular to the \(x\)-axis. Orthogonal projections need both \(P^2 = P\) and \(P^\top = P\).</p>
+    </details>
+    <h3>Problem 4: fit a line</h3>
+    <p>Fit \(y = b_0 + wx\) by least squares to \((0, 0)\), \((1, 1)\), \((2, 1)\), \((3, 2)\). Check that the residuals add to zero.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(X^\top X = \begin{bmatrix} 4 &amp; 6 \\ 6 &amp; 14 \end{bmatrix}\), \(X^\top\mathbf{y} = (4, 9)\). Solve \(4b_0 + 6w = 4\) and \(6b_0 + 14w = 9\): multiply the first by 1.5 and subtract, \(5w = 3\), so \(w = 0.6\) and \(b_0 = (4 - 3.6)/4 = 0.1\). Predictions 0.1, 0.7, 1.3, 1.9; residuals \(-0.1, 0.3, -0.3, 0.1\), which add to 0.</p>
+    </details>
+    <h3>Problem 5: Gram-Schmidt and QR</h3>
+    <p>Run Gram-Schmidt on \(\mathbf{a}_1 = (1, 1, 0)\), \(\mathbf{a}_2 = (1, 0, 1)\) and write \(R\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\mathbf{q}_1 = \tfrac{1}{\sqrt{2}}(1, 1, 0)\). \(\mathbf{q}_1^\top\mathbf{a}_2 = \tfrac{1}{\sqrt{2}}\). \(\mathbf{v}_2 = (1, 0, 1) - \tfrac{1}{2}(1, 1, 0) = (\tfrac{1}{2}, -\tfrac{1}{2}, 1)\), with length \(\sqrt{\tfrac{1}{4} + \tfrac{1}{4} + 1} = \sqrt{1.5}\). So \(\mathbf{q}_2 = (\tfrac{1}{2}, -\tfrac{1}{2}, 1)/\sqrt{1.5}\), and \(R = \begin{bmatrix} \sqrt{2} &amp; 1/\sqrt{2} \\ 0 &amp; \sqrt{1.5} \end{bmatrix}\). Check \(\mathbf{q}_1 \cdot \mathbf{v}_2 = \tfrac{1}{\sqrt{2}}(\tfrac{1}{2} - \tfrac{1}{2}) = 0\).</p>
+    </details>
+    <h3>Problem 6: why is \(A^\top A\) invertible?</h3>
+    <p>Show that if \(A\) has independent columns, then \(A^\top A\mathbf{x} = \mathbf{0}\) forces \(\mathbf{x} = \mathbf{0}\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Multiply on the left by \(\mathbf{x}^\top\): \(\mathbf{x}^\top A^\top A\mathbf{x} = \|A\mathbf{x}\|^2 = 0\), so \(A\mathbf{x} = \mathbf{0}\). Independent columns mean the only such \(\mathbf{x}\) is \(\mathbf{0}\). So \(A^\top A\) has a zero null space, and a square matrix like that is invertible.</p>
+    </details>
+    <h3>Problem 7: one Newton-Schulz step</h3>
+    <p>A matrix has stretches 0.6 and 0.3 after scaling. Apply one step of \(\varphi(\sigma) = 2\sigma - 1.5\sigma^3 + 0.5\sigma^5\). Which stretch moved more, and why?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\varphi(0.6) = 1.2 - 0.324 + 0.03888 \approx 0.915\). \(\varphi(0.3) = 0.6 - 0.0405 + 0.001215 \approx 0.561\). The small stretch roughly doubled (near 0, \(\varphi(\sigma) \approx 2\sigma\)), while the larger one moved close to 1, where the curve flattens. After a few more steps both are about 1.</p>
+    </details>
+  </section>
+
+  <section id="cheat-sheet">
+    <h2>17. Cheat Sheet</h2>
+    <table>
+      <thead><tr><th>Idea</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Orthogonal</td><td>\(\mathbf{a}^\top\mathbf{b} = 0\); then \(\|\mathbf{a} + \mathbf{b}\|^2 = \|\mathbf{a}\|^2 + \|\mathbf{b}\|^2\)</td></tr>
+        <tr><td>Orthonormal coordinates</td><td>\(c_i = \mathbf{q}_i^\top\mathbf{x}\)</td></tr>
+        <tr><td>Orthogonal matrix</td><td>\(Q^\top Q = I\), \(Q^{-1} = Q^\top\), keeps lengths and angles, \(\det Q = \pm 1\)</td></tr>
+        <tr><td>Project onto a line</td><td>\(\mathbf{p} = \frac{\mathbf{a}^\top\mathbf{b}}{\mathbf{a}^\top\mathbf{a}}\mathbf{a}\), \(P = \frac{\mathbf{a}\mathbf{a}^\top}{\mathbf{a}^\top\mathbf{a}}\)</td></tr>
+        <tr><td>Project onto col space</td><td>\(A^\top A\hat{\mathbf{x}} = A^\top\mathbf{b}\), \(P = A(A^\top A)^{-1}A^\top\); with orthonormal columns \(P = QQ^\top\)</td></tr>
+        <tr><td>Projection test</td><td>\(P^2 = P\) and \(P^\top = P\); trace = dimension</td></tr>
+        <tr><td>Least squares</td><td>project \(\mathbf{y}\) onto the column space of \(X\); residual \(\perp\) every column</td></tr>
+        <tr><td>Gram-Schmidt</td><td>subtract projections on earlier \(\mathbf{q}\)s, normalize; use the modified version</td></tr>
+        <tr><td>QR</td><td>\(A = QR\), \(R\) upper triangular; least squares: \(R\hat{\mathbf{x}} = Q^\top\mathbf{b}\)</td></tr>
+        <tr><td>Stability</td><td>\(\kappa(A^\top A) = \kappa(A)^2\): prefer <code>lstsq</code> or QR</td></tr>
+        <tr><td>Remove a direction</td><td>\(\mathbf{x} - (\hat{\mathbf{r}}^\top\mathbf{x})\hat{\mathbf{r}}\)</td></tr>
+        <tr><td>Muon</td><td>replace the update by its nearest orthogonal matrix, via 5 Newton-Schulz steps</td></tr>
+      </tbody>
+    </table>
+    <p class="refer-link"><small>Sources: <a href="https://mml-book.github.io/" rel="noopener noreferrer">Mathematics for Machine Learning, sections 3.4 to 3.8 and 9.2</a> &middot; <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" rel="noopener noreferrer">MIT 18.06 Linear Algebra (Strang), lectures 14 to 17</a> &middot; Trefethen and Bau, Numerical Linear Algebra, lectures 7 to 11 (QR, Gram-Schmidt, Householder, least squares) &middot; <a href="https://kellerjordan.github.io/posts/muon/" rel="noopener noreferrer">Jordan et al., Muon (2024)</a> &middot; <a href="https://arxiv.org/abs/2502.16982" rel="noopener noreferrer">Liu et al., Muon is Scalable for LLM Training (2025)</a> &middot; <a href="https://arxiv.org/abs/2505.16932" rel="noopener noreferrer">Amsel et al., The Polar Express (2025)</a> &middot; <a href="https://arxiv.org/abs/2406.11717" rel="noopener noreferrer">Arditi et al., Refusal Is Mediated by a Single Direction (2024)</a> &middot; <a href="https://arxiv.org/abs/2001.06782" rel="noopener noreferrer">Yu et al., PCGrad (2020)</a> &middot; <a href="https://arxiv.org/abs/1312.6120" rel="noopener noreferrer">Saxe et al. (2013)</a></small></p>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="math-inverse-determinant.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">The Inverse &amp; the Determinant</span></a>
+    <a class="prev-next-next" href="math-eigenvalues-eigenvectors.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Eigenvalues &amp; Eigenvectors</span></a>
+    <p class="prev-next-step">Page 7 of 8 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="math-linear-systems.html#least-squares">Linear Systems</a> &middot; <a href="math-inverse-determinant.html">Inverse &amp; Determinant</a> &middot; <a href="math-eigenvalues-eigenvectors.html">Eigenvalues &amp; Eigenvectors</a> &middot; <a href="../../../Interactive Labs/vectors-matrices.html">Vectors &amp; Matrices lab (projection)</a></p>
+    <p><a href="../math-for-ml-learn.html">Back to Math for ML &amp; DL Learn</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../../index.html"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/search.js" defer></script>
+</body>
+</html>

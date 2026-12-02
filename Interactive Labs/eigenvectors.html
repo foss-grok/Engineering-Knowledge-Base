@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <title>Eigenvector Explorer: Find the Directions a Matrix Only Stretches | Interactive Labs</title>
+  <meta name="description" content="Interactive eigenvector lab. Type a 2 by 2 matrix, turn a unit vector x around the circle and watch Ax: when they line up, x is an eigenvector. See the eigenvalues (real, repeated or complex), the eigen-lines, the image of the unit circle, and run power iteration step by step with the Rayleigh quotient.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>
+    .ev-plane { width: 100%; max-width: 34rem; margin: 0 auto; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .ev-wrap { background: var(--dg-bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem; }
+    .ev-handle { cursor: grab; }
+    .ev-handle:focus { outline: none; }
+    .ev-handle:focus-visible circle.ev-knob { stroke: var(--accent); stroke-width: 3; }
+    .ev-hit { fill: transparent; }
+    .ev-knob { fill: var(--dg-accent-3); }
+    .ev-mat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; max-width: 14rem; }
+    .ev-mat input { width: 100%; text-align: center; }
+    .ev-trail { fill: var(--dg-accent-2); opacity: 0.8; }
+    .ev-eigline { stroke: var(--dg-accent); stroke-width: 1.6; stroke-dasharray: 6 5; fill: none; }
+    .ev-eigline-2 { stroke: var(--dg-accent-2); stroke-width: 1.6; stroke-dasharray: 6 5; fill: none; }
+    .ev-badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .ev-badge.yes { background: var(--ok); color: #fff; }
+    .ev-badge.no { background: var(--bg-soft); color: var(--text-muted); border: 1px solid var(--border-strong); }
+    .ev-log { margin: 0; padding-left: 1.4rem; font-family: var(--font-mono); font-size: 0.85rem; max-height: 14rem; overflow-y: auto; }
+    .ev-log li { margin: 0.15rem 0; }
+    .ev-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted); }
+    .ev-legend span::before { content: ""; display: inline-block; width: 1.1rem; height: 0; border-top: 3px solid currentColor; vertical-align: middle; margin-right: 0.35rem; }
+    .ev-l-x { color: var(--dg-accent-3); }
+    .ev-l-ax { color: var(--dg-accent); }
+    .ev-l-img { color: var(--dg-accent-2); }
+    .ev-l-eig { color: var(--text-muted); }
+  </style>
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <script defer src="../assets/katex/katex.min.js"></script>
+  <script defer src="../assets/katex/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Interactive%20Labs/eigenvectors.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Eigenvector Explorer: Find the Directions a Matrix Only Stretches | Interactive Labs">
+  <meta property="og:description" content="Interactive eigenvector lab. Type a 2 by 2 matrix, turn a unit vector x around the circle and watch Ax: when they line up, x is an eigenvector. See the eigenvalues (real, repeated or complex), the eigen-lines, the image of the unit circle, and run power iteration step by step with the Rayleigh quotient.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Interactive%20Labs/eigenvectors.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Eigenvector Explorer: Find the Directions a Matrix Only Stretches | Interactive Labs">
+  <meta name="twitter:description" content="Interactive eigenvector lab. Type a 2 by 2 matrix, turn a unit vector x around the circle and watch Ax: when they line up, x is an eigenvector. See the eigenvalues (real, repeated or complex), the eigen-lines, the image of the unit circle, and run power iteration step by step with the Rayleigh quotient.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","headline":"Eigenvector Explorer","name":"Eigenvector Explorer: Find the Directions a Matrix Only Stretches | Interactive Labs","description":"Interactive eigenvector lab. Type a 2 by 2 matrix, turn a unit vector x around the circle and watch Ax: when they line up, x is an eigenvector. See the eigenvalues (real, repeated or complex), the eigen-lines, the image of the unit circle, and run power iteration step by step with the Rayleigh quotient.","url":"https://engineering.msaqlain.com/Interactive%20Labs/eigenvectors.html","mainEntityOfPage":"https://engineering.msaqlain.com/Interactive%20Labs/eigenvectors.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"},"learningResourceType":"Interactive lab","isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Labs","item":"https://engineering.msaqlain.com/Interactive%20Labs/index.html"},{"@type":"ListItem","position":3,"name":"Eigenvector Explorer","item":"https://engineering.msaqlain.com/Interactive%20Labs/eigenvectors.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="lab-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html" aria-label="Engineering Knowledge Base home"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../Math-for-ML/math-for-ml.html">Math for ML</a>
+      <a href="../interview-guide/index.html">Interview Guide</a>
+      <a href="../Interactive Labs/index.html" aria-current="true">Labs</a>
+      <a href="../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../index.html">Home</a> &rsaquo; <a href="index.html">Labs</a> &rsaquo; Eigenvector Explorer</p>
+  </nav>
+  <h1>Eigenvector Explorer</h1>
+  <p>Type a 2 by 2 matrix \(A\). Turn the unit vector \(\mathbf{x}\) around the circle and watch where \(A\) sends it. Most of the time \(A\mathbf{x}\) points somewhere else. When the two arrows line up (or point exactly opposite), \(\mathbf{x}\) is an <strong>eigenvector</strong>, and the length ratio is the <strong>eigenvalue</strong>. Then run power iteration and watch it find the top eigenvector by itself.</p>
+</header>
+
+<main>
+  <div class="lab" id="ev-lab">
+    <div class="lab-controls">
+      <div class="lab-panel">
+        <h2>Matrix A</h2>
+        <div class="ev-mat">
+          <input type="number" id="ev-a" step="0.1" value="2" aria-label="A, row 1, column 1">
+          <input type="number" id="ev-b" step="0.1" value="1" aria-label="A, row 1, column 2">
+          <input type="number" id="ev-c" step="0.1" value="1" aria-label="A, row 2, column 1">
+          <input type="number" id="ev-d" step="0.1" value="2" aria-label="A, row 2, column 2">
+        </div>
+        <div class="field" style="margin-top:1rem">
+          <span class="field-label">Try these</span>
+          <div class="seg" id="ev-presets">
+            <button type="button" data-m="2,1,1,2" aria-pressed="true">symmetric</button>
+            <button type="button" data-m="4,1,2,3">page example</button>
+            <button type="button" data-m="0.9,0.5,0.1,0.5">Markov chain</button>
+            <button type="button" data-m="1,1,0,1">shear</button>
+            <button type="button" data-m="0,-1,1,0">rotate 90°</button>
+            <button type="button" data-m="0,1,1,0">mirror</button>
+            <button type="button" data-m="1,2,0.5,1">squash</button>
+            <button type="button" data-m="-1.5,0,0,0.5">flip</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Angle of x <output id="ev-ang-out">20°</output></span>
+          <input type="range" id="ev-ang" min="0" max="359" step="1" value="20" aria-describedby="ev-ang-help">
+          <small id="ev-ang-help">Or drag the dot on the circle. With the dot focused, the arrow keys turn it by 1° (Shift: 10°).</small>
+        </label>
+        <div class="btn-row">
+          <button type="button" class="lab-btn" id="ev-go1">Jump to eigenvector 1</button>
+          <button type="button" class="lab-btn" id="ev-go2">Jump to eigenvector 2</button>
+        </div>
+        <label class="check"><input type="checkbox" id="ev-show-img" checked> Show where the unit circle goes</label>
+        <label class="check"><input type="checkbox" id="ev-show-eig" checked> Show the eigen-lines</label>
+      </div>
+      <div class="lab-panel">
+        <h2>Power iteration</h2>
+        <p class="muted" style="font-size:0.9rem;margin-top:0">Start from the current x. Each step: multiply by A, then rescale to length 1.</p>
+        <div class="btn-row">
+          <button type="button" class="lab-btn primary" id="ev-step">Step</button>
+          <button type="button" class="lab-btn" id="ev-run">Run 10 steps</button>
+          <button type="button" class="lab-btn" id="ev-reset">Reset</button>
+        </div>
+        <p class="explain" id="ev-pi-explain" aria-live="polite"></p>
+        <ol class="ev-log" id="ev-log" start="0"></ol>
+      </div>
+    </div>
+    <div>
+      <div class="lab-panel">
+        <h2>The plane</h2>
+        <div class="ev-wrap"><svg class="ev-plane" id="ev-svg" viewBox="0 0 520 520" role="img" aria-labelledby="ev-svg-t"><title id="ev-svg-t">The unit vector x, its image Ax, the image of the unit circle and the eigen-lines of A, on a grid that grows to fit the matrix</title></svg></div>
+        <div class="ev-legend" aria-hidden="true"><span class="ev-l-x">x (unit vector)</span><span class="ev-l-ax">Ax</span><span class="ev-l-img">where the circle goes</span><span class="ev-l-eig">eigen-lines (dashed)</span></div>
+      </div>
+      <div class="lab-panel">
+        <h2>Is x an eigenvector? <span class="ev-badge no" id="ev-badge">not yet</span></h2>
+        <div class="stats" id="ev-stats" aria-live="polite"></div>
+        <p class="explain" id="ev-explain" aria-live="polite"></p>
+      </div>
+      <div class="lab-panel">
+        <h2>Eigenvalues of A</h2>
+        <div class="stats" id="ev-eig-stats"></div>
+        <p class="explain" id="ev-eig-explain" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <section class="lab-notes" id="how-it-works">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>The test.</strong> \(\mathbf{x}\) is an eigenvector when \(A\mathbf{x} = \lambda\mathbf{x}\). The lab measures the angle between \(\mathbf{x}\) and \(A\mathbf{x}\). At 0° the eigenvalue is positive; at 180° it is negative (the vector is flipped). The eigenvalue is then \(\pm\|A\mathbf{x}\|\), because \(\mathbf{x}\) has length 1.</li>
+      <li><strong>The eigenvalues.</strong> For a 2 by 2 matrix they solve \(\lambda^2 - (\operatorname{tr}A)\,\lambda + \det A = 0\), where \(\operatorname{tr}A = a + d\) and \(\det A = ad - bc\). The sign of the discriminant \((\operatorname{tr}A)^2 - 4\det A\) tells you which case you are in: two real eigenvalues, one repeated, or a complex pair (a turning matrix).</li>
+      <li><strong>The eigenvectors.</strong> For each real eigenvalue, the lab finds a non-zero vector in the null space of \(A - \lambda I\) and draws its line, dashed.</li>
+      <li><strong>The oval.</strong> As \(\mathbf{x}\) goes around the unit circle, \(A\mathbf{x}\) traces an ellipse. For a symmetric matrix, the ellipse's axes are exactly the eigen-lines.</li>
+      <li><strong>Power iteration.</strong> Multiply by \(A\), divide by the length, repeat. The part along the eigenvector with the largest \(|\lambda|\) grows fastest, so the direction lines up with it. The Rayleigh quotient \(\mathbf{x}^\top A\mathbf{x}\) (for a unit \(\mathbf{x}\)) estimates that eigenvalue. The angle error shrinks by about \(|\lambda_2 / \lambda_1|\) each step.</li>
+    </ol>
+    <h2>Things to try</h2>
+    <ul>
+      <li>"symmetric": turn x to 45° and to 135°. You should see eigenvalues 3 and 1, and the eigen-lines are perpendicular.</li>
+      <li>"page example": the eigen-lines are not perpendicular, because the matrix is not symmetric. Eigenvalues 5 and 2; eigenvectors \((1, 1)\) and \((1, -2)\), as on the guide page.</li>
+      <li>"Markov chain": eigenvalue 1 belongs to the long-run state. Power iteration lands on the direction of \((5, 1)\) and the Rayleigh quotient goes to 1.</li>
+      <li>"shear": only one eigen-line. Every other direction leans toward it.</li>
+      <li>"rotate 90°": no angle ever works, and power iteration just spins. The eigenvalues are complex, \(\pm i\).</li>
+      <li>"mirror": eigenvalues 1 and \(-1\) have the same size, so power iteration never settles; it flips back and forth.</li>
+      <li>"squash": one eigenvalue is 0. Along that line, \(A\mathbf{x} = \mathbf{0}\).</li>
+      <li>"flip": eigenvalues \(-1.5\) and 0.5. Power iteration lands on the \(x\)-axis but the arrow flips each step: a negative eigenvalue.</li>
+    </ul>
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html">Eigenvalues &amp; Eigenvectors: the full guide</a></li>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-orthogonality-projections.html">Orthogonality, Projections &amp; Least Squares</a></li>
+      <li><a href="vectors-matrices.html#matrix-lab">Lab: Vectors &amp; Matrices, watch a matrix bend the grid</a></li>
+      <li><a href="linear-systems.html">Lab: Solve a Linear System, Step by Step</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/search.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+  var R = 4, S = 520, PAD = 20, U = (S - 2 * PAD) / (2 * R), gridR = 0;
+  var EPS = 1e-9;
+  function px(x, y) { return [PAD + (x + R) * U, PAD + (R - y) * U]; }
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function f3(v) {
+    if (!isFinite(v)) return '∞';
+    var r = Math.round(v * 1000) / 1000;
+    if (Object.is(r, -0)) r = 0;
+    return String(r).replace('-', '−');
+  }
+  function vec(v) { return '(' + f3(v[0]) + ', ' + f3(v[1]) + ')'; }
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : NaN; }
+  function deg(r) { return r * 180 / Math.PI; }
+  function stat(label, value, cls) {
+    return '<div class="stat' + (cls ? ' ' + cls : '') + '"><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+
+  var svg = $('ev-svg');
+  var defs = el('defs', {}, svg);
+  for (var c = 0; c < 4; c++) {
+    var m = el('marker', { id: 'ev-h' + c, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 10, markerHeight: 10,
+      markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs);
+    el('path', { 'class': 'dg-head-' + c, d: 'M0,0 L10,5 L0,10 z' }, m);
+  }
+  var gGrid = el('g', {}, svg);
+  function drawGrid() {
+    if (gridR === R) return;
+    gridR = R;
+    while (gGrid.firstChild) gGrid.removeChild(gGrid.firstChild);
+    var step = R > 5 ? 2 : 1;
+    for (var i = -R; i <= R; i++) {
+      var a1 = px(i, -R), b1 = px(i, R), c1 = px(-R, i), d1 = px(R, i);
+      el('line', { 'class': i === 0 ? 'dg-axis' : 'dg-grid', x1: a1[0], y1: a1[1], x2: b1[0], y2: b1[1] }, gGrid);
+      el('line', { 'class': i === 0 ? 'dg-axis' : 'dg-grid', x1: c1[0], y1: c1[1], x2: d1[0], y2: d1[1] }, gGrid);
+      if (i !== 0 && i % step === 0) {
+        var t = el('text', { 'class': 'dg-tick', x: px(i, 0)[0], y: px(i, 0)[1] + 14, 'text-anchor': 'middle' }, gGrid); t.textContent = String(i).replace('-', '−');
+        var u = el('text', { 'class': 'dg-tick', x: px(0, i)[0] - 6, y: px(0, i)[1] + 4, 'text-anchor': 'end' }, gGrid); u.textContent = String(i).replace('-', '−');
+      }
+    }
+    var circ = [];
+    for (var k = 0; k <= 120; k++) { var th = k * Math.PI / 60; circ.push(px(Math.cos(th), Math.sin(th)).join(',')); }
+    el('polyline', { 'class': 'dg-grid', points: circ.join(' '), style: 'stroke-width:1.6;fill:none' }, gGrid);
+  }
+  var gEig = el('g', {}, svg);
+  var gImg = el('g', {}, svg);
+  var gTrail = el('g', {}, svg);
+  var gVec = el('g', {}, svg);
+  var gHandle = el('g', { 'class': 'ev-handle', tabindex: 0, role: 'slider', 'aria-label': 'Direction of x. Drag, or use the arrow keys',
+    'aria-valuemin': 0, 'aria-valuemax': 359 }, svg);
+  var hit = el('circle', { 'class': 'ev-hit', r: 18 }, gHandle);
+  var knob = el('circle', { 'class': 'ev-knob', r: 7 }, gHandle);
+
+  var state = { angle: 20, pi: null };
+
+  function getA() { return [[num('ev-a'), num('ev-b')], [num('ev-c'), num('ev-d')]]; }
+  function mul(A, v) { return [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]]; }
+  function norm(v) { return Math.hypot(v[0], v[1]); }
+
+  // eigen-analysis of a 2 by 2 matrix
+  function nullVec(M) {
+    // a unit vector v with M v = 0 for a singular 2x2 M (or null if M is ~0)
+    var r1 = [M[0][0], M[0][1]], r2 = [M[1][0], M[1][1]];
+    var row = norm(r1) >= norm(r2) ? r1 : r2;
+    var n = norm(row);
+    if (n < 1e-9) return null;
+    var v = [-row[1] / n, row[0] / n];
+    if (v[0] < -1e-12 || (Math.abs(v[0]) < 1e-12 && v[1] < 0)) v = [-v[0], -v[1]];
+    return v;
+  }
+  function eigen(A) {
+    var tr = A[0][0] + A[1][1], det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    var disc = tr * tr - 4 * det;
+    var scale = Math.max(1, Math.abs(tr) * Math.abs(tr), Math.abs(det));
+    var out = { tr: tr, det: det, disc: disc, kind: '', vals: [], vecs: [] };
+    if (Math.abs(disc) <= 1e-10 * scale) {
+      var l = tr / 2;
+      out.kind = 'repeated';
+      out.vals = [l, l];
+      var M = [[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]];
+      var v = nullVec(M);
+      if (!v) { out.kind = 'scalar'; out.vecs = []; }
+      else out.vecs = [v];
+    } else if (disc > 0) {
+      var sq = Math.sqrt(disc), la = (tr + sq) / 2, lb = (tr - sq) / 2;
+      if (Math.abs(lb) > Math.abs(la)) { var tmp = la; la = lb; lb = tmp; }
+      out.kind = 'real';
+      out.vals = [la, lb];
+      out.vecs = [la, lb].map(function (lv) { return nullVec([[A[0][0] - lv, A[0][1]], [A[1][0], A[1][1] - lv]]); });
+    } else {
+      out.kind = 'complex';
+      out.re = tr / 2; out.im = Math.sqrt(-disc) / 2;
+      out.mod = Math.sqrt(det);
+    }
+    return out;
+  }
+
+  function line(g, p, q, cls, marker) {
+    var a = px(p[0], p[1]), b = px(q[0], q[1]);
+    var at = { 'class': cls, x1: a[0], y1: a[1], x2: b[0], y2: b[1] };
+    if (marker !== undefined) at['marker-end'] = 'url(#ev-h' + marker + ')';
+    return el('line', at, g);
+  }
+  function clipRay(v) {
+    // scale v so that the point stays inside the plot box
+    var m = Math.max(Math.abs(v[0]), Math.abs(v[1]));
+    if (m <= R - 0.1) return v;
+    var s = (R - 0.1) / m;
+    return [v[0] * s, v[1] * s];
+  }
+  function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
+
+  var info = null;
+
+  function draw() {
+    var A = getA();
+    var bad = A.some(function (r) { return r.some(function (v) { return !isFinite(v); }); });
+    clear(gEig); clear(gImg); clear(gVec); clear(gTrail);
+    if (bad) {
+      $('ev-stats').innerHTML = '';
+      $('ev-eig-stats').innerHTML = '';
+      $('ev-explain').textContent = 'Type a number in every box of A.';
+      $('ev-eig-explain').textContent = '';
+      $('ev-badge').className = 'ev-badge no'; $('ev-badge').textContent = 'not yet';
+      $('ev-go1').disabled = true; $('ev-go2').disabled = true;
+      return;
+    }
+    info = eigen(A);
+    // fit the view to the image of the unit circle
+    var maxS = 0;
+    for (var m2 = 0; m2 < 90; m2++) { var t2 = m2 * Math.PI / 90; maxS = Math.max(maxS, norm(mul(A, [Math.cos(t2), Math.sin(t2)]))); }
+    R = Math.max(2, Math.min(10, Math.ceil(maxS * 1.1 + 0.05)));
+    U = (S - 2 * PAD) / (2 * R);
+    drawGrid();
+    // eigen-lines
+    if ($('ev-show-eig').checked) {
+      info.vecs.forEach(function (v, i) {
+        if (!v) return;
+        var far = clipRay([v[0] * 10, v[1] * 10]);
+        line(gEig, [-far[0], -far[1]], far, i === 0 ? 'ev-eigline' : 'ev-eigline-2');
+      });
+    }
+    // image of the unit circle
+    if ($('ev-show-img').checked) {
+      var pts = [], inside = true;
+      for (var k = 0; k <= 160; k++) {
+        var th = k * Math.PI / 80, q = mul(A, [Math.cos(th), Math.sin(th)]);
+        var cq = [Math.max(-R, Math.min(R, q[0])), Math.max(-R, Math.min(R, q[1]))];
+        if (cq[0] !== q[0] || cq[1] !== q[1]) inside = false;
+        pts.push(px(cq[0], cq[1]).join(','));
+      }
+      el('polyline', { 'class': 'dg-plot-2', points: pts.join(' '), opacity: inside ? 1 : 0.8 }, gImg);
+    }
+    // power-iteration trail
+    if (state.pi) {
+      state.pi.forEach(function (v, i) {
+        var p = px(v[0], v[1]);
+        el('circle', { 'class': 'ev-trail', cx: p[0], cy: p[1], r: 3.5, opacity: Math.max(0.25, 1 - (state.pi.length - 1 - i) * 0.12) }, gTrail);
+      });
+    }
+    // x and Ax
+    var th0 = state.angle * Math.PI / 180, x = [Math.cos(th0), Math.sin(th0)], Ax = mul(A, x);
+    var nAx = norm(Ax);
+    if (nAx > 1e-6) {
+      var shown = clipRay(Ax);
+      line(gVec, [0, 0], shown, 'dg-v1', 1);
+      var lp = px(shown[0], shown[1]);
+      var tx = el('text', { 'class': 'dg-c1', x: lp[0] + (shown[0] >= 0 ? 10 : -10), y: lp[1] + (shown[1] >= 0 ? -8 : 18), 'text-anchor': shown[0] >= 0 ? 'start' : 'end' }, gVec);
+      tx.textContent = 'Ax';
+    }
+    line(gVec, [0, 0], x, 'dg-v3', 3);
+    var xl = px(x[0] * 1.25, x[1] * 1.25);
+    var xt = el('text', { 'class': 'dg-c3', x: xl[0] + (x[0] >= 0 ? 10 : -10), y: xl[1] + 5, 'text-anchor': x[0] >= 0 ? 'start' : 'end' }, gVec);
+    xt.textContent = 'x';
+    var kp = px(x[0], x[1]);
+    hit.setAttribute('cx', kp[0]); hit.setAttribute('cy', kp[1]);
+    knob.setAttribute('cx', kp[0]); knob.setAttribute('cy', kp[1]);
+    gHandle.setAttribute('aria-valuenow', Math.round(state.angle));
+    gHandle.setAttribute('aria-valuetext', Math.round(state.angle) + ' degrees, x = ' + vec(x));
+
+    // x readout
+    var cross = x[0] * Ax[1] - x[1] * Ax[0], dot = x[0] * Ax[0] + x[1] * Ax[1];
+    var ang = nAx > 1e-9 ? deg(Math.atan2(cross, dot)) : 0;
+    var aligned = nAx < 1e-6 || Math.abs(Math.sin(ang * Math.PI / 180)) < Math.sin(0.6 * Math.PI / 180);
+    var lam = nAx < 1e-6 ? 0 : (dot >= 0 ? nAx : -nAx);
+    $('ev-stats').innerHTML =
+      stat('x', vec(x)) + stat('Ax', vec(Ax)) +
+      stat('angle from x to Ax', f3(ang) + '°', aligned ? 'good' : '') +
+      stat('length of Ax', f3(nAx));
+    var badge = $('ev-badge');
+    if (aligned) {
+      badge.className = 'ev-badge yes'; badge.textContent = 'yes, λ ≈ ' + f3(lam);
+      $('ev-explain').innerHTML = nAx < 1e-6
+        ? 'A sends x to zero: x is in the null space, an eigenvector with eigenvalue <b>0</b>.'
+        : 'Ax lies on the same line as x' + (dot < 0 ? ', pointing the opposite way' : '') + ', so Ax = λx with <b>λ ≈ ' + f3(lam) + '</b>' + (dot < 0 ? ' (negative: flipped).' : '.');
+    } else {
+      badge.className = 'ev-badge no'; badge.textContent = 'not yet';
+      $('ev-explain').textContent = 'A turned x by ' + f3(Math.abs(ang)) + '°. Turn x until the angle is 0° or 180°' +
+        (info.kind === 'complex' ? ', though for this matrix no angle works.' : '.');
+    }
+
+    // eigenvalue readout
+    var e = info, s = stat('trace', f3(e.tr)) + stat('determinant', f3(e.det)) + stat('discriminant', f3(e.disc));
+    var txt = '';
+    if (e.kind === 'real') {
+      s += stat('λ₁ (largest size)', f3(e.vals[0])) + stat('λ₂', f3(e.vals[1]));
+      s += stat('v₁', e.vecs[0] ? vec(e.vecs[0]) : 'none') + stat('v₂', e.vecs[1] ? vec(e.vecs[1]) : 'none');
+      var ratio = Math.abs(e.vals[1]) / Math.abs(e.vals[0]);
+      s += stat('|λ₂ / λ₁|', f3(ratio));
+      txt = 'Two different real eigenvalues, so two eigen-lines. Check: λ₁ + λ₂ = ' + f3(e.vals[0] + e.vals[1]) + ' (the trace) and λ₁ × λ₂ = ' + f3(e.vals[0] * e.vals[1]) + ' (the determinant).';
+      var sym = Math.abs(getA()[0][1] - getA()[1][0]) < 1e-12;
+      if (sym) txt += ' The matrix is symmetric, so the eigen-lines are perpendicular.';
+      if (Math.abs(ratio - 1) < 1e-9) txt += ' Both eigenvalues have the same size, so power iteration will not settle.';
+    } else if (e.kind === 'repeated') {
+      s += stat('λ (twice)', f3(e.vals[0])) + stat('v', vec(e.vecs[0]));
+      txt = 'One repeated eigenvalue but only one eigen-line: the matrix is defective (it cannot be diagonalized). Every other direction leans toward that line.';
+    } else if (e.kind === 'scalar') {
+      s += stat('λ (twice)', f3(e.vals[0]));
+      txt = 'A is ' + f3(e.vals[0]) + ' times the identity: every vector is an eigenvector.';
+    } else {
+      s += stat('λ', f3(e.re) + ' ± ' + f3(e.im) + 'i') + stat('size |λ|', f3(e.mod));
+      txt = 'The discriminant is negative, so the eigenvalues are a complex pair. A turns every vector, so there is no real eigenvector. The size ' + f3(e.mod) + ' is how much it stretches while turning.';
+    }
+    $('ev-eig-stats').innerHTML = s;
+    $('ev-eig-explain').textContent = txt;
+    $('ev-go1').disabled = !(info.vecs[0]);
+    $('ev-go2').disabled = !(info.vecs[1]);
+  }
+
+  function setAngle(a) {
+    if (state.pi) resetPI();
+    a = ((a % 360) + 360) % 360;
+    state.angle = a;
+    $('ev-ang').value = Math.round(a);
+    $('ev-ang-out').textContent = f3(a) + '°';
+    draw();
+  }
+
+  // drag
+  var dragging = false;
+  function toAngle(ev) {
+    var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    var q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    var mx = (q.x - PAD) / U - R, my = R - (q.y - PAD) / U;
+    return deg(Math.atan2(my, mx));
+  }
+  gHandle.addEventListener('pointerdown', function (ev) { ev.preventDefault(); gHandle.focus({ preventScroll: true }); dragging = true; gHandle.setPointerCapture(ev.pointerId); });
+  gHandle.addEventListener('pointermove', function (ev) { if (dragging) setAngle(Math.round(toAngle(ev) * 10) / 10); });
+  gHandle.addEventListener('pointerup', function (ev) { if (dragging) { dragging = false; setAngle(Math.round(toAngle(ev) * 10) / 10); } });
+  gHandle.addEventListener('pointercancel', function () { dragging = false; });
+  gHandle.addEventListener('keydown', function (ev) {
+    var step = ev.shiftKey ? 10 : 1;
+    var d = { ArrowLeft: step, ArrowUp: step, ArrowRight: -step, ArrowDown: -step }[ev.key];
+    if (ev.key === 'Home') d = -state.angle;
+    if (d === undefined) return;
+    ev.preventDefault();
+    setAngle(state.angle + d);
+  });
+  $('ev-ang').addEventListener('input', function () { setAngle(parseFloat(this.value)); });
+
+  function angleOf(v) { return deg(Math.atan2(v[1], v[0])); }
+  $('ev-go1').addEventListener('click', function () { if (info && info.vecs[0]) setAngle(angleOf(info.vecs[0])); });
+  $('ev-go2').addEventListener('click', function () { if (info && info.vecs[1]) setAngle(angleOf(info.vecs[1])); });
+
+  ['ev-a', 'ev-b', 'ev-c', 'ev-d'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      document.querySelectorAll('#ev-presets button').forEach(function (b) { b.removeAttribute('aria-pressed'); });
+      resetPI(); draw();
+    });
+  });
+  document.querySelectorAll('#ev-presets button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-m').split(',');
+      ['ev-a', 'ev-b', 'ev-c', 'ev-d'].forEach(function (id, i) { $(id).value = v[i]; });
+      document.querySelectorAll('#ev-presets button').forEach(function (o) { o.removeAttribute('aria-pressed'); });
+      b.setAttribute('aria-pressed', 'true');
+      resetPI(); draw();
+    });
+  });
+  $('ev-show-img').addEventListener('change', draw);
+  $('ev-show-eig').addEventListener('change', draw);
+
+  // power iteration
+  function resetPI() {
+    state.pi = null;
+    $('ev-log').innerHTML = '';
+    $('ev-pi-explain').textContent = 'Press Step to begin from the current x.';
+  }
+  function logRow(k, v, rq, err) {
+    var li = document.createElement('li');
+    li.textContent = 'x = ' + vec(v) + ', Rayleigh = ' + f3(rq) + (err !== null ? ', angle to v₁ = ' + f3(err) + '°' : '');
+    $('ev-log').appendChild(li);
+    li.scrollIntoView({ block: 'nearest' });
+  }
+  function lineAngle(v, w) {
+    // angle between the lines through v and w, 0..90
+    var c = Math.abs(v[0] * w[0] + v[1] * w[1]) / (norm(v) * norm(w));
+    return deg(Math.acos(Math.min(1, c)));
+  }
+  function piStep() {
+    var A = getA();
+    if (!info) return false;
+    if (!state.pi) {
+      var th = state.angle * Math.PI / 180;
+      state.pi = [[Math.cos(th), Math.sin(th)]];
+      var v0 = state.pi[0];
+      logRow(0, v0, v0[0] * mul(A, v0)[0] + v0[1] * mul(A, v0)[1], info.kind === 'real' && info.vecs[0] ? lineAngle(v0, info.vecs[0]) : null);
+    }
+    var cur = state.pi[state.pi.length - 1], y = mul(A, cur), n = norm(y);
+    if (n < 1e-12) {
+      $('ev-pi-explain').textContent = 'A sent x to zero, so x was in the null space (eigenvalue 0). Power iteration stops here.';
+      return false;
+    }
+    var nx = [y[0] / n, y[1] / n];
+    state.pi.push(nx);
+    var rq = nx[0] * mul(A, nx)[0] + nx[1] * mul(A, nx)[1];
+    var err = info.kind === 'real' && info.vecs[0] ? lineAngle(nx, info.vecs[0]) : (info.kind === 'repeated' ? lineAngle(nx, info.vecs[0]) : null);
+    logRow(state.pi.length - 1, nx, rq, err);
+    var k = state.pi.length - 1, msg = 'After ' + k + ' step' + (k === 1 ? '' : 's') + ': Rayleigh quotient ' + f3(rq) + '. ';
+    if (info.kind === 'complex') msg += 'The eigenvalues are complex, so the direction keeps turning and never settles.';
+    else if (info.kind === 'scalar') msg += 'Every vector is an eigenvector, so x never moves.';
+    else if (info.kind === 'repeated') msg += 'Only one eigen-line: the direction creeps toward it, but slowly (no gap between eigenvalues).';
+    else {
+      var ratio = Math.abs(info.vals[1] / info.vals[0]);
+      if (Math.abs(ratio - 1) < 1e-9) msg += 'The two eigenvalues have the same size, so it never settles: it bounces between directions.';
+      else msg += 'Angle to the top eigenvector: ' + f3(err) + '°. It shrinks by about ' + f3(ratio) + ' each step, the ratio |λ₂ / λ₁|.' +
+        (info.vals[0] < 0 ? ' The top eigenvalue is negative, so the arrow flips each step.' : '');
+    }
+    $('ev-pi-explain').textContent = msg;
+    // show the newest iterate as x without restarting the trail
+    state.angle = ((angleOf(nx) % 360) + 360) % 360;
+    $('ev-ang').value = Math.round(state.angle);
+    $('ev-ang-out').textContent = f3(state.angle) + '°';
+    draw();
+    return true;
+  }
+  $('ev-step').addEventListener('click', piStep);
+  $('ev-run').addEventListener('click', function () { for (var i = 0; i < 10; i++) if (!piStep()) break; });
+  $('ev-reset').addEventListener('click', function () { resetPI(); draw(); });
+
+  resetPI();
+  setAngle(20);
+})();
+</script>
+</body>
+</html>

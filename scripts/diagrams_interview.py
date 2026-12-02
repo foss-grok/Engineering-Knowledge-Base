@@ -211,7 +211,28 @@ def leakage():
         "Anything that learns from data (a scaler, an imputer, target encoding, feature selection) must see only the training part, or the validation score is too good to be true."
 
 
-DIAGRAMS = [loop, rag_debug, mcp, grpo, eval_loop, serving, sysdesign, guard_layers, leakage]
+def dsa_picker():
+    rows = [("top", "Top k, kth, merge sorted", "a stream, k much smaller than n", "heap", "Heap", "n log k"),
+            ("win", "Longest run, last 60 seconds", "at most N per minute", "win2", "Sliding window", "deque, n"),
+            ("ivl", "Overlapping, free time", "how many at once", "ivl2", "Sort, then sweep", "n log n"),
+            ("lru", "get and put in O(1)", "evict the oldest", "lru2", "Hash map + list", "O(1) each"),
+            ("dep", "Depends on, order the steps", "detect a cycle", "dep2", "Topological sort", "V + E"),
+            ("bin", "As of time t, sorted", "smallest X that works", "bin2", "Binary search", "log n")]
+    d = Diagram("ig-dsa-picker", 760, 452, "Pick the DSA pattern from the signal",
+                "Six common signals and the pattern each one points to. Top k, kth largest or merging sorted lists: a heap. "
+                "Longest run or a time window such as the last 60 seconds: a sliding window. Overlapping ranges: sort, then sweep. "
+                "Get and put in constant time with eviction: a hash map plus a linked list. Dependencies between steps: "
+                "topological sort. A value as of a time, or the smallest X that works: binary search.")
+    for i, (a, t, sub, b, t2, sub2) in enumerate(rows):
+        y = 20 + i * 72
+        d.box(a, 20, y, 360, 56, t, sub)
+        d.box(b, 500, y, 240, 56, t2, sub2, cls="dg-hl" if i in (0, 3) else "dg-box")
+        d.arrow(a, b)
+    return d, PACK + "dsa-patterns.html", "picker", ("after-p", 0), \
+        "Hear the phrase, name the structure, say the cost. The two highlighted patterns are the most reported for AI companies."
+
+
+DIAGRAMS = [loop, rag_debug, mcp, grpo, eval_loop, serving, sysdesign, guard_layers, leakage, dsa_picker]
 
 
 def main():

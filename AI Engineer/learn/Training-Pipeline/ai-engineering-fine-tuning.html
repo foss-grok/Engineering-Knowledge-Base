@@ -79,8 +79,20 @@
     <p>Every fine-tuning method discussed here (SFT, LoRA, QLoRA, continued pretraining) shares the same underlying loss: autoregressive cross-entropy, also called the negative log-likelihood of the target sequence under the model.</p>
     <p>For a sequence of tokens \(y = (y_{1}, y_{2}, \ldots, y_{T})\), the model factorizes the joint probability autoregressively:</p>
     <div class="equation">\[ p_\theta(y) = \prod_{t=1}^{T} p_\theta(y_t \mid y_{&lt;t}) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(p_\theta(y)\)</dt><dd>the probability the model with weights \(\theta\) gives to the whole target sequence \(y\)</dd></div>
+      <div><dt>\(\prod_{t=1}^{T}\)</dt><dd>multiply the terms for every position \(t\) from 1 to \(T\)</dd></div>
+      <div><dt>\(y_t\)</dt><dd>the token at position \(t\)</dd></div>
+      <div><dt>\(y_{&lt;t}\)</dt><dd>all the tokens before position \(t\): the model only sees the past</dd></div>
+      <div><dt>\(T\)</dt><dd>the length of the target sequence, in tokens</dd></div>
+    </dl>
     <p>Training minimizes the negative log-likelihood, summed (or averaged) over target tokens:</p>
     <div class="equation">\[ L(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(y_t \mid y_{&lt;t}) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(L(\theta)\)</dt><dd>the loss for weights \(\theta\): lower is better</dd></div>
+      <div><dt>\(\log p_\theta(y_t \mid y_{&lt;t})\)</dt><dd>the log of the probability the model gave the correct next token; 0 when it was certain and right</dd></div>
+      <div><dt>\(-\frac{1}{T} \sum\)</dt><dd>add up over all \(T\) target tokens, average, and flip the sign so the loss is positive</dd></div>
+    </dl>
     <p>In practice this is implemented as token-level cross-entropy between the model's predicted logits and the one-hot ground truth token, computed by a softmax followed by a negative log:</p>
     <pre><code>logits = model(input_ids)                     # (batch, seq_len, vocab_size)
 log_probs = log_softmax(logits, dim=-1)
@@ -88,6 +100,12 @@ loss = -log_probs.gather(-1, targets.unsqueeze(-1)).squeeze(-1)
 loss = loss.mean()  # over non-masked positions only</code></pre>
     <p>The gradient of cross-entropy with respect to the logits has an unusually clean form. If \(z\) is the logit vector, \(p = \operatorname{softmax}(z)\), and \(y\) is the one-hot target, then:</p>
     <div class="equation">\[ \frac{\partial L}{\partial z} = p - y \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\frac{\partial L}{\partial z}\)</dt><dd>how the loss changes when each logit changes (the gradient)</dd></div>
+      <div><dt>\(z\)</dt><dd>the logits: one raw score per vocabulary token</dd></div>
+      <div><dt>\(p\)</dt><dd>the predicted probabilities, \(\operatorname{softmax}(z)\)</dd></div>
+      <div><dt>\(y\)</dt><dd>the one-hot target: 1 for the correct token, 0 elsewhere</dd></div>
+    </dl>
     <p>This means the gradient signal at every token is simply "predicted probability minus 1 at the correct token, predicted probability at every other token." Confident, correct predictions produce near-zero gradient; confident, wrong predictions produce large gradient in the direction of the correct token. This is why cross-entropy is well-behaved for optimization - the gradient magnitude is self-scaling to how wrong the model currently is.</p>
   </section>
 
@@ -140,12 +158,30 @@ The capital of France is Paris.
     <p>LoRA is motivated by the empirical observation that the weight update needed to adapt a large pretrained model to a new task tends to have low "intrinsic rank" - that is, the update matrix, while formally full-rank-sized, can be well-approximated by a much lower-rank matrix without significant loss of adaptation quality.</p>
     <p>Take any weight matrix in the network that is normally updated during fine-tuning, say a projection matrix \(W \in \mathbb{R}^{d \times k}\) in an attention block (e.g. the query or value projection). Full fine-tuning would learn an additive update \(\Delta W \in \mathbb{R}^{d \times k}\) so that the effective weight becomes \(W + \Delta W\). LoRA instead freezes \(W\) entirely and constrains the update to a low-rank product:</p>
     <div class="equation">\[ \Delta W = B A, \qquad B \in \mathbb{R}^{d \times r},\;\; A \in \mathbb{R}^{r \times k},\;\; r \ll \min(d, k) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\Delta W\)</dt><dd>the change LoRA learns for one frozen weight matrix \(W\)</dd></div>
+      <div><dt>\(B, A\)</dt><dd>the two small trainable matrices; their product has the same shape as \(W\)</dd></div>
+      <div><dt>\(d, k\)</dt><dd>the output and input sizes of \(W\)</dd></div>
+      <div><dt>\(r\)</dt><dd>the LoRA rank, the inner size of the product (often 4 to 64)</dd></div>
+      <div><dt>\(r \ll \min(d, k)\)</dt><dd>\(r\) is much smaller than both \(d\) and \(k\)</dd></div>
+    </dl>
     <p>The forward pass becomes:</p>
     <div class="equation">\[ h = W x + \Delta W x = W x + B A x = W x + B(A x) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(x\)</dt><dd>the input vector to the layer</dd></div>
+      <div><dt>\(h\)</dt><dd>the layer's output</dd></div>
+      <div><dt>\(W x\)</dt><dd>the frozen base layer's output, unchanged</dd></div>
+      <div><dt>\(B(A x)\)</dt><dd>the LoRA path: first shrink \(x\) to size \(r\) with \(A\), then grow it back with \(B\); cheaper than forming \(BA\)</dd></div>
+    </dl>
     <p>Only \(A\) and \(B\) receive gradients; \(W\) is frozen and contributes no gradient computation or optimizer state at all. Because \(r\) is typically 4-64 while \(d\) and \(k\) are often in the thousands, the number of trainable parameters per adapted matrix is \(r(d+k)\) instead of \(d \times k\) - often a reduction of two to three orders of magnitude.</p>
     <p><strong>Initialization matters.</strong> \(A\) is initialized with small random values (e.g. Gaussian scaled by \(1/r\) or Kaiming initialization), while \(B\) is initialized to exactly zero. This guarantees \(\Delta W = BA = 0\) at the very start of training, so the adapted model is numerically identical to the base model at step zero, and training begins from a known-good point rather than an arbitrarily perturbed one.</p>
     <p><strong>The alpha/rank scaling factor.</strong> LoRA introduces a scaling constant, usually written \(\alpha\), so the effective update is:</p>
     <div class="equation">\[ \Delta W = \frac{\alpha}{r}\, B A \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\alpha\)</dt><dd>the LoRA scaling constant (Greek "alpha"), set as a hyperparameter</dd></div>
+      <div><dt>\(r\)</dt><dd>the LoRA rank</dd></div>
+      <div><dt>\(\frac{\alpha}{r}\)</dt><dd>the scale applied to the update, so changing \(r\) does not change the effective step size</dd></div>
+    </dl>
     <p>This decouples the "step size" of the adaptation from the rank you choose. Without this scaling, increasing \(r\) would implicitly change the effective learning rate applied to \(\Delta W\), confounding the two hyperparameters. A common convention is \(\alpha = 2r\), but this is tuned per task like any other hyperparameter.</p>
     <pre><code>from peft import LoraConfig, get_peft_model
 
@@ -199,17 +235,45 @@ model.print_trainable_parameters()  # commonly ~0.05-0.5% of total weights</code
       <li><strong>SFT stage</strong> - as described above, producing an initial instruction-following policy \(\pi_{\text{SFT}}\).</li>
       <li><strong>Reward modeling</strong> - human annotators are shown pairs of completions \((y_{w}, y_{l})\) for the same prompt \(x\) ("w" for the preferred/winning response, "l" for the rejected/losing one), and a separate reward model \(r_{\phi}(x, y)\) is trained to score responses such that the preferred one scores higher. The standard loss is derived from the Bradley-Terry model of pairwise preference:
         <div class="equation">\[ L(\phi) = -\,\mathbb{E}_{(x, y_w, y_l)}\Big[\log \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big)\Big] \]</div>
-        where \(\sigma\) is the logistic sigmoid. This trains the reward model to assign a higher scalar score to whichever response the human preferred, without needing an absolute quality scale - only relative ordering.</li>
+        <dl class="math-legend">
+          <div><dt>\(\phi\)</dt><dd>the reward model's weights (Greek "phi")</dd></div>
+          <div><dt>\(\mathbb{E}_{(x, y_w, y_l)}\)</dt><dd>the average over the dataset of prompts \(x\) with a preferred answer \(y_w\) and a rejected answer \(y_l\)</dd></div>
+          <div><dt>\(r_\phi(x, y)\)</dt><dd>the reward model's score for answer \(y\) to prompt \(x\)</dd></div>
+          <div><dt>\(\sigma\)</dt><dd>the logistic sigmoid, which turns the score gap into the probability that \(y_w\) is preferred</dd></div>
+        </dl>
+        This trains the reward model to assign a higher scalar score to whichever response the human preferred, without needing an absolute quality scale - only relative ordering.</li>
       <li><strong>RL fine-tuning (typically PPO)</strong> - the policy is further updated to maximize the learned reward, using Proximal Policy Optimization, with a KL-divergence penalty against the SFT policy to keep the model from drifting too far and degenerately exploiting the reward model:
         <div class="equation">\[ \text{objective}(\theta) = \mathbb{E}_{x,\; y \sim \pi_\theta}\big[r_\phi(x, y)\big] - \beta \cdot \mathbb{D}_{\mathrm{KL}}\big(\pi_\theta(\cdot \mid x) \,\|\, \pi_{\text{SFT}}(\cdot \mid x)\big) \]</div>
+        <dl class="math-legend">
+          <div><dt>\(\pi_\theta\)</dt><dd>the policy: the model being trained, as a distribution over answers</dd></div>
+          <div><dt>\(y \sim \pi_\theta\)</dt><dd>an answer sampled from the policy</dd></div>
+          <div><dt>\(r_\phi(x, y)\)</dt><dd>the learned reward for that answer</dd></div>
+          <div><dt>\(\beta\)</dt><dd>how strongly to punish drifting from the SFT model (Greek "beta")</dd></div>
+          <div><dt>\(\mathbb{D}_{\mathrm{KL}}\)</dt><dd>the KL divergence: how different the policy's answer distribution is from the SFT model's</dd></div>
+          <div><dt>\(\pi_{\text{SFT}}\)</dt><dd>the frozen model after supervised fine-tuning</dd></div>
+        </dl>
         The KL term is essential: reward models are imperfect proxies for true human preference, and a policy optimized against them without constraint will find "reward hacks" - outputs that score highly on the learned reward model but are not actually good by the standard a human would apply (excessive hedging, sycophancy, empty verbosity, listing disclaimers, etc., depending on what spurious pattern correlates with high reward in the training data). The KL penalty, controlled by \(\beta\), bounds how far the policy can move from the known-reasonable SFT starting point per unit of reward gained.</li>
     </ol>
     <p>RLHF via PPO is notoriously complex to implement correctly and unstable to tune: it requires keeping four models in memory simultaneously during training (the policy being trained, a frozen reference copy for the KL term, the reward model, and a value/critic network for the PPO advantage estimate), and small hyperparameter mistakes (KL coefficient, reward normalization, learning rate, batch composition) can cause reward hacking or training collapse.</p>
     <h3>DPO (Direct Preference Optimization)</h3>
     <p>DPO removes the separate reward model and the RL loop entirely, while provably optimizing the same objective as RLHF under the KL-constrained reward maximization formulation above. The key mathematical insight is that the optimal policy for the RLHF objective has a closed-form relationship to the reward function:</p>
     <div class="equation">\[ r(x, y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x) \]</div>
-    <p>where \(Z(x)\) is a partition function that depends only on the prompt \(x\), not on the response \(y\). Substituting this reformulation of the reward directly into the Bradley-Terry preference loss causes the intractable partition function \(Z(x)\) to cancel out algebraically (because it appears identically in both the winning and losing response's reward term, and the loss only depends on their difference), leaving a loss that can be computed directly from the policy's own log-probabilities, with no reward model and no sampling/RL loop required:</p>
+    <dl class="math-legend">
+      <div><dt>\(r(x, y)\)</dt><dd>the reward implied by a policy for answer \(y\) to prompt \(x\)</dd></div>
+      <div><dt>\(\pi_\theta(y \mid x)\)</dt><dd>the trained model's probability of answer \(y\)</dd></div>
+      <div><dt>\(\pi_{\text{ref}}(y \mid x)\)</dt><dd>the frozen reference model's probability of the same answer</dd></div>
+      <div><dt>\(\beta\)</dt><dd>the same strength constant as in the KL penalty</dd></div>
+      <div><dt>\(Z(x)\)</dt><dd>the partition function: a normalizing number that depends only on the prompt, so it cancels in comparisons</dd></div>
+    </dl>
+    <p>Here \(Z(x)\) depends only on the prompt \(x\), not on the response \(y\). Substituting this reformulation of the reward directly into the Bradley-Terry preference loss causes the intractable partition function \(Z(x)\) to cancel out algebraically (because it appears identically in both the winning and losing response's reward term, and the loss only depends on their difference), leaving a loss that can be computed directly from the policy's own log-probabilities, with no reward model and no sampling/RL loop required:</p>
     <div class="equation">\[ L_{\text{DPO}}(\theta) = -\,\mathbb{E}_{(x, y_w, y_l)}\left[\log \sigma\!\left(\beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)\right] \]</div>
+    <dl class="math-legend">
+      <div><dt>\(L_{\text{DPO}}\)</dt><dd>the DPO loss, minimized with ordinary gradient descent</dd></div>
+      <div><dt>\(y_w, y_l\)</dt><dd>the preferred (winning) and rejected (losing) answers</dd></div>
+      <div><dt>\(\log \frac{\pi_\theta}{\pi_{\text{ref}}}\)</dt><dd>how much more likely the trained model makes an answer than the reference does</dd></div>
+      <div><dt>\(\beta\)</dt><dd>how far the policy may move from the reference</dd></div>
+      <div><dt>\(\sigma\)</dt><dd>the sigmoid: the loss is small when the preferred answer gained more than the rejected one</dd></div>
+    </dl>
     <p>In implementation terms: run both the trainable policy and a frozen reference model (usually initialized as a copy of the SFT checkpoint) forward on the same preferred/rejected pair, take the sequence log-probabilities under each, and optimize the above logistic loss with ordinary supervised-style gradient descent - no sampling from the policy during training, no reward model, no critic network, no PPO instabilities. The gradient of this loss has an intuitive interpretation: it increases the log-probability of the preferred response and decreases the log-probability of the rejected response, with the update weighted more heavily when the current implicit reward model has the ranking wrong (i.e. when the model currently prefers the rejected response), which falls directly out of the sigmoid's derivative.</p>
     <p>\(\beta\) plays the same role as in RLHF's KL penalty: it controls how far the policy is allowed to deviate from the reference model. Small \(\beta\) allows more aggressive movement toward the preferred responses (larger effective step size relative to the reference), large \(\beta\) keeps the policy closer to the reference.</p>
     <p>Because DPO only requires a static, offline preference dataset rather than online sampling and reward evaluation, it is dramatically simpler to implement, cheaper to run, and more stable to train than PPO-based RLHF, and it has become the more common default for preference tuning in practice, with PPO-style RLHF (or its variants) reserved for settings where truly online, adaptive reward signals are needed.</p>
@@ -242,7 +306,14 @@ model.print_trainable_parameters()  # commonly ~0.05-0.5% of total weights</code
       <li><strong>Data replay / rehearsal</strong> - mixing a fraction of general-purpose or original-task data into the fine-tuning batches alongside the new task's data, so the gradient signal continues to reinforce the original capability even while learning the new one.</li>
       <li><strong>Elastic Weight Consolidation (EWC)</strong> and related regularization methods add a penalty term to the loss proportional to the (estimated, e.g. via the diagonal of the Fisher information matrix) importance of each parameter for the original task, multiplied by how far that parameter has moved:
         <div class="equation">\[ L_{\text{EWC}}(\theta) = L_{\text{task}}(\theta) + \frac{\lambda}{2} \sum_i F_i \,(\theta_i - \theta^*_i)^2 \]</div>
-        where \(\theta^*\) is the pretrained parameter value, \(F_i\) is the estimated importance (Fisher information) of parameter \(i\), and \(\lambda\) controls the strength of the penalty. This lets important parameters move less while less-important parameters remain free to adapt.</li>
+        <dl class="math-legend">
+          <div><dt>\(L_{\text{task}}\)</dt><dd>the normal loss on the new task</dd></div>
+          <div><dt>\(\theta_i\)</dt><dd>parameter \(i\) now</dd></div>
+          <div><dt>\(\theta^*_i\)</dt><dd>the same parameter's pretrained value</dd></div>
+          <div><dt>\(F_i\)</dt><dd>how important parameter \(i\) was for the old tasks (its Fisher information)</dd></div>
+          <div><dt>\(\lambda\)</dt><dd>the strength of the penalty (Greek "lambda")</dd></div>
+        </dl>
+        This lets important parameters move less while less-important parameters remain free to adapt.</li>
       <li><strong>Multi-task or mixed-objective training</strong> - rather than fine-tuning purely on the new narrow task, include a broader mixture of tasks in the same training run, so the model is never optimized against a single narrow objective in isolation.</li>
     </ul>
   </section>
