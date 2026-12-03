@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+  <title>The Project Deep Dive Interview: How to Present and Defend Your Own AI Project | AI Engineer Interview Guide</title>
+  <meta name="description" content="The project deep dive round at AI companies, from scratch: how the hour runs, how to pick a project, a 5 to 7 minute walkthrough, the seven questions to expect, a full worked example on a RAG project, follow-ups and mistakes.">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../assets/interview-guide.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="canonical" href="https://engineering.msaqlain.com/interview-guide/ai-engineer/project-deep-dive.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Project Deep Dive Interview: How to Present and Defend Your Own AI Project | AI Engineer Interview Guide">
+  <meta property="og:description" content="The project deep dive round at AI companies, from scratch: how the hour runs, how to pick a project, a 5 to 7 minute walkthrough, the seven questions to expect, a full worked example on a RAG project, follow-ups and mistakes.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/interview-guide/ai-engineer/project-deep-dive.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Project Deep Dive Interview: How to Present and Defend Your Own AI Project | AI Engineer Interview Guide">
+  <meta name="twitter:description" content="The project deep dive round at AI companies, from scratch: how the hour runs, how to pick a project, a 5 to 7 minute walkthrough, the seven questions to expect, a full worked example on a RAG project, follow-ups and mistakes.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"The Project Deep Dive","name":"The Project Deep Dive Interview: How to Present and Defend Your Own AI Project | AI Engineer Interview Guide","description":"The project deep dive round at AI companies, from scratch: how the hour runs, how to pick a project, a 5 to 7 minute walkthrough, the seven questions to expect, a full worked example on a RAG project, follow-ups and mistakes.","url":"https://engineering.msaqlain.com/interview-guide/ai-engineer/project-deep-dive.html","mainEntityOfPage":"https://engineering.msaqlain.com/interview-guide/ai-engineer/project-deep-dive.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Interview Guide","item":"https://engineering.msaqlain.com/interview-guide/index.html"},{"@type":"ListItem","position":3,"name":"AI Engineer","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/index.html"},{"@type":"ListItem","position":4,"name":"Project Deep Dive","item":"https://engineering.msaqlain.com/interview-guide/ai-engineer/project-deep-dive.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page ig-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../Math-for-ML/math-for-ml.html">Math for ML</a>
+      <a href="../../interview-guide/index.html" aria-current="true">Interview Guide</a>
+      <a href="../../Interactive Labs/index.html">Labs</a>
+      <a href="../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Interview Guide</a> &rsaquo; <a href="index.html">AI Engineer</a> &rsaquo; Project Deep Dive</p>
+  </nav>
+  <h1>The Project Deep Dive</h1>
+  <p>In a project deep dive, you pick one project you built and the interviewer spends up to an hour on it. They know nothing about it except what you tell them. They keep asking until they find where your knowledge ends. This page shows how the hour runs, how to prepare, and a full worked example.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#tests">What This Round Tests</a></li>
+    <li><a href="#hour">How the Hour Runs</a></li>
+    <li><a href="#pick">Picking the Project</a></li>
+    <li><a href="#walkthrough">The 5 to 7 Minute Walkthrough</a></li>
+    <li><a href="#seven">The Seven Questions to Expect</a></li>
+    <li><a href="#worked">A Full Worked Example</a></li>
+    <li><a href="#ai-projects">Extra Questions for AI Projects</a></li>
+    <li><a href="#patterns">Question Patterns</a></li>
+    <li><a href="#follow-ups">Follow-Ups Interviewers Push On</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#checklist">Quick Revision Checklist</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="tests">
+    <h2>1. What This Round Tests</h2>
+    <ul class="ig-brief">
+      <li><b>Where it shows up</b>15 of 34 AI companies mapped by Land the Lab in November 2026, including Anthropic, OpenAI, SpaceXAI (formerly xAI), Google DeepMind, Cursor and Microsoft AI. Only 5 of 14 big tech and scaled startups.</li>
+      <li><b>What good looks like</b>You know why every part exists, what you chose between, what it cost, and how you know it works.</li>
+      <li><b>Red flag</b>A great diagram but vague answers on your own share, the numbers, or what you would change.</li>
+      <li><b>Pairs with</b><a href="behavioral.html">Behavioral rounds</a>, <a href="system-design.html">system design</a>, <a href="evaluation.html">evaluation</a></li>
+    </ul>
+    <p>Companies call it many names: project presentation, résumé deep dive, project walkthrough, tech talk or take-home review. At Anthropic you present a project you owned end to end. At OpenAI you present one or two projects you led (<a href="https://landthelab.com/blog/how-project-deep-dive-interviews-work" rel="noopener noreferrer">Land the Lab, November 2026</a>).</p>
+    <p>It is not system design and it is not behavioral. In system design you invent something new. In a deep dive the system already exists and <em>you</em> are the only expert in the room, so vague answers are easy to spot. In behavioral rounds you tell stories about people. Here the story only works if the technical details hold up.</p>
+  </section>
+
+  <section id="hour">
+    <h2>2. How the Hour Runs</h2>
+    <p>Of the 8 AI company deep dives with a known length, 6 run 60 minutes, 1 runs 45 and 1 runs 30. In 8 of 15, you start by presenting. In the rest, it is a conversation from the first minute.</p>
+    <table>
+      <thead><tr><th>Part</th><th>Time</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Your story</td><td>5 to 20 min</td><td>The problem, why it mattered, the design, what happened. Anthropic's presentation is about 20 minutes.</td></tr>
+        <tr><td>Follow-ups</td><td>30 to 45 min</td><td>The interviewer picks a thread and pulls it until you run out of answers. This is where the round is decided.</td></tr>
+        <tr><td>Your questions</td><td>5 min</td><td>Ask about their team's work.</td></tr>
+      </tbody>
+    </table>
+    <p>Nobody expects you to know everything. They do expect you to know every part you said was yours. "I did not own that part, but here is how it worked at a high level" is a fine answer.</p>
+  </section>
+
+  <section id="pick">
+    <h2>3. Picking the Project</h2>
+    <p>Pick the project where you can answer the most "why" questions, not the one with the biggest company name. A good choice has:</p>
+    <ul>
+      <li><strong>Your own decisions.</strong> You chose the design, not just built tickets.</li>
+      <li><strong>Real trade-offs.</strong> At least two options you seriously compared.</li>
+      <li><strong>A number.</strong> Accuracy, latency, cost, users, time saved.</li>
+      <li><strong>Something that went wrong</strong> and what you changed after it.</li>
+      <li><strong>Recent enough</strong> that you remember the details. Within the last two years is best.</li>
+      <li><strong>Close to the role.</strong> For an AI engineer role: a RAG system, an agent, an eval pipeline, a fine-tune, or a serving optimization.</li>
+    </ul>
+    <p>Check what you are allowed to share. You can describe a work project without secrets: round the numbers, rename the product, and leave out customer names. Say so up front: "I will keep some details general because of confidentiality." Open-source and research projects are good choices because you can share everything.</p>
+  </section>
+
+  <section id="walkthrough">
+    <h2>4. The 5 to 7 Minute Walkthrough</h2>
+    <p>Prepare one walkthrough of 5 to 7 minutes, even if the company gives you 20. A short core leaves room for the questions that score. Use this order:</p>
+    <!-- diagram:ig-deep-dive:start -->
+<figure class="diagram" id="fig-ig-deep-dive">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dg-ig-deep-dive-t dg-ig-deep-dive-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-ig-deep-dive-t">The project deep dive hour</title>
+<desc id="dg-ig-deep-dive-d">A short walkthrough of 5 to 7 minutes: why and the result, the architecture, your part, and the hard decision. Then 30 to 45 minutes of follow-ups on constraints, the hardest part, team and time, impact, how you know it works, what you would remove, and what you would redo.</desc>
+<defs>
+<marker id="dg-ig-deep-dive-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-ig-deep-dive-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="20" y="40" width="162" height="64" rx="10"/>
+<text class="dg-t" x="101" y="69" text-anchor="middle">Why + result</text>
+<text class="dg-s" x="101" y="87" text-anchor="middle">1 min</text>
+<rect class="dg-box" x="206" y="40" width="162" height="64" rx="10"/>
+<text class="dg-t" x="287" y="69" text-anchor="middle">Architecture</text>
+<text class="dg-s" x="287" y="87" text-anchor="middle">2 min, one diagram</text>
+<rect class="dg-box" x="392" y="40" width="162" height="64" rx="10"/>
+<text class="dg-t" x="473" y="69" text-anchor="middle">Your part</text>
+<text class="dg-s" x="473" y="87" text-anchor="middle">1 min, team, time</text>
+<rect class="dg-box" x="578" y="40" width="162" height="64" rx="10"/>
+<text class="dg-t" x="659" y="69" text-anchor="middle">Hard decision</text>
+<text class="dg-s" x="659" y="87" text-anchor="middle">2 min, options, cost</text>
+<rect class="dg-hl" x="20" y="176" width="720" height="76" rx="10"/>
+<text class="dg-t" x="380" y="211" text-anchor="middle">Follow-ups, 30 to 45 minutes: where the round is decided</text>
+<text class="dg-s" x="380" y="229" text-anchor="middle">constraints, hardest part, team, impact, proof, what to remove, what to redo</text>
+<path class="dg-a" d="M182,72 L206,72" marker-end="url(#dg-ig-deep-dive-h)"/>
+<path class="dg-a" d="M368,72 L392,72" marker-end="url(#dg-ig-deep-dive-h)"/>
+<path class="dg-a" d="M554,72 L578,72" marker-end="url(#dg-ig-deep-dive-h)"/>
+<path class="dg-a-hl" d="M659,104 L659,140 L380,140 L380,176" marker-end="url(#dg-ig-deep-dive-hh)"/>
+</svg>
+</div>
+<figcaption>The walkthrough is short on purpose: the follow-ups decide the round.</figcaption>
+</figure>
+<!-- diagram:ig-deep-dive:end -->
+    <ol>
+      <li><strong>Why</strong> (30 seconds): the problem, who had it, why it was worth solving then.</li>
+      <li><strong>Result first</strong> (30 seconds): what shipped and the main number. Lead with it so the interviewer knows where the story goes.</li>
+      <li><strong>Architecture</strong> (2 minutes): one diagram, the main parts and how data flows. Mark the parts you built.</li>
+      <li><strong>Your part</strong> (1 minute): "I did X and Y. The team did Z." Team size and timeline.</li>
+      <li><strong>The hard decision</strong> (2 minutes): the options, what you picked, why, and what it cost.</li>
+      <li><strong>What you learned</strong> (30 seconds): what you would remove or redo.</li>
+    </ol>
+    <p>Practice <em>drawing</em> the diagram, not just showing a slide. Many interviewers ask you to draw it again live, then point at a box and ask "what happens if this fails?"</p>
+  </section>
+
+  <section id="seven">
+    <h2>5. The Seven Questions to Expect</h2>
+    <p>Land the Lab reports these from one candidate's deep dive at an AI company in fall 2026 (six were asked in this order; the simplification question was added by the authors). Prepare an answer of under 90 seconds for each, then stop and offer more detail.</p>
+    <table>
+      <thead><tr><th>Question</th><th>What it really checks</th></tr></thead>
+      <tbody>
+        <tr><td>1. What were the technical constraints?</td><td>Whether you know why the obvious design did not work here.</td></tr>
+        <tr><td>2. What was the hardest technical part?</td><td>A decision between real options and what it cost, not just a bug you hit.</td></tr>
+        <tr><td>3. How big was the team, and how long did it take?</td><td>Your share, so they can weigh everything else you said.</td></tr>
+        <tr><td>4. What was the business impact?</td><td>Numbers. What shipped, what moved, and what you did about what did not move.</td></tr>
+        <tr><td>5. How do you know it works?</td><td>Testing and evaluation, including edge cases.</td></tr>
+        <tr><td>6. If you had to simplify it, which part would you remove?</td><td>Whether you know which parts earn their keep.</td></tr>
+        <tr><td>7. If you could redo one thing, what would it be?</td><td>Honest reflection: a choice that hurt, why it made sense then, what you changed.</td></tr>
+      </tbody>
+    </table>
+    <p>Notice what is missing: "explain the architecture again". The rest of the hour is about decisions, numbers and judgment.</p>
+  </section>
+
+  <section id="worked">
+    <h2>6. A Full Worked Example</h2>
+    <p>Here is one project prepared end to end. The project is made up for teaching. Build the same kit for your own project.</p>
+    <p><strong>Project</strong>: a question-answering assistant over 40,000 internal support articles for a support team of 300 agents.</p>
+    <h3>Walkthrough notes</h3>
+    <ul>
+      <li><strong>Why</strong>: agents spent about 4 minutes per ticket searching articles. Search was keyword-only and missed rephrased questions.</li>
+      <li><strong>Result</strong>: median search time per ticket fell from about 4 minutes to about 1.5, and 89% of answers were rated correct on our eval set.</li>
+      <li><strong>Architecture</strong>: nightly ingestion (parse, split by headings, embed), hybrid search (BM25 plus vectors), a reranker that picks the top 6 of 40, and an LLM that answers with citations. Every answer is logged with its sources.</li>
+      <li><strong>My part</strong>: I designed retrieval and built the eval set and the eval pipeline. A teammate built the UI. Two engineers, four months.</li>
+    </ul>
+    <h3>Model answers to the seven questions</h3>
+
+    <details class="qa">
+      <summary>What were the technical constraints?</summary>
+      <div>
+        <p class="qa-src">Question 1: constraints.</p>
+        <p>"Three. Answers had to come back in under 3 seconds, because agents were on live chats. Articles changed daily, so the index had to update every night. And many articles had near-copies for different products, so plain vector search often returned the wrong product's version. That last one ruled out the simplest design, vectors only, and pushed us to hybrid search with a product filter."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>What was the hardest technical part?</summary>
+      <div>
+        <p class="qa-src">Question 2: a real decision.</p>
+        <p>"Choosing between a reranker and fine-tuning the embedding model. Fine-tuning could fix the near-copy problem at the source, but it needed labeled pairs we did not have, and every new model meant re-embedding 40,000 articles. A reranker added about 300 milliseconds but needed no training. I tested both on 200 labeled questions. The reranker raised correct top-6 retrieval from 74% to 90%. A quick fine-tune got to 83%. I picked the reranker. The cost was the extra latency, which still fit inside our 3-second budget."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>How do you know it works?</summary>
+      <div>
+        <p class="qa-src">Question 5: evaluation.</p>
+        <p>"I built a set of 250 real questions from ticket logs, with the correct article for each, and 30 questions the articles could not answer. I measured retrieval and answers separately. Retrieval used recall at 6, which needs no judge. Answers used an LLM judge for correctness and citation support. I checked the judge against 100 answers labeled by senior agents first, and it agreed on 91 of them. Unanswerable questions had to get a refusal. The whole set ran on every change. After launch we tracked thumbs-down rates and added each failure to the set."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Which part would you remove to simplify it?</summary>
+      <div>
+        <p class="qa-src">Question 6: what earns its keep.</p>
+        <p>"The query rewriting step. An LLM rewrote each question before search. It cost about 400 milliseconds and one more model call. When I turned it off in the eval, recall dropped only 1 point, because hybrid search already handled most rephrasing. I would remove it. I would keep the reranker, because removing it costs 16 points of recall."</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>If you could redo one thing, what would it be?</summary>
+      <div>
+        <p class="qa-src">Question 7: honest reflection.</p>
+        <p>"I would build the eval set in week one, not week six. Early on we tuned chunk size by reading a few answers and guessing. When the eval set arrived, we found that our 'improved' chunking was actually 3 points worse on one product line. It made sense at the time, because we wanted a demo fast. Now I start every LLM project with 50 labeled examples before I change anything."</p>
+      </div>
+    </details>
+
+    <p>Questions 3 (team and time) and 4 (impact) are covered in the walkthrough notes above. Say them plainly. If a number is an estimate, say it is an estimate and how you got it.</p>
+  </section>
+
+  <section id="ai-projects">
+    <h2>7. Extra Questions for AI Projects <span class="chip chip-trend">2025-2026</span></h2>
+    <p>AI projects attract their own follow-ups. Have an answer for each that applies to yours.</p>
+    <table>
+      <thead><tr><th>Project type</th><th>Expect</th><th>Prep page</th></tr></thead>
+      <tbody>
+        <tr><td>RAG</td><td>Chunking choice, retrieval metric, what happens when a document is deleted, access control</td><td><a href="rag.html">RAG</a></td></tr>
+        <tr><td>Agent</td><td>Why an agent and not a fixed workflow, how many steps, cost per task, what stops a harmful action</td><td><a href="agents-mcp.html">Agents and MCP</a></td></tr>
+        <tr><td>Fine-tune</td><td>Why fine-tune instead of prompting or RAG, data size and quality, how you checked for regressions</td><td><a href="post-training.html">Post-training</a></td></tr>
+        <tr><td>Eval pipeline</td><td>How you validated the judge, error bars, how the eval set stays fresh</td><td><a href="evaluation.html">Evaluation</a></td></tr>
+        <tr><td>Serving</td><td>Latency before and after, cost per 1,000 requests, what broke under load</td><td><a href="inference-serving.html">Inference and serving</a></td></tr>
+        <tr><td>Any</td><td>"When would you <em>not</em> use an LLM here?" and "What did the baseline score?"</td><td><a href="system-design.html">System design</a></td></tr>
+      </tbody>
+    </table>
+    <p>Always know your <strong>baseline</strong>: what the simple version (keyword search, a rule, a small model) scored. A gain only means something next to a baseline.</p>
+  </section>
+
+  <section id="patterns">
+    <h2>8. Question Patterns</h2>
+    <table>
+      <thead><tr><th>Pattern</th><th>Example wording</th><th>Reported in</th></tr></thead>
+      <tbody>
+        <tr><td>Constraints</td><td>"What were the technical constraints?"</td><td>Land the Lab, one candidate's AI company deep dive (fall 2026)</td></tr>
+        <tr><td>Hardest part</td><td>"What was the most challenging technical part?"</td><td>Same report</td></tr>
+        <tr><td>Your share</td><td>"How big was the team, and how long did it take?"</td><td>Same report</td></tr>
+        <tr><td>Impact</td><td>"What was the business impact?"</td><td>Same report</td></tr>
+        <tr><td>Proof</td><td>"How do you know it works?"</td><td>Same report</td></tr>
+        <tr><td>Redo</td><td>"If you could redo one thing, what would it be?"</td><td>Same report</td></tr>
+        <tr><td>Where it broke</td><td>A conversation about a system you built, where it broke and what you would change</td><td>Cognition, via Land the Lab</td></tr>
+        <tr><td>Take-home defense</td><td>Defend your take-home the way a maintainer would review it</td><td>Hugging Face, via Land the Lab</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="follow-ups">
+    <h2>9. Follow-Ups Interviewers Push On</h2>
+    <ul>
+      <li>"Point at this box. What happens when it fails?"</li>
+      <li>"Who disagreed with this design, and how did you settle it?"</li>
+      <li>"What would break at 10 times the traffic or data?"</li>
+      <li>"What alternatives did you reject, and why?"</li>
+      <li>"How did you pick that threshold or that number?"</li>
+      <li>"What was the baseline?"</li>
+      <li>"What did you personally write?"</li>
+      <li>"What would you do with one more month?"</li>
+    </ul>
+  </section>
+
+  <section id="mistakes">
+    <h2>10. Common Mistakes</h2>
+    <ul>
+      <li>Picking a famous project you only partly worked on.</li>
+      <li>Spending 20 minutes on the architecture and leaving no time for decisions.</li>
+      <li>Calling a bug you hit "the hardest part" instead of a decision you made.</li>
+      <li>No numbers, or numbers you cannot explain.</li>
+      <li>Claiming the team's work as yours. The team-size question will expose it.</li>
+      <li>Getting defensive when asked what you would change.</li>
+      <li>Bluffing about a part you did not own instead of saying so.</li>
+      <li>Sharing confidential details. Generalize instead.</li>
+    </ul>
+  </section>
+
+  <section id="checklist">
+    <h2>11. Quick Revision Checklist</h2>
+    <ul class="ig-checklist">
+      <li>I have one project picked, with my decisions, a number and a failure in it.</li>
+      <li>I can draw its architecture from memory and mark my parts.</li>
+      <li>My walkthrough takes 5 to 7 minutes, said out loud and timed.</li>
+      <li>I have an under-90-second answer for each of the seven questions.</li>
+      <li>I know the baseline and how I measured every number I quote.</li>
+      <li>I can name one part I would remove and one decision I would redo.</li>
+      <li>I know which details are confidential and how I will generalize them.</li>
+      <li>I have a backup project in case the interviewer wants a second one.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>12. Sources</h2>
+    <ul>
+      <li>Land the Lab, <a href="https://landthelab.com/blog/how-project-deep-dive-interviews-work" rel="noopener noreferrer">OpenAI and Anthropic spend an hour on one project you built</a> (November 2026), from the loops of 48 companies checked in November 2026; the seven questions come from one candidate's report plus one added by the authors.</li>
+      <li><a href="https://suprainsider.substack.com/p/132-inside-the-new-breed-of-behavioral" rel="noopener noreferrer">Supra Insider #132</a> (October 2026): project deep dives now appear at more levels.</li>
+      <li><a href="https://www.anthropic.com/careers" rel="noopener noreferrer">Anthropic careers, "How we hire"</a>: independent research, blog posts and open-source work are worth putting at the top of your résumé.</li>
+    </ul>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="behavioral.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Behavioral Rounds</span></a>
+    <p class="prev-next-step">Page 14 of 14 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p><a href="index.html">Back to the AI Engineer pack</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../index.html"><img src="../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="../../assets/site.js"></script>
+<script src="../../assets/search.js" defer></script>
+</body>
+</html>

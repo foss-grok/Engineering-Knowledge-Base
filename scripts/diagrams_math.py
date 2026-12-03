@@ -936,12 +936,200 @@ def power_iter_fig():
     return f, EV, "Repeated multiplication favors the largest eigenvalue, so the direction lines up with its eigenvector."
 
 
+# ───────────────────────── Symmetric and positive definite matrices ─────────────────────────
+PD = LA + "math-symmetric-positive-definite.html"
+
+
+def clipped_polylines(f, a, pts, cls="dg-plot"):
+    """Draw a parametric curve, split where it leaves the axes' range."""
+    run = []
+    for x, y in pts:
+        if a.xr[0] <= x <= a.xr[1] and a.yr[0] <= y <= a.yr[1]:
+            run.append(a.px(x, y))
+        else:
+            if len(run) > 1:
+                f.polyline(run, cls, guard=False)
+            run = []
+    if len(run) > 1:
+        f.polyline(run, cls, guard=False)
+
+
+def quad_forms():
+    f = Figure("m-quad-forms", 720, 320, "Three shapes of a quadratic form, seen from above",
+               "Contour lines of three quadratic forms. Left: 2x² + 2xy + 2y² is positive definite; its contours are ellipses around one lowest point, a bowl. "
+               "Middle: x² + 4xy + y² is indefinite; its contours are hyperbolas, a saddle that goes up along (1, 1) and down along (1, −1). "
+               "Right: (x + y)² is positive semidefinite; its contours are parallel lines, a valley with a flat floor along y = −x.")
+    r2 = 1 / math.sqrt(2)
+    q1, q2 = (r2, r2), (r2, -r2)
+    T = [i * math.pi / 60 for i in range(121)]
+    panels = [("PD: a bowl", "2x² + 2xy + 2y², λ = 3 and 1"),
+              ("indefinite: a saddle", "x² + 4xy + y², λ = 3 and −1"),
+              ("PSD: a valley", "(x + y)², λ = 2 and 0")]
+    for i, (title, cap) in enumerate(panels):
+        x0 = 20 + i * 235
+        a = f.axes((x0, 46, 210, 210), (-2.6, 2.6), (-2.6, 2.6))
+        a.grid(1, ticks=False)
+        if i == 0:
+            for c in (0.5, 2, 4.5, 8):
+                pts = [(math.sqrt(c / 3) * math.cos(t) * q1[0] + math.sqrt(c) * math.sin(t) * q2[0],
+                        math.sqrt(c / 3) * math.cos(t) * q1[1] + math.sqrt(c) * math.sin(t) * q2[1]) for t in T]
+                clipped_polylines(f, a, pts, "dg-plot")
+            a.dot((0, 0))
+        elif i == 1:
+            H = [-2.2 + 4.4 * k / 80 for k in range(81)]
+            for c in (1, 4, 9):
+                for sg in (1, -1):
+                    up = [(sg * math.sqrt(c / 3) * math.cosh(t), math.sqrt(c) * math.sinh(t)) for t in H]
+                    clipped_polylines(f, a, [(u * q1[0] + w * q2[0], u * q1[1] + w * q2[1]) for u, w in up], "dg-plot")
+                    dn = [(math.sqrt(c / 3) * math.sinh(t), sg * math.sqrt(c) * math.cosh(t)) for t in H]
+                    clipped_polylines(f, a, [(u * q1[0] + w * q2[0], u * q1[1] + w * q2[1]) for u, w in dn], "dg-plot-2")
+            a.seg((-2.4, -2.4), (2.4, 2.4), "dg-v1", True, guard=False)
+            a.seg((-2.4, 2.4), (2.4, -2.4), "dg-v3", True, guard=False)
+        else:
+            for c in (0.5, 1.5, 2.5):
+                for sg in (1, -1):
+                    pts = [(-2.6 + 5.2 * k / 40, sg * c - (-2.6 + 5.2 * k / 40)) for k in range(41)]
+                    clipped_polylines(f, a, pts, "dg-plot")
+            a.seg((-2.5, 2.5), (2.5, -2.5), "dg-v3", True, guard=False)
+        f.text(x0 + 105, 30, title, "dg-t")
+        f.text(x0 + 105, 280, cap, "dg-s")
+    f.text(360, 308, "Middle: teal where the form is positive, indigo where it is negative; dashed: the eigen-directions.", "dg-s")
+    return f, PD, "Positive definite means a bowl, indefinite a saddle, and semidefinite a valley that is flat along one line."
+
+
+def pd_ellipse():
+    f = Figure("m-pd-ellipse", 640, 404, "The ellipse xᵀAx = 1 and its axes",
+               "For A = [2 1; 1 2], the points with xᵀAx = 1 form an ellipse. Its long axis points along the eigenvector (1, −1) with eigenvalue 1, "
+               "half-length 1. Its short axis points along (1, 1) with eigenvalue 3, half-length 1 over the square root of 3, about 0.58.")
+    a = f.axes((150, 20, 340, 320), (-1.35, 1.35), (-1.3, 1.24))
+    a.grid(0.5, tick_every=1)
+    r2 = 1 / math.sqrt(2)
+    T = [i * math.pi / 60 for i in range(121)]
+    pts = [(math.cos(t) / math.sqrt(3) * r2 + math.sin(t) * r2, math.cos(t) / math.sqrt(3) * r2 - math.sin(t) * r2) for t in T]
+    f.polyline([a.px(*p) for p in pts], "dg-plot", guard=False)
+    a.seg((-1.2, -1.2), (1.15, 1.15), "dg-v0", True, guard=False)
+    a.seg((-0.95, 0.95), (1.05, -1.05), "dg-v0", True, guard=False)
+    h = 1 / math.sqrt(6)
+    a.vec((0, 0), (h, h), 1)
+    a.vec((0, 0), (r2, -r2), 2)
+    a.label((h, h), "λ = 3", "dg-c1", "start", dx=12, dy=18)
+    a.label((r2, -r2), "λ = 1", "dg-c2", "start", dx=14, dy=4)
+    f.text(320, 368, "Short half-axis 1/√3 ≈ 0.58 along (1, 1), where λ = 3 (steep wall).", "dg-s")
+    f.text(320, 390, "Long half-axis 1 along (1, −1), where λ = 1 (gentle slope).", "dg-s")
+    return f, PD, "The level set of a positive definite form is an ellipse whose axes are the eigenvectors, with half-lengths 1 over the square root of each eigenvalue."
+
+
+def gd_zigzag():
+    f = Figure("m-gd-zigzag", 680, 340, "Gradient descent zig-zags in a stretched bowl",
+               "Contours of f = (x² + 10y²)/2, a bowl with condition number 10. Gradient descent with learning rate 0.17 starts at (−2.8, 0.9). "
+               "Along the steep y direction each step overshoots and flips sign, multiplying y by −0.7; along the flat x direction it only shrinks x by 0.83 per step.")
+    a = f.axes((40, 20, 600, 250), (-3.2, 3.2), (-1.3, 1.3))
+    a.grid(1, ticks=False)
+    T = [i * math.pi / 60 for i in range(121)]
+    for c in (0.5, 2, 4.5):
+        f.polyline([a.px(math.sqrt(2 * c) * math.cos(t), math.sqrt(2 * c / 10) * math.sin(t)) for t in T], "dg-plot-2", guard=False)
+    x, y = -2.8, 0.9
+    pts = [(x, y)]
+    for _ in range(6):
+        x, y = x * (1 - 0.17), y * (1 - 1.7)
+        pts.append((x, y))
+    for p, q in zip(pts, pts[1:]):
+        a.vec(p, q, 3)
+    a.dot(pts[0])
+    a.dot((0, 0), "dg-dot-1")
+    a.label(pts[0], "start", "dg-c3", "end", dx=-10, dy=4)
+    a.label((0, 0), "minimum", "dg-c1", "start", dx=8, dy=-8)
+    f.text(340, 298, "Steep direction (up and down): the step overshoots and flips sign, ×(−0.7) each time.", "dg-s")
+    f.text(340, 320, "Flat direction (left to right): only ×0.83 per step. The bigger κ is, the slower this crawl.", "dg-s")
+    return f, PD, "One learning rate must suit both the steep and the flat direction, so a stretched bowl (large condition number) is slow."
+
+
+# ───────────────────────── SVD and low-rank approximation ─────────────────────────
+SV = LA + "math-svd-low-rank.html"
+
+
+def svd_steps():
+    f = Figure("m-svd-steps", 760, 330, "The SVD: rotate, stretch, rotate",
+               "A = [3 0; 4 5] = U Σ Vᵀ acting on the unit circle. Panel 1: the circle with the perpendicular input directions v₁ = (1, 1)/√2 and v₂ = (−1, 1)/√2. "
+               "Panel 2: Vᵀ turns them onto the axes. Panel 3: Σ stretches the axes by σ₁ ≈ 6.71 and σ₂ ≈ 2.24. "
+               "Panel 4: U turns the result so the axes point along u₁ = (1, 3)/√10 and u₂ = (−3, 1)/√10. The final ellipse is A applied to the circle.")
+    r2, r10 = 1 / math.sqrt(2), 1 / math.sqrt(10)
+    s1, s2 = 3 * math.sqrt(5), math.sqrt(5)
+    T = [i * math.pi / 60 for i in range(121)]
+    circ = [(math.cos(t), math.sin(t)) for t in T]
+    stages = [
+        ("1. input x", circ, [(r2, r2), (-r2, r2)], 1.4, "v₁, v₂ at right angles"),
+        ("2. after Vᵀ", circ, [(1, 0), (0, 1)], 1.4, "turned onto the axes"),
+        ("3. after Σ", [(s1 * x, s2 * y) for x, y in circ], [(s1, 0), (0, s2)], 7.2, "stretched by 6.71 and 2.24"),
+        ("4. after U: Ax", [(3 * x, 4 * x + 5 * y) for x, y in circ], [(s1 * r10, s1 * 3 * r10), (-s2 * 3 * r10, s2 * r10)], 7.2, "σ₁u₁ and σ₂u₂"),
+    ]
+    for i, (title, curve, (e1, e2), R, cap) in enumerate(stages):
+        x0 = 16 + i * 186
+        a = f.axes((x0, 50, 170, 170), (-R, R), (-R, R))
+        a.grid(R / 2 if R < 2 else 3.5, ticks=False)
+        f.polyline([a.px(*p) for p in curve], "dg-plot-2" if i < 2 else "dg-plot", guard=False)
+        a.vec((0, 0), e1, 1, guard=False)
+        a.vec((0, 0), e2, 2, guard=False)
+        f.text(x0 + 85, 34, title, "dg-t")
+        f.text(x0 + 85, 244, cap, "dg-s")
+        if i < 3:
+            f.arrow((x0 + 172, 135), (x0 + 184, 135), 0, guard=False)
+    f.text(380, 282, "Scale: panels 1 and 2 show radius 1; panels 3 and 4 are zoomed out about 5 times.", "dg-s")
+    f.text(380, 304, "Teal arrow: the first direction (σ₁ = 6.71). Indigo arrow: the second direction (σ₂ = 2.24).", "dg-s")
+    return f, SV, "Every matrix is a rotation, then a stretch along the axes, then another rotation. The circle becomes an ellipse with axes σ₁u₁ and σ₂u₂."
+
+
+def svd_spectrum():
+    f = Figure("m-svd-spectrum", 640, 320, "Singular values of the ratings matrix and the energy each rank keeps",
+               "Bar chart of the three singular values of the 4 by 3 ratings matrix: 9.74, 6.24 and 1.12. "
+               "Keeping rank 1 keeps 70.2% of the energy (sum of squared singular values), rank 2 keeps 99.1%, rank 3 keeps 100%.")
+    base, top = 232, 40
+    scale = (base - top) / 10.0
+    f.line((70, base), (580, base), "dg-axis", guard=False)
+    vals = [(9.737, "σ₁ = 9.74", "rank 1: 70.2%"), (6.239, "σ₂ = 6.24", "rank 2: 99.1%"), (1.122, "σ₃ = 1.12", "rank 3: 100%")]
+    for i, (v, lab, en) in enumerate(vals):
+        x = 110 + i * 160
+        f.rect(x, base - v * scale, 100, v * scale, "dg-fill-1" if i < 2 else "dg-fill-3", rx=3)
+        f.text(x + 50, base - v * scale - 10, lab, "dg-n")
+        f.text(x + 50, base + 22, en, "dg-c1" if i < 2 else "dg-c3")
+    f.text(320, 284, "Energy kept by rank k = (σ₁² + … + σₖ²) / (σ₁² + σ₂² + σ₃²) = (σ₁² + … + σₖ²) / 135.", "dg-s")
+    f.text(320, 306, "The third bar is small, so dropping it costs little: the Frobenius error is exactly 1.12.", "dg-s")
+    return f, SV, "Two big singular values and one small one: a rank-2 approximation keeps 99.1% of the ratings matrix."
+
+
+def lora_shapes():
+    f = Figure("m-lora-shapes", 680, 300, "LoRA: a frozen matrix plus a thin trainable product",
+               "The adapted weight W equals the frozen d by k matrix W₀ plus the product of a tall thin d by r matrix B and a short wide r by k matrix A. "
+               "The product BA has the same shape as W₀ but rank at most r. Only B and A are trained.")
+    S, t = 140, 22
+    f.rect(40, 60, S, S, "dg-fill-0")
+    f.text(40 + S / 2, 48, "W₀: d × k", "dg-t")
+    f.text(40 + S / 2, 60 + S / 2 + 5, "frozen", "dg-n")
+    f.text(206, 60 + S / 2 + 6, "+", "dg-t", px=20)
+    f.rect(230, 60, t, S, "dg-fill-2")
+    f.text(230 + t / 2, 48, "B: d × r", "dg-c2")
+    f.text(274, 60 + S / 2 + 6, "×", "dg-t", px=18)
+    f.rect(296, 60, S, t, "dg-fill-2")
+    f.text(296 + S / 2, 48, "A: r × k", "dg-c2")
+    f.text(366, 60 + t + 30, "trainable:", "dg-c2")
+    f.text(366, 60 + t + 50, "r(d + k) numbers", "dg-c2")
+    f.text(366, 60 + t + 74, "BA is d × k, rank ≤ r", "dg-s")
+    f.text(468, 60 + S / 2 + 6, "=", "dg-t", px=20)
+    f.rect(500, 60, S, S, "dg-fill-1")
+    f.text(500 + S / 2, 48, "W: d × k", "dg-t")
+    f.text(500 + S / 2, 60 + S / 2 + 5, "adapted", "dg-n")
+    f.text(340, 262, "d = k = 4,096 and r = 16: 131,072 trainable numbers instead of 16,777,216 (0.78%).", "dg-s")
+    f.text(340, 284, "Drawn with r about d/6 so B and A are visible; real LoRA ranks are far thinner.", "dg-s")
+    return f, SV, "LoRA learns a thin d × r matrix and a short r × k matrix; their product is a rank-r change to the frozen weight."
+
+
 DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             vec_arrow, vec_add, norm_balls, dot_proj, cos_cases,
             matmul_shapes, lin_map, rotation, order_matters,
             span_cases, col_null, row_col, three_cases, det_area, det_cases,
             proj_line, ls_geometry, ls_fit, gram_schmidt_fig,
-            eigen_idea, eigen_cases, power_iter_fig]
+            eigen_idea, eigen_cases, power_iter_fig,
+            quad_forms, pd_ellipse, gd_zigzag, svd_steps, svd_spectrum, lora_shapes]
 
 
 def main():

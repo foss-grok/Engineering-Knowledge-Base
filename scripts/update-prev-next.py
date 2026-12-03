@@ -99,6 +99,8 @@ TRACKS = {
         "Linear-Algebra/math-inverse-determinant.html",
         "Linear-Algebra/math-orthogonality-projections.html",
         "Linear-Algebra/math-eigenvalues-eigenvectors.html",
+        "Linear-Algebra/math-symmetric-positive-definite.html",
+        "Linear-Algebra/math-svd-low-rank.html",
     ]),
     "interview-guide/ai-engineer": ("index.html", [
         "classic-ml.html",
@@ -113,6 +115,8 @@ TRACKS = {
         "inference-serving.html",
         "llmops-guardrails-security.html",
         "system-design.html",
+        "behavioral.html",
+        "project-deep-dive.html",
     ]),
 }
 

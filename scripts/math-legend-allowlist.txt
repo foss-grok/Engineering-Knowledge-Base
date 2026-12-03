@@ -3,8 +3,6 @@
 # check-math.py fails if a listed page no longer needs to be here, so this list only shrinks.
 AI Engineer/learn/Agents-and-Protocols/ai-engineering-agents.html
 AI Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html
-AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html
-AI Engineer/learn/Foundations-and-Architecture/ai-engineering-llms.html
 AI Engineer/learn/Foundations-and-Architecture/ai-engineering-slms.html
 AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html
 AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html
