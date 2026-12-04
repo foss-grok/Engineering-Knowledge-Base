@@ -232,7 +232,42 @@ def dsa_picker():
         "Hear the phrase, name the structure, say the cost. The two highlighted patterns are the most reported for AI companies."
 
 
-DIAGRAMS = [loop, rag_debug, mcp, grpo, eval_loop, serving, sysdesign, guard_layers, leakage, dsa_picker]
+def star():
+    d = Diagram("ig-star", 760, 290, "A STAR story and where the time goes",
+                "Situation and Task take about 10% of the time each, Action about 60% and Result about 20%. "
+                "End with a one-line lesson. After about two minutes, stop: the follow-up questions carry most of the score.")
+    parts = [("s", 20, 120, "Situation", "10%: context"), ("t", 160, 120, "Task", "10%: the goal"),
+             ("a", 300, 250, "Action", "60%: what I did and why"), ("r", 570, 170, "Result", "20%: the number")]
+    for bid, x, w, t, sub in parts:
+        d.box(bid, x, 40, w, 64, t, sub, cls="dg-hl" if bid == "a" else "dg-box")
+    d.arrow("s", "t"); d.arrow("t", "a"); d.arrow("a", "r")
+    d.box("l", 570, 176, 170, 60, "Lesson", "what I do now")
+    d.box("f", 300, 176, 250, 60, "Stop, then follow-ups", "\u201cWhat did you do?\u201d")
+    d.arrow("r", "l", "b", "t")
+    d.arrow("l", "f", "l", "r", hl=True)
+    return d, PACK + "behavioral.html", "star", ("after-p", 1), \
+        "Spend most of the story on your own actions, then stop and let the interviewer dig."
+
+
+def deep_dive():
+    d = Diagram("ig-deep-dive", 760, 300, "The project deep dive hour",
+                "A short walkthrough of 5 to 7 minutes: why and the result, the architecture, your part, and the hard decision. "
+                "Then 30 to 45 minutes of follow-ups on constraints, the hardest part, team and time, impact, how you know it works, "
+                "what you would remove, and what you would redo.")
+    steps = [("why", "Why + result", "1 min"), ("arch", "Architecture", "2 min, one diagram"),
+             ("mine", "Your part", "1 min, team, time"), ("dec", "Hard decision", "2 min, options, cost")]
+    for i, (bid, t, sub) in enumerate(steps):
+        d.box(bid, 20 + i * 186, 40, 162, 64, t, sub)
+    for a, b in zip(steps, steps[1:]):
+        d.arrow(a[0], b[0])
+    d.box("fu", 20, 176, 720, 76, "Follow-ups, 30 to 45 minutes: where the round is decided",
+          "constraints, hardest part, team, impact, proof, what to remove, what to redo", cls="dg-hl")
+    d.arrow("dec", "fu", "b", "t", hl=True)
+    return d, PACK + "project-deep-dive.html", "walkthrough", ("after-p", 0), \
+        "The walkthrough is short on purpose: the follow-ups decide the round."
+
+
+DIAGRAMS = [loop, rag_debug, mcp, grpo, eval_loop, serving, sysdesign, guard_layers, leakage, dsa_picker, star, deep_dive]
 
 
 def main():

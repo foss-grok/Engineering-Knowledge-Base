@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <title>SVD &amp; Low-Rank Lab: Rotate, Stretch, Rotate and Compress an Image | Interactive Labs</title>
+  <meta name="description" content="Interactive SVD lab. Type a 2 by 2 matrix and watch the unit circle get rotated by V transpose, stretched by Sigma and rotated by U. Then compress a picture or your own image with a rank-k SVD: see the singular values, the energy kept, the error and the storage saved, all in your browser.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>
+    .sv-plane { width: 100%; max-width: 30rem; margin: 0 auto; height: auto; display: block; }
+    .sv-wrap { background: var(--dg-bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem; }
+    .sv-mat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; max-width: 14rem; }
+    .sv-mat input { width: 100%; text-align: center; }
+    .sv-shape { fill: var(--dg-accent-3); fill-opacity: 0.16; stroke: var(--dg-accent-3); stroke-width: 1.6; }
+    .sv-circle { stroke: var(--dg-accent-2); stroke-width: 2; fill: none; }
+    .sv-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted); }
+    .sv-legend span::before { content: ""; display: inline-block; width: 1.1rem; height: 0; border-top: 3px solid currentColor; vertical-align: middle; margin-right: 0.35rem; }
+    .sv-l-1 { color: var(--dg-accent); }
+    .sv-l-2 { color: var(--dg-accent-2); }
+    .sv-l-3 { color: var(--dg-accent-3); }
+    .sv-mats { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; font-family: var(--font-mono); font-size: 0.85rem; margin-top: 0.75rem; }
+    .sv-mats table { border-collapse: collapse; }
+    .sv-mats td { padding: 0.1rem 0.45rem; text-align: right; border: 0; }
+    .sv-mats caption { caption-side: top; text-align: left; font-family: var(--font-sans, inherit); font-weight: 700; color: var(--text); padding-bottom: 0.2rem; }
+    .sv-mats .brk { border-left: 2px solid var(--border-strong); border-right: 2px solid var(--border-strong); border-radius: 4px; }
+    .sv-imgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+    .sv-imgs figure { margin: 0; text-align: center; }
+    .sv-imgs canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; image-rendering: pixelated; border-radius: 8px; border: 1px solid var(--border); background: #000; display: block; }
+    .sv-imgs figcaption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.3rem; }
+    .sv-spec { width: 100%; height: auto; display: block; }
+    .sv-bar { fill: var(--dg-accent); }
+    .sv-bar.off { fill: var(--dg-stroke); opacity: 0.55; }
+    .sv-cum { stroke: var(--dg-accent-3); stroke-width: 2; fill: none; }
+    @media (max-width: 560px) { .sv-imgs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <script defer src="../assets/katex/katex.min.js"></script>
+  <script defer src="../assets/katex/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Interactive%20Labs/svd-low-rank.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="SVD &amp; Low-Rank Lab: Rotate, Stretch, Rotate and Compress an Image | Interactive Labs">
+  <meta property="og:description" content="Interactive SVD lab. Type a 2 by 2 matrix and watch the unit circle get rotated by V transpose, stretched by Sigma and rotated by U. Then compress a picture or your own image with a rank-k SVD: see the singular values, the energy kept, the error and the storage saved, all in your browser.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Interactive%20Labs/svd-low-rank.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SVD &amp; Low-Rank Lab: Rotate, Stretch, Rotate and Compress an Image | Interactive Labs">
+  <meta name="twitter:description" content="Interactive SVD lab. Type a 2 by 2 matrix and watch the unit circle get rotated by V transpose, stretched by Sigma and rotated by U. Then compress a picture or your own image with a rank-k SVD: see the singular values, the energy kept, the error and the storage saved, all in your browser.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","headline":"SVD & Low-Rank Lab","name":"SVD & Low-Rank Lab: Rotate, Stretch, Rotate and Compress an Image | Interactive Labs","description":"Interactive SVD lab. Type a 2 by 2 matrix and watch the unit circle get rotated by V transpose, stretched by Sigma and rotated by U. Then compress a picture or your own image with a rank-k SVD: see the singular values, the energy kept, the error and the storage saved, all in your browser.","url":"https://engineering.msaqlain.com/Interactive%20Labs/svd-low-rank.html","mainEntityOfPage":"https://engineering.msaqlain.com/Interactive%20Labs/svd-low-rank.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"},"learningResourceType":"Interactive lab","isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Labs","item":"https://engineering.msaqlain.com/Interactive%20Labs/index.html"},{"@type":"ListItem","position":3,"name":"SVD & Low-Rank Lab","item":"https://engineering.msaqlain.com/Interactive%20Labs/svd-low-rank.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="lab-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html" aria-label="Engineering Knowledge Base home"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../Math-for-ML/math-for-ml.html">Math for ML</a>
+      <a href="../interview-guide/index.html">Interview Guide</a>
+      <a href="../Interactive Labs/index.html" aria-current="true">Labs</a>
+      <a href="../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../index.html">Home</a> &rsaquo; <a href="index.html">Labs</a> &rsaquo; SVD &amp; Low-Rank Lab</p>
+  </nav>
+  <h1>SVD &amp; Low-Rank Lab</h1>
+  <p>Every matrix rotates, stretches and rotates: \(A = U\Sigma V^\top\). In part 1, type a 2 by 2 matrix and move through the three steps to see the unit circle become an ellipse. In part 2, treat a picture as a matrix, keep only its top \(k\) singular values, and watch how few numbers you need. Everything runs in your browser; uploaded images never leave your device.</p>
+</header>
+
+<main>
+  <h2 id="part-geometry">Part 1: rotate, stretch, rotate</h2>
+  <div class="lab" id="sv-lab">
+    <div class="lab-controls">
+      <div class="lab-panel">
+        <h2>Matrix A</h2>
+        <div class="sv-mat">
+          <input type="number" id="sv-a" step="0.1" value="3" aria-label="A, row 1, column 1">
+          <input type="number" id="sv-b" step="0.1" value="0" aria-label="A, row 1, column 2">
+          <input type="number" id="sv-c" step="0.1" value="4" aria-label="A, row 2, column 1">
+          <input type="number" id="sv-d" step="0.1" value="5" aria-label="A, row 2, column 2">
+        </div>
+        <div class="field" style="margin-top:1rem">
+          <span class="field-label">Try these</span>
+          <div class="seg" id="sv-presets">
+            <button type="button" data-m="3,0,4,5" aria-pressed="true">page example</button>
+            <button type="button" data-m="2,1,1,2">symmetric</button>
+            <button type="button" data-m="1,1,0,1">shear</button>
+            <button type="button" data-m="2,4,1,2">rank 1</button>
+            <button type="button" data-m="0,-2,1,0">rotate + stretch</button>
+            <button type="button" data-m="-4,0,0,2">flip</button>
+            <button type="button" data-m="1,0,0,-1">mirror</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Step <output id="sv-stage-out">4. after U</output></span>
+          <input type="range" id="sv-stage" min="0" max="300" step="1" value="300" aria-describedby="sv-stage-help">
+          <small id="sv-stage-help">0: the input. 1: after \(V^\top\). 2: after \(\Sigma\). 3: after \(U\), which is the same as \(A\mathbf{x}\).</small>
+        </label>
+        <div class="btn-row">
+          <button type="button" class="lab-btn" data-go="0">Input</button>
+          <button type="button" class="lab-btn" data-go="100">After \(V^\top\)</button>
+          <button type="button" class="lab-btn" data-go="200">After \(\Sigma\)</button>
+          <button type="button" class="lab-btn" data-go="300">After \(U\)</button>
+          <button type="button" class="lab-btn primary" id="sv-play">Play</button>
+        </div>
+      </div>
+      <div class="lab-panel">
+        <h2>The three factors</h2>
+        <div class="sv-mats" id="sv-mats" aria-live="polite"></div>
+        <p class="explain" id="sv-explain" aria-live="polite"></p>
+      </div>
+    </div>
+    <div>
+      <div class="lab-panel">
+        <h2>The plane</h2>
+        <div class="sv-wrap"><svg class="sv-plane" id="sv-svg" viewBox="0 0 440 440" role="img" aria-labelledby="sv-svg-t"><title id="sv-svg-t">The unit circle, a marker shape and the two singular directions, shown at the chosen step of A = U Σ Vᵀ</title></svg></div>
+        <div class="sv-legend" aria-hidden="true"><span class="sv-l-1">first direction (v₁, then σ₁u₁)</span><span class="sv-l-2">second direction</span><span class="sv-l-3">a marker shape, to see turns and flips</span></div>
+      </div>
+      <div class="lab-panel">
+        <h2>Numbers</h2>
+        <div class="stats" id="sv-stats" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="part-compress">Part 2: compress a picture with a rank-k SVD</h2>
+  <div class="lab" id="img-lab">
+    <div class="lab-controls">
+      <div class="lab-panel">
+        <h2>Picture</h2>
+        <div class="field">
+          <span class="field-label">Built-in pictures</span>
+          <div class="seg" id="img-presets">
+            <button type="button" data-img="shapes" aria-pressed="true">shapes</button>
+            <button type="button" data-img="smooth">smooth blobs</button>
+            <button type="button" data-img="text">text</button>
+            <button type="button" data-img="stripes">stripes</button>
+            <button type="button" data-img="checker">checkerboard</button>
+            <button type="button" data-img="noise">random noise</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Or use your own image</span>
+          <input type="file" id="img-file" accept="image/*">
+          <small>It is shrunk to 96 by 96 grayscale pixels and stays on your device.</small>
+        </label>
+        <label class="field">
+          <span>Rank k <output id="img-k-out">8</output></span>
+          <input type="range" id="img-k" min="1" max="96" step="1" value="8" aria-describedby="img-k-help">
+          <small id="img-k-help">How many rank-1 pieces \(\sigma_i\mathbf{u}_i\mathbf{v}_i^\top\) to keep. Arrow keys change it by 1.</small>
+        </label>
+        <div class="btn-row">
+          <button type="button" class="lab-btn" data-k="1">k = 1</button>
+          <button type="button" class="lab-btn" data-k="5">k = 5</button>
+          <button type="button" class="lab-btn" data-k="20">k = 20</button>
+          <button type="button" class="lab-btn" data-k="96">all</button>
+          <button type="button" class="lab-btn" id="img-k99">smallest k for 99% energy</button>
+        </div>
+      </div>
+      <div class="lab-panel">
+        <h2>What you keep</h2>
+        <div class="stats" id="img-stats" aria-live="polite"></div>
+        <p class="explain" id="img-explain" aria-live="polite"></p>
+      </div>
+    </div>
+    <div>
+      <div class="lab-panel">
+        <h2>Original, rank k, and the error</h2>
+        <div class="sv-imgs">
+          <figure><canvas id="img-orig" width="96" height="96" role="img" aria-label="Original picture"></canvas><figcaption>original (rank <span id="img-rank">?</span>)</figcaption></figure>
+          <figure><canvas id="img-rec" width="96" height="96" role="img" aria-label="Rank k reconstruction"></canvas><figcaption>rank <span id="img-k-cap">8</span></figcaption></figure>
+          <figure><canvas id="img-err" width="96" height="96" role="img" aria-label="Error picture, original minus reconstruction, made 4 times brighter"></canvas><figcaption>error × 4 (grey = 0)</figcaption></figure>
+        </div>
+      </div>
+      <div class="lab-panel">
+        <h2>Singular values</h2>
+        <svg class="sv-spec" id="img-spec" viewBox="0 0 520 230" role="img" aria-labelledby="img-spec-t"><title id="img-spec-t">Bar chart of the picture's singular values, biggest first. Kept bars are colored; the line shows the share of energy kept so far.</title></svg>
+        <p class="muted" style="font-size:0.85rem;margin:0.4rem 0 0">Bars: singular values (square-root scale, so small ones stay visible). Pink line: energy kept, from 0% to 100%.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="lab-notes" id="how-it-works">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Part 1, the factors.</strong> The lab finds the eigenvalues and eigenvectors of the symmetric matrix \(A^\top A\). The square roots of the eigenvalues are the singular values \(\sigma_1 \ge \sigma_2\), the eigenvectors are \(\mathbf{v}_1, \mathbf{v}_2\), and \(\mathbf{u}_i = A\mathbf{v}_i / \sigma_i\). If \(\sigma_2 = 0\), \(\mathbf{u}_2\) is any unit vector at a right angle to \(\mathbf{u}_1\).</li>
+      <li><strong>Part 1, the steps.</strong> The slider moves smoothly through \(V^\top\) (a turn), \(\Sigma\) (a stretch along the axes) and \(U\) (a turn, plus a flip when \(\det A &lt; 0\)). At the end, the picture is exactly \(A\) applied to the circle.</li>
+      <li><strong>Part 2, the picture as a matrix.</strong> A 96 by 96 grayscale picture is a matrix of brightness values from 0 to 255. The lab computes its full SVD with the one-sided Jacobi method, which rotates pairs of columns until they are all at right angles.</li>
+      <li><strong>Part 2, rank k.</strong> The middle picture is \(A_k = \sum_{i=1}^{k}\sigma_i\mathbf{u}_i\mathbf{v}_i^\top\). By the Eckart-Young theorem, no other rank-\(k\) picture is closer to the original. Its Frobenius error is \(\sqrt{\sigma_{k+1}^2 + \cdots}\), and the energy kept is \((\sigma_1^2 + \cdots + \sigma_k^2)/\sum\sigma_i^2\).</li>
+      <li><strong>Part 2, storage.</strong> Storing \(U_k\), \(\Sigma_k\) and \(V_k\) takes \(k(m + n + 1)\) numbers instead of \(mn\), so it only saves space while \(k\) is below about \(mn/(m + n + 1)\), which is 47 here.</li>
+    </ol>
+    <h2>Things to try</h2>
+    <ul>
+      <li>"page example": at the end, the arrows have lengths 6.71 and 2.24, as on the guide page. The eigenvalues of this matrix are 3 and 5, which are different numbers.</li>
+      <li>"symmetric": \(U\) and \(V\) are the same, because for a symmetric PSD matrix the SVD is the eigendecomposition.</li>
+      <li>"rank 1": the circle collapses to a line segment. \(\sigma_2 = 0\), and the condition number is infinite.</li>
+      <li>"flip" and "mirror": the marker shape comes out mirrored. \(\det A &lt; 0\), so \(U\) (or \(V\)) contains a reflection; singular values are still positive.</li>
+      <li>"stripes" is rank 1 and "checkerboard" is rank 2: the error picture goes flat grey at \(k = 1\) and \(k = 2\).</li>
+      <li>"smooth blobs" needs few pieces; "text" needs many; "random noise" needs almost all of them. Fast-falling singular values mean compressible.</li>
+      <li>Upload a photo and find the smallest \(k\) that keeps 99% of the energy. Is that already a good-looking picture?</li>
+    </ul>
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html">Singular Value Decomposition &amp; Low-Rank Approximation: the full guide</a></li>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-symmetric-positive-definite.html">Symmetric &amp; Positive Definite Matrices</a></li>
+      <li><a href="eigenvectors.html">Lab: Eigenvector Explorer</a></li>
+      <li><a href="vectors-matrices.html#matrix-lab">Lab: Vectors &amp; Matrices, watch a matrix bend the grid</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/search.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
+  function f3(v) {
+    if (!isFinite(v)) return '∞';
+    var r = Math.round(v * 1000) / 1000;
+    if (Object.is(r, -0)) r = 0;
+    return String(r).replace('-', '−');
+  }
+  function stat(label, value, cls) {
+    return '<div class="stat' + (cls ? ' ' + cls : '') + '"><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+  function pressOnly(group, btn) {
+    group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+  }
+
+  /* ---------------- Part 1: 2 by 2 SVD geometry ---------------- */
+  var S = 440, PAD = 20, R = 2, gridR = -1;
+  function U2px() { return (S - 2 * PAD) / (2 * R); }
+  function px(x, y) { var u = U2px(); return [PAD + (x + R) * u, PAD + (R - y) * u]; }
+  var svg = $('sv-svg');
+  var defs = el('defs', {}, svg);
+  for (var c = 0; c < 4; c++) {
+    var mk = el('marker', { id: 'sv-h' + c, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 10, markerHeight: 10,
+      markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs);
+    el('path', { 'class': 'dg-head-' + c, d: 'M0,0 L10,5 L0,10 z' }, mk);
+  }
+  var gGrid = el('g', {}, svg), gShape = el('g', {}, svg), gVec = el('g', {}, svg);
+  function drawGrid() {
+    if (gridR === R) return;
+    gridR = R;
+    clear(gGrid);
+    var step = R > 8 ? 4 : R > 4 ? 2 : 1;
+    for (var i = -R; i <= R; i++) {
+      var a = px(i, -R), b = px(i, R), cc = px(-R, i), d = px(R, i);
+      el('line', { 'class': i === 0 ? 'dg-axis' : 'dg-grid', x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, gGrid);
+      el('line', { 'class': i === 0 ? 'dg-axis' : 'dg-grid', x1: cc[0], y1: cc[1], x2: d[0], y2: d[1] }, gGrid);
+      if (i !== 0 && i % step === 0) {
+        var t = el('text', { 'class': 'dg-tick', x: px(i, 0)[0], y: px(i, 0)[1] + 14, 'text-anchor': 'middle' }, gGrid); t.textContent = String(i).replace('-', '−');
+        var u = el('text', { 'class': 'dg-tick', x: px(0, i)[0] - 6, y: px(0, i)[1] + 4, 'text-anchor': 'end' }, gGrid); u.textContent = String(i).replace('-', '−');
+      }
+    }
+  }
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
+  function getA() { return [[num('sv-a'), num('sv-b')], [num('sv-c'), num('sv-d')]]; }
+  function mul(M, v) { return [M[0][0] * v[0] + M[0][1] * v[1], M[1][0] * v[0] + M[1][1] * v[1]]; }
+  function mm(P, Q) { return [[P[0][0] * Q[0][0] + P[0][1] * Q[1][0], P[0][0] * Q[0][1] + P[0][1] * Q[1][1]],
+                              [P[1][0] * Q[0][0] + P[1][1] * Q[1][0], P[1][0] * Q[0][1] + P[1][1] * Q[1][1]]]; }
+  function rot(t) { return [[Math.cos(t), -Math.sin(t)], [Math.sin(t), Math.cos(t)]]; }
+  function nrm(v) { return Math.hypot(v[0], v[1]); }
+
+  // SVD of a 2x2 matrix with V a rotation (det +1); U may contain a reflection.
+  function svd2(A) {
+    var p = A[0][0] * A[0][0] + A[1][0] * A[1][0];          // (AᵀA)11
+    var q = A[0][0] * A[0][1] + A[1][0] * A[1][1];          // (AᵀA)12
+    var r = A[0][1] * A[0][1] + A[1][1] * A[1][1];          // (AᵀA)22
+    var mid = (p + r) / 2, rad = Math.hypot((p - r) / 2, q);
+    var l1 = mid + rad, l2 = Math.max(0, mid - rad);
+    var thV = 0.5 * Math.atan2(2 * q, p - r);               // angle of v1
+    var v1 = [Math.cos(thV), Math.sin(thV)], v2 = [-Math.sin(thV), Math.cos(thV)];
+    var s1 = Math.sqrt(l1), s2 = Math.sqrt(l2);
+    var u1, u2, tol = 1e-9 * Math.max(1, s1);
+    if (s1 <= tol) { u1 = [1, 0]; }
+    else { var w = mul(A, v1); u1 = [w[0] / s1, w[1] / s1]; }
+    if (s2 > tol) { var z = mul(A, v2); u2 = [z[0] / s2, z[1] / s2]; }
+    else { u2 = [-u1[1], u1[0]]; s2 = 0; }
+    var detU = u1[0] * u2[1] - u1[1] * u2[0];
+    var refl = detU < 0;
+    var thU = Math.atan2(u1[1], u1[0]);
+    return { s1: s1, s2: s2, v1: v1, v2: v2, u1: u1, u2: u2, thV: thV, thU: thU, refl: refl };
+  }
+  // The transform after a fraction of the way: s in [0, 3]
+  function partial(F, s) {
+    var M = rot(-F.thV * Math.min(1, s));                   // Vᵀ, gradually
+    if (s > 1) {
+      var t = Math.min(1, s - 1);
+      M = mm([[1 + (F.s1 - 1) * t, 0], [0, 1 + (F.s2 - 1) * t]], M);
+    }
+    if (s > 2) {
+      var t2 = Math.min(1, s - 2);
+      M = mm(mm(rot(F.thU * t2), [[1, 0], [0, F.refl ? 1 - 2 * t2 : 1]]), M);
+    }
+    return M;
+  }
+  var SHAPE = [[0.15, -0.55], [0.35, -0.55], [0.35, -0.05], [0.7, -0.05], [0.7, 0.12], [0.35, 0.12], [0.35, 0.35], [0.8, 0.35], [0.8, 0.52], [0.15, 0.52]];
+  var stageNames = ['1. input', '2. after Vᵀ', '3. after Σ', '4. after U'];
+  function matTable(cap, M) {
+    return '<table><caption>' + cap + '</caption><tbody class="brk"><tr><td>' + f3(M[0][0]) + '</td><td>' + f3(M[0][1]) + '</td></tr><tr><td>' +
+      f3(M[1][0]) + '</td><td>' + f3(M[1][1]) + '</td></tr></tbody></table>';
+  }
+  function drawGeom() {
+    var A = getA(), F = svd2(A);
+    var s = parseInt($('sv-stage').value, 10) / 100;
+    var need = Math.max(1.6, F.s1 * 1.12);
+    R = Math.max(2, Math.ceil(need));
+    drawGrid();
+    clear(gShape); clear(gVec);
+    var M = partial(F, s);
+    var circ = [];
+    for (var k = 0; k <= 120; k++) { var th = k * Math.PI / 60; circ.push(px.apply(null, mul(M, [Math.cos(th), Math.sin(th)])).join(',')); }
+    el('polyline', { 'class': 'sv-circle', points: circ.join(' ') }, gShape);
+    el('polygon', { 'class': 'sv-shape', points: SHAPE.map(function (p) { return px.apply(null, mul(M, p)).join(','); }).join(' ') }, gShape);
+    [[F.v1, 1], [F.v2, 2]].forEach(function (pair) {
+      var tip = mul(M, pair[0]), o = px(0, 0), b = px(tip[0], tip[1]);
+      if (nrm(tip) < 1e-6) return;
+      el('line', { 'class': 'dg-v' + pair[1], x1: o[0], y1: o[1], x2: b[0], y2: b[1], 'marker-end': 'url(#sv-h' + pair[1] + ')' }, gVec);
+    });
+    var idx = Math.min(3, Math.round(s));
+    $('sv-stage-out').textContent = (Math.abs(s - idx) < 0.005) ? stageNames[idx] : 'between ' + stageNames[Math.floor(s)].slice(3) + ' and ' + stageNames[Math.min(3, Math.floor(s) + 1)].slice(3);
+    var U = [[F.u1[0], F.u2[0]], [F.u1[1], F.u2[1]]], V = [[F.v1[0], F.v2[0]], [F.v1[1], F.v2[1]]];
+    $('sv-mats').innerHTML = matTable('U', U) + matTable('Σ', [[F.s1, 0], [0, F.s2]]) + matTable('V', V);
+    var det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    var rank = F.s1 < 1e-9 ? 0 : (F.s2 < 1e-9 * Math.max(1, F.s1) ? 1 : 2);
+    $('sv-stats').innerHTML = stat('σ₁ (largest stretch)', f3(F.s1)) + stat('σ₂ (smallest stretch)', f3(F.s2)) +
+      stat('rank', String(rank), rank < 2 ? 'bad' : '') + stat('condition number σ₁/σ₂', rank < 2 ? '∞' : f3(F.s1 / F.s2), rank < 2 ? 'bad' : '') +
+      stat('|det A| = σ₁σ₂', f3(Math.abs(det))) + stat('squared Frobenius norm = σ₁² + σ₂²', f3(F.s1 * F.s1 + F.s2 * F.s2));
+    var degV = -F.thV * 180 / Math.PI, degU = F.thU * 180 / Math.PI;
+    var msg = 'Vᵀ turns the plane by <b>' + f3(degV) + '°</b>, so v₁ lands on the x-axis. Σ stretches the x-axis by <b>' + f3(F.s1) +
+      '</b> and the y-axis by <b>' + f3(F.s2) + '</b>. U ' + (F.refl ? 'flips across the x-axis, then ' : '') + 'turns by <b>' + f3(degU) + '°</b>, so the axes end up along u₁ and u₂.';
+    if (rank === 1) msg += ' σ₂ = 0, so the whole plane is crushed onto one line: the circle becomes a segment.';
+    if (rank === 0) msg = 'A is the zero matrix: every vector goes to 0, and both singular values are 0.';
+    if (F.refl && rank > 0) msg += ' Because det A &lt; 0, A includes a reflection; the marker shape comes out mirrored.';
+    $('sv-explain').innerHTML = msg;
+  }
+  ['sv-a', 'sv-b', 'sv-c', 'sv-d'].forEach(function (id) {
+    $(id).addEventListener('input', function () { pressOnly($('sv-presets'), null); drawGeom(); });
+  });
+  $('sv-presets').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var m = b.getAttribute('data-m').split(',');
+    ['sv-a', 'sv-b', 'sv-c', 'sv-d'].forEach(function (id, i) { $(id).value = m[i]; });
+    pressOnly($('sv-presets'), b);
+    drawGeom();
+  });
+  $('sv-stage').addEventListener('input', function () { stopPlay(); drawGeom(); });
+  document.querySelectorAll('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { stopPlay(); $('sv-stage').value = b.getAttribute('data-go'); drawGeom(); });
+  });
+  var timer = null;
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; $('sv-play').textContent = 'Play'; } }
+  $('sv-play').addEventListener('click', function () {
+    if (timer) { stopPlay(); return; }
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var v = parseInt($('sv-stage').value, 10);
+    if (v >= 300) v = 0;
+    if (reduce) { $('sv-stage').value = 300; drawGeom(); return; }
+    $('sv-play').textContent = 'Pause';
+    timer = setInterval(function () {
+      v += 3;
+      if (v >= 300) { v = 300; stopPlay(); }
+      $('sv-stage').value = v; drawGeom();
+    }, 30);
+  });
+  drawGeom();
+
+  /* ---------------- Part 2: image compression ---------------- */
+  var N = 96;
+  var img = { A: null, s: null, U: null, V: null, rank: 0, total: 0 };
+
+  // One-sided Jacobi SVD of an m x n matrix (column-major Float64Array).
+  function jacobiSVD(A, m, n) {
+    var W = new Float64Array(A), V = new Float64Array(n * n);
+    for (var i = 0; i < n; i++) V[i * n + i] = 1;
+    for (var sweep = 0; sweep < 40; sweep++) {
+      var off = 0;
+      for (var p = 0; p < n - 1; p++) {
+        for (var q = p + 1; q < n; q++) {
+          var alpha = 0, beta = 0, gamma = 0, pp = p * m, qq = q * m;
+          for (var r = 0; r < m; r++) { var x = W[pp + r], y = W[qq + r]; alpha += x * x; beta += y * y; gamma += x * y; }
+          if (gamma === 0 || Math.abs(gamma) <= 1e-12 * Math.sqrt(alpha * beta)) continue;
+          off = Math.max(off, Math.abs(gamma) / Math.sqrt(alpha * beta));
+          var zeta = (beta - alpha) / (2 * gamma);
+          var t = (zeta >= 0 ? 1 : -1) / (Math.abs(zeta) + Math.sqrt(1 + zeta * zeta));
+          var cs = 1 / Math.sqrt(1 + t * t), sn = cs * t;
+          for (r = 0; r < m; r++) { x = W[pp + r]; y = W[qq + r]; W[pp + r] = cs * x - sn * y; W[qq + r] = sn * x + cs * y; }
+          var vp = p * n, vq = q * n;
+          for (r = 0; r < n; r++) { x = V[vp + r]; y = V[vq + r]; V[vp + r] = cs * x - sn * y; V[vq + r] = sn * x + cs * y; }
+        }
+      }
+      if (off < 1e-10) break;
+    }
+    var sv = [];
+    for (var j = 0; j < n; j++) {
+      var ss = 0;
+      for (r = 0; r < m; r++) ss += W[j * m + r] * W[j * m + r];
+      sv.push([Math.sqrt(ss), j]);
+    }
+    sv.sort(function (a, b) { return b[0] - a[0]; });
+    var s = new Float64Array(n), U = new Float64Array(m * n), V2 = new Float64Array(n * n);
+    sv.forEach(function (e, k) {
+      s[k] = e[0];
+      var j = e[1];
+      for (var r2 = 0; r2 < m; r2++) U[k * m + r2] = e[0] > 1e-12 ? W[j * m + r2] / e[0] : 0;
+      for (r2 = 0; r2 < n; r2++) V2[k * n + r2] = V[j * n + r2];
+    });
+    return { s: s, U: U, V: V2 };
+  }
+
+  function makePicture(kind) {
+    var cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, N, N);
+    var A = new Float64Array(N * N), r, cidx;
+    if (kind === 'stripes') {
+      for (r = 0; r < N; r++) { var v = 128 + 100 * Math.sin(r / 5) * (r % 24 < 12 ? 1 : 0.4); for (cidx = 0; cidx < N; cidx++) A[cidx * N + r] = v; }
+      return A;
+    }
+    if (kind === 'checker') {
+      for (r = 0; r < N; r++) for (cidx = 0; cidx < N; cidx++) A[cidx * N + r] = ((Math.floor(r / 12) + Math.floor(cidx / 12)) % 2) ? 215 : 40;
+      return A;
+    }
+    if (kind === 'noise') {
+      var seed = 7;
+      for (var i = 0; i < N * N; i++) { seed = (seed * 1103515245 + 12345) % 2147483648; A[i] = 255 * seed / 2147483648; }
+      return A;
+    }
+    if (kind === 'smooth') {
+      for (r = 0; r < N; r++) for (cidx = 0; cidx < N; cidx++) {
+        var x = cidx / N, y = r / N;
+        var val = 60 + 90 * Math.exp(-((x - 0.3) * (x - 0.3) + (y - 0.35) * (y - 0.35)) / 0.03) +
+          110 * Math.exp(-((x - 0.7) * (x - 0.7) + (y - 0.65) * (y - 0.65)) / 0.05) + 50 * x;
+        A[cidx * N + r] = Math.min(255, val);
+      }
+      return A;
+    }
+    if (kind === 'text') {
+      g.fillStyle = '#111'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('SVD', N / 2, 30); g.font = 'bold 22px sans-serif'; g.fillText('A=UΣVᵀ', N / 2, 70);
+    } else {
+      g.fillStyle = '#ddd'; g.fillRect(0, 0, N, N);
+      g.fillStyle = '#333'; g.beginPath(); g.arc(32, 34, 20, 0, 2 * Math.PI); g.fill();
+      g.fillStyle = '#888'; g.beginPath(); g.moveTo(52, 86); g.lineTo(90, 86); g.lineTo(71, 50); g.closePath(); g.fill();
+      g.fillStyle = '#111'; g.fillRect(8, 64, 34, 22);
+      g.strokeStyle = '#555'; g.lineWidth = 3; g.beginPath(); g.moveTo(56, 10); g.lineTo(90, 40); g.stroke();
+    }
+    var d = g.getImageData(0, 0, N, N).data;
+    for (r = 0; r < N; r++) for (cidx = 0; cidx < N; cidx++) {
+      var o = (r * N + cidx) * 4;
+      A[cidx * N + r] = 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+    }
+    return A;
+  }
+  function fromImage(image) {
+    var cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+    var g = cv.getContext('2d');
+    var s = Math.min(image.width, image.height), sx = (image.width - s) / 2, sy = (image.height - s) / 2;
+    g.drawImage(image, sx, sy, s, s, 0, 0, N, N);
+    var d = g.getImageData(0, 0, N, N).data, A = new Float64Array(N * N);
+    for (var r = 0; r < N; r++) for (var c2 = 0; c2 < N; c2++) {
+      var o = (r * N + c2) * 4;
+      A[c2 * N + r] = 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+    }
+    return A;
+  }
+  function paint(canvasId, A, mode) {
+    var g = $(canvasId).getContext('2d'), im = g.createImageData(N, N);
+    for (var r = 0; r < N; r++) for (var c2 = 0; c2 < N; c2++) {
+      var v = A[c2 * N + r];
+      if (mode === 'err') v = 128 + 4 * v;
+      v = Math.max(0, Math.min(255, Math.round(v)));
+      var o = (r * N + c2) * 4;
+      im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+  }
+  function load(A) {
+    img.A = A;
+    var res = jacobiSVD(A, N, N);
+    img.s = res.s; img.U = res.U; img.V = res.V;
+    img.total = 0;
+    for (var i = 0; i < N; i++) img.total += img.s[i] * img.s[i];
+    var tol = img.s[0] * N * 2.2e-16 * 64;
+    img.rank = 0;
+    for (i = 0; i < N; i++) if (img.s[i] > Math.max(tol, 1e-6)) img.rank++;
+    $('img-rank').textContent = String(img.rank);
+    paint('img-orig', A);
+    drawK();
+  }
+  function kFor(target) {
+    var acc = 0;
+    for (var i = 0; i < N; i++) { acc += img.s[i] * img.s[i]; if (acc >= target * img.total - 1e-9) return i + 1; }
+    return N;
+  }
+  function drawK() {
+    if (!img.s) return;
+    var k = parseInt($('img-k').value, 10);
+    $('img-k-out').textContent = String(k); $('img-k-cap').textContent = String(k);
+    var Ak = new Float64Array(N * N), E = new Float64Array(N * N);
+    for (var i = 0; i < k; i++) {
+      var si = img.s[i]; if (si === 0) continue;
+      var uo = i * N, vo = i * N;
+      for (var c2 = 0; c2 < N; c2++) {
+        var w = si * img.V[vo + c2];
+        if (w === 0) continue;
+        var base = c2 * N;
+        for (var r = 0; r < N; r++) Ak[base + r] += w * img.U[uo + r];
+      }
+    }
+    for (i = 0; i < N * N; i++) E[i] = img.A[i] - Ak[i];
+    paint('img-rec', Ak); paint('img-err', E, 'err');
+    var kept = 0; for (i = 0; i < k; i++) kept += img.s[i] * img.s[i];
+    var energy = img.total > 0 ? kept / img.total : 1;
+    var relErr = img.total > 0 ? Math.sqrt(Math.max(0, img.total - kept) / img.total) : 0;
+    var store = k * (N + N + 1), full = N * N;
+    $('img-stats').innerHTML = stat('energy kept', (100 * energy).toFixed(2) + '%', energy > 0.99 ? 'good' : '') +
+      stat('relative error (Frobenius norm)', (100 * relErr).toFixed(2) + '%') +
+      stat('numbers stored k(m + n + 1)', store.toLocaleString('en-US')) +
+      stat('vs. full picture m × n', full.toLocaleString('en-US') + ' (' + (100 * store / full).toFixed(1) + '%)', store > full ? 'bad' : '') +
+      stat('largest dropped σ (spectral error)', k < N ? f3(img.s[k]) : '0') +
+      stat('k for 99% energy', String(kFor(0.99)));
+    var msg = 'Keeping ' + k + ' of ' + img.rank + ' non-zero singular values.';
+    if (k >= img.rank) msg += ' That is all of them, so the picture is exact (the error is only rounding).';
+    else if (store > full) msg += ' Storing the factors now takes more numbers than the picture itself.';
+    else msg += ' No other rank-' + k + ' picture is closer to the original (Eckart-Young).';
+    $('img-explain').textContent = msg;
+    drawSpec(k);
+  }
+  function drawSpec(k) {
+    var sv = $('img-spec');
+    clear(sv);
+    el('title', {}, sv).textContent = 'Bar chart of the picture\u2019s singular values, biggest first. The first ' + k + ' bars are kept.';
+    var W = 520, H = 230, L = 40, B = 200, T = 14, n = Math.min(N, Math.max(img.rank, 8));
+    var bw = (W - L - 10) / n, top = Math.sqrt(img.s[0] || 1);
+    el('line', { 'class': 'dg-axis', x1: L, y1: B, x2: W - 6, y2: B }, sv);
+    el('line', { 'class': 'dg-axis', x1: L, y1: T, x2: L, y2: B }, sv);
+    for (var i = 0; i < n; i++) {
+      var h = (B - T) * Math.sqrt(img.s[i]) / top;
+      el('rect', { 'class': 'sv-bar' + (i < k ? '' : ' off'), x: L + i * bw + 0.5, y: B - h, width: Math.max(1, bw - 1), height: h }, sv);
+    }
+    var pts = [], acc = 0;
+    for (i = 0; i < n; i++) { acc += img.s[i] * img.s[i]; pts.push((L + (i + 0.5) * bw) + ',' + (B - (B - T) * acc / (img.total || 1))); }
+    el('polyline', { 'class': 'sv-cum', points: pts.join(' ') }, sv);
+    var t1 = el('text', { 'class': 'dg-tick', x: L - 6, y: T + 4, 'text-anchor': 'end' }, sv); t1.textContent = '100%';
+    var t2 = el('text', { 'class': 'dg-tick', x: L - 6, y: B + 4, 'text-anchor': 'end' }, sv); t2.textContent = '0';
+    var t3 = el('text', { 'class': 'dg-tick', x: L + bw / 2, y: B + 16, 'text-anchor': 'middle' }, sv); t3.textContent = 'σ₁';
+    var t4 = el('text', { 'class': 'dg-tick', x: L + (n - 0.5) * bw, y: B + 16, 'text-anchor': 'middle' }, sv); t4.textContent = 'σ' + String(n).replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; });
+    var kx = L + k * bw;
+    if (k < n) el('line', { 'class': 'dg-v0', x1: kx, y1: T, x2: kx, y2: B, 'stroke-dasharray': '4 3' }, sv);
+  }
+  $('img-k').addEventListener('input', drawK);
+  document.querySelectorAll('[data-k]').forEach(function (b) {
+    b.addEventListener('click', function () { $('img-k').value = b.getAttribute('data-k'); drawK(); });
+  });
+  $('img-k99').addEventListener('click', function () { if (img.s) { $('img-k').value = kFor(0.99); drawK(); } });
+  $('img-presets').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    pressOnly($('img-presets'), b);
+    $('img-file').value = '';
+    load(makePicture(b.getAttribute('data-img')));
+  });
+  $('img-file').addEventListener('change', function () {
+    var file = this.files && this.files[0]; if (!file) return;
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () { pressOnly($('img-presets'), null); load(fromImage(im)); URL.revokeObjectURL(url); };
+    im.onerror = function () { $('img-explain').textContent = 'That file could not be read as an image.'; URL.revokeObjectURL(url); };
+    im.src = url;
+  });
+  load(makePicture('shapes'));
+})();
+</script>
+</body>
+</html>

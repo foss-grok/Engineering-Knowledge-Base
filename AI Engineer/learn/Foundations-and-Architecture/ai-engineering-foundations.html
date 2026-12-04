@@ -72,17 +72,37 @@
     <h3>1.1 The single neuron</h3>
     <p>The smallest building block of a neural network is a single artificial neuron. It takes a vector of inputs \(x = (x_1, x_2, \dots, x_n)\), multiplies each input by a learned weight \(w_i\), sums the results, adds a learned bias \(b\), and passes the sum through a non-linear activation function \(f\):</p>
     <p>\[ z = \sum_{i=1}^{n} w_i x_i + b = w \cdot x + b \]</p>
+    <dl class="math-legend">
+      <div><dt>\(x_i\)</dt><dd>input number \(i\), out of \(n\) inputs</dd></div>
+      <div><dt>\(w_i\)</dt><dd>the weight for that input</dd></div>
+      <div><dt>\(b\)</dt><dd>the bias, a learned offset</dd></div>
+      <div><dt>\(z\)</dt><dd>the weighted sum before the activation</dd></div>
+    </dl>
     <p>\[ a = f(z) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(f\)</dt><dd>the activation function, such as ReLU or sigmoid</dd></div>
+      <div><dt>\(a\)</dt><dd>the neuron's output (its activation)</dd></div>
+    </dl>
     <p>Here \(z\) is called the <strong>pre-activation</strong> (or logit for the final layer), and \(a\) is the neuron's <strong>activation</strong> (its output). The weights \(w\) and bias \(b\) are the neuron's <strong>parameters</strong> - the numbers that training will adjust. Nothing about a single neuron is magical: it's a weighted sum passed through a squashing function.</p>
 
     <h3>1.2 Stacking neurons into layers</h3>
     <p>A <strong>layer</strong> is a group of neurons that all read the same input vector but each has its own independent weights and bias. If a layer has \(m\) neurons and the input has \(n\) dimensions, the layer's weights form a matrix \(W \in \mathbb{R}^{m \times n}\) and its biases form a vector \(b \in \mathbb{R}^{m}\). The whole layer computes:</p>
     <p>\[ z = Wx + b, \qquad a = f(z) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(W\)</dt><dd>the weight matrix: one row per neuron in the layer</dd></div>
+      <div><dt>\(x, b\)</dt><dd>the input vector and the bias vector</dd></div>
+      <div><dt>\(f\)</dt><dd>the activation, applied to each number</dd></div>
+    </dl>
     <p>where \(f\) is applied element-wise. This is why deep learning is fundamentally linear algebra: every layer is a matrix multiply plus a non-linearity, and a network is a chain of these operations.</p>
 
     <h3>1.3 A network is a composition of functions</h3>
     <p>A neural network with \(L\) layers is the composition:</p>
     <p>\[ \hat{y} = f_L\big(W_L \, f_{L-1}(\dots f_1(W_1 x + b_1) \dots) + b_L\big) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\hat{y}\)</dt><dd>the network's prediction</dd></div>
+      <div><dt>\(W_l, b_l, f_l\)</dt><dd>the weights, bias and activation of layer \(l\)</dd></div>
+      <div><dt>\(L\)</dt><dd>the number of layers</dd></div>
+    </dl>
     <p>Training adjusts every \(W_\ell\) and \(b_\ell\) (collectively called \(\theta\), the parameters) so that \(\hat{y}\) - the model's prediction - matches the true target \(y\) as closely as possible, across a whole dataset, according to some numeric measure of "closeness" called a <strong>loss function</strong>.</p>
     <p>For a language model specifically: the input \(x\) is a sequence of token embeddings (numeric vectors representing words/subwords, see the <a href="../../learn/Foundations-and-Architecture/ai-engineering-tokenization.html">Tokenization</a> page), and the output \(\hat y\) is a probability distribution over every possible next token in the vocabulary. Training nudges the parameters so that the model assigns high probability to the token that actually came next in real text.</p>
 
@@ -91,6 +111,10 @@
     <h3>1.4 Why depth matters (the universal approximation intuition)</h3>
     <p>A network with no activation function - just stacked linear layers - collapses mathematically into a single linear layer, because the product of matrices is still a matrix:</p>
     <p>\[ W_2(W_1 x) = (W_2 W_1)x = W' x \]</p>
+    <dl class="math-legend">
+      <div><dt>\(W_1, W_2\)</dt><dd>two layers with no activation between them</dd></div>
+      <div><dt>\(W'\)</dt><dd>their product, a single matrix: so two linear layers are no more powerful than one</dd></div>
+    </dl>
     <p>No matter how many linear layers you stack, you can only ever draw straight decision boundaries. Real-world data - language, images, audio - has highly non-linear structure: word meaning depends on context in non-additive ways, pixel patterns form curved edges, and so on. Inserting a non-linear activation function \(f\) between layers breaks this collapse and gives the network the ability to approximate arbitrarily complex functions, given enough width or depth (this is formalized by the <strong>Universal Approximation Theorem</strong>). Depth (many layers) tends to build features hierarchically: early layers learn simple local patterns, later layers combine them into increasingly abstract concepts. In language models this shows up as early transformer layers tracking local syntax and later layers tracking long-range meaning, coreference, and task-level abstractions.</p>
 
     <h3>1.5 Forward pass</h3>
@@ -110,6 +134,13 @@ loss = F.cross_entropy(
     <p>Training needs to know: "if I nudge this particular weight by a tiny amount, how much does the loss change?" That sensitivity is the <strong>gradient</strong> of the loss with respect to that weight, written \(\frac{\partial \mathcal{L}}{\partial w}\). Computing this for every parameter individually and from scratch would be astronomically expensive for a billion-parameter model. <strong>Backpropagation</strong> solves this efficiently using the <strong>chain rule</strong> of calculus, propagating gradients backward from the loss through each layer, re-using intermediate results computed during the forward pass.</p>
     <p>For a two-layer network \(a_1 = f_1(W_1 x + b_1)\), \(\hat y = f_2(W_2 a_1 + b_2)\), and loss \(\mathcal{L}(\hat y, y)\), the chain rule gives:</p>
     <p>\[ \frac{\partial \mathcal{L}}{\partial W_2} = \frac{\partial \mathcal{L}}{\partial \hat y} \cdot \frac{\partial \hat y}{\partial z_2} \cdot \frac{\partial z_2}{\partial W_2}, \qquad \frac{\partial \mathcal{L}}{\partial W_1} = \frac{\partial \mathcal{L}}{\partial \hat y} \cdot \frac{\partial \hat y}{\partial z_2} \cdot \frac{\partial z_2}{\partial a_1} \cdot \frac{\partial a_1}{\partial z_1} \cdot \frac{\partial z_1}{\partial W_1} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathcal{L}\)</dt><dd>the loss</dd></div>
+      <div><dt>\(\frac{\partial \mathcal{L}}{\partial W}\)</dt><dd>how the loss changes when a weight changes (the gradient)</dd></div>
+      <div><dt>\(z_1, z_2\)</dt><dd>the pre-activation values of layers 1 and 2</dd></div>
+      <div><dt>\(a_1\)</dt><dd>the output of layer 1 after its activation, \(a_1 = f(z_1)\)</dd></div>
+      <div><dt>\(\hat y\)</dt><dd>the prediction; the chain rule multiplies the local slopes from the loss back to each weight</dd></div>
+    </dl>
     <p>Notice that the term \(\frac{\partial \mathcal{L}}{\partial \hat y} \cdot \frac{\partial \hat y}{\partial z_2}\) is shared between both gradient calculations. Backpropagation computes this once at the output and reuses it as it walks backward layer by layer, which is why it is efficient: for a network with \(L\) layers, both the forward and backward pass cost roughly the same amount of computation, \(O(L)\), instead of costing exponentially more for deeper networks.</p>
     <p>Once every gradient is known, an <strong>optimizer</strong> (Section 2) uses them to update the parameters, nudging each weight a small step in the direction that reduces the loss.</p>
   </section>
@@ -119,14 +150,29 @@ loss = F.cross_entropy(
     <h3>2.1 Cross-entropy loss</h3>
     <p>Language models are trained with <strong>cross-entropy loss</strong>. At each position in a sequence, the model outputs a probability distribution \(\hat p\) over the whole vocabulary (via a softmax, see Section 4). If the true next token has index \(y\), the loss for that single prediction is:</p>
     <p>\[ \mathcal{L} = -\log \hat p_y = -\log \frac{e^{z_y}}{\sum_{j=1}^{V} e^{z_j}} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\hat p_y\)</dt><dd>the probability the model gave the correct class \(y\)</dd></div>
+      <div><dt>\(z_j\)</dt><dd>the raw score (logit) for class \(j\)</dd></div>
+      <div><dt>\(V\)</dt><dd>the number of classes, such as the vocabulary size</dd></div>
+    </dl>
     <p>where \(z\) is the vector of logits (pre-softmax scores) and \(V\) is the vocabulary size. Intuitively: if the model assigns high probability to the correct token, \(-\log \hat p_y\) is small (close to 0); if it assigns low probability, the loss is large (approaching infinity as \(\hat p_y \to 0\)). Minimizing average cross-entropy over a huge text corpus is mathematically equivalent to <strong>maximum likelihood estimation</strong> - finding the parameters that make the observed training text as probable as possible under the model.</p>
     <p>For a full sequence of length \(T\), the total loss is the average (or sum) of per-token losses:</p>
     <p>\[ \mathcal{L}_{\text{seq}} = -\frac{1}{T}\sum_{t=1}^{T} \log P(x_t \mid x_{&lt;t}) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(T\)</dt><dd>the number of tokens in the sequence</dd></div>
+      <div><dt>\(x_{&lt;t}\)</dt><dd>all the tokens before position \(t\)</dd></div>
+      <div><dt>\(P(x_t \mid x_{&lt;t})\)</dt><dd>the probability the model gave the true token at position \(t\)</dd></div>
+    </dl>
     <p>This is exactly next-token prediction: at every position, predict a distribution over what token comes next given everything before it, and penalize the model by how surprised it is by the true answer.</p>
 
     <h3>2.2 Gradient descent, the core training algorithm</h3>
     <p>Once gradients are known, the most basic update rule, <strong>gradient descent</strong>, moves every parameter a small step in the direction that decreases the loss fastest:</p>
     <p>\[ \theta_{t+1} = \theta_t - \eta \, \nabla_\theta \mathcal{L}(\theta_t) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\theta_t\)</dt><dd>the weights at step \(t\)</dd></div>
+      <div><dt>\(\eta\)</dt><dd>the learning rate, the step size</dd></div>
+      <div><dt>\(\nabla_\theta \mathcal{L}\)</dt><dd>the gradient: the direction in which the loss rises fastest, so we step the other way</dd></div>
+    </dl>
     <p>Here \(\eta\) is the <strong>learning rate</strong> - how big a step to take - and \(\nabla_\theta \mathcal{L}\) is the gradient vector (all the partial derivatives from backpropagation). Too large a learning rate causes the loss to oscillate or diverge; too small wastes compute crawling toward a solution. In practice we never compute the gradient over the entire dataset at once (that would be far too slow); instead we use <strong>mini-batch stochastic gradient descent</strong>, estimating the gradient from a small random batch of examples at each step. This introduces noise but is far cheaper and, in practice, generalizes better.</p>
 
     <h3>2.3 Optimizers: SGD, Adam, AdamW</h3>
@@ -134,11 +180,26 @@ loss = F.cross_entropy(
       <li><strong>SGD (Stochastic Gradient Descent)</strong> uses a single learning rate for all parameters and applies the raw update above (often with <em>momentum</em>, which accumulates a running average of past gradients to smooth out noisy steps: \(v_t = \beta v_{t-1} + \nabla_\theta \mathcal{L}\), then \(\theta_{t+1} = \theta_t - \eta v_t\)). It works well with careful tuning but can be slow and unstable on large transformer stacks because different parameters can need very different effective step sizes.</li>
       <li><strong>Adam</strong> gives every parameter its own adaptive learning rate by tracking a running estimate of the gradient's mean (first moment, \(m_t\)) and its uncentered variance (second moment, \(v_t\)):
         <p>\[ m_t = \beta_1 m_{t-1} + (1-\beta_1)g_t, \qquad v_t = \beta_2 v_{t-1} + (1-\beta_2)g_t^2 \]</p>
+        <dl class="math-legend">
+          <div><dt>\(g_t\)</dt><dd>the gradient at step \(t\)</dd></div>
+          <div><dt>\(m_t\)</dt><dd>a running average of the gradient (momentum)</dd></div>
+          <div><dt>\(v_t\)</dt><dd>a running average of the squared gradient (the scale)</dd></div>
+          <div><dt>\(\beta_1, \beta_2\)</dt><dd>how much of the old average to keep, often 0.9 and 0.999</dd></div>
+        </dl>
         <p>with bias-corrected estimates \(\hat m_t = m_t/(1-\beta_1^t)\), \(\hat v_t = v_t/(1-\beta_2^t)\), and the update:</p>
         <p>\[ \theta_{t+1} = \theta_t - \eta \, \frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} \]</p>
+        <dl class="math-legend">
+          <div><dt>\(\hat m_t, \hat v_t\)</dt><dd>the two averages, corrected for starting at zero</dd></div>
+          <div><dt>\(\epsilon\)</dt><dd>a tiny number that avoids dividing by zero</dd></div>
+          <div><dt>\(\eta\)</dt><dd>the learning rate</dd></div>
+        </dl>
         Parameters with historically large, noisy gradients get automatically smaller effective steps; parameters with small, consistent gradients get relatively larger steps. This makes Adam converge faster on the noisy, high-dimensional, non-convex loss surfaces typical of deep learning.</li>
       <li><strong>AdamW</strong> decouples weight decay (a regularization term that shrinks weights toward zero to reduce overfitting) from the gradient-based update. Plain Adam folds an L2 penalty into the gradient itself, which then gets rescaled by the adaptive \(\sqrt{\hat v_t}\) term - an unintended interaction that weakens regularization for parameters with large gradient variance. AdamW instead applies decay directly to the weights, separately from the adaptive step:
         <p>\[ \theta_{t+1} = \theta_t - \eta \left( \frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon} + \lambda \theta_t \right) \]</p>
+        <dl class="math-legend">
+          <div><dt>\(\lambda\)</dt><dd>the weight decay strength</dd></div>
+          <div><dt>\(\lambda \theta_t\)</dt><dd>pulls every weight a little toward zero, separately from the gradient step (the "W" in AdamW)</dd></div>
+        </dl>
         This decoupling gives more predictable, effective regularization, which is why AdamW is the default optimizer for LLM pretraining and fine-tuning.</li>
     </ul>
     <pre><code>optimizer = torch.optim.AdamW(
@@ -168,6 +229,11 @@ loss = F.cross_entropy(
     <h3>3.2 Residual (skip) connections</h3>
     <p>A residual connection adds a sublayer's input directly to its output instead of replacing it:</p>
     <p>\[ y = x + \text{Sublayer}(x) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(x\)</dt><dd>the input to the block</dd></div>
+      <div><dt>\(\text{Sublayer}\)</dt><dd>attention or the feed-forward network</dd></div>
+      <div><dt>\(y\)</dt><dd>the output: the input plus a learned change, so gradients can flow straight through the \(x\) path</dd></div>
+    </dl>
     <p>During backpropagation, the derivative of this sum with respect to \(x\) includes an identity term (\(\partial y/\partial x = I + \partial\,\text{Sublayer}/\partial x\)), which guarantees gradients have a direct, unimpeded path all the way back through the network regardless of depth. This single idea (from the ResNet paper, later adopted by the Transformer) is what makes training networks with dozens or hundreds of layers practical at all.</p>
 
     <h3>3.3 Batch, layer, and RMS normalization</h3>
@@ -198,6 +264,11 @@ loss = F.cross_entropy(
     <h3>5.1 Formal picture</h3>
     <p>A model's expected error on unseen data can be decomposed (informally) into three sources:</p>
     <p>\[ \text{Expected Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\text{Bias}\)</dt><dd>how far the average prediction is from the truth: error from a model that is too simple</dd></div>
+      <div><dt>\(\text{Variance}\)</dt><dd>how much predictions change with a different training set: error from a model that is too sensitive</dd></div>
+      <div><dt>\(\text{Irreducible Noise}\)</dt><dd>randomness in the data that no model can remove</dd></div>
+    </dl>
     <p><strong>Bias</strong> is error from a model being too simple to represent the true underlying pattern - systematic, consistent error regardless of which training data you happened to see. <strong>Variance</strong> is error from a model being so flexible that it fits noise/idiosyncrasies specific to the training set, so its predictions swing wildly depending on exactly which data it was trained on. <strong>Underfitting</strong> (high bias) means the model is too simple to capture patterns in the data; in LLM training this shows up as poor benchmark scores when model or data scale is too small relative to the task's complexity. <strong>Overfitting</strong> (high variance) means the model memorizes training examples rather than learning generalizable patterns; during LLM fine-tuning this appears when the model memorizes a small instruction dataset and its broader, pretrained capabilities degrade (a phenomenon often called "catastrophic forgetting").</p>
 
     <h3>5.2 Regularization techniques</h3>

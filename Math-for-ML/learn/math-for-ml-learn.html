@@ -72,6 +72,8 @@
       <li><a href="Linear-Algebra/math-inverse-determinant.html">The Inverse &amp; the Determinant</a>: undoing a map, and area and volume scaling</li>
       <li><a href="Linear-Algebra/math-orthogonality-projections.html">Orthogonality, Projections &amp; Least Squares</a>: right angles, the closest point and the best fit</li>
       <li><a href="Linear-Algebra/math-eigenvalues-eigenvectors.html">Eigenvalues &amp; Eigenvectors</a>: the directions a matrix only stretches</li>
+      <li><a href="Linear-Algebra/math-symmetric-positive-definite.html">Symmetric &amp; Positive Definite Matrices</a>: bowls, saddles, curvature and Cholesky</li>
+      <li><a href="Linear-Algebra/math-svd-low-rank.html">Singular Value Decomposition &amp; Low-Rank Approximation</a>: rotate, stretch, rotate, and keep what matters</li>
     </ol>
   </section>
 
@@ -92,8 +94,10 @@
       <li><a href="Linear-Algebra/math-inverse-determinant.html"><strong>The Inverse &amp; the Determinant</strong></a>: the 2 by 2 inverse derived, Gauss-Jordan, the determinant as area and volume, sign and zero, determinant rules, the invertible matrix theorem, solve instead of inv, condition numbers, Gaussian log-likelihood, normalizing flows, RoPE and Muon <span class="chip chip-trend">trending</span></li>
       <li><a href="Linear-Algebra/math-orthogonality-projections.html"><strong>Orthogonality, Projections &amp; Least Squares</strong></a>: perpendicular vectors, orthonormal bases, orthogonal matrices, projection onto a line and a subspace, the normal equations, the hat matrix, Gram-Schmidt, QR and why solvers use it, regression, removing a direction from activations, PCGrad, orthogonal init, the Muon optimizer and Newton-Schulz <span class="chip chip-trend">trending</span></li>
       <li><a href="Linear-Algebra/math-eigenvalues-eigenvectors.html"><strong>Eigenvalues &amp; Eigenvectors</strong></a>: Av = λv, the characteristic equation, trace and determinant checks, complex and defective cases, diagonalization, matrix powers, Markov chains, power iteration, the Rayleigh quotient, the spectral theorem, gradient descent stability and the edge of stability, exploding and vanishing RNNs, PCA, spectral normalization, Shampoo and SOAP <span class="chip chip-trend">trending</span></li>
+      <li><a href="Linear-Algebra/math-symmetric-positive-definite.html"><strong>Symmetric &amp; Positive Definite Matrices</strong></a>: the spectral theorem recap, quadratic forms as bowls, saddles and valleys, five equivalent tests for positive definite, Gram and covariance matrices, ellipses, Hessians and the second derivative test, convexity, the condition number and gradient descent speed, the Cholesky factorization, Mahalanobis distance, Gaussian processes, Newton's method, 3D Gaussian splatting covariances, Shampoo's matrix roots and the link to Muon <span class="chip chip-trend">trending</span></li>
+      <li><a href="Linear-Algebra/math-svd-low-rank.html"><strong>Singular Value Decomposition &amp; Low-Rank Approximation</strong></a>: rotate, stretch, rotate, computing U, Σ and V by hand, rank-1 pieces and the four subspaces, spectral, Frobenius and nuclear norms, the condition number, Eckart-Young, image and layer compression, multi-head latent attention, the pseudo-inverse and ridge as a filter, the polar decomposition and Muon, LoRA, PiSSA, LoRA-GA, DoRA, GaLore and LoRA Without Regret <span class="chip chip-trend">trending</span></li>
     </ul>
-    <p>Next in this part: symmetric and positive definite matrices; then SVD and low-rank approximation. See the <a href="../math-for-ml.html#syllabus">syllabus</a>.</p>
+    <p>Next in this part: PCA derived from scratch; then LU, QR and Cholesky; then tensors and einsum. See the <a href="../math-for-ml.html#syllabus">syllabus</a>.</p>
   </section>
 
   <section>
@@ -102,6 +106,7 @@
       <li><a href="../../Interactive Labs/vectors-matrices.html"><strong>Vectors &amp; Matrices lab</strong></a>: drag two vectors and watch norms, the dot product, the angle and the projection update; type a 2 by 2 matrix and watch it bend the grid</li>
       <li><a href="../../Interactive Labs/linear-systems.html"><strong>Linear Systems lab</strong></a>: step through Gaussian elimination with exact fractions and see the rank, the determinant and the solution set</li>
       <li><a href="../../Interactive Labs/eigenvectors.html"><strong>Eigenvector Explorer</strong></a>: turn a unit vector until A only stretches it, see real, repeated and complex eigenvalues, and run power iteration step by step</li>
+      <li><a href="../../Interactive Labs/svd-low-rank.html"><strong>SVD &amp; Low-Rank lab</strong></a>: watch V transpose, Sigma and U turn a circle into an ellipse, then compress a picture or your own image with a rank-k SVD</li>
     </ul>
   </section>
 

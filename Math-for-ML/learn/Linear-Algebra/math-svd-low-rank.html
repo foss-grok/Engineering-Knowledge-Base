@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+  <title>Singular Value Decomposition (SVD) &amp; Low-Rank Approximation for ML | Math for ML &amp; DL</title>
+  <meta name="description" content="The SVD from zero for ML: every matrix is a rotation, a stretch and a rotation; computing U, Sigma and V by hand; rank-1 pieces; spectral, Frobenius and nuclear norms; the Eckart-Young theorem and the best low-rank approximation; image and layer compression; the pseudo-inverse; the polar decomposition and Muon; LoRA, PiSSA, LoRA-GA, DoRA, GaLore and multi-head latent attention. Worked numbers, diagrams, a lab, code and practice problems.">
+  <link rel="stylesheet" href="../../../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Singular Value Decomposition (SVD) &amp; Low-Rank Approximation for ML | Math for ML &amp; DL">
+  <meta property="og:description" content="The SVD from zero for ML: every matrix is a rotation, a stretch and a rotation; computing U, Sigma and V by hand; rank-1 pieces; spectral, Frobenius and nuclear norms; the Eckart-Young theorem and the best low-rank approximation; image and layer compression; the pseudo-inverse; the polar decomposition and Muon; LoRA, PiSSA, LoRA-GA, DoRA, GaLore and multi-head latent attention. Worked numbers, diagrams, a lab, code and practice problems.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Singular Value Decomposition (SVD) &amp; Low-Rank Approximation for ML | Math for ML &amp; DL">
+  <meta name="twitter:description" content="The SVD from zero for ML: every matrix is a rotation, a stretch and a rotation; computing U, Sigma and V by hand; rank-1 pieces; spectral, Frobenius and nuclear norms; the Eckart-Young theorem and the best low-rank approximation; image and layer compression; the pseudo-inverse; the polar decomposition and Muon; LoRA, PiSSA, LoRA-GA, DoRA, GaLore and multi-head latent attention. Worked numbers, diagrams, a lab, code and practice problems.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Singular Value Decomposition & Low-Rank Approximation","name":"Singular Value Decomposition (SVD) & Low-Rank Approximation for ML | Math for ML & DL","description":"The SVD from zero for ML: every matrix is a rotation, a stretch and a rotation; computing U, Sigma and V by hand; rank-1 pieces; spectral, Frobenius and nuclear norms; the Eckart-Young theorem and the best low-rank approximation; image and layer compression; the pseudo-inverse; the polar decomposition and Muon; LoRA, PiSSA, LoRA-GA, DoRA, GaLore and multi-head latent attention. Worked numbers, diagrams, a lab, code and practice problems.","url":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html","mainEntityOfPage":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"},{"@type":"ListItem","position":3,"name":"Learn","item":"https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html"},{"@type":"ListItem","position":4,"name":"SVD & Low-Rank Approximation","item":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html" aria-current="true">Math for ML</a>
+      <a href="../../../interview-guide/index.html">Interview Guide</a>
+      <a href="../../../Interactive Labs/index.html">Labs</a>
+      <a href="../../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../../index.html">Home</a> &rsaquo; <a href="../../math-for-ml.html">Math for ML &amp; DL</a> &rsaquo; <a href="../math-for-ml-learn.html">Learn</a> &rsaquo; SVD &amp; Low-Rank Approximation</p>
+  </nav>
+  <h1>Singular Value Decomposition &amp; Low-Rank Approximation</h1>
+  <p>The <strong>singular value decomposition</strong> (SVD) says that every matrix, of any shape, does three simple things in a row: it rotates, it stretches along perpendicular axes, and it rotates again. The stretch factors, called <strong>singular values</strong>, tell you how much each direction matters. Keep only the biggest ones and you get the best possible small version of the matrix. That one idea powers image compression, recommender systems, PCA, the pseudo-inverse, LoRA fine-tuning, low-rank optimizers and the compressed key-value cache in some of today's largest models. Try it in the <a href="../../../Interactive Labs/svd-low-rank.html">SVD &amp; Low-Rank lab</a>.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why This Matters</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#picture">The Picture: Rotate, Stretch, Rotate</a></li>
+    <li><a href="#definition">The SVD, Written Out</a></li>
+    <li><a href="#compute">Computing the SVD by Hand</a></li>
+    <li><a href="#rank-one">A Sum of Rank-1 Pieces</a></li>
+    <li><a href="#norms">Norms and the Condition Number</a></li>
+    <li><a href="#eckart-young">The Best Low-Rank Approximation (Eckart-Young)</a></li>
+    <li><a href="#compression">Low-Rank Compression: Images and Layers</a></li>
+    <li><a href="#pseudo-inverse">The Pseudo-Inverse</a></li>
+    <li><a href="#polar">The Polar Decomposition and Muon</a></li>
+    <li><a href="#lora">LoRA and Its Variants Through the SVD</a></li>
+    <li><a href="#code">In Code</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#practice">Practice Problems</a></li>
+    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="why">
+    <h2>1. Why This Matters</h2>
+    <p>Eigenvectors were great, but they have limits: only square matrices have them, they may be complex, and they are perpendicular only for symmetric matrices. Real data matrices are rectangular: 10,000 users by 500 movies, 4,096 outputs by 11,008 inputs in a transformer layer. The SVD works for all of them, always with real numbers and always with perpendicular directions.</p>
+    <p>It also answers a very practical question: <em>if I may only keep a little information about this matrix, what should I keep?</em> The answer is the top few singular directions, and a theorem says no other choice of the same size does better. This page builds on <a href="math-symmetric-positive-definite.html">symmetric and positive definite matrices</a>, <a href="math-eigenvalues-eigenvectors.html">eigenvalues</a>, <a href="math-orthogonality-projections.html">orthogonal matrices and projections</a> and <a href="math-span-basis-rank.html">rank</a>.</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <ul>
+      <li><strong>Orthogonal matrix</strong>: a square matrix whose columns are unit length and at right angles. It rotates (or reflects) without stretching, and its inverse is its transpose.</li>
+      <li><strong>Singular values</strong> \(\sigma_1 \ge \sigma_2 \ge \cdots \ge 0\) (Greek "sigma"): the stretch factors of a matrix, always real and never negative, listed from biggest to smallest.</li>
+      <li><strong>Right singular vectors</strong> \(\mathbf{v}_i\): perpendicular input directions. <strong>Left singular vectors</strong> \(\mathbf{u}_i\): perpendicular output directions.</li>
+      <li><strong>Rank</strong>: the number of independent directions a matrix really uses; it equals the number of non-zero singular values.</li>
+      <li><strong>Low-rank approximation</strong>: a matrix of small rank that is as close as possible to a given one.</li>
+      <li><strong>Frobenius norm</strong> \(\|A\|_F\): the square root of the sum of all squared entries, the plain "size" of a matrix.</li>
+      <li><strong>Pseudo-inverse</strong> \(A^+\): the best stand-in for an inverse when a matrix has none.</li>
+    </ul>
+  </section>
+
+  <section id="picture">
+    <h2>3. The Picture: Rotate, Stretch, Rotate</h2>
+    <p>Take \(A = \begin{bmatrix} 3 &amp; 0 \\ 4 &amp; 5 \end{bmatrix}\) and apply it to every point of the unit circle. You get an ellipse, like on the <a href="math-eigenvalues-eigenvectors.html">eigenvalues page</a>. But this time ask a different question: <em>which two perpendicular input directions land on the two axes of that ellipse?</em> They always exist, for any matrix. For this one they are \(\mathbf{v}_1 = \tfrac{1}{\sqrt{2}}(1, 1)\) and \(\mathbf{v}_2 = \tfrac{1}{\sqrt{2}}(-1, 1)\):</p>
+    <ul>
+      <li>\(A\mathbf{v}_1 = \tfrac{1}{\sqrt{2}}(3, 9)\), of length \(\sqrt{45} = 3\sqrt{5} \approx 6.708\). That is the long axis.</li>
+      <li>\(A\mathbf{v}_2 = \tfrac{1}{\sqrt{2}}(-3, 1)\), of length \(\sqrt{5} \approx 2.236\). That is the short axis.</li>
+      <li>The outputs are perpendicular too: \((3, 9) \cdot (-3, 1) = -9 + 9 = 0\).</li>
+    </ul>
+    <p>So \(A\) does three things. It turns the input so that \(\mathbf{v}_1, \mathbf{v}_2\) line up with the axes; it stretches the axes by 6.708 and 2.236; and it turns the result so the axes point along \(\mathbf{u}_1, \mathbf{u}_2\), the directions of the ellipse's axes. The key relation, one per direction:</p>
+    <p>\[ A\,\mathbf{v}_i = \sigma_i\,\mathbf{u}_i \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{v}_i\)</dt><dd>the \(i\)-th right singular vector: a unit input direction; all of them are perpendicular to each other</dd></div>
+      <div><dt>\(\sigma_i\)</dt><dd>the \(i\)-th singular value: how much \(A\) stretches that direction (never negative)</dd></div>
+      <div><dt>\(\mathbf{u}_i\)</dt><dd>the \(i\)-th left singular vector: the unit output direction it lands on; also all perpendicular</dd></div>
+    </dl>
+    <!-- diagram:m-svd-steps:start -->
+<figure class="diagram" id="fig-m-svd-steps">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-m-svd-steps-t dg-m-svd-steps-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-svd-steps-t">The SVD: rotate, stretch, rotate</title>
+<desc id="dg-m-svd-steps-d">A = [3 0; 4 5] = U Σ Vᵀ acting on the unit circle. Panel 1: the circle with the perpendicular input directions v₁ = (1, 1)/√2 and v₂ = (−1, 1)/√2. Panel 2: Vᵀ turns them onto the axes. Panel 3: Σ stretches the axes by σ₁ ≈ 6.71 and σ₂ ≈ 2.24. Panel 4: U turns the result so the axes point along u₁ = (1, 3)/√10 and u₂ = (−3, 1)/√10. The final ellipse is A applied to the circle.</desc>
+<defs>
+<marker id="dg-m-svd-steps-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-svd-steps-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-svd-steps-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-svd-steps-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="16" y1="220" x2="16" y2="50"/>
+<line class="dg-grid" x1="58.5" y1="220" x2="58.5" y2="50"/>
+<line class="dg-grid" x1="101" y1="220" x2="101" y2="50"/>
+<line class="dg-grid" x1="143.5" y1="220" x2="143.5" y2="50"/>
+<line class="dg-grid" x1="186" y1="220" x2="186" y2="50"/>
+<line class="dg-grid" x1="16" y1="220" x2="186" y2="220"/>
+<line class="dg-grid" x1="16" y1="177.5" x2="186" y2="177.5"/>
+<line class="dg-grid" x1="16" y1="135" x2="186" y2="135"/>
+<line class="dg-grid" x1="16" y1="92.5" x2="186" y2="92.5"/>
+<line class="dg-grid" x1="16" y1="50" x2="186" y2="50"/>
+<line class="dg-axis" x1="16" y1="135" x2="186" y2="135"/>
+<line class="dg-axis" x1="101" y1="220" x2="101" y2="50"/>
+<line class="dg-grid" x1="202" y1="220" x2="202" y2="50"/>
+<line class="dg-grid" x1="244.5" y1="220" x2="244.5" y2="50"/>
+<line class="dg-grid" x1="287" y1="220" x2="287" y2="50"/>
+<line class="dg-grid" x1="329.5" y1="220" x2="329.5" y2="50"/>
+<line class="dg-grid" x1="372" y1="220" x2="372" y2="50"/>
+<line class="dg-grid" x1="202" y1="220" x2="372" y2="220"/>
+<line class="dg-grid" x1="202" y1="177.5" x2="372" y2="177.5"/>
+<line class="dg-grid" x1="202" y1="135" x2="372" y2="135"/>
+<line class="dg-grid" x1="202" y1="92.5" x2="372" y2="92.5"/>
+<line class="dg-grid" x1="202" y1="50" x2="372" y2="50"/>
+<line class="dg-axis" x1="202" y1="135" x2="372" y2="135"/>
+<line class="dg-axis" x1="287" y1="220" x2="287" y2="50"/>
+<line class="dg-grid" x1="390.4" y1="220" x2="390.4" y2="50"/>
+<line class="dg-grid" x1="431.7" y1="220" x2="431.7" y2="50"/>
+<line class="dg-grid" x1="473" y1="220" x2="473" y2="50"/>
+<line class="dg-grid" x1="514.3" y1="220" x2="514.3" y2="50"/>
+<line class="dg-grid" x1="555.6" y1="220" x2="555.6" y2="50"/>
+<line class="dg-grid" x1="388" y1="217.6" x2="558" y2="217.6"/>
+<line class="dg-grid" x1="388" y1="176.3" x2="558" y2="176.3"/>
+<line class="dg-grid" x1="388" y1="135" x2="558" y2="135"/>
+<line class="dg-grid" x1="388" y1="93.7" x2="558" y2="93.7"/>
+<line class="dg-grid" x1="388" y1="52.4" x2="558" y2="52.4"/>
+<line class="dg-axis" x1="388" y1="135" x2="558" y2="135"/>
+<line class="dg-axis" x1="473" y1="220" x2="473" y2="50"/>
+<line class="dg-grid" x1="576.4" y1="220" x2="576.4" y2="50"/>
+<line class="dg-grid" x1="617.7" y1="220" x2="617.7" y2="50"/>
+<line class="dg-grid" x1="659" y1="220" x2="659" y2="50"/>
+<line class="dg-grid" x1="700.3" y1="220" x2="700.3" y2="50"/>
+<line class="dg-grid" x1="741.6" y1="220" x2="741.6" y2="50"/>
+<line class="dg-grid" x1="574" y1="217.6" x2="744" y2="217.6"/>
+<line class="dg-grid" x1="574" y1="176.3" x2="744" y2="176.3"/>
+<line class="dg-grid" x1="574" y1="135" x2="744" y2="135"/>
+<line class="dg-grid" x1="574" y1="93.7" x2="744" y2="93.7"/>
+<line class="dg-grid" x1="574" y1="52.4" x2="744" y2="52.4"/>
+<line class="dg-axis" x1="574" y1="135" x2="744" y2="135"/>
+<line class="dg-axis" x1="659" y1="220" x2="659" y2="50"/>
+<polyline class="dg-plot-2" points="161.7,135 161.6,131.8 161.4,128.7 161,125.5 160.4,122.4 159.6,119.3 158.7,116.2 157.7,113.2 156.5,110.3 155.1,107.4 153.6,104.6 151.9,101.9 150.1,99.3 148.2,96.8 146.1,94.4 143.9,92.1 141.6,89.9 139.2,87.8 136.7,85.9 134.1,84.1 131.4,82.4 128.6,80.9 125.7,79.5 122.8,78.3 119.8,77.3 116.7,76.4 113.6,75.6 110.5,75 107.3,74.6 104.2,74.4 101,74.3 97.8,74.4 94.7,74.6 91.5,75 88.4,75.6 85.3,76.4 82.2,77.3 79.2,78.3 76.3,79.5 73.4,80.9 70.6,82.4 67.9,84.1 65.3,85.9 62.8,87.8 60.4,89.9 58.1,92.1 55.9,94.4 53.8,96.8 51.9,99.3 50.1,101.9 48.4,104.6 46.9,107.4 45.5,110.3 44.3,113.2 43.3,116.2 42.4,119.3 41.6,122.4 41,125.5 40.6,128.7 40.4,131.8 40.3,135 40.4,138.2 40.6,141.3 41,144.5 41.6,147.6 42.4,150.7 43.3,153.8 44.3,156.8 45.5,159.7 46.9,162.6 48.4,165.4 50.1,168.1 51.9,170.7 53.8,173.2 55.9,175.6 58.1,177.9 60.4,180.1 62.8,182.2 65.3,184.1 67.9,185.9 70.6,187.6 73.4,189.1 76.3,190.5 79.2,191.7 82.2,192.7 85.3,193.6 88.4,194.4 91.5,195 94.7,195.4 97.8,195.6 101,195.7 104.2,195.6 107.3,195.4 110.5,195 113.6,194.4 116.7,193.6 119.8,192.7 122.8,191.7 125.7,190.5 128.6,189.1 131.4,187.6 134.1,185.9 136.7,184.1 139.2,182.2 141.6,180.1 143.9,177.9 146.1,175.6 148.2,173.2 150.1,170.7 151.9,168.1 153.6,165.4 155.1,162.6 156.5,159.7 157.7,156.8 158.7,153.8 159.6,150.7 160.4,147.6 161,144.5 161.4,141.3 161.6,138.2 161.7,135"/>
+<polyline class="dg-plot-2" points="347.7,135 347.6,131.8 347.4,128.7 347,125.5 346.4,122.4 345.6,119.3 344.7,116.2 343.7,113.2 342.5,110.3 341.1,107.4 339.6,104.6 337.9,101.9 336.1,99.3 334.2,96.8 332.1,94.4 329.9,92.1 327.6,89.9 325.2,87.8 322.7,85.9 320.1,84.1 317.4,82.4 314.6,80.9 311.7,79.5 308.8,78.3 305.8,77.3 302.7,76.4 299.6,75.6 296.5,75 293.3,74.6 290.2,74.4 287,74.3 283.8,74.4 280.7,74.6 277.5,75 274.4,75.6 271.3,76.4 268.2,77.3 265.2,78.3 262.3,79.5 259.4,80.9 256.6,82.4 253.9,84.1 251.3,85.9 248.8,87.8 246.4,89.9 244.1,92.1 241.9,94.4 239.8,96.8 237.9,99.3 236.1,101.9 234.4,104.6 232.9,107.4 231.5,110.3 230.3,113.2 229.3,116.2 228.4,119.3 227.6,122.4 227,125.5 226.6,128.7 226.4,131.8 226.3,135 226.4,138.2 226.6,141.3 227,144.5 227.6,147.6 228.4,150.7 229.3,153.8 230.3,156.8 231.5,159.7 232.9,162.6 234.4,165.4 236.1,168.1 237.9,170.7 239.8,173.2 241.9,175.6 244.1,177.9 246.4,180.1 248.8,182.2 251.3,184.1 253.9,185.9 256.6,187.6 259.4,189.1 262.3,190.5 265.2,191.7 268.2,192.7 271.3,193.6 274.4,194.4 277.5,195 280.7,195.4 283.8,195.6 287,195.7 290.2,195.6 293.3,195.4 296.5,195 299.6,194.4 302.7,193.6 305.8,192.7 308.8,191.7 311.7,190.5 314.6,189.1 317.4,187.6 320.1,185.9 322.7,184.1 325.2,182.2 327.6,180.1 329.9,177.9 332.1,175.6 334.2,173.2 336.1,170.7 337.9,168.1 339.6,165.4 341.1,162.6 342.5,159.7 343.7,156.8 344.7,153.8 345.6,150.7 346.4,147.6 347,144.5 347.4,141.3 347.6,138.2 347.7,135"/>
+<polyline class="dg-plot" points="552.2,135 552.1,133.6 551.8,132.2 551.2,130.9 550.5,129.5 549.5,128.2 548.3,126.8 546.9,125.5 545.3,124.3 543.6,123 541.6,121.8 539.4,120.6 537.1,119.5 534.5,118.4 531.9,117.3 529,116.3 526,115.4 522.8,114.5 519.5,113.6 516.1,112.9 512.6,112.1 509,111.5 505.2,110.9 501.4,110.4 497.5,109.9 493.5,109.5 489.5,109.2 485.4,108.9 481.3,108.7 477.1,108.6 473,108.6 468.9,108.6 464.7,108.7 460.6,108.9 456.5,109.2 452.5,109.5 448.5,109.9 444.6,110.4 440.8,110.9 437,111.5 433.4,112.1 429.9,112.9 426.5,113.6 423.2,114.5 420,115.4 417,116.3 414.1,117.3 411.5,118.4 408.9,119.5 406.6,120.6 404.4,121.8 402.4,123 400.7,124.3 399.1,125.5 397.7,126.8 396.5,128.2 395.5,129.5 394.8,130.9 394.2,132.2 393.9,133.6 393.8,135 393.9,136.4 394.2,137.8 394.8,139.1 395.5,140.5 396.5,141.8 397.7,143.2 399.1,144.5 400.7,145.7 402.4,147 404.4,148.2 406.6,149.4 408.9,150.5 411.5,151.6 414.1,152.7 417,153.7 420,154.6 423.2,155.5 426.5,156.4 429.9,157.1 433.4,157.9 437,158.5 440.8,159.1 444.6,159.6 448.5,160.1 452.5,160.5 456.5,160.8 460.6,161.1 464.7,161.3 468.9,161.4 473,161.4 477.1,161.4 481.3,161.3 485.4,161.1 489.5,160.8 493.5,160.5 497.5,160.1 501.4,159.6 505.2,159.1 509,158.5 512.6,157.9 516.1,157.1 519.5,156.4 522.8,155.5 526,154.6 529,153.7 531.9,152.7 534.5,151.6 537.1,150.5 539.4,149.4 541.6,148.2 543.6,147 545.3,145.7 546.9,144.5 548.3,143.2 549.5,141.8 550.5,140.5 551.2,139.1 551.8,137.8 552.1,136.4 552.2,135"/>
+<polyline class="dg-plot" points="694.4,87.8 694.4,84.8 694.2,81.9 694,79.1 693.6,76.5 693.2,74.1 692.7,71.8 692.1,69.8 691.4,67.9 690.6,66.1 689.7,64.6 688.7,63.2 687.7,62.1 686.5,61.2 685.3,60.4 684,59.9 682.7,59.5 681.3,59.4 679.8,59.5 678.3,59.8 676.7,60.3 675.1,61 673.4,61.9 671.7,63 669.9,64.3 668.2,65.8 666.4,67.4 664.5,69.3 662.7,71.4 660.9,73.6 659,76 657.1,78.5 655.3,81.2 653.5,84.1 651.6,87.1 649.8,90.2 648.1,93.5 646.3,96.8 644.6,100.3 642.9,103.8 641.3,107.5 639.7,111.2 638.2,115 636.7,118.8 635.3,122.7 634,126.7 632.7,130.6 631.5,134.6 630.3,138.5 629.3,142.5 628.3,146.4 627.4,150.3 626.6,154.1 625.9,157.9 625.3,161.7 624.8,165.3 624.4,168.9 624,172.4 623.8,175.8 623.6,179.1 623.6,182.2 623.6,185.2 623.8,188.1 624,190.9 624.4,193.5 624.8,195.9 625.3,198.2 625.9,200.2 626.6,202.1 627.4,203.9 628.3,205.4 629.3,206.8 630.3,207.9 631.5,208.8 632.7,209.6 634,210.1 635.3,210.5 636.7,210.6 638.2,210.5 639.7,210.2 641.3,209.7 642.9,209 644.6,208.1 646.3,207 648.1,205.7 649.8,204.2 651.6,202.6 653.5,200.7 655.3,198.6 657.1,196.4 659,194 660.9,191.5 662.7,188.8 664.5,185.9 666.4,182.9 668.2,179.8 669.9,176.5 671.7,173.2 673.4,169.7 675.1,166.2 676.7,162.5 678.3,158.8 679.8,155 681.3,151.2 682.7,147.3 684,143.3 685.3,139.4 686.5,135.4 687.7,131.5 688.7,127.5 689.7,123.6 690.6,119.7 691.4,115.9 692.1,112.1 692.7,108.3 693.2,104.7 693.6,101.1 694,97.6 694.2,94.2 694.4,90.9 694.4,87.8"/>
+<line class="dg-v1" x1="101" y1="135" x2="143.9" y2="92.1" marker-end="url(#dg-m-svd-steps-h1)"/>
+<line class="dg-v2" x1="101" y1="135" x2="58.1" y2="92.1" marker-end="url(#dg-m-svd-steps-h2)"/>
+<line class="dg-v0" x1="188" y1="135" x2="200" y2="135" marker-end="url(#dg-m-svd-steps-h0)"/>
+<line class="dg-v1" x1="287" y1="135" x2="347.7" y2="135" marker-end="url(#dg-m-svd-steps-h1)"/>
+<line class="dg-v2" x1="287" y1="135" x2="287" y2="74.3" marker-end="url(#dg-m-svd-steps-h2)"/>
+<line class="dg-v0" x1="374" y1="135" x2="386" y2="135" marker-end="url(#dg-m-svd-steps-h0)"/>
+<line class="dg-v1" x1="473" y1="135" x2="552.2" y2="135" marker-end="url(#dg-m-svd-steps-h1)"/>
+<line class="dg-v2" x1="473" y1="135" x2="473" y2="108.6" marker-end="url(#dg-m-svd-steps-h2)"/>
+<line class="dg-v0" x1="560" y1="135" x2="572" y2="135" marker-end="url(#dg-m-svd-steps-h0)"/>
+<line class="dg-v1" x1="659" y1="135" x2="684" y2="59.9" marker-end="url(#dg-m-svd-steps-h1)"/>
+<line class="dg-v2" x1="659" y1="135" x2="634" y2="126.7" marker-end="url(#dg-m-svd-steps-h2)"/>
+<text class="dg-t" x="101" y="34" text-anchor="middle">1. input x</text>
+<text class="dg-s" x="101" y="244" text-anchor="middle">v₁, v₂ at right angles</text>
+<text class="dg-t" x="287" y="34" text-anchor="middle">2. after Vᵀ</text>
+<text class="dg-s" x="287" y="244" text-anchor="middle">turned onto the axes</text>
+<text class="dg-t" x="473" y="34" text-anchor="middle">3. after Σ</text>
+<text class="dg-s" x="473" y="244" text-anchor="middle">stretched by 6.71 and 2.24</text>
+<text class="dg-t" x="659" y="34" text-anchor="middle">4. after U: Ax</text>
+<text class="dg-s" x="659" y="244" text-anchor="middle">σ₁u₁ and σ₂u₂</text>
+<text class="dg-s" x="380" y="282" text-anchor="middle">Scale: panels 1 and 2 show radius 1; panels 3 and 4 are zoomed out about 5 times.</text>
+<text class="dg-s" x="380" y="304" text-anchor="middle">Teal arrow: the first direction (σ₁ = 6.71). Indigo arrow: the second direction (σ₂ = 2.24).</text>
+</svg>
+</div>
+<figcaption>Every matrix is a rotation, then a stretch along the axes, then another rotation. The circle becomes an ellipse with axes σ₁u₁ and σ₂u₂.</figcaption>
+</figure>
+<!-- diagram:m-svd-steps:end -->
+    <p>Compare with eigenvectors: an eigenvector must come out pointing the <em>same</em> way it went in, \(A\mathbf{v} = \lambda\mathbf{v}\). A singular vector only needs to come out along <em>some</em> perpendicular direction \(\mathbf{u}\). That small change is why the SVD always exists.</p>
+  </section>
+
+  <section id="definition">
+    <h2>4. The SVD, Written Out</h2>
+    <p>Stack the relations \(A\mathbf{v}_i = \sigma_i\mathbf{u}_i\) side by side as columns: \(AV = U\Sigma\). Since \(V\) is orthogonal, multiply on the right by \(V^\top\):</p>
+    <p>\[ A = U\,\Sigma\,V^\top, \qquad A \in \mathbb{R}^{m \times n},\ \ U \in \mathbb{R}^{m \times m},\ \ \Sigma \in \mathbb{R}^{m \times n},\ \ V \in \mathbb{R}^{n \times n} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A\)</dt><dd>any real matrix with \(m\) rows and \(n\) columns; it does not need to be square, symmetric or invertible</dd></div>
+      <div><dt>\(V^\top\)</dt><dd>step 1, a rotation of the input space: it turns each \(\mathbf{v}_i\) onto the \(i\)-th coordinate axis</dd></div>
+      <div><dt>\(\Sigma\)</dt><dd>step 2, a stretch: zero everywhere except \(\sigma_1, \sigma_2, \ldots\) on the diagonal; it also changes the length of the vector from \(n\) to \(m\)</dd></div>
+      <div><dt>\(U\)</dt><dd>step 3, a rotation of the output space: it turns the \(i\)-th axis onto \(\mathbf{u}_i\)</dd></div>
+      <div><dt>\(\mathbb{R}^{m \times n}\)</dt><dd>the set of real matrices with \(m\) rows and \(n\) columns</dd></div>
+    </dl>
+    <p>Read the product right to left, because that is the order in which it acts on a vector \(\mathbf{x}\): \(A\mathbf{x} = U(\Sigma(V^\top\mathbf{x}))\).</p>
+    <p><strong>The thin SVD.</strong> If \(m &gt; n\), the last \(m - n\) rows of \(\Sigma\) are all zero, so the last columns of \(U\) never matter. Code usually drops them and keeps \(U\) as \(m \times n\), \(\Sigma\) as \(n \times n\). In NumPy that is <code>np.linalg.svd(A, full_matrices=False)</code>. If \(A\) has rank \(r\), you can go further and keep only \(r\) columns: the <strong>compact SVD</strong>.</p>
+    <p><strong>Facts that always hold.</strong> The singular values are unique. The singular vectors are unique up to sign when the singular values are all different: flipping both \(\mathbf{u}_i\) and \(\mathbf{v}_i\) gives another valid SVD. That is why two libraries can print different-looking answers that are both right.</p>
+  </section>
+
+  <section id="compute">
+    <h2>5. Computing the SVD by Hand</h2>
+    <p>The trick is to make a symmetric matrix, because symmetric matrices have perpendicular eigenvectors. Multiply \(A\) by its transpose:</p>
+    <p>\[ A^\top A = (U\Sigma V^\top)^\top (U\Sigma V^\top) = V\,\Sigma^\top U^\top U\,\Sigma\,V^\top = V\,(\Sigma^\top\Sigma)\,V^\top \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A^\top A\)</dt><dd>an \(n \times n\) symmetric positive semidefinite matrix (a Gram matrix)</dd></div>
+      <div><dt>\(U^\top U = I\)</dt><dd>because \(U\) is orthogonal; that is what makes the middle collapse</dd></div>
+      <div><dt>\(\Sigma^\top\Sigma\)</dt><dd>a diagonal matrix with \(\sigma_i^2\) on the diagonal</dd></div>
+    </dl>
+    <p>This is the spectral theorem for \(A^\top A\). So the recipe is:</p>
+    <ol>
+      <li>Find the eigenvalues of \(A^\top A\). Their square roots are the singular values: \(\sigma_i = \sqrt{\lambda_i(A^\top A)}\).</li>
+      <li>The unit eigenvectors of \(A^\top A\) are the right singular vectors \(\mathbf{v}_i\).</li>
+      <li>Get each left singular vector from \(\mathbf{u}_i = A\mathbf{v}_i / \sigma_i\) (for \(\sigma_i &gt; 0\)).</li>
+    </ol>
+    <p>(The same argument gives \(AA^\top = U(\Sigma\Sigma^\top)U^\top\), so the \(\mathbf{u}_i\) are the eigenvectors of \(AA^\top\). Step 3 is easier, and it gets the signs to match.)</p>
+    <p><strong>Worked.</strong> \(A = \begin{bmatrix} 3 &amp; 0 \\ 4 &amp; 5 \end{bmatrix}\).</p>
+    <ol>
+      <li>\(A^\top A = \begin{bmatrix} 3 &amp; 4 \\ 0 &amp; 5 \end{bmatrix}\begin{bmatrix} 3 &amp; 0 \\ 4 &amp; 5 \end{bmatrix} = \begin{bmatrix} 25 &amp; 20 \\ 20 &amp; 25 \end{bmatrix}\). Trace 50, determinant \(625 - 400 = 225\), so \(\lambda^2 - 50\lambda + 225 = (\lambda - 45)(\lambda - 5) = 0\). Singular values: \(\sigma_1 = \sqrt{45} = 3\sqrt{5} \approx 6.708\) and \(\sigma_2 = \sqrt{5} \approx 2.236\).</li>
+      <li>For 45: \(A^\top A - 45I = \begin{bmatrix} -20 &amp; 20 \\ 20 &amp; -20 \end{bmatrix}\), so \(\mathbf{v}_1 = \tfrac{1}{\sqrt{2}}(1, 1)\). For 5: \(\mathbf{v}_2 = \tfrac{1}{\sqrt{2}}(-1, 1)\).</li>
+      <li>\(\mathbf{u}_1 = A\mathbf{v}_1/\sigma_1 = \tfrac{1}{\sqrt{2}}(3, 9)/(3\sqrt{5}) = \tfrac{1}{\sqrt{10}}(1, 3)\). \(\mathbf{u}_2 = A\mathbf{v}_2/\sigma_2 = \tfrac{1}{\sqrt{2}}(-3, 1)/\sqrt{5} = \tfrac{1}{\sqrt{10}}(-3, 1)\).</li>
+    </ol>
+    <p>So \(A = \tfrac{1}{\sqrt{10}}\begin{bmatrix} 1 &amp; -3 \\ 3 &amp; 1 \end{bmatrix} \begin{bmatrix} 3\sqrt{5} &amp; 0 \\ 0 &amp; \sqrt{5} \end{bmatrix} \tfrac{1}{\sqrt{2}}\begin{bmatrix} 1 &amp; 1 \\ -1 &amp; 1 \end{bmatrix}\). Two checks: \(|\det A| = 15 = \sigma_1\sigma_2 = 3\sqrt{5} \cdot \sqrt{5}\), and the eigenvalues of \(A\) are 3 and 5 (it is triangular), which are <em>not</em> the singular values. For a non-symmetric matrix the two lists differ.</p>
+    <p><strong>How computers do it.</strong> Forming \(A^\top A\) squares the condition number and loses accuracy for small singular values, so libraries never do that. They use the Golub-Kahan method: orthogonal steps reduce \(A\) to a two-diagonal (bidiagonal) form, then a QR-style iteration finishes it. The cost is about \(mn^2\) operations for an \(m \times n\) matrix with \(m \ge n\). For huge matrices where you need only the top \(k\) directions, <strong>randomized SVD</strong> (Halko, Martinsson and Tropp, <a href="https://arxiv.org/abs/0909.4061" rel="noopener noreferrer">2011</a>) multiplies \(A\) by a few random vectors, orthogonalizes the result with QR, and does a small exact SVD; <code>torch.svd_lowrank</code> and scikit-learn's <code>randomized_svd</code> use it.</p>
+  </section>
+
+  <section id="rank-one">
+    <h2>6. A Sum of Rank-1 Pieces</h2>
+    <p>Multiply \(U\Sigma V^\top\) out column by row (the outer-product view from the <a href="math-matrices-linear-maps.html">matrices page</a>) and the SVD becomes a sum:</p>
+    <p>\[ A = \sigma_1\,\mathbf{u}_1\mathbf{v}_1^\top + \sigma_2\,\mathbf{u}_2\mathbf{v}_2^\top + \cdots + \sigma_r\,\mathbf{u}_r\mathbf{v}_r^\top \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{u}_i\mathbf{v}_i^\top\)</dt><dd>an outer product: an \(m \times n\) matrix of rank 1 (every row is a multiple of \(\mathbf{v}_i^\top\))</dd></div>
+      <div><dt>\(\sigma_i\)</dt><dd>the weight of piece \(i\); the pieces come sorted from most to least important</dd></div>
+      <div><dt>\(r\)</dt><dd>the rank of \(A\): the number of non-zero singular values</dd></div>
+    </dl>
+    <p>Think of a photo as a weighted sum of very simple "layers", each one a single column pattern times a single row pattern. The first layer captures the broad shape; later layers add finer detail with smaller weights. For our \(A\): \(\sigma_1\mathbf{u}_1\mathbf{v}_1^\top = 3\sqrt{5} \cdot \tfrac{1}{\sqrt{10}}(1, 3) \cdot \tfrac{1}{\sqrt{2}}(1, 1)^\top = \tfrac{3}{2}\begin{bmatrix} 1 &amp; 1 \\ 3 &amp; 3 \end{bmatrix} = \begin{bmatrix} 1.5 &amp; 1.5 \\ 4.5 &amp; 4.5 \end{bmatrix}\), and the second piece is \(\begin{bmatrix} 1.5 &amp; -1.5 \\ -0.5 &amp; 0.5 \end{bmatrix}\). They add up to \(A\).</p>
+    <p><strong>The SVD hands you every fundamental subspace.</strong> With rank \(r\):</p>
+    <ul>
+      <li>\(\mathbf{u}_1, \ldots, \mathbf{u}_r\) are an orthonormal basis of the <strong>column space</strong> (every possible output).</li>
+      <li>\(\mathbf{v}_{r+1}, \ldots, \mathbf{v}_n\) are an orthonormal basis of the <strong>null space</strong> (inputs sent to zero).</li>
+      <li>\(\mathbf{v}_1, \ldots, \mathbf{v}_r\) span the row space, and \(\mathbf{u}_{r+1}, \ldots, \mathbf{u}_m\) the left null space.</li>
+    </ul>
+    <p>In practice, "rank" from data is fuzzy: noise makes every singular value a little above zero. Code counts the singular values above a tolerance, such as \(\sigma_1\) times the larger dimension times about \(2 \times 10^{-16}\) (the machine precision) (that is what <code>np.linalg.matrix_rank</code> does).</p>
+  </section>
+
+  <section id="norms">
+    <h2>7. Norms and the Condition Number</h2>
+    <p>Because \(U\) and \(V\) only rotate, every "size" of a matrix that does not care about rotations depends only on the singular values:</p>
+    <p>\[ \|A\|_2 = \sigma_1, \qquad \|A\|_F = \sqrt{\textstyle\sum_{i,j} a_{ij}^2} = \sqrt{\sigma_1^2 + \cdots + \sigma_r^2}, \qquad \|A\|_* = \sigma_1 + \cdots + \sigma_r, \qquad \kappa(A) = \frac{\sigma_1}{\sigma_n} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\|A\|_2\)</dt><dd>the spectral norm: the most \(A\) can stretch any unit vector</dd></div>
+      <div><dt>\(\|A\|_F\)</dt><dd>the Frobenius norm: the square root of the sum of all squared entries</dd></div>
+      <div><dt>\(\|A\|_*\)</dt><dd>the nuclear norm: the sum of the singular values, used as a smooth stand-in for rank</dd></div>
+      <div><dt>\(\kappa(A)\)</dt><dd>the condition number of a square invertible \(A\): largest stretch over smallest stretch</dd></div>
+      <div><dt>\(\sigma_n\)</dt><dd>the smallest singular value; it is 0 exactly when a square \(A\) is singular</dd></div>
+    </dl>
+    <p><strong>Worked.</strong> For \(A = \begin{bmatrix} 3 &amp; 0 \\ 4 &amp; 5 \end{bmatrix}\): \(\|A\|_2 = 3\sqrt{5} \approx 6.708\). \(\|A\|_F^2 = 9 + 0 + 16 + 25 = 50 = 45 + 5\), so both formulas agree. \(\|A\|_* = 4\sqrt{5} \approx 8.944\). \(\kappa = 3\sqrt{5}/\sqrt{5} = 3\): solving \(A\mathbf{x} = \mathbf{b}\) can turn a small relative error in \(\mathbf{b}\) into one up to 3 times bigger in \(\mathbf{x}\).</p>
+    <p><strong>Spectral norms and training stability</strong> <span class="chip chip-trend">trending</span>. A layer \(\mathbf{x} \mapsto W\mathbf{x}\) can grow its input by at most \(\sigma_1(W)\), so a deep stack can grow by at most the product of the layers' top singular values. Several methods control exactly this number. Spectral normalization divides \(W\) by \(\sigma_1\) (see the <a href="math-eigenvalues-eigenvectors.html#ml">eigenvalues page</a>). Bernstein and Newhouse (<a href="https://arxiv.org/abs/2409.20325" rel="noopener noreferrer">2024</a>) showed that Shampoo with its running averages switched off is "steepest descent under the spectral norm": the step that lowers the loss the most for a given spectral norm of the update. Muon takes the same step, which is why its updates have every singular value equal to 1 (<a href="#polar">section 11</a>). Moonshot AI's Kimi K2 (<a href="https://arxiv.org/abs/2507.20534" rel="noopener noreferrer">July 2025</a>, 1 trillion total parameters) was trained with MuonClip, which adds "QK-clip": when an attention logit grows too large, it rescales the query and key weight matrices to shrink it. The report states that the 15.5 trillion token run had no loss spikes.</p>
+  </section>
+
+  <section id="eckart-young">
+    <h2>8. The Best Low-Rank Approximation (Eckart-Young)</h2>
+    <p>Keep only the first \(k\) rank-1 pieces:</p>
+    <p>\[ A_k = \sum_{i=1}^{k} \sigma_i\,\mathbf{u}_i\mathbf{v}_i^\top = U_k\,\Sigma_k\,V_k^\top \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A_k\)</dt><dd>the truncated SVD: a matrix of rank \(k\), the same shape as \(A\)</dd></div>
+      <div><dt>\(k\)</dt><dd>how many pieces you keep, smaller than the rank \(r\)</dd></div>
+      <div><dt>\(U_k,\ \Sigma_k,\ V_k\)</dt><dd>the first \(k\) columns of \(U\) and \(V\), and the top-left \(k \times k\) block of \(\Sigma\)</dd></div>
+    </dl>
+    <p>The <strong>Eckart-Young theorem</strong> (1936; extended by Mirsky in 1960) says this simple cut is the best you can do. Among <em>all</em> matrices \(B\) of rank at most \(k\), none is closer to \(A\), and the leftover error is exactly the singular values you threw away:</p>
+    <p>\[ \min_{\operatorname{rank}(B) \le k} \|A - B\|_2 = \sigma_{k+1}, \qquad \min_{\operatorname{rank}(B) \le k} \|A - B\|_F = \sqrt{\sigma_{k+1}^2 + \cdots + \sigma_r^2} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\min_{\operatorname{rank}(B) \le k}\)</dt><dd>the smallest value over every matrix \(B\) whose rank is at most \(k\)</dd></div>
+      <div><dt>\(\|A - B\|_2,\ \|A - B\|_F\)</dt><dd>the error, measured by the spectral or the Frobenius norm</dd></div>
+      <div><dt>\(\sigma_{k+1}\)</dt><dd>the largest singular value that was dropped</dd></div>
+      <div><dt>\(\sigma_{k+1}^2 + \cdots + \sigma_r^2\)</dt><dd>the total squared size of all dropped pieces</dd></div>
+    </dl>
+    <p>Both minimums are reached by \(B = A_k\). A common way to choose \(k\) is the share of "energy" (squared Frobenius norm) you keep:</p>
+    <p>\[ \text{energy kept} = \frac{\sigma_1^2 + \cdots + \sigma_k^2}{\sigma_1^2 + \cdots + \sigma_r^2} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\sigma_1^2 + \cdots + \sigma_k^2\)</dt><dd>the squared size of the part you keep, \(\|A_k\|_F^2\)</dd></div>
+      <div><dt>\(\sigma_1^2 + \cdots + \sigma_r^2\)</dt><dd>the squared size of the whole matrix, \(\|A\|_F^2\)</dd></div>
+    </dl>
+    <p><strong>Worked: 2 by 2.</strong> The rank-1 approximation of our \(A\) is \(A_1 = \begin{bmatrix} 1.5 &amp; 1.5 \\ 4.5 &amp; 4.5 \end{bmatrix}\). The error \(A - A_1 = \begin{bmatrix} 1.5 &amp; -1.5 \\ -0.5 &amp; 0.5 \end{bmatrix}\) has Frobenius norm \(\sqrt{2.25 + 2.25 + 0.25 + 0.25} = \sqrt{5} = \sigma_2\), as the theorem says. Energy kept: \(45/50 = 90\%\).</p>
+    <p><strong>Worked: a tiny recommender.</strong> Four users rate three movies (rows are users, columns are movies):</p>
+    <p>\[ M = \begin{bmatrix} 5 &amp; 5 &amp; 0 \\ 4 &amp; 5 &amp; 1 \\ 0 &amp; 1 &amp; 5 \\ 1 &amp; 0 &amp; 4 \end{bmatrix}, \qquad \sigma_1 \approx 9.737,\ \ \sigma_2 \approx 6.239,\ \ \sigma_3 \approx 1.122 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(M\)</dt><dd>the ratings: users 1 and 2 like movies 1 and 2; users 3 and 4 like movie 3</dd></div>
+      <div><dt>\(\sigma_1, \sigma_2, \sigma_3\)</dt><dd>its singular values, computed with NumPy; their squares 94.82, 38.92 and 1.26 add up to \(\|M\|_F^2 = 135\)</dd></div>
+    </dl>
+    <p>Rank 1 keeps \(94.82/135 = 70.2\%\) of the energy; rank 2 keeps \(99.1\%\). The rank-2 approximation, rounded, is \(\begin{bmatrix} 4.75 &amp; 5.22 &amp; -0.01 \\ 4.29 &amp; 4.74 &amp; 1.01 \\ 0.42 &amp; 0.61 &amp; 5.01 \\ 0.39 &amp; 0.55 &amp; 3.98 \end{bmatrix}\), within about 0.6 of every rating, with Frobenius error \(\sigma_3 \approx 1.12\). Two "taste" directions explain almost everything. This is the idea behind matrix-factorization recommenders: fill in missing ratings with a low-rank matrix that fits the known ones.</p>
+    <!-- diagram:m-svd-spectrum:start -->
+<figure class="diagram" id="fig-m-svd-spectrum">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 320" width="640" height="320" role="img" aria-labelledby="dg-m-svd-spectrum-t dg-m-svd-spectrum-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-svd-spectrum-t">Singular values of the ratings matrix and the energy each rank keeps</title>
+<desc id="dg-m-svd-spectrum-d">Bar chart of the three singular values of the 4 by 3 ratings matrix: 9.74, 6.24 and 1.12. Keeping rank 1 keeps 70.2% of the energy (sum of squared singular values), rank 2 keeps 99.1%, rank 3 keeps 100%.</desc>
+<defs>
+<marker id="dg-m-svd-spectrum-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-svd-spectrum-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-svd-spectrum-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-svd-spectrum-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-fill-1" x="110" y="45" width="100" height="187" rx="3"/>
+<rect class="dg-fill-1" x="270" y="112.2" width="100" height="119.8" rx="3"/>
+<rect class="dg-fill-3" x="430" y="210.5" width="100" height="21.5" rx="3"/>
+<line class="dg-axis" x1="70" y1="232" x2="580" y2="232"/>
+<text class="dg-n" x="160" y="35" text-anchor="middle">σ₁ = 9.74</text>
+<text class="dg-c1" x="160" y="254" text-anchor="middle">rank 1: 70.2%</text>
+<text class="dg-n" x="320" y="102.2" text-anchor="middle">σ₂ = 6.24</text>
+<text class="dg-c1" x="320" y="254" text-anchor="middle">rank 2: 99.1%</text>
+<text class="dg-n" x="480" y="200.5" text-anchor="middle">σ₃ = 1.12</text>
+<text class="dg-c3" x="480" y="254" text-anchor="middle">rank 3: 100%</text>
+<text class="dg-s" x="320" y="284" text-anchor="middle">Energy kept by rank k = (σ₁² + … + σₖ²) / (σ₁² + σ₂² + σ₃²) = (σ₁² + … + σₖ²) / 135.</text>
+<text class="dg-s" x="320" y="306" text-anchor="middle">The third bar is small, so dropping it costs little: the Frobenius error is exactly 1.12.</text>
+</svg>
+</div>
+<figcaption>Two big singular values and one small one: a rank-2 approximation keeps 99.1% of the ratings matrix.</figcaption>
+</figure>
+<!-- diagram:m-svd-spectrum:end -->
+    <p><strong>Why it is true (sketch for the spectral norm).</strong> Any \(B\) of rank \(k\) has a null space of dimension \(n - k\). The span of \(\mathbf{v}_1, \ldots, \mathbf{v}_{k+1}\) has dimension \(k + 1\). Two subspaces of \(\mathbb{R}^n\) with dimensions adding to more than \(n\) must share a non-zero vector; take a unit one, \(\mathbf{w}\). Then \(B\mathbf{w} = \mathbf{0}\), so \(\|(A - B)\mathbf{w}\| = \|A\mathbf{w}\| \ge \sigma_{k+1}\), because \(\mathbf{w}\) is built from directions that \(A\) stretches by at least \(\sigma_{k+1}\). So no \(B\) beats \(\sigma_{k+1}\), and \(A_k\) achieves it.</p>
+  </section>
+
+  <section id="compression">
+    <h2>9. Low-Rank Compression: Images and Layers</h2>
+    <p>Storing \(A_k\) as its factors takes far fewer numbers than storing \(A\):</p>
+    <p>\[ \underbrace{k\,(m + n + 1)}_{\text{store } U_k,\ \Sigma_k,\ V_k} \quad\text{versus}\quad \underbrace{m\,n}_{\text{store } A} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(k(m + n + 1)\)</dt><dd>\(k\) columns of length \(m\), \(k\) columns of length \(n\), and \(k\) singular values</dd></div>
+      <div><dt>\(mn\)</dt><dd>every entry of the full matrix</dd></div>
+    </dl>
+    <p><strong>Images.</strong> A 512 by 512 grayscale image is a matrix of 262,144 numbers. With \(k = 50\): \(50 \times 1025 = 51{,}250\) numbers, about 19.6% of the original, and most photos still look clearly recognizable because their singular values fall quickly. Simple patterns compress perfectly: horizontal stripes are rank 1, a checkerboard is rank 2. Text and sharp diagonal edges need many more pieces. Try it with built-in pictures or your own image in the <a href="../../../Interactive Labs/svd-low-rank.html">SVD &amp; Low-Rank lab</a>. (Real image formats like JPEG use a fixed cosine basis instead, because it is cheaper and works well locally, but the idea of "keep the big coefficients" is the same.)</p>
+    <p><strong>Layers.</strong> A dense layer \(\mathbf{y} = W\mathbf{x}\) with \(W\) of size \(m \times n\) can be replaced by two thinner layers, \(\mathbf{y} = (U_k\Sigma_k)(V_k^\top\mathbf{x})\): first shrink to \(k\) numbers, then expand. Parameters and multiply-adds both drop from \(mn\) to \(k(m + n)\), which only saves anything when \(k &lt; mn/(m + n)\). For a 4,096 by 4,096 layer that break-even point is 2,048; at \(k = 512\) you keep 25% of the cost. The catch: trained LLM weight matrices usually have slowly falling singular values, so a plain truncation loses accuracy fast. Methods such as SVD-LLM (Wang et al., <a href="https://arxiv.org/abs/2403.07378" rel="noopener noreferrer">2024</a>) instead truncate in a way that accounts for the layer's real inputs, so the error is small on the activations the model actually sees.</p>
+    <h3>Low rank by design: multi-head latent attention <span class="chip chip-trend">trending</span></h3>
+    <p>Instead of compressing after training, you can build the low rank in. DeepSeek-V2 (<a href="https://arxiv.org/abs/2405.04434" rel="noopener noreferrer">May 2024</a>) introduced <strong>multi-head latent attention</strong> (MLA). Each token's hidden state \(\mathbf{h}\) is first squeezed into a short "latent" vector, and the keys and values of every head are rebuilt from it:</p>
+    <p>\[ \mathbf{c} = W^{DKV}\,\mathbf{h}, \qquad \mathbf{k} = W^{UK}\,\mathbf{c}, \qquad \mathbf{v} = W^{UV}\,\mathbf{c} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{h}\)</dt><dd>one token's hidden state (length 5,120 in DeepSeek-V2)</dd></div>
+      <div><dt>\(W^{DKV}\)</dt><dd>the "down" projection to the latent; \(\mathbf{c}\) has length 512 in DeepSeek-V2</dd></div>
+      <div><dt>\(\mathbf{c}\)</dt><dd>the latent vector: the only thing stored in the KV cache for this token (plus a small separate part for rotary position)</dd></div>
+      <div><dt>\(W^{UK},\ W^{UV}\)</dt><dd>"up" projections that rebuild all heads' keys and values from \(\mathbf{c}\)</dd></div>
+    </dl>
+    <p>The key projection is now the product \(W^{UK}W^{DKV}\), a matrix of rank at most 512: a built-in low-rank factorization. The paper reports a 93.3% smaller KV cache than its dense 67B predecessor, and up to 5.76 times the generation throughput. DeepSeek-V3 (December 2024) and Kimi K2 (2025) kept MLA.</p>
+  </section>
+
+  <section id="pseudo-inverse">
+    <h2>10. The Pseudo-Inverse</h2>
+    <p>Undo each of the three steps: rotate back with \(U^\top\), divide by each non-zero \(\sigma_i\), rotate back with \(V\). Where \(\sigma_i = 0\) the information was destroyed, so put 0 there instead of dividing:</p>
+    <p>\[ A^+ = V\,\Sigma^+\,U^\top = \sum_{i=1}^{r} \frac{1}{\sigma_i}\,\mathbf{v}_i\mathbf{u}_i^\top \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A^+\)</dt><dd>the Moore-Penrose pseudo-inverse, an \(n \times m\) matrix</dd></div>
+      <div><dt>\(\Sigma^+\)</dt><dd>\(\Sigma\) transposed, with each non-zero \(\sigma_i\) replaced by \(1/\sigma_i\); zeros stay zero</dd></div>
+      <div><dt>\(\frac{1}{\sigma_i}\mathbf{v}_i\mathbf{u}_i^\top\)</dt><dd>each piece of \(A\) undone: output direction \(\mathbf{u}_i\) goes back to input direction \(\mathbf{v}_i\)</dd></div>
+    </dl>
+    <p>If \(A\) is square and invertible, \(A^+ = A^{-1}\). Otherwise, \(\mathbf{x}^+ = A^+\mathbf{b}\) is the <strong>least-squares solution with the smallest length</strong>: it minimizes \(\|A\mathbf{x} - \mathbf{b}\|\), and if many \(\mathbf{x}\) tie, it picks the shortest one.</p>
+    <p><strong>Worked: least squares again.</strong> For the line fit from the <a href="math-orthogonality-projections.html#least-squares">projections page</a>, \(X = \begin{bmatrix} 1 &amp; 0 \\ 1 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}\) and \(\mathbf{y} = (1, 3, 4)\), the pseudo-inverse is \(X^+ = \tfrac{1}{6}\begin{bmatrix} 5 &amp; 2 &amp; -1 \\ -3 &amp; 0 &amp; 3 \end{bmatrix}\) and \(X^+\mathbf{y} = (7/6,\ 3/2)\): the same answer as the normal equations.</p>
+    <p><strong>Worked: when the normal equations fail.</strong> \(A = \begin{bmatrix} 1 &amp; 1 \\ 1 &amp; 1 \end{bmatrix}\) (two identical features) and \(\mathbf{b} = (2, 4)\). Here \(A^\top A\) is singular, so the normal equations have infinitely many answers: every \((x_1, x_2)\) with \(x_1 + x_2 = 3\) fits equally well. The SVD has \(\sigma_1 = 2\), \(\mathbf{u}_1 = \mathbf{v}_1 = \tfrac{1}{\sqrt{2}}(1, 1)\), so \(A^+ = \tfrac12\mathbf{v}_1\mathbf{u}_1^\top = \begin{bmatrix} 0.25 &amp; 0.25 \\ 0.25 &amp; 0.25 \end{bmatrix}\) and \(A^+\mathbf{b} = (1.5, 1.5)\): it splits the weight evenly, the shortest of all the tied answers.</p>
+    <p><strong>Ridge regression is a soft pseudo-inverse.</strong> Write ridge with the SVD of \(X\) and the hard cut becomes a smooth filter:</p>
+    <p>\[ \mathbf{w}_{\text{ridge}} = (X^\top X + \lambda I)^{-1}X^\top\mathbf{y} = \sum_{i=1}^{r} \frac{\sigma_i}{\sigma_i^2 + \lambda}\,\mathbf{v}_i\,(\mathbf{u}_i^\top\mathbf{y}) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\lambda\)</dt><dd>the ridge strength (here a penalty, not an eigenvalue)</dd></div>
+      <div><dt>\(\frac{\sigma_i}{\sigma_i^2 + \lambda}\)</dt><dd>about \(1/\sigma_i\) when \(\sigma_i\) is big (no change), but close to 0 when \(\sigma_i\) is tiny, so noisy directions are damped instead of blown up</dd></div>
+      <div><dt>\(\mathbf{u}_i^\top\mathbf{y}\)</dt><dd>how much of the target lies along output direction \(\mathbf{u}_i\)</dd></div>
+    </dl>
+    <p>For the line fit with \(\lambda = 1\): the singular values of \(X\) are about 2.676 and 0.915, so the two directions keep about 88% and 46% of their least-squares size (\(\sigma_i^2/(\sigma_i^2 + \lambda)\)), and the weights shrink from \((1.17, 1.5)\) to \((1, 1.33)\).</p>
+  </section>
+
+  <section id="polar">
+    <h2>11. The Polar Decomposition and Muon <span class="chip chip-trend">trending</span></h2>
+    <p>Group the SVD differently, by inserting \(V^\top V = I\) in the middle:</p>
+    <p>\[ A = U\Sigma V^\top = \underbrace{(UV^\top)}_{Q}\;\underbrace{(V\Sigma V^\top)}_{P} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(Q = UV^\top\)</dt><dd>an orthogonal matrix: a pure rotation or reflection, the "direction" part of \(A\)</dd></div>
+      <div><dt>\(P = V\Sigma V^\top\)</dt><dd>a symmetric positive semidefinite matrix: a pure stretch along perpendicular axes, the "size" part of \(A\)</dd></div>
+    </dl>
+    <p>This is the <strong>polar decomposition</strong>, the matrix version of writing a complex number as a direction times a length. <strong>Worked</strong> for our \(A\): \(Q = \tfrac{1}{\sqrt{5}}\begin{bmatrix} 2 &amp; -1 \\ 1 &amp; 2 \end{bmatrix}\) (a rotation by about 26.6°) and \(P = \sqrt{5}\begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}\), whose eigenvalues \(3\sqrt{5}\) and \(\sqrt{5}\) are the singular values. Multiply \(QP\) to get \(\begin{bmatrix} 3 &amp; 0 \\ 4 &amp; 5 \end{bmatrix}\) back. \(Q\) is also the orthogonal matrix closest to \(A\) in the Frobenius norm.</p>
+    <p><strong>Muon keeps only \(Q\).</strong> The Muon optimizer (Keller Jordan, <a href="https://kellerjordan.github.io/posts/muon/" rel="noopener noreferrer">December 2024</a>) takes the momentum of a weight matrix's gradient, \(G = U\Sigma V^\top\), and steps along \(UV^\top\): same singular directions, but every singular value set to 1. Rare but useful directions get as big a step as the dominant ones. Computing an SVD per layer per step would be too slow, so Muon runs a few Newton-Schulz iterations, which push every singular value toward 1 using only matrix multiplications (derived on the <a href="math-orthogonality-projections.html#muon">orthogonality page</a>). On the <a href="math-symmetric-positive-definite.html#preconditioners">previous page</a> you saw that Shampoo without its running sums gives the same \(UV^\top\). Moonshot AI's "Muon is Scalable for LLM Training" (<a href="https://arxiv.org/abs/2502.16982" rel="noopener noreferrer">February 2025</a>) reported about twice the compute efficiency of AdamW in its scaling-law runs, and Kimi K2 used Muon at the trillion-parameter scale.</p>
+  </section>
+
+  <section id="lora">
+    <h2>12. LoRA and Its Variants Through the SVD <span class="chip chip-trend">trending</span></h2>
+    <p>LoRA (Hu et al., <a href="https://arxiv.org/abs/2106.09685" rel="noopener noreferrer">2021</a>) fine-tunes a frozen weight matrix \(W_0\) by learning a low-rank change. The bet is that the change needed for a new task has a fast-falling spectrum, so a small \(k\) in Eckart-Young terms is enough:</p>
+    <p>\[ W = W_0 + \frac{\alpha}{r}\,BA, \qquad B \in \mathbb{R}^{d \times r},\ \ A \in \mathbb{R}^{r \times k},\ \ \operatorname{rank}(BA) \le r \]</p>
+    <dl class="math-legend">
+      <div><dt>\(W_0\)</dt><dd>the pretrained \(d \times k\) weight matrix, frozen</dd></div>
+      <div><dt>\(B,\ A\)</dt><dd>the two small trainable factors; \(B\) starts at zero so training starts exactly at \(W_0\)</dd></div>
+      <div><dt>\(r\)</dt><dd>the LoRA rank, often 8 to 64, much smaller than \(d\) and \(k\)</dd></div>
+      <div><dt>\(\alpha/r\)</dt><dd>a fixed scale, so that changing \(r\) does not change the effective step size much</dd></div>
+      <div><dt>\(\operatorname{rank}(BA) \le r\)</dt><dd>the product of a \(d \times r\) and an \(r \times k\) matrix can never have more than \(r\) independent directions</dd></div>
+    </dl>
+    <!-- diagram:m-lora-shapes:start -->
+<figure class="diagram" id="fig-m-lora-shapes">
+<div class="dg-scroll">
+<svg viewBox="0 0 680 300" width="680" height="300" role="img" aria-labelledby="dg-m-lora-shapes-t dg-m-lora-shapes-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-lora-shapes-t">LoRA: a frozen matrix plus a thin trainable product</title>
+<desc id="dg-m-lora-shapes-d">The adapted weight W equals the frozen d by k matrix W₀ plus the product of a tall thin d by r matrix B and a short wide r by k matrix A. The product BA has the same shape as W₀ but rank at most r. Only B and A are trained.</desc>
+<defs>
+<marker id="dg-m-lora-shapes-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-lora-shapes-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-lora-shapes-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-lora-shapes-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-fill-0" x="40" y="60" width="140" height="140" rx="4"/>
+<rect class="dg-fill-2" x="230" y="60" width="22" height="140" rx="4"/>
+<rect class="dg-fill-2" x="296" y="60" width="140" height="22" rx="4"/>
+<rect class="dg-fill-1" x="500" y="60" width="140" height="140" rx="4"/>
+<text class="dg-t" x="110" y="48" text-anchor="middle">W₀: d × k</text>
+<text class="dg-n" x="110" y="135" text-anchor="middle">frozen</text>
+<text class="dg-t" x="206" y="136" text-anchor="middle">+</text>
+<text class="dg-c2" x="241" y="48" text-anchor="middle">B: d × r</text>
+<text class="dg-t" x="274" y="136" text-anchor="middle">×</text>
+<text class="dg-c2" x="366" y="48" text-anchor="middle">A: r × k</text>
+<text class="dg-c2" x="366" y="112" text-anchor="middle">trainable:</text>
+<text class="dg-c2" x="366" y="132" text-anchor="middle">r(d + k) numbers</text>
+<text class="dg-s" x="366" y="156" text-anchor="middle">BA is d × k, rank ≤ r</text>
+<text class="dg-t" x="468" y="136" text-anchor="middle">=</text>
+<text class="dg-t" x="570" y="48" text-anchor="middle">W: d × k</text>
+<text class="dg-n" x="570" y="135" text-anchor="middle">adapted</text>
+<text class="dg-s" x="340" y="262" text-anchor="middle">d = k = 4,096 and r = 16: 131,072 trainable numbers instead of 16,777,216 (0.78%).</text>
+<text class="dg-s" x="340" y="284" text-anchor="middle">Drawn with r about d/6 so B and A are visible; real LoRA ranks are far thinner.</text>
+</svg>
+</div>
+<figcaption>LoRA learns a thin d × r matrix and a short r × k matrix; their product is a rank-r change to the frozen weight.</figcaption>
+</figure>
+<!-- diagram:m-lora-shapes:end -->
+    <p><strong>Worked: parameter count.</strong> For a 4,096 by 4,096 projection and \(r = 16\): \(16 \times (4096 + 4096) = 131{,}072\) trainable numbers instead of 16,777,216, which is 0.78%. The original paper reports that on GPT-3 175B, LoRA cut trainable parameters by about 10,000 times and GPU memory by 3 times, and that ranks as low as 1 or 2 worked for the query and value projections.</p>
+    <p><strong>Extracting a LoRA from a full fine-tune.</strong> Given a fully fine-tuned \(W_1\), the best rank-\(r\) adapter in the Frobenius sense is the truncated SVD of \(\Delta W = W_1 - W_0\): set \(B = U_r\Sigma_r\) and \(A = V_r^\top\). How much of \(\Delta W\)'s energy the top \(r\) singular values hold tells you whether LoRA could have matched the full fine-tune.</p>
+    <h3>The 2024 to 2025 variants are SVD ideas</h3>
+    <table>
+      <thead><tr><th>Method</th><th>The SVD idea</th><th>Reported result</th></tr></thead>
+      <tbody>
+        <tr><td>PiSSA (Meng et al., <a href="https://arxiv.org/abs/2404.02948" rel="noopener noreferrer">NeurIPS 2024</a>)</td><td>Start the adapter from the top-\(r\) singular pieces of \(W_0\) itself (\(B = U_r\Sigma_r^{1/2}\), \(A = \Sigma_r^{1/2}V_r^\top\)) and freeze the rest, \(W_0 - BA\). You train the most important directions instead of starting from zero.</td><td>Gemma-7B on GSM8K: 77.7% vs 74.53% for LoRA; faster convergence across 11 models from 184M to 70B parameters.</td></tr>
+        <tr><td>LoRA-GA (Wang et al., <a href="https://arxiv.org/abs/2407.05000" rel="noopener noreferrer">NeurIPS 2024</a>)</td><td>Start \(A\) and \(B\) from singular vectors of the first full gradient \(\nabla_W L\), so the first LoRA step points the same way as a full fine-tuning step.</td><td>2 to 4 times faster convergence than plain LoRA; Llama 2-7B GSM8K up by 11.52% over LoRA.</td></tr>
+        <tr><td>DoRA (Liu et al., <a href="https://arxiv.org/abs/2402.09353" rel="noopener noreferrer">ICML 2024 oral</a>)</td><td>Split each column of the weight into a length and a direction; train the length directly and the direction with LoRA (formula below).</td><td>LLaMA-7B commonsense reasoning: 78.4 vs 74.7 for LoRA; merges into the weights, so no extra inference cost.</td></tr>
+        <tr><td>GaLore (Zhao et al., <a href="https://arxiv.org/abs/2403.03507" rel="noopener noreferrer">ICML 2024</a>)</td><td>Keep the weights full rank, but project each gradient onto its top-\(r\) left singular vectors, \(P^\top G\), and keep Adam's statistics in that small space. Refresh \(P\) with an SVD every \(T\) steps (50 to 1,000 worked about equally).</td><td>Up to 65.5% less optimizer memory; pretraining a 7B model on one 24 GB GPU (with 8-bit states and per-layer updates). GaLore 2 (<a href="https://arxiv.org/abs/2504.20437" rel="noopener noreferrer">April 2025</a>) pretrained Llama 7B on 500B tokens.</td></tr>
+      </tbody>
+    </table>
+    <p>The DoRA split, with \(\|\cdot\|_c\) meaning the length of each column:</p>
+    <p>\[ W = \mathbf{m} \odot \frac{W_0 + BA}{\|W_0 + BA\|_c} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{m}\)</dt><dd>a trainable vector with one length per column, initialized to the column lengths of \(W_0\)</dd></div>
+      <div><dt>\(W_0 + BA\)</dt><dd>the direction part, updated with a normal LoRA</dd></div>
+      <div><dt>\(\|\cdot\|_c\)</dt><dd>the length of each column, so the fraction has unit-length columns</dd></div>
+      <div><dt>\(\odot\)</dt><dd>scale column \(j\) by entry \(j\) of \(\mathbf{m}\)</dd></div>
+    </dl>
+    <p><strong>How low can the rank go?</strong> Thinking Machines Lab's "LoRA Without Regret" (<a href="https://thinkingmachines.ai/blog/lora/" rel="noopener noreferrer">September 2025</a>) swept ranks from 1 to 512 on Llama 3 and Qwen3 models. For small and medium instruction and reasoning datasets, LoRA matched full fine-tuning. For datasets larger than the adapter's capacity, it learned less efficiently. LoRA on all layers, especially the MLP layers, beat attention-only LoRA. For reinforcement learning on math with a correct-or-not reward, even rank 1 matched full fine-tuning; their explanation is that each episode carries only about one bit of reward information, so the needed change is tiny. Treat that explanation as a hypothesis: it is a lab blog post, not a peer-reviewed paper, though the RL result has been reproduced in course projects.</p>
+  </section>
+
+  <section id="code">
+    <h2>13. In Code</h2>
+    <pre><code class="language-python">import numpy as np
+
+A = np.array([[3., 0.], [4., 5.]])
+U, s, Vt = np.linalg.svd(A)              # s is sorted, biggest first
+print(s, s**2)                           # [6.708 2.236] [45. 5.]
+print(np.allclose(U @ np.diag(s) @ Vt, A))   # True (signs of U, V may differ from the page)
+
+# rank-1 approximation and the Eckart-Young error
+A1 = s[0] * np.outer(U[:, 0], Vt[0])
+print(A1.round(3), np.linalg.norm(A - A1), s[1])   # [[1.5 1.5] [4.5 4.5]] 2.236 2.236
+
+# the recommender example: energy kept by rank k
+M = np.array([[5, 5, 0], [4, 5, 1], [0, 1, 5], [1, 0, 4]], float)
+U, s, Vt = np.linalg.svd(M, full_matrices=False)  # thin SVD: U is 4x3
+print(s.round(3), (np.cumsum(s**2) / np.sum(s**2)).round(4))   # [9.737 6.239 1.122] [0.7024 0.9907 1.]
+M2 = U[:, :2] @ np.diag(s[:2]) @ Vt[:2]
+print(np.linalg.norm(M - M2), s[2])       # both 1.1225
+
+# pseudo-inverse = minimum-norm least squares
+print(np.linalg.pinv(np.array([[1., 1.], [1., 1.]])) @ np.array([2., 4.]))   # [1.5 1.5]
+
+# polar decomposition: the orthogonal factor Muon steps along
+U, s, Vt = np.linalg.svd(A)
+Q, P = U @ Vt, Vt.T @ np.diag(s) @ Vt
+print(np.allclose(Q @ P, A), np.allclose(Q.T @ Q, np.eye(2)))   # True True
+
+# compress a "layer" and an image-like matrix with randomized SVD (PyTorch)
+# import torch; U, S, V = torch.svd_lowrank(torch.randn(4096, 4096), q=64)</code></pre>
+  </section>
+
+  <section id="mistakes">
+    <h2>14. Common Mistakes</h2>
+    <ul>
+      <li><strong>Mixing up singular values and eigenvalues.</strong> They are equal only for symmetric PSD matrices. For \(\begin{bmatrix} 3 &amp; 0 \\ 4 &amp; 5 \end{bmatrix}\) the eigenvalues are 3 and 5, the singular values 6.708 and 2.236.</li>
+      <li><strong>Forgetting that NumPy returns \(V^\top\), not \(V\).</strong> <code>np.linalg.svd</code> gives <code>Vt</code>; the right singular vectors are its <em>rows</em>. PyTorch's <code>torch.linalg.svd</code> also returns \(V^\top\) (called <code>Vh</code>), but the older <code>torch.svd</code> returns \(V\).</li>
+      <li><strong>Building a full \(U\) for a tall matrix.</strong> For a 1,000,000 by 100 matrix, a full \(U\) has \(10^{12}\) entries. Use <code>full_matrices=False</code>.</li>
+      <li><strong>Computing the SVD through <code>eig(A.T @ A)</code>.</strong> Fine on paper, bad in floating point: it squares the condition number, so small singular values come out wrong.</li>
+      <li><strong>Comparing singular vectors from two runs entry by entry.</strong> Signs (and, for equal singular values, whole bases) can differ. Compare the subspaces or the products \(\sigma_i\mathbf{u}_i\mathbf{v}_i^\top\).</li>
+      <li><strong>Choosing \(k\) by a fixed number instead of the spectrum.</strong> Look at the singular values or the energy curve. A flat spectrum means low rank will lose a lot.</li>
+      <li><strong>Assuming a compressed layer is cheaper.</strong> Two layers of rank \(k\) only save work if \(k &lt; mn/(m + n)\), and small matrix multiplications run less efficiently on GPUs.</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>15. Practice Problems</h2>
+    <h3>Problem 1: singular values of a diagonal matrix</h3>
+    <p>Find the SVD of \(\begin{bmatrix} -4 &amp; 0 \\ 0 &amp; 2 \end{bmatrix}\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Singular values are never negative, so \(\sigma_1 = 4\), \(\sigma_2 = 2\). Move the sign into \(U\): \(U = \begin{bmatrix} -1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}\), \(\Sigma = \begin{bmatrix} 4 &amp; 0 \\ 0 &amp; 2 \end{bmatrix}\), \(V = I\). The eigenvalues are \(-4\) and 2; the singular values are their sizes, as for any symmetric matrix.</p>
+    </details>
+    <h3>Problem 2: SVD by hand</h3>
+    <p>Find the singular values and \(\mathbf{v}_1\) of \(A = \begin{bmatrix} 1 &amp; 1 \\ 0 &amp; 1 \\ 1 &amp; 0 \end{bmatrix}\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(A^\top A = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}\), eigenvalues 3 and 1, so \(\sigma_1 = \sqrt{3} \approx 1.732\) and \(\sigma_2 = 1\). \(\mathbf{v}_1 = \tfrac{1}{\sqrt{2}}(1, 1)\), and \(\mathbf{u}_1 = A\mathbf{v}_1/\sqrt{3} = \tfrac{1}{\sqrt{6}}(2, 1, 1)\).</p>
+    </details>
+    <h3>Problem 3: a rank-1 matrix</h3>
+    <p>What is the SVD of \(\begin{bmatrix} 2 &amp; 4 \\ 1 &amp; 2 \end{bmatrix}\)? What is its rank and its spectral norm?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Every row is a multiple of \((1, 2)\), so it is the outer product \((2, 1)(1, 2)^\top\): rank 1. Normalize: \((2, 1) = \sqrt{5}\,\mathbf{u}_1\) and \((1, 2) = \sqrt{5}\,\mathbf{v}_1\), so \(\sigma_1 = 5\), \(\sigma_2 = 0\). Spectral norm 5. Check: \(\|A\|_F^2 = 4 + 16 + 1 + 4 = 25 = 5^2\).</p>
+    </details>
+    <h3>Problem 4: Eckart-Young errors</h3>
+    <p>A matrix has singular values 10, 6, 3 and 1. What are the spectral and Frobenius errors of the best rank-2 approximation, and what share of the energy does it keep?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Spectral error \(\sigma_3 = 3\). Frobenius error \(\sqrt{9 + 1} = \sqrt{10} \approx 3.16\). Energy kept \((100 + 36)/(100 + 36 + 9 + 1) = 136/146 \approx 93.2\%\).</p>
+    </details>
+    <h3>Problem 5: storage</h3>
+    <p>An image is 1,000 by 800. How many numbers does a rank-40 approximation need, and what fraction of the original is that? Above what rank does it stop saving space?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(40 \times (1000 + 800 + 1) = 72{,}040\) versus 800,000: about 9%. It stops saving when \(k(1801) \ge 800{,}000\), so at \(k \ge 445\).</p>
+    </details>
+    <h3>Problem 6: LoRA budget</h3>
+    <p>A model has 32 layers, each with four 4,096 by 4,096 attention projections. How many trainable parameters does rank-8 LoRA on all of them add?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Per matrix \(8 \times 8192 = 65{,}536\). Total \(32 \times 4 \times 65{,}536 = 8{,}388{,}608\), about 8.4 million, compared with \(32 \times 4 \times 16.8\) million \(\approx 2.1\) billion in those matrices.</p>
+    </details>
+    <h3>Problem 7: pseudo-inverse</h3>
+    <p>Find \(A^+\) for the column \(A = \begin{bmatrix} 3 \\ 4 \end{bmatrix}\) and use it to solve \(A x \approx (6, 7)\) in the least-squares sense.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\sigma_1 = 5\), \(\mathbf{u}_1 = (0.6, 0.8)\), \(v_1 = 1\). So \(A^+ = \tfrac15(0.6, 0.8) = (0.12, 0.16)\) as a row. \(x = 0.12 \cdot 6 + 0.16 \cdot 7 = 0.72 + 1.12 = 1.84\). This is the projection formula \(\frac{\mathbf{a}^\top\mathbf{b}}{\mathbf{a}^\top\mathbf{a}} = 46/25\).</p>
+    </details>
+  </section>
+
+  <section id="cheat-sheet">
+    <h2>16. Cheat Sheet</h2>
+    <table>
+      <thead><tr><th>Idea</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>SVD</td><td>\(A = U\Sigma V^\top\) for any \(m \times n\) matrix; \(U, V\) orthogonal, \(\sigma_i \ge 0\) sorted</td></tr>
+        <tr><td>One direction</td><td>\(A\mathbf{v}_i = \sigma_i\mathbf{u}_i\)</td></tr>
+        <tr><td>By hand</td><td>\(\sigma_i^2\) and \(\mathbf{v}_i\) from \(A^\top A\); \(\mathbf{u}_i = A\mathbf{v}_i/\sigma_i\)</td></tr>
+        <tr><td>Rank-1 sum</td><td>\(A = \sum \sigma_i\mathbf{u}_i\mathbf{v}_i^\top\); rank = number of non-zero \(\sigma\)</td></tr>
+        <tr><td>Norms</td><td>\(\|A\|_2 = \sigma_1\), \(\|A\|_F^2 = \sum\sigma_i^2\), \(\|A\|_* = \sum\sigma_i\), \(\kappa = \sigma_1/\sigma_n\)</td></tr>
+        <tr><td>Eckart-Young</td><td>best rank \(k\) is \(A_k\); errors \(\sigma_{k+1}\) (spectral), \(\sqrt{\sum_{i&gt;k}\sigma_i^2}\) (Frobenius)</td></tr>
+        <tr><td>Storage</td><td>\(k(m + n + 1)\) instead of \(mn\)</td></tr>
+        <tr><td>Pseudo-inverse</td><td>\(A^+ = V\Sigma^+U^\top\): minimum-norm least squares</td></tr>
+        <tr><td>Ridge</td><td>filter \(\sigma_i/(\sigma_i^2 + \lambda)\) instead of \(1/\sigma_i\)</td></tr>
+        <tr><td>Polar</td><td>\(A = (UV^\top)(V\Sigma V^\top)\); Muon steps along \(UV^\top\)</td></tr>
+        <tr><td>LoRA</td><td>\(\Delta W = BA\), rank \(\le r\), \(r(d + k)\) parameters</td></tr>
+        <tr><td>In code</td><td><code>np.linalg.svd(A, full_matrices=False)</code> returns <code>U, s, Vt</code></td></tr>
+      </tbody>
+    </table>
+    <p class="refer-link"><small>Sources: <a href="https://mml-book.github.io/" rel="noopener noreferrer">Mathematics for Machine Learning, sections 4.5 and 4.6</a> &middot; <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" rel="noopener noreferrer">MIT 18.06 Linear Algebra (Strang), lecture 29</a> &middot; <a href="https://arxiv.org/abs/0909.4061" rel="noopener noreferrer">Halko, Martinsson and Tropp, randomized SVD (2011)</a> &middot; <a href="https://arxiv.org/abs/2106.09685" rel="noopener noreferrer">Hu et al., LoRA (2021)</a> &middot; <a href="https://arxiv.org/abs/2404.02948" rel="noopener noreferrer">PiSSA (2024)</a> &middot; <a href="https://arxiv.org/abs/2407.05000" rel="noopener noreferrer">LoRA-GA (2024)</a> &middot; <a href="https://arxiv.org/abs/2402.09353" rel="noopener noreferrer">DoRA (2024)</a> &middot; <a href="https://arxiv.org/abs/2403.03507" rel="noopener noreferrer">GaLore (2024)</a> &middot; <a href="https://arxiv.org/abs/2504.20437" rel="noopener noreferrer">GaLore 2 (2025)</a> &middot; <a href="https://thinkingmachines.ai/blog/lora/" rel="noopener noreferrer">LoRA Without Regret (2025)</a> &middot; <a href="https://arxiv.org/abs/2405.04434" rel="noopener noreferrer">DeepSeek-V2, MLA (2024)</a> &middot; <a href="https://kellerjordan.github.io/posts/muon/" rel="noopener noreferrer">Muon (2024)</a> &middot; <a href="https://arxiv.org/abs/2502.16982" rel="noopener noreferrer">Muon is Scalable (2025)</a> &middot; <a href="https://arxiv.org/abs/2507.20534" rel="noopener noreferrer">Kimi K2 (2025)</a></small></p>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="math-symmetric-positive-definite.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Symmetric &amp; Positive Definite Matrices</span></a>
+    <p class="prev-next-step">Page 10 of 10 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="../../../Interactive Labs/svd-low-rank.html">SVD &amp; Low-Rank lab</a> &middot; <a href="math-symmetric-positive-definite.html">Symmetric &amp; Positive Definite Matrices</a> &middot; <a href="math-orthogonality-projections.html">Orthogonality &amp; Projections</a> &middot; <a href="../../../AI Engineer/learn/Training-Pipeline/ai-engineering-fine-tuning.html">Fine-tuning and LoRA (AI Engineering)</a></p>
+    <p><a href="../math-for-ml-learn.html">Back to Math for ML &amp; DL Learn</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../../index.html"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/search.js" defer></script>
+</body>
+</html>
