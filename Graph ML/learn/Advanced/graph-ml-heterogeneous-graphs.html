@@ -95,7 +95,16 @@
   <section id="rgcn">
     <h2>3. R-GCN</h2>
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1703.00356" rel="noopener noreferrer">Schlichtkrull et al.  -  Modeling Relational Data with GCNs (2018)</a></small></p>
-    \[\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{r \in \mathcal{R}} \sum_{j \in \mathcal{N}_r(i)} \frac{1}{c_{i,r}} \mathbf{W}_r^{(l)} \mathbf{h}_j^{(l)} + \mathbf{W}_0^{(l)}\mathbf{h}_i^{(l)}\right)\]
+    <p>\[\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{r \in \mathcal{R}} \sum_{j \in \mathcal{N}_r(i)} \frac{1}{c_{i,r}} \mathbf{W}_r^{(l)} \mathbf{h}_j^{(l)} + \mathbf{W}_0^{(l)}\mathbf{h}_i^{(l)}\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{h}_i^{(l)}\)</dt><dd>the embedding of node \(i\) after layer \(l\)</dd></div>
+      <div><dt>\(\mathcal{R}\)</dt><dd>the set of relation (edge) types, such as "cites" or "written by"</dd></div>
+      <div><dt>\(\mathcal{N}_r(i)\)</dt><dd>the neighbors of \(i\) through edges of relation \(r\)</dd></div>
+      <div><dt>\(c_{i,r}\)</dt><dd>a normalizer, usually \(|\mathcal{N}_r(i)|\), so busy relations do not dominate</dd></div>
+      <div><dt>\(\mathbf{W}_r^{(l)}\)</dt><dd>the weight matrix for relation \(r\) in layer \(l\)</dd></div>
+      <div><dt>\(\mathbf{W}_0^{(l)}\)</dt><dd>the self-loop weight that carries node \(i\)'s own embedding forward</dd></div>
+      <div><dt>\(\sigma\)</dt><dd>a nonlinearity such as ReLU</dd></div>
+    </dl>
     <p>Separate weight matrix \(\mathbf{W}_r\) per relation type \(r\). \(c_{i,r}\) normalizes by neighborhood size. Basis or block-diagonal decomposition reduces parameters when many relation types exist.</p>
   </section>
 

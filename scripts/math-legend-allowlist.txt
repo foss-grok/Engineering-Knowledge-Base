@@ -3,15 +3,7 @@
 # check-math.py fails if a listed page no longer needs to be here, so this list only shrinks.
 CS-Fundamentals/learn/Computer-Networks/cn-tcp-deep-dive.html
 CS-Fundamentals/learn/Operating-Systems/os-file-systems-io.html
-CS-Fundamentals/learn/Operating-Systems/os-virtual-memory-paging.html
 CS-Fundamentals/learn/Scenarios/scenario-retry-storm.html
 CS-Fundamentals/learn/Scenarios/scenario-slow-api-debugging.html
 Docker-Kubernetes/learn/Kubernetes/kubernetes-scheduling.html
-Graph ML/formulas/graph-ml-formulas.html
-Graph ML/learn/Advanced/graph-ml-graph-transformers.html
-Graph ML/learn/Advanced/graph-ml-heterogeneous-graphs.html
-Graph ML/learn/Advanced/graph-ml-temporal-dynamic-graphs.html
-Graph ML/learn/Core/graph-ml-classic-architectures.html
-Graph ML/learn/Core/graph-ml-message-passing.html
-Graph ML/learn/Core/graph-ml-spectral-methods.html
 Graph ML/learn/Foundations/graph-ml-foundations.html

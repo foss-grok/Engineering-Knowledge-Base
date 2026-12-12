@@ -95,7 +95,14 @@
   <section id="snapshots">
     <h2>2. Snapshot Methods</h2>
     <p>Run a GNN on each snapshot independently, then aggregate over time with RNN/Transformer/attention.</p>
-    \[\mathbf{h}_i^{(t)} = \text{GNN}(G_t, \mathbf{X}_t)_i \quad \mathbf{z}_i = \text{TemporalAgg}(\{\mathbf{h}_i^{(t)}\}_{t=1}^T)\]
+    <p>\[\mathbf{h}_i^{(t)} = \text{GNN}(G_t, \mathbf{X}_t)_i \quad \mathbf{z}_i = \text{TemporalAgg}(\{\mathbf{h}_i^{(t)}\}_{t=1}^T)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(G_t, \mathbf{X}_t\)</dt><dd>the graph snapshot and its node features at time step \(t\)</dd></div>
+      <div><dt>\(\mathbf{h}_i^{(t)}\)</dt><dd>node \(i\)'s embedding from the GNN on snapshot \(t\)</dd></div>
+      <div><dt>\(\text{TemporalAgg}\)</dt><dd>a sequence model (RNN, Transformer or attention) that combines the \(T\) embeddings</dd></div>
+      <div><dt>\(\{\cdot\}_{t=1}^T\)</dt><dd>the list of node \(i\)'s embeddings over all \(T\) snapshots</dd></div>
+      <div><dt>\(\mathbf{z}_i\)</dt><dd>the final embedding of node \(i\) that sees its whole history</dd></div>
+    </dl>
     <p>Simple but loses fine-grained event order within snapshots.</p>
   </section>
 

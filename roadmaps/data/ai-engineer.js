@@ -4,7 +4,7 @@ window.EKB_ROADMAPS["ai-engineer"] = {
  "id": "ai-engineer",
  "title": "AI Engineer Roadmap",
  "subtitle": "From zero to building, shipping and specialising in AI systems",
- "updated": "2026-12-05",
+ "updated": "2026-12-12",
  "hoursPerWeek": 10,
  "levels": {
   "core": "Learn this. Almost every AI engineer job expects it.",
@@ -491,7 +491,9 @@ window.EKB_ROADMAPS["ai-engineer"] = {
     "Solving linear systems",
     "Projections and least squares",
     "Eigenvalues and eigenvectors",
-    "The SVD, low rank and PCA"
+    "The SVD, low rank and PCA",
+    "LU, QR and Cholesky: how solvers really work",
+    "Tensors, einsum and broadcasting: the shapes of model code"
    ],
    "prereqs": [
     "math-notation"
@@ -541,6 +543,16 @@ window.EKB_ROADMAPS["ai-engineer"] = {
      "type": "math",
      "href": "Math-for-ML/learn/Linear-Algebra/math-pca.html",
      "title": "PCA From Scratch"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html",
+     "title": "LU, QR & Cholesky Decompositions"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html",
+     "title": "Tensors, Einsum & Broadcasting"
     },
     {
      "type": "lab",
@@ -969,6 +981,16 @@ window.EKB_ROADMAPS["ai-engineer"] = {
     "numpy-pandas"
    ],
    "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html",
+     "title": "Tensors, Einsum & Broadcasting"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/einsum-broadcasting.html",
+     "title": "Einsum & Broadcasting Lab"
+    },
     {
      "type": "external",
      "href": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",

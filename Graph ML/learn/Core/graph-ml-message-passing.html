@@ -100,12 +100,22 @@
 
     <h3>Permutation equivariance (node-level output)</h3>
     <p>A function \(f\) is <strong>equivariant</strong> if reordering input reorders output the same way:</p>
-    \[f(\mathbf{P}\mathbf{A}\mathbf{P}^T, \mathbf{P}\mathbf{X}) = \mathbf{P}\, f(\mathbf{A}, \mathbf{X})\]
+    <p>\[f(\mathbf{P}\mathbf{A}\mathbf{P}^T, \mathbf{P}\mathbf{X}) = \mathbf{P}\, f(\mathbf{A}, \mathbf{X})\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{P}\)</dt><dd>a permutation matrix: it reorders (renumbers) the nodes</dd></div>
+      <div><dt>\(\mathbf{A}\)</dt><dd>the adjacency matrix; \(\mathbf{P}\mathbf{A}\mathbf{P}^T\) is the same graph with renumbered nodes</dd></div>
+      <div><dt>\(\mathbf{X}\)</dt><dd>the node feature matrix, one row per node; \(\mathbf{P}\mathbf{X}\) reorders its rows</dd></div>
+      <div><dt>\(f\)</dt><dd>a layer that outputs one row per node</dd></div>
+    </dl>
     <p>Each GNN layer should be equivariant  -  node \(i\)'s embedding depends on its neighborhood structure, not its index.</p>
 
     <h3>Permutation invariance (graph-level output)</h3>
     <p>A function \(g\) is <strong>invariant</strong> if:</p>
-    \[g(\mathbf{P}\mathbf{A}\mathbf{P}^T, \mathbf{P}\mathbf{X}) = g(\mathbf{A}, \mathbf{X})\]
+    <p>\[g(\mathbf{P}\mathbf{A}\mathbf{P}^T, \mathbf{P}\mathbf{X}) = g(\mathbf{A}, \mathbf{X})\]</p>
+    <dl class="math-legend">
+      <div><dt>\(g\)</dt><dd>a function that outputs one result for the whole graph</dd></div>
+      <div><dt>\(\mathbf{P}, \mathbf{A}, \mathbf{X}\)</dt><dd>permutation, adjacency and features, as above: renumbering the nodes must not change \(g\)</dd></div>
+    </dl>
     <p>Graph classification needs invariance  -  achieved by <strong>readout</strong> (sum/mean over nodes  -  symmetric function).</p>
 
     <div class="callout callout-derivation">
@@ -118,15 +128,31 @@
     <p>Gilmer et al. (2017) unified GNNs into three steps at layer \(l\):</p>
 
     <h3>Step 1  -  Message</h3>
-    \[\mathbf{m}_{ij}^{(l+1)} = \phi^{(l)}\left(\mathbf{h}_i^{(l)}, \mathbf{h}_j^{(l)}, \mathbf{e}_{ij}\right)\]
+    <p>\[\mathbf{m}_{ij}^{(l+1)} = \phi^{(l)}\left(\mathbf{h}_i^{(l)}, \mathbf{h}_j^{(l)}, \mathbf{e}_{ij}\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{m}_{ij}^{(l+1)}\)</dt><dd>the message sent from node \(j\) to node \(i\) in layer \(l+1\)</dd></div>
+      <div><dt>\(\phi^{(l)}\)</dt><dd>the message function, such as a linear layer or a small MLP</dd></div>
+      <div><dt>\(\mathbf{h}_i^{(l)}, \mathbf{h}_j^{(l)}\)</dt><dd>the current embeddings of the receiver \(i\) and the sender \(j\)</dd></div>
+      <div><dt>\(\mathbf{e}_{ij}\)</dt><dd>optional features of the edge from \(j\) to \(i\)</dd></div>
+    </dl>
     <p>Build a message from sender \(j\) to receiver \(i\) using both embeddings and optional edge features.</p>
 
     <h3>Step 2  -  Aggregate</h3>
-    \[\bar{\mathbf{m}}_i^{(l+1)} = \bigoplus_{j \in \mathcal{N}(i)} \mathbf{m}_{ij}^{(l+1)}\]
+    <p>\[\bar{\mathbf{m}}_i^{(l+1)} = \bigoplus_{j \in \mathcal{N}(i)} \mathbf{m}_{ij}^{(l+1)}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\bar{\mathbf{m}}_i^{(l+1)}\)</dt><dd>the combined message arriving at node \(i\)</dd></div>
+      <div><dt>\(\bigoplus\)</dt><dd>an order-independent aggregator: sum, mean, max or an attention-weighted sum</dd></div>
+      <div><dt>\(\mathcal{N}(i)\)</dt><dd>the neighbors of node \(i\)</dd></div>
+    </dl>
     <p>\(\bigoplus\) is a permutation-invariant aggregator: sum, mean, max, or attention-weighted sum.</p>
 
     <h3>Step 3  -  Update</h3>
-    \[\mathbf{h}_i^{(l+1)} = \gamma^{(l)}\left(\mathbf{h}_i^{(l)}, \bar{\mathbf{m}}_i^{(l+1)}\right)\]
+    <p>\[\mathbf{h}_i^{(l+1)} = \gamma^{(l)}\left(\mathbf{h}_i^{(l)}, \bar{\mathbf{m}}_i^{(l+1)}\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\gamma^{(l)}\)</dt><dd>the update function, often an MLP or a GRU cell</dd></div>
+      <div><dt>\(\mathbf{h}_i^{(l)}\)</dt><dd>node \(i\)'s old embedding</dd></div>
+      <div><dt>\(\bar{\mathbf{m}}_i^{(l+1)}\)</dt><dd>the aggregated message from step 2</dd></div>
+    </dl>
     <p>Combine old embedding with aggregated messages. Often an MLP or GRU.</p>
 
     <p>Initial embedding \(\mathbf{h}_i^{(0)} = \mathbf{x}_i\) (raw features).</p>
@@ -155,7 +181,13 @@
   <section id="readout">
     <h2>5. Graph-Level Readout</h2>
     <p>For graph classification, pool node embeddings into one vector:</p>
-    \[\mathbf{h}_G = \text{READOUT}\left(\{\mathbf{h}_i^{(L)} : i \in V\}\right)\]
+    <p>\[\mathbf{h}_G = \text{READOUT}\left(\{\mathbf{h}_i^{(L)} : i \in V\}\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{h}_G\)</dt><dd>one embedding for the whole graph \(G\)</dd></div>
+      <div><dt>\(\mathbf{h}_i^{(L)}\)</dt><dd>node \(i\)'s embedding after the last layer \(L\)</dd></div>
+      <div><dt>\(V\)</dt><dd>the set of all nodes</dd></div>
+      <div><dt>\(\text{READOUT}\)</dt><dd>an order-independent pooling such as sum, mean or max</dd></div>
+    </dl>
     <p>Common READOUT functions:</p>
     <ul>
       <li><strong>Sum:</strong> \(\sum_i \mathbf{h}_i\)  -  preserves size information (GIN uses this)</li>
@@ -169,7 +201,14 @@
   <section id="matrix-view">
     <h2>6. Matrix Form View</h2>
     <p>One GCN-style layer can be written for all nodes at once:</p>
-    \[\mathbf{H}^{(l+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2}\tilde{\mathbf{A}}\tilde{\mathbf{D}}^{-1/2}\mathbf{H}^{(l)}\mathbf{W}^{(l)}\right)\]
+    <p>\[\mathbf{H}^{(l+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2}\tilde{\mathbf{A}}\tilde{\mathbf{D}}^{-1/2}\mathbf{H}^{(l)}\mathbf{W}^{(l)}\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{H}^{(l)}\)</dt><dd>all node embeddings after layer \(l\), one row per node</dd></div>
+      <div><dt>\(\tilde{\mathbf{A}}\)</dt><dd>the adjacency matrix with self-loops (defined in the next sentence)</dd></div>
+      <div><dt>\(\tilde{\mathbf{D}}\)</dt><dd>the diagonal matrix of node degrees in \(\tilde{\mathbf{A}}\); the \(-1/2\) powers normalize by \(1/\sqrt{d_i d_j}\)</dd></div>
+      <div><dt>\(\mathbf{W}^{(l)}\)</dt><dd>the learned weight matrix, shared by all nodes</dd></div>
+      <div><dt>\(\sigma\)</dt><dd>a nonlinearity such as ReLU</dd></div>
+    </dl>
     <p>where \(\tilde{\mathbf{A}} = \mathbf{A} + \mathbf{I}\). This is exactly "multiply by adjacency (spread messages), then linear transform." Sparse matrix multiply makes this efficient.</p>
   </section>
 

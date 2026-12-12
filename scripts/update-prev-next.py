@@ -102,6 +102,8 @@ TRACKS = {
         "Linear-Algebra/math-symmetric-positive-definite.html",
         "Linear-Algebra/math-svd-low-rank.html",
         "Linear-Algebra/math-pca.html",
+        "Linear-Algebra/math-lu-qr-cholesky.html",
+        "Linear-Algebra/math-tensors-einsum-broadcasting.html",
     ]),
     "interview-guide/ai-engineer": ("index.html", [
         "classic-ml.html",

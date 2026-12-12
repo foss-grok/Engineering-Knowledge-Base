@@ -90,9 +90,23 @@
     <h2>2. Spectral Convolution</h2>
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1312.6203" rel="noopener noreferrer">Bruna et al.  -  Spectral Networks (2014)</a></small></p>
     <p>Convolution theorem on graphs: convolution in spatial domain = multiplication in spectral domain.</p>
-    \[\mathbf{g} * \mathbf{f} = \mathbf{U}\left((\mathbf{U}^T\mathbf{g}) \odot (\mathbf{U}^T\mathbf{f})\right)\]
+    <p>\[\mathbf{g} * \mathbf{f} = \mathbf{U}\left((\mathbf{U}^T\mathbf{g}) \odot (\mathbf{U}^T\mathbf{f})\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{f}\)</dt><dd>a signal on the graph: one number per node</dd></div>
+      <div><dt>\(\mathbf{g}\)</dt><dd>the filter, also one number per node</dd></div>
+      <div><dt>\(*\)</dt><dd>graph convolution</dd></div>
+      <div><dt>\(\mathbf{U}\)</dt><dd>the matrix whose columns are the eigenvectors of the graph Laplacian (the graph Fourier basis)</dd></div>
+      <div><dt>\(\mathbf{U}^T\mathbf{f}\)</dt><dd>the graph Fourier transform of \(\mathbf{f}\): its coordinates in the eigenvector basis</dd></div>
+      <div><dt>\(\odot\)</dt><dd>multiply entry by entry</dd></div>
+    </dl>
     <p>Learn a filter \(\mathbf{g}_\theta = \text{diag}(\theta)\) in spectral domain:</p>
-    \[\mathbf{h}^{(l+1)} = \sigma\left(\mathbf{U}\, \mathbf{g}_\theta\, \mathbf{U}^T \mathbf{h}^{(l)}\right)\]
+    <p>\[\mathbf{h}^{(l+1)} = \sigma\left(\mathbf{U}\, \mathbf{g}_\theta\, \mathbf{U}^T \mathbf{h}^{(l)}\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{h}^{(l)}\)</dt><dd>the node signal (features) entering layer \(l\)</dd></div>
+      <div><dt>\(\mathbf{g}_\theta = \text{diag}(\theta)\)</dt><dd>a learned diagonal filter: one weight per eigenvector (frequency)</dd></div>
+      <div><dt>\(\mathbf{U}^T, \mathbf{U}\)</dt><dd>go into the frequency domain and come back</dd></div>
+      <div><dt>\(\sigma\)</dt><dd>a nonlinearity such as ReLU</dd></div>
+    </dl>
     <p><strong>Problem:</strong> \(\mathbf{U}\) is \(O(n^3)\) to compute, not localized (one filter taps all nodes), and not transferable across graphs (different \(\mathbf{U}\) per graph).</p>
   </section>
 
@@ -100,7 +114,14 @@
     <h2>3. ChebNet</h2>
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1606.09375" rel="noopener noreferrer">Defferrard et al.  -  Convolutional Neural Networks on Graphs with Fast Localized Filtering (2016)</a></small></p>
     <p>Approximate spectral filter with Chebyshev polynomials of order \(K\):</p>
-    \[\mathbf{g}_\theta * \mathbf{f} \approx \sum_{k=0}^{K} \theta_k T_k(\tilde{\mathbf{L}})\mathbf{f}\]
+    <p>\[\mathbf{g}_\theta * \mathbf{f} \approx \sum_{k=0}^{K} \theta_k T_k(\tilde{\mathbf{L}})\mathbf{f}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(K\)</dt><dd>the polynomial order; the filter only reaches nodes up to \(K\) hops away</dd></div>
+      <div><dt>\(\theta_k\)</dt><dd>the learned weight of the \(k\)-th polynomial term</dd></div>
+      <div><dt>\(T_k\)</dt><dd>the \(k\)-th Chebyshev polynomial (defined below)</dd></div>
+      <div><dt>\(\tilde{\mathbf{L}}\)</dt><dd>the Laplacian rescaled so its eigenvalues lie in \([-1, 1]\)</dd></div>
+      <div><dt>\(\mathbf{f}\)</dt><dd>the input signal, one number per node</dd></div>
+    </dl>
     <p>where \(\tilde{\mathbf{L}} = 2\mathbf{L}/\lambda_{\max} - \mathbf{I}\) and \(T_k\) are Chebyshev polynomials defined by \(T_0(x)=1\), \(T_1(x)=x\), \(T_{k}(x) = 2xT_{k-1}(x) - T_{k-2}(x)\).</p>
     <div class="callout callout-intuition">
       <strong>Key win:</strong> \(T_k(\tilde{\mathbf{L}})\mathbf{f}\) only mixes nodes \(k\) hops away  -  localized filters without computing \(\mathbf{U}\). Complexity scales with edges, not \(n^2\).
@@ -110,7 +131,15 @@
   <section id="gcn-link">
     <h2>4. GCN as First-Order ChebNet</h2>
     <p>Kipf &amp; Welling set \(K=1\), \(\lambda_{\max} \approx 2\), and added renormalization trick:</p>
-    \[\mathbf{H}^{(l+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2}\tilde{\mathbf{A}}\tilde{\mathbf{D}}^{-1/2} \mathbf{H}^{(l)} \mathbf{W}^{(l)}\right)\]
+    <p>\[\mathbf{H}^{(l+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2}\tilde{\mathbf{A}}\tilde{\mathbf{D}}^{-1/2} \mathbf{H}^{(l)} \mathbf{W}^{(l)}\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{H}^{(l)}\)</dt><dd>all node embeddings after layer \(l\), one row per node</dd></div>
+      <div><dt>\(\tilde{\mathbf{A}}\)</dt><dd>the adjacency matrix with self-loops added, \(\mathbf{A} + \mathbf{I}\)</dd></div>
+      <div><dt>\(\tilde{\mathbf{D}}\)</dt><dd>the diagonal degree matrix of \(\tilde{\mathbf{A}}\)</dd></div>
+      <div><dt>\(\tilde{\mathbf{D}}^{-1/2}\tilde{\mathbf{A}}\tilde{\mathbf{D}}^{-1/2}\)</dt><dd>the renormalized adjacency: averages each node with its neighbors, weighted by \(1/\sqrt{d_i d_j}\)</dd></div>
+      <div><dt>\(\mathbf{W}^{(l)}\)</dt><dd>the learned weight matrix of layer \(l\)</dd></div>
+      <div><dt>\(\sigma\)</dt><dd>a nonlinearity such as ReLU</dd></div>
+    </dl>
     <p>This is the GCN you use daily  -  a simplified, fast spectral approximation.</p>
   </section>
 

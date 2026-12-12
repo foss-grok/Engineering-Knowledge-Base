@@ -83,7 +83,15 @@
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1609.02907" rel="noopener noreferrer">Kipf &amp; Welling, Semi-Supervised Classification with GCN (2017)</a></small></p>
 
     <h3>Update rule</h3>
-    \[\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i) \cup \{i\}} \frac{1}{\sqrt{d_i d_j}} \mathbf{h}_j^{(l)} \mathbf{W}^{(l)}\right)\]
+    <p>\[\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i) \cup \{i\}} \frac{1}{\sqrt{d_i d_j}} \mathbf{h}_j^{(l)} \mathbf{W}^{(l)}\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{h}_i^{(l)}\)</dt><dd>the embedding (row vector) of node \(i\) after layer \(l\); layer 0 is the input features</dd></div>
+      <div><dt>\(\mathcal{N}(i) \cup \{i\}\)</dt><dd>the neighbors of node \(i\) plus node \(i\) itself (a self-loop)</dd></div>
+      <div><dt>\(d_i\)</dt><dd>the degree of node \(i\) counting the self-loop</dd></div>
+      <div><dt>\(\frac{1}{\sqrt{d_i d_j}}\)</dt><dd>the symmetric normalization: edges between busy nodes count less</dd></div>
+      <div><dt>\(\mathbf{W}^{(l)}\)</dt><dd>the learned weight matrix of layer \(l\), shared by every node</dd></div>
+      <div><dt>\(\sigma\)</dt><dd>a nonlinearity such as ReLU</dd></div>
+    </dl>
 
     <h3>Derivation intuition</h3>
     <p>GCN is a first-order approximation of spectral graph convolution (ChebNet with \(K=1\)). The factor \(\frac{1}{\sqrt{d_i d_j}}\) prevents high-degree nodes from dominating the sum.</p>
@@ -116,7 +124,15 @@ class GCN(torch.nn.Module):
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1706.02216" rel="noopener noreferrer">Hamilton, Ying, Leskovec  -  Inductive Representation Learning on Large Graphs (2017)</a></small></p>
 
     <h3>Update rule</h3>
-    \[\mathbf{h}_i^{(l+1)} = \sigma\left(\mathbf{W}^{(l)} \cdot \text{CONCAT}\left(\mathbf{h}_i^{(l)}, \text{AGG}\left(\{\mathbf{h}_j^{(l)} : j \in \mathcal{N}(i)\}\right)\right)\right)\]
+    <p>\[\mathbf{h}_i^{(l+1)} = \sigma\left(\mathbf{W}^{(l)} \cdot \text{CONCAT}\left(\mathbf{h}_i^{(l)}, \text{AGG}\left(\{\mathbf{h}_j^{(l)} : j \in \mathcal{N}(i)\}\right)\right)\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{h}_i^{(l)}\)</dt><dd>the embedding of node \(i\) after layer \(l\)</dd></div>
+      <div><dt>\(\{\mathbf{h}_j^{(l)} : j \in \mathcal{N}(i)\}\)</dt><dd>the embeddings of a fixed-size random sample of the neighbors of \(i\)</dd></div>
+      <div><dt>\(\text{AGG}\)</dt><dd>the aggregator listed below: mean, max-pool or LSTM</dd></div>
+      <div><dt>\(\text{CONCAT}\)</dt><dd>the node's own vector and the aggregated vector placed end to end</dd></div>
+      <div><dt>\(\mathbf{W}^{(l)}\)</dt><dd>the learned weight matrix of layer \(l\)</dd></div>
+      <div><dt>\(\sigma\)</dt><dd>a nonlinearity such as ReLU</dd></div>
+    </dl>
 
     <h3>Aggregators</h3>
     <ul>
@@ -150,11 +166,24 @@ class GraphSAGE(torch.nn.Module):
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1710.10903" rel="noopener noreferrer">Veličković et al.  -  Graph Attention Networks (2018)</a></small></p>
 
     <h3>Attention coefficient</h3>
-    \[e_{ij} = \text{LeakyReLU}\left(\vec{a}^T [\mathbf{W}\mathbf{h}_i \| \mathbf{W}\mathbf{h}_j]\right)\]
-    \[\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_{k \in \mathcal{N}(i)} \exp(e_{ik})}\]
+    <p>\[e_{ij} = \text{LeakyReLU}\left(\vec{a}^T [\mathbf{W}\mathbf{h}_i \| \mathbf{W}\mathbf{h}_j]\right)\]</p>
+    <p>\[\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_{k \in \mathcal{N}(i)} \exp(e_{ik})}\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{W}\)</dt><dd>a learned weight matrix shared by all nodes</dd></div>
+      <div><dt>\(\vec{a}\)</dt><dd>a learned attention vector; \(\vec{a}^T\) dots it with the joined vector</dd></div>
+      <div><dt>\(\|\)</dt><dd>concatenation: the two vectors placed end to end</dd></div>
+      <div><dt>\(\text{LeakyReLU}\)</dt><dd>like ReLU, but negative inputs are multiplied by a small slope (0.2 in GAT) instead of set to 0</dd></div>
+      <div><dt>\(e_{ij}\)</dt><dd>the raw score for how much node \(i\) should listen to neighbor \(j\)</dd></div>
+      <div><dt>\(\alpha_{ij}\)</dt><dd>the attention weight: a softmax of the scores over the neighbors \(\mathcal{N}(i)\), so the weights add up to 1</dd></div>
+    </dl>
 
     <h3>Update</h3>
-    \[\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij} \mathbf{W}\mathbf{h}_j^{(l)}\right)\]
+    <p>\[\mathbf{h}_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij} \mathbf{W}\mathbf{h}_j^{(l)}\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\alpha_{ij}\)</dt><dd>the attention weight from above</dd></div>
+      <div><dt>\(\mathbf{W}\mathbf{h}_j^{(l)}\)</dt><dd>neighbor \(j\)'s embedding after the shared linear map</dd></div>
+      <div><dt>\(\sigma\)</dt><dd>a nonlinearity (GAT uses ELU); with several heads, the head outputs are concatenated or averaged</dd></div>
+    </dl>
 
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> Not all neighbors matter equally. GAT learns attention weights  -  like Transformer attention but only over graph neighbors (sparse attention).
@@ -184,7 +213,13 @@ class GAT(torch.nn.Module):
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1810.00826" rel="noopener noreferrer">Xu et al.  -  How Powerful are Graph Neural Networks? (2019)</a></small></p>
 
     <h3>Update rule</h3>
-    \[\mathbf{h}_i^{(l+1)} = \text{MLP}^{(l)}\left((1 + \epsilon^{(l)}) \cdot \mathbf{h}_i^{(l)} + \sum_{j \in \mathcal{N}(i)} \mathbf{h}_j^{(l)}\right)\]
+    <p>\[\mathbf{h}_i^{(l+1)} = \text{MLP}^{(l)}\left((1 + \epsilon^{(l)}) \cdot \mathbf{h}_i^{(l)} + \sum_{j \in \mathcal{N}(i)} \mathbf{h}_j^{(l)}\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\text{MLP}^{(l)}\)</dt><dd>a small multi-layer perceptron (a few linear layers with nonlinearities) for layer \(l\)</dd></div>
+      <div><dt>\(\epsilon^{(l)}\)</dt><dd>a number (learned or fixed at 0) that sets how much a node counts itself versus its neighbors</dd></div>
+      <div><dt>\(\sum_{j \in \mathcal{N}(i)}\)</dt><dd>the plain sum over neighbors; a sum, unlike a mean or max, can count how many neighbors there are</dd></div>
+      <div><dt>\(\mathbf{h}_i^{(l)}\)</dt><dd>the embedding of node \(i\) after layer \(l\)</dd></div>
+    </dl>
 
     <h3>Connection to Weisfeiler-Lehman (WL) test</h3>
     <p>The 1-WL test distinguishes graphs by repeatedly replacing each node's label with a hash of its own label + sorted neighbor labels. GIN with sum aggregation + injective MLP matches the power of 1-WL  -  the strongest expressiveness among standard MPNNs.</p>
@@ -217,7 +252,16 @@ class GIN(torch.nn.Module):
     <h2>5. MPNN</h2>
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/1704.01212" rel="noopener noreferrer">Gilmer et al.  -  Neural Message Passing for Quantum Chemistry (2017)</a></small></p>
     <p>MPNN specializes message passing for molecules:</p>
-    \[\mathbf{m}_{ij} = \mathbf{M}(\mathbf{h}_i, \mathbf{h}_j, \mathbf{e}_{ij}) \quad \mathbf{h}_i' = \mathbf{U}(\mathbf{h}_i, \sum_j \mathbf{m}_{ij})\]
+    <p>\[\mathbf{m}_{ij} = \mathbf{M}(\mathbf{h}_i, \mathbf{h}_j, \mathbf{e}_{ij}) \quad \mathbf{h}_i' = \mathbf{U}(\mathbf{h}_i, \sum_j \mathbf{m}_{ij})\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{h}_i\)</dt><dd>the current embedding of atom (node) \(i\)</dd></div>
+      <div><dt>\(\mathbf{e}_{ij}\)</dt><dd>the features of the bond (edge) between \(i\) and \(j\)</dd></div>
+      <div><dt>\(\mathbf{M}\)</dt><dd>the message function, a neural network</dd></div>
+      <div><dt>\(\mathbf{m}_{ij}\)</dt><dd>the message from \(j\) to \(i\)</dd></div>
+      <div><dt>\(\sum_j\)</dt><dd>the sum over the neighbors \(j\) of \(i\)</dd></div>
+      <div><dt>\(\mathbf{U}\)</dt><dd>the update function (a GRU in the paper)</dd></div>
+      <div><dt>\(\mathbf{h}_i'\)</dt><dd>the new embedding of node \(i\)</dd></div>
+    </dl>
     <p>Edge features (bond type, distance) are first-class citizens. This design powers molecular property prediction  -  atoms are nodes, bonds are edges with rich features.</p>
   </section>
 

@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+  <title>Tensors, Einsum and Broadcasting: Shapes, Strides and Contractions | Math for ML &amp; DL</title>
+  <meta name="description" content="Tensors from zero for ML: shapes, axes, strides, views and copies, reductions and keepdims, the broadcasting rule with worked examples, einsum for every multiply-and-sum, contraction cost and order, multi-head attention as einsums, grouped-query attention without copies, DeepSeek MLA weight absorption, MXFP4 and NVFP4 block scaling, and tensor parallelism.">
+  <link rel="stylesheet" href="../../../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Tensors, Einsum and Broadcasting: Shapes, Strides and Contractions | Math for ML &amp; DL">
+  <meta property="og:description" content="Tensors from zero for ML: shapes, axes, strides, views and copies, reductions and keepdims, the broadcasting rule with worked examples, einsum for every multiply-and-sum, contraction cost and order, multi-head attention as einsums, grouped-query attention without copies, DeepSeek MLA weight absorption, MXFP4 and NVFP4 block scaling, and tensor parallelism.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tensors, Einsum and Broadcasting: Shapes, Strides and Contractions | Math for ML &amp; DL">
+  <meta name="twitter:description" content="Tensors from zero for ML: shapes, axes, strides, views and copies, reductions and keepdims, the broadcasting rule with worked examples, einsum for every multiply-and-sum, contraction cost and order, multi-head attention as einsums, grouped-query attention without copies, DeepSeek MLA weight absorption, MXFP4 and NVFP4 block scaling, and tensor parallelism.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Tensors, Einsum & Broadcasting","name":"Tensors, Einsum and Broadcasting: Shapes, Strides and Contractions | Math for ML & DL","description":"Tensors from zero for ML: shapes, axes, strides, views and copies, reductions and keepdims, the broadcasting rule with worked examples, einsum for every multiply-and-sum, contraction cost and order, multi-head attention as einsums, grouped-query attention without copies, DeepSeek MLA weight absorption, MXFP4 and NVFP4 block scaling, and tensor parallelism.","url":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html","mainEntityOfPage":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"},{"@type":"ListItem","position":3,"name":"Learn","item":"https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html"},{"@type":"ListItem","position":4,"name":"Tensors, Einsum & Broadcasting","item":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html" aria-current="true">Math for ML</a>
+      <a href="../../../interview-guide/index.html">Interview Guide</a>
+      <a href="../../../roadmaps/index.html">Roadmaps</a>
+      <a href="../../../Interactive Labs/index.html">Labs</a>
+      <a href="../../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../../index.html">Home</a> &rsaquo; <a href="../../math-for-ml.html">Math for ML &amp; DL</a> &rsaquo; <a href="../math-for-ml-learn.html">Learn</a> &rsaquo; Tensors, Einsum &amp; Broadcasting</p>
+  </nav>
+  <h1>Tensors, Einsum &amp; Broadcasting</h1>
+  <p>Every number inside a neural network lives in a <strong>tensor</strong>: a grid of numbers with any number of axes. This page teaches the three skills you use on every line of model code: reading and reasoning about <strong>shapes</strong>, letting <strong>broadcasting</strong> line up tensors of different shapes, and writing any multiply-and-sum with <strong>einsum</strong>. Then it uses them on real models: multi-head attention, grouped-query attention, DeepSeek's latent attention, 4-bit block-scaled formats and tensor parallelism.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why This Matters</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#tensors">From Scalars to Tensors</a></li>
+    <li><a href="#memory">How a Tensor Sits in Memory: Strides, Views and Copies</a></li>
+    <li><a href="#reductions">Elementwise Operations and Reductions</a></li>
+    <li><a href="#broadcasting">Broadcasting</a></li>
+    <li><a href="#einsum">Einstein Summation (einsum)</a></li>
+    <li><a href="#cost">Contraction Cost and Why Order Matters</a></li>
+    <li><a href="#attention">Attention, Written as Einsums</a></li>
+    <li><a href="#gqa">Grouped-Query Attention: Broadcasting Instead of Copying</a></li>
+    <li><a href="#mla">Latent Attention: Reordering a Contraction (DeepSeek MLA)</a></li>
+    <li><a href="#block-scaling">Block-Scaled 4-Bit Tensors: MXFP4 and NVFP4</a></li>
+    <li><a href="#sharding">Splitting a Contraction Across GPUs: Tensor Parallelism</a></li>
+    <li><a href="#code">In Code</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#practice">Practice Problems</a></li>
+    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="why">
+    <h2>1. Why This Matters</h2>
+    <p>Most bugs in model code are shape bugs. A tensor has the right numbers on the wrong axis, a mean is taken over the batch instead of the features, or a sum quietly broadcasts a \((B,)\) vector against a \((B, C)\) matrix and produces garbage without an error. People who write models fast can say the shape of every tensor out loud, and they write the core math as one <code>einsum</code> line that matches the formula on paper.</p>
+    <p>This page is the bridge from the <a href="math-matrices-linear-maps.html">matrices page</a>, where everything had two axes, to real model code, where tensors have three, four or five. It is also the last page of Part 1 (linear algebra). After it come derivatives and gradients, which are tensors too.</p>
+    <p class="muted">Try everything here in the <a href="../../../Interactive Labs/einsum-broadcasting.html">einsum and broadcasting lab</a>: type an einsum or two shapes and see the result shape, the loops, the cost and a worked example.</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <ul>
+      <li><strong>Tensor</strong>: a grid of numbers with zero or more <strong>axes</strong> (also called <em>dimensions</em> or <em>modes</em>). In ML code a tensor is just a multi-dimensional array, like a NumPy <code>ndarray</code> or a <code>torch.Tensor</code>.</li>
+      <li><strong>Order</strong> (often called <em>rank</em> in code, or <code>ndim</code>): the number of axes. A scalar has order 0, a vector 1, a matrix 2. This "rank" is <em>not</em> the matrix rank from the <a href="math-span-basis-rank.html">rank page</a>; the two words collide, so this page says "order" or "number of axes".</li>
+      <li><strong>Shape</strong>: the list of axis sizes, such as \((2, 3, 4)\). <strong>Size</strong> or <code>numel</code>: the number of entries, the product of the shape.</li>
+      <li><strong>Index</strong>: the position of one entry, one integer per axis. This page counts from 0, like code.</li>
+      <li><strong>Stride</strong>: how many entries you skip in memory to move one step along an axis.</li>
+      <li><strong>View</strong>: a new tensor object that shares memory with an old one (no copy). <strong>Contiguous</strong>: laid out in memory in plain row-major order.</li>
+      <li><strong>Reduction</strong>: an operation that removes an axis by combining along it, such as sum, mean or max.</li>
+      <li><strong>Broadcasting</strong>: the rule that lets an operation combine tensors of different shapes by reusing size-1 axes.</li>
+      <li><strong>Contraction</strong>: multiply entries that share an index, then sum over that index. Matrix multiplication and the dot product are contractions.</li>
+      <li><strong>Common axis letters</strong>: \(B\) batch, \(T\) sequence length (tokens), \(C\) or \(d\) model width (channels), \(H\) heads, \(D\) head dimension, \(N, C, H, W\) for images (batch, channels, height, width). Letters are reused, so always check the context: \(H\) means heads in attention and height in vision.</li>
+    </ul>
+  </section>
+
+  <section id="tensors">
+    <h2>3. From Scalars to Tensors</h2>
+    <p>You already know three tensors. A <strong>scalar</strong> is one number. A <strong>vector</strong> is a list of numbers: one axis. A <strong>matrix</strong> is a table: two axes, rows and columns. A tensor keeps going: stack matrices and you get three axes; stack those and you get four.</p>
+    <!-- diagram:m-tensor-ranks:start -->
+<figure class="diagram" id="fig-m-tensor-ranks">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="dg-m-tensor-ranks-t dg-m-tensor-ranks-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-tensor-ranks-t">Scalars, vectors, matrices and higher tensors</title>
+<desc id="dg-m-tensor-ranks-d">Four panels from left to right. A scalar is one cell with shape (). A vector is a row of 4 cells with shape (4,). A matrix is a grid of 3 rows and 4 columns with shape (3, 4). A 3-tensor is two such grids stacked one behind the other with shape (2, 3, 4). Under each panel is a typical ML example and the number of axes.</desc>
+<defs>
+<marker id="dg-m-tensor-ranks-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-tensor-ranks-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-tensor-ranks-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-tensor-ranks-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-fill-1" x="60" y="110" width="26" height="26"/>
+<rect class="dg-fill-1" x="150" y="110" width="26" height="26"/>
+<rect class="dg-fill-1" x="176" y="110" width="26" height="26"/>
+<rect class="dg-fill-1" x="202" y="110" width="26" height="26"/>
+<rect class="dg-fill-1" x="228" y="110" width="26" height="26"/>
+<rect class="dg-fill-2" x="320" y="97" width="26" height="26"/>
+<rect class="dg-fill-2" x="346" y="97" width="26" height="26"/>
+<rect class="dg-fill-2" x="372" y="97" width="26" height="26"/>
+<rect class="dg-fill-2" x="398" y="97" width="26" height="26"/>
+<rect class="dg-fill-2" x="320" y="123" width="26" height="26"/>
+<rect class="dg-fill-2" x="346" y="123" width="26" height="26"/>
+<rect class="dg-fill-2" x="372" y="123" width="26" height="26"/>
+<rect class="dg-fill-2" x="398" y="123" width="26" height="26"/>
+<rect class="dg-fill-2" x="320" y="149" width="26" height="26"/>
+<rect class="dg-fill-2" x="346" y="149" width="26" height="26"/>
+<rect class="dg-fill-2" x="372" y="149" width="26" height="26"/>
+<rect class="dg-fill-2" x="398" y="149" width="26" height="26"/>
+<rect class="dg-fill-0" x="556" y="81" width="26" height="26"/>
+<rect class="dg-fill-0" x="582" y="81" width="26" height="26"/>
+<rect class="dg-fill-0" x="608" y="81" width="26" height="26"/>
+<rect class="dg-fill-0" x="634" y="81" width="26" height="26"/>
+<rect class="dg-fill-0" x="556" y="107" width="26" height="26"/>
+<rect class="dg-fill-0" x="582" y="107" width="26" height="26"/>
+<rect class="dg-fill-0" x="608" y="107" width="26" height="26"/>
+<rect class="dg-fill-0" x="634" y="107" width="26" height="26"/>
+<rect class="dg-fill-0" x="556" y="133" width="26" height="26"/>
+<rect class="dg-fill-0" x="582" y="133" width="26" height="26"/>
+<rect class="dg-fill-0" x="608" y="133" width="26" height="26"/>
+<rect class="dg-fill-0" x="634" y="133" width="26" height="26"/>
+<rect class="dg-fill-0" x="540" y="97" width="26" height="26"/>
+<rect class="dg-fill-3" x="540" y="97" width="26" height="26"/>
+<rect class="dg-fill-0" x="566" y="97" width="26" height="26"/>
+<rect class="dg-fill-3" x="566" y="97" width="26" height="26"/>
+<rect class="dg-fill-0" x="592" y="97" width="26" height="26"/>
+<rect class="dg-fill-3" x="592" y="97" width="26" height="26"/>
+<rect class="dg-fill-0" x="618" y="97" width="26" height="26"/>
+<rect class="dg-fill-3" x="618" y="97" width="26" height="26"/>
+<rect class="dg-fill-0" x="540" y="123" width="26" height="26"/>
+<rect class="dg-fill-3" x="540" y="123" width="26" height="26"/>
+<rect class="dg-fill-0" x="566" y="123" width="26" height="26"/>
+<rect class="dg-fill-3" x="566" y="123" width="26" height="26"/>
+<rect class="dg-fill-0" x="592" y="123" width="26" height="26"/>
+<rect class="dg-fill-3" x="592" y="123" width="26" height="26"/>
+<rect class="dg-fill-0" x="618" y="123" width="26" height="26"/>
+<rect class="dg-fill-3" x="618" y="123" width="26" height="26"/>
+<rect class="dg-fill-0" x="540" y="149" width="26" height="26"/>
+<rect class="dg-fill-3" x="540" y="149" width="26" height="26"/>
+<rect class="dg-fill-0" x="566" y="149" width="26" height="26"/>
+<rect class="dg-fill-3" x="566" y="149" width="26" height="26"/>
+<rect class="dg-fill-0" x="592" y="149" width="26" height="26"/>
+<rect class="dg-fill-3" x="592" y="149" width="26" height="26"/>
+<rect class="dg-fill-0" x="618" y="149" width="26" height="26"/>
+<rect class="dg-fill-3" x="618" y="149" width="26" height="26"/>
+<text class="dg-t" x="73" y="60" text-anchor="middle">scalar</text>
+<text class="dg-n" x="73" y="80" text-anchor="middle">shape ()</text>
+<text class="dg-s" x="73" y="182" text-anchor="middle">0 axes</text>
+<text class="dg-s" x="73" y="202" text-anchor="middle">a loss value</text>
+<text class="dg-t" x="202" y="60" text-anchor="middle">vector</text>
+<text class="dg-n" x="202" y="80" text-anchor="middle">shape (4,)</text>
+<text class="dg-s" x="202" y="182" text-anchor="middle">1 axis</text>
+<text class="dg-s" x="202" y="202" text-anchor="middle">one embedding</text>
+<text class="dg-t" x="372" y="60" text-anchor="middle">matrix</text>
+<text class="dg-n" x="372" y="80" text-anchor="middle">shape (3, 4)</text>
+<text class="dg-s" x="372" y="196" text-anchor="middle">2 axes: rows, columns</text>
+<text class="dg-s" x="372" y="216" text-anchor="middle">a batch of 3 embeddings</text>
+<text class="dg-t" x="600" y="46" text-anchor="middle">3-tensor</text>
+<text class="dg-n" x="600" y="66" text-anchor="middle">shape (2, 3, 4)</text>
+<text class="dg-s" x="600" y="196" text-anchor="middle">3 axes: slice, row, column</text>
+<text class="dg-s" x="600" y="216" text-anchor="middle">2 sequences × 3 tokens × 4 features</text>
+<text class="dg-s" x="380" y="256" text-anchor="middle">The shape lists the size of each axis. The number of entries is the product of the sizes: 2 × 3 × 4 = 24.</text>
+<text class="dg-s" x="380" y="278" text-anchor="middle">A batch of images (N, C, H, W) is a 4-tensor; attention scores (B, H, T, T) are a 4-tensor too.</text>
+</svg>
+</div>
+<figcaption>A tensor is a grid of numbers with any number of axes. Its shape lists the size of each axis.</figcaption>
+</figure>
+<!-- diagram:m-tensor-ranks:end -->
+    <p>An entry of a 3-axis tensor \(\mathsf{A}\) needs three indices: \(a_{ijk}\) is the entry in slice \(i\), row \(j\), column \(k\). The shape tells you the allowed range of each index. If \(\mathsf{A}\) has shape \((n_1, n_2, n_3)\) then \(0 \le i &lt; n_1\), \(0 \le j &lt; n_2\) and \(0 \le k &lt; n_3\), and the number of entries is</p>
+    <div class="equation">\[ \operatorname{numel}(\mathsf{A}) = n_1 \times n_2 \times n_3 = \prod_{m=1}^{3} n_m \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathsf{A}\)</dt><dd>a tensor; sans-serif capitals are a common way to mark tensors with more than two axes</dd></div>
+      <div><dt>\(\operatorname{numel}\)</dt><dd>"number of elements", the name PyTorch uses for the count of entries</dd></div>
+      <div><dt>\(n_1, n_2, n_3\)</dt><dd>the sizes of axes 1, 2 and 3: the shape</dd></div>
+      <div><dt>\(\prod_{m=1}^{3}\)</dt><dd>multiply the following term for \(m = 1, 2, 3\) (the product version of \(\sum\))</dd></div>
+    </dl>
+    <h3>The shapes you will meet every day</h3>
+    <div class="lab-table-wrap"><table>
+      <thead><tr><th>Tensor</th><th>Shape</th><th>Example size</th></tr></thead>
+      <tbody>
+        <tr><td>Token ids for a batch</td><td>\((B, T)\)</td><td>\((8, 2048)\)</td></tr>
+        <tr><td>Hidden states in a transformer</td><td>\((B, T, C)\)</td><td>\((8, 2048, 4096)\)</td></tr>
+        <tr><td>A linear layer's weight in PyTorch</td><td>\((C_{\text{out}}, C_{\text{in}})\)</td><td>\((14336, 4096)\)</td></tr>
+        <tr><td>Queries split into heads</td><td>\((B, H, T, D)\)</td><td>\((8, 32, 2048, 128)\)</td></tr>
+        <tr><td>Attention scores</td><td>\((B, H, T, T)\)</td><td>\((8, 32, 2048, 2048)\)</td></tr>
+        <tr><td>A batch of RGB images</td><td>\((N, C, H, W)\)</td><td>\((32, 3, 224, 224)\)</td></tr>
+        <tr><td>A KV cache</td><td>\((L, 2, B, H_{kv}, T, D)\)</td><td>\((32, 2, 1, 8, 8192, 128)\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>The last row has six axes: layers, keys-or-values, batch, KV heads, tokens and head dimension. Its numel is \(32 \cdot 2 \cdot 1 \cdot 8 \cdot 8192 \cdot 128 = 536{,}870{,}912\) numbers, which at 2 bytes each is exactly 1 GiB. That is how the <a href="../../../Interactive Labs/llm-memory.html">LLM memory lab</a> computes KV cache size: multiply the shape.</p>
+    <h3>Is a tensor "more" than an array?</h3>
+    <p>In physics and pure math, a tensor is a multilinear map whose entries change in a fixed way when you change the basis. In ML, "tensor" just means a multi-dimensional array, and nobody changes bases. Everything on this page uses the ML meaning. The idea that carries over is <em>multilinearity</em>: einsum expressions are linear in each input separately, which is why their gradients are einsums too (Part 2 shows this).</p>
+  </section>
+
+  <section id="memory">
+    <h2>4. How a Tensor Sits in Memory: Strides, Views and Copies</h2>
+    <p>Memory is one long line of numbers. A tensor of any shape is stored on that line, and a small header remembers how to find each entry: the shape, a starting offset and one <strong>stride</strong> per axis. In the default <strong>row-major</strong> (C) order, the last axis is the fastest-moving: neighbors along the last axis sit next to each other.</p>
+    <p>For an entry with index \((i_1, \dots, i_k)\), the position on the line is the sum of each index times its stride:</p>
+    <div class="equation">\[ \text{offset}(i_1, \dots, i_k) = \sum_{m=1}^{k} i_m\, s_m, \qquad s_m = \prod_{l = m+1}^{k} n_l \]</div>
+    <dl class="math-legend">
+      <div><dt>\(i_m\)</dt><dd>the index along axis \(m\) (counting from 0)</dd></div>
+      <div><dt>\(k\)</dt><dd>the number of axes</dd></div>
+      <div><dt>\(s_m\)</dt><dd>the stride of axis \(m\): how many entries to skip to move one step along it</dd></div>
+      <div><dt>\(n_l\)</dt><dd>the size of axis \(l\)</dd></div>
+      <div><dt>\(\prod_{l=m+1}^{k}\)</dt><dd>the product of the sizes of all axes after axis \(m\); for the last axis this is an empty product, which equals 1</dd></div>
+    </dl>
+    <h3>Worked example</h3>
+    <p>A float32 tensor of shape \((2, 3, 4)\). The strides are \(s_3 = 1\), \(s_2 = 4\) and \(s_1 = 3 \cdot 4 = 12\). The entry at index \((1, 2, 3)\) is at offset \(1 \cdot 12 + 2 \cdot 4 + 3 \cdot 1 = 23\), the last of the 24 entries. With 4 bytes per float32 it starts at byte \(23 \times 4 = 92\). PyTorch reports strides in entries: <code>torch.zeros(2, 3, 4).stride()</code> is <code>(12, 4, 1)</code>.</p>
+    <h3>Views: free reshapes and transposes</h3>
+    <p>Many operations only rewrite the header:</p>
+    <ul>
+      <li><strong>Transpose / permute</strong> swaps strides. <code>x.permute(2, 1, 0)</code> on our tensor has shape \((4, 3, 2)\) and strides \((1, 4, 12)\). No numbers move.</li>
+      <li><strong>Slicing</strong> changes the offset and can multiply a stride: <code>x[:, ::2]</code> doubles the stride of axis 2.</li>
+      <li><strong>Broadcasting and <code>expand</code></strong> set a stride to 0, so one stored number is reused along that axis (section 6).</li>
+      <li><strong>Reshape</strong> is a view only when the new shape can be described with strides over the same memory. Splitting or merging neighboring axes of a contiguous tensor always works: \((B, T, C) \to (B, T, H, D)\) with \(C = HD\) is free.</li>
+    </ul>
+    <p>After a transpose, the tensor is <strong>not contiguous</strong>: walking it in row-major order jumps around memory. Then <code>.view(-1)</code> raises an error and <code>.reshape(-1)</code> silently makes a copy. Kernels such as matrix multiplication are fastest on contiguous data, so code often calls <code>.contiguous()</code> after a <code>transpose</code>, paying for one copy on purpose. In attention, \((B, T, H, D) \to (B, H, T, D)\) is a transpose; merging the heads back after attention needs a copy for exactly this reason.</p>
+  </section>
+
+  <section id="reductions">
+    <h2>5. Elementwise Operations and Reductions</h2>
+    <p>An <strong>elementwise</strong> operation works on each entry by itself: <code>x + y</code>, <code>x * y</code> (the <strong>Hadamard product</strong>, written \(\odot\)), <code>exp(x)</code>, <code>relu(x)</code>. Inputs and output have the same shape (or shapes that broadcast, next section).</p>
+    <p>A <strong>reduction</strong> removes one or more axes by combining along them. For a matrix \(A\) with shape \((m, n)\), summing over axis 0 (down the rows) leaves one number per column:</p>
+    <div class="equation">\[ c_j = \sum_{i=0}^{m-1} a_{ij}, \qquad \text{shape } (m, n) \to (n) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(a_{ij}\)</dt><dd>the entry of \(A\) in row \(i\), column \(j\)</dd></div>
+      <div><dt>\(c_j\)</dt><dd>the result for column \(j\): the sum of that column</dd></div>
+      <div><dt>\(\sum_{i=0}^{m-1}\)</dt><dd>add up the term for every row index \(i\) from 0 to \(m - 1\); the summed index disappears from the result</dd></div>
+      <div><dt>\(m, n\)</dt><dd>the number of rows and columns</dd></div>
+    </dl>
+    <p>Take \(A = \begin{bmatrix} 1 &amp; 2 &amp; 3 \\ 4 &amp; 5 &amp; 6 \end{bmatrix}\), shape \((2, 3)\).</p>
+    <ul>
+      <li><code>A.sum(axis=0)</code> \(= (5, 7, 9)\), shape \((3,)\): one sum per column.</li>
+      <li><code>A.sum(axis=1)</code> \(= (6, 15)\), shape \((2,)\): one sum per row.</li>
+      <li><code>A.mean(axis=1, keepdims=True)</code> \(= \begin{bmatrix} 2 \\ 5 \end{bmatrix}\), shape \((2, 1)\). <strong>keepdims</strong> keeps the reduced axis with size 1, so the result still lines up with \(A\).</li>
+      <li><code>A - A.mean(axis=1, keepdims=True)</code> \(= \begin{bmatrix} -1 &amp; 0 &amp; 1 \\ -1 &amp; 0 &amp; 1 \end{bmatrix}\): each row centered.</li>
+    </ul>
+    <p>A useful way to remember the axis argument: <em>the axis you name is the axis that disappears</em>. In a \((B, T, C)\) tensor, LayerNorm and RMSNorm reduce over \(C\) (each token normalized on its own), BatchNorm reduces over \(B\) (and spatial axes), and the loss is averaged over \(B\) and \(T\). The <a href="math-vectors-norms-dot-product.html">vectors page</a> shows RMSNorm's formula; in code it is <code>x / x.pow(2).mean(-1, keepdim=True).add(eps).sqrt()</code>, a reduction followed by a broadcast.</p>
+  </section>
+
+  <section id="broadcasting">
+    <h2>6. Broadcasting</h2>
+    <p>You want to add a bias vector of shape \((C,)\) to every token in a \((B, T, C)\) tensor, or subtract each column's mean from a data matrix. Writing loops, or copying the small tensor until it is as big as the large one, is slow and wastes memory. <strong>Broadcasting</strong> is the rule NumPy, PyTorch and JAX all use to do this for free.</p>
+    <!-- diagram:m-broadcast:start -->
+<figure class="diagram" id="fig-m-broadcast">
+<div class="dg-scroll">
+<svg viewBox="0 0 700 290" width="700" height="290" role="img" aria-labelledby="dg-m-broadcast-t dg-m-broadcast-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-broadcast-t">Broadcasting a column and a row into a matrix</title>
+<desc id="dg-m-broadcast-d">Left: A has shape (3, 1) and holds 1, 2, 3 in one solid column; three dashed copies to its right show how the column is reused across 4 columns. Middle: B has shape (1, 4) and holds 10, 20, 30, 40 in one solid row; dashed copies below show it reused across 3 rows. Right: the sum C = A + B has shape (3, 4) with entries 11 to 43. The dashed cells are never stored.</desc>
+<defs>
+<marker id="dg-m-broadcast-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-broadcast-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-broadcast-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-broadcast-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-fill-1" x="20" y="70" width="34" height="34"/>
+<rect class="dg-fill-0" x="54" y="70" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="88" y="70" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="122" y="70" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-1" x="20" y="104" width="34" height="34"/>
+<rect class="dg-fill-0" x="54" y="104" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="88" y="104" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="122" y="104" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-1" x="20" y="138" width="34" height="34"/>
+<rect class="dg-fill-0" x="54" y="138" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="88" y="138" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="122" y="138" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-2" x="196" y="70" width="34" height="34"/>
+<rect class="dg-fill-2" x="230" y="70" width="34" height="34"/>
+<rect class="dg-fill-2" x="264" y="70" width="34" height="34"/>
+<rect class="dg-fill-2" x="298" y="70" width="34" height="34"/>
+<rect class="dg-fill-0" x="196" y="104" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="230" y="104" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="264" y="104" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="298" y="104" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="196" y="138" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="230" y="138" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="264" y="138" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-0" x="298" y="138" width="34" height="34" stroke-dasharray="4 3"/>
+<rect class="dg-fill-3" x="372" y="70" width="34" height="34"/>
+<rect class="dg-fill-3" x="406" y="70" width="34" height="34"/>
+<rect class="dg-fill-3" x="440" y="70" width="34" height="34"/>
+<rect class="dg-fill-3" x="474" y="70" width="34" height="34"/>
+<rect class="dg-fill-3" x="372" y="104" width="34" height="34"/>
+<rect class="dg-fill-3" x="406" y="104" width="34" height="34"/>
+<rect class="dg-fill-3" x="440" y="104" width="34" height="34"/>
+<rect class="dg-fill-3" x="474" y="104" width="34" height="34"/>
+<rect class="dg-fill-3" x="372" y="138" width="34" height="34"/>
+<rect class="dg-fill-3" x="406" y="138" width="34" height="34"/>
+<rect class="dg-fill-3" x="440" y="138" width="34" height="34"/>
+<rect class="dg-fill-3" x="474" y="138" width="34" height="34"/>
+<text class="dg-n" x="37" y="91" text-anchor="middle">1</text>
+<text class="dg-s" x="71" y="91" text-anchor="middle">1</text>
+<text class="dg-s" x="105" y="91" text-anchor="middle">1</text>
+<text class="dg-s" x="139" y="91" text-anchor="middle">1</text>
+<text class="dg-n" x="37" y="125" text-anchor="middle">2</text>
+<text class="dg-s" x="71" y="125" text-anchor="middle">2</text>
+<text class="dg-s" x="105" y="125" text-anchor="middle">2</text>
+<text class="dg-s" x="139" y="125" text-anchor="middle">2</text>
+<text class="dg-n" x="37" y="159" text-anchor="middle">3</text>
+<text class="dg-s" x="71" y="159" text-anchor="middle">3</text>
+<text class="dg-s" x="105" y="159" text-anchor="middle">3</text>
+<text class="dg-s" x="139" y="159" text-anchor="middle">3</text>
+<text class="dg-c1" x="88" y="40" text-anchor="middle">A: shape (3, 1)</text>
+<text class="dg-t" x="176" y="127" text-anchor="middle">+</text>
+<text class="dg-n" x="213" y="91" text-anchor="middle">10</text>
+<text class="dg-n" x="247" y="91" text-anchor="middle">20</text>
+<text class="dg-n" x="281" y="91" text-anchor="middle">30</text>
+<text class="dg-n" x="315" y="91" text-anchor="middle">40</text>
+<text class="dg-s" x="213" y="125" text-anchor="middle">10</text>
+<text class="dg-s" x="247" y="125" text-anchor="middle">20</text>
+<text class="dg-s" x="281" y="125" text-anchor="middle">30</text>
+<text class="dg-s" x="315" y="125" text-anchor="middle">40</text>
+<text class="dg-s" x="213" y="159" text-anchor="middle">10</text>
+<text class="dg-s" x="247" y="159" text-anchor="middle">20</text>
+<text class="dg-s" x="281" y="159" text-anchor="middle">30</text>
+<text class="dg-s" x="315" y="159" text-anchor="middle">40</text>
+<text class="dg-c2" x="264" y="40" text-anchor="middle">B: shape (1, 4)</text>
+<text class="dg-t" x="352" y="127" text-anchor="middle">=</text>
+<text class="dg-n" x="389" y="91" text-anchor="middle">11</text>
+<text class="dg-n" x="423" y="91" text-anchor="middle">21</text>
+<text class="dg-n" x="457" y="91" text-anchor="middle">31</text>
+<text class="dg-n" x="491" y="91" text-anchor="middle">41</text>
+<text class="dg-n" x="389" y="125" text-anchor="middle">12</text>
+<text class="dg-n" x="423" y="125" text-anchor="middle">22</text>
+<text class="dg-n" x="457" y="125" text-anchor="middle">32</text>
+<text class="dg-n" x="491" y="125" text-anchor="middle">42</text>
+<text class="dg-n" x="389" y="159" text-anchor="middle">13</text>
+<text class="dg-n" x="423" y="159" text-anchor="middle">23</text>
+<text class="dg-n" x="457" y="159" text-anchor="middle">33</text>
+<text class="dg-n" x="491" y="159" text-anchor="middle">43</text>
+<text class="dg-c3" x="440" y="40" text-anchor="middle">C = A + B: shape (3, 4)</text>
+<text class="dg-s" x="350" y="222" text-anchor="middle">Dashed cells are not stored: a size-1 axis is simply reused (its stride is 0).</text>
+<text class="dg-s" x="350" y="244" text-anchor="middle">Rule: line the shapes up from the right. Each pair of sizes must be equal, or one of them must be 1.</text>
+<text class="dg-s" x="350" y="266" text-anchor="middle">(3, 1) and (1, 4) give (3, 4). (2, 3) and (2,) fail: 3 and 2 differ and neither is 1.</text>
+</svg>
+</div>
+<figcaption>Broadcasting stretches size-1 axes to match without copying: a (3, 1) column plus a (1, 4) row is a (3, 4) matrix.</figcaption>
+</figure>
+<!-- diagram:m-broadcast:end -->
+    <h3>The rule, in three steps</h3>
+    <ol>
+      <li><strong>Line the shapes up on the right.</strong> If one shape is shorter, pad it on the left with 1s.</li>
+      <li><strong>Compare axis by axis.</strong> Two sizes are compatible if they are equal, or if one of them is 1.</li>
+      <li><strong>The result takes the larger size on each axis.</strong> A size-1 axis is reused (stride 0), never copied.</li>
+    </ol>
+    <p>Written as a formula for two tensors \(\mathsf{X}\) and \(\mathsf{Y}\) already padded to \(k\) axes with sizes \(p_m\) and \(q_m\):</p>
+    <div class="equation">\[ r_m = \max(p_m, q_m) \quad \text{allowed only if } p_m = q_m \text{ or } \min(p_m, q_m) = 1, \qquad m = 1, \dots, k \]</div>
+    <dl class="math-legend">
+      <div><dt>\(p_m, q_m\)</dt><dd>the sizes of axis \(m\) in the two inputs after padding on the left with 1s</dd></div>
+      <div><dt>\(r_m\)</dt><dd>the size of axis \(m\) in the result</dd></div>
+      <div><dt>\(\max, \min\)</dt><dd>the larger and the smaller of the two sizes</dd></div>
+      <div><dt>\(k\)</dt><dd>the number of axes after padding (the longer of the two shapes)</dd></div>
+    </dl>
+    <h3>Worked examples</h3>
+    <div class="lab-table-wrap"><table>
+      <thead><tr><th>Shapes</th><th>Aligned</th><th>Result</th><th>Typical use</th></tr></thead>
+      <tbody>
+        <tr><td>\((3, 1)\) and \((1, 4)\)</td><td>\((3, 1)\) / \((1, 4)\)</td><td>\((3, 4)\)</td><td>outer sum, the figure above</td></tr>
+        <tr><td>\((B, T, C)\) and \((C,)\)</td><td>\((B, T, C)\) / \((1, 1, C)\)</td><td>\((B, T, C)\)</td><td>adding a bias, LayerNorm's scale</td></tr>
+        <tr><td>\((n, d)\) and \((d,)\)</td><td>\((n, d)\) / \((1, d)\)</td><td>\((n, d)\)</td><td>subtract the column means (centering for <a href="math-pca.html">PCA</a>)</td></tr>
+        <tr><td>\((8, 1, 6, 1)\) and \((7, 1, 5)\)</td><td>\((8, 1, 6, 1)\) / \((1, 7, 1, 5)\)</td><td>\((8, 7, 6, 5)\)</td><td>the example from the NumPy docs</td></tr>
+        <tr><td>\((2, 3)\) and \((2,)\)</td><td>\((2, 3)\) / \((1, 2)\)</td><td><strong>error</strong>: 3 and 2</td><td>subtracting row means without keepdims</td></tr>
+        <tr><td>\((B,)\) and \((B, 1)\)</td><td>\((1, B)\) / \((B, 1)\)</td><td>\((B, B)\), <strong>silently</strong></td><td>the classic loss bug (section 15)</td></tr>
+      </tbody>
+    </table></div>
+    <p>The last two rows are the two ways broadcasting bites. The error is the lucky case. The \((B, B)\) result is the dangerous one: predictions of shape \((B,)\) minus targets of shape \((B, 1)\) gives a \(B \times B\) matrix of every prediction minus every target, and its mean is a valid number that is not your loss.</p>
+    <h3>A real use: all pairwise distances without a loop</h3>
+    <p>Retrieval, k-nearest neighbors and contrastive losses need the squared distance between every row \(\mathbf{x}_i\) of \(X\) (shape \((n, d)\)) and every row \(\mathbf{y}_j\) of \(Y\) (shape \((m, d)\)). Expanding the square turns it into one matrix product plus two broadcasts:</p>
+    <div class="equation">\[ D_{ij} = \|\mathbf{x}_i - \mathbf{y}_j\|^2 = \|\mathbf{x}_i\|^2 + \|\mathbf{y}_j\|^2 - 2\,\mathbf{x}_i^\top \mathbf{y}_j \]</div>
+    <dl class="math-legend">
+      <div><dt>\(D_{ij}\)</dt><dd>the squared distance between row \(i\) of \(X\) and row \(j\) of \(Y\); \(D\) has shape \((n, m)\)</dd></div>
+      <div><dt>\(\mathbf{x}_i, \mathbf{y}_j\)</dt><dd>row \(i\) of \(X\) and row \(j\) of \(Y\), each a vector of length \(d\)</dd></div>
+      <div><dt>\(\|\cdot\|^2\)</dt><dd>squared length: the sum of squared entries</dd></div>
+      <div><dt>\(\mathbf{x}_i^\top \mathbf{y}_j\)</dt><dd>the dot product; all \(nm\) of them at once are the matrix product \(XY^\top\)</dd></div>
+    </dl>
+    <p>In code: <code>(X**2).sum(1)[:, None] + (Y**2).sum(1)[None, :] - 2 * X @ Y.T</code>. The first term has shape \((n, 1)\), the second \((1, m)\), the product \((n, m)\); broadcasting does the rest. Check one entry by hand: \(\mathbf{x} = (1, 2)\), \(\mathbf{y} = (3, 0)\) gives \(5 + 9 - 2 \cdot 3 = 8\), and directly \((1 - 3)^2 + (2 - 0)^2 = 8\).</p>
+    <p>Why not just <code>((X[:, None, :] - Y[None, :, :])**2).sum(-1)</code>? It is correct, but it builds an \((n, m, d)\) tensor first. With \(n = m = 10{,}000\) and \(d = 768\) in float32 that is \(10^8 \times 768 \times 4\) bytes \(\approx 307\) GB. The expanded form only ever holds the \((n, m)\) result, 400 MB. Broadcasting is free; the tensor it produces is not. (The expanded form can lose a little accuracy when two points are very close; clamp negatives to 0.)</p>
+  </section>
+
+  <section id="einsum">
+    <h2>7. Einstein Summation (einsum)</h2>
+    <p>Matrix multiply, dot product, outer product, trace, batched matrix multiply, transpose and sums over axes are all the same pattern: multiply entries, then sum over some indices. <strong>Einstein notation</strong> writes that pattern by naming the indices. Its one rule: <em>an index that appears in the inputs but not in the output is summed over</em>.</p>
+    <p>Matrix multiplication \(C = AB\) with \(A\) of shape \((i, j)\) and \(B\) of shape \((j, k)\):</p>
+    <div class="equation">\[ c_{ik} = \sum_{j} a_{ij}\, b_{jk} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(a_{ij}, b_{jk}, c_{ik}\)</dt><dd>entries of \(A\), \(B\) and the result \(C\)</dd></div>
+      <div><dt>\(i, k\)</dt><dd><strong>free</strong> indices: they appear in the output, so the result has an axis for each</dd></div>
+      <div><dt>\(j\)</dt><dd>the <strong>contracted</strong> (summed) index: it appears in both inputs but not in the output, so it is summed away</dd></div>
+    </dl>
+    <p>In code this is <code>einsum("ij,jk-&gt;ik", A, B)</code>: the string lists each input's indices, then <code>-&gt;</code>, then the output's.</p>
+    <p>Worked example: \(A = \begin{bmatrix} 1 &amp; 2 \\ 3 &amp; 4 \end{bmatrix}\), \(B = \begin{bmatrix} 5 &amp; 6 \\ 7 &amp; 8 \end{bmatrix}\). For \(c_{00}\) fix \(i = 0, k = 0\) and sum over \(j\): \(1 \cdot 5 + 2 \cdot 7 = 19\). Likewise \(c_{01} = 1 \cdot 6 + 2 \cdot 8 = 22\), \(c_{10} = 3 \cdot 5 + 4 \cdot 7 = 43\), \(c_{11} = 3 \cdot 6 + 4 \cdot 8 = 50\). Every einsum is computed this way: loop over all free indices, and for each combination add up the products over all summed indices.</p>
+    <h3>The einsum vocabulary</h3>
+    <div class="lab-table-wrap"><table>
+      <thead><tr><th>Operation</th><th>einsum</th><th>Math</th><th>Shapes</th></tr></thead>
+      <tbody>
+        <tr><td>Dot product</td><td><code>i,i-&gt;</code></td><td>\(\sum_i u_i v_i\)</td><td>\((n), (n) \to ()\)</td></tr>
+        <tr><td>Outer product</td><td><code>i,j-&gt;ij</code></td><td>\(u_i v_j\)</td><td>\((m), (n) \to (m, n)\)</td></tr>
+        <tr><td>Hadamard (elementwise)</td><td><code>ij,ij-&gt;ij</code></td><td>\(a_{ij} b_{ij}\)</td><td>same shape in and out</td></tr>
+        <tr><td>Matrix times vector</td><td><code>ij,j-&gt;i</code></td><td>\(\sum_j a_{ij} x_j\)</td><td>\((m, n), (n) \to (m)\)</td></tr>
+        <tr><td>Matrix multiply</td><td><code>ij,jk-&gt;ik</code></td><td>\(\sum_j a_{ij} b_{jk}\)</td><td>\((m, n), (n, p) \to (m, p)\)</td></tr>
+        <tr><td>Transpose</td><td><code>ij-&gt;ji</code></td><td>\(a_{ji}\)</td><td>\((m, n) \to (n, m)\)</td></tr>
+        <tr><td>Trace</td><td><code>ii-&gt;</code></td><td>\(\sum_i a_{ii}\)</td><td>\((n, n) \to ()\)</td></tr>
+        <tr><td>Diagonal</td><td><code>ii-&gt;i</code></td><td>\(a_{ii}\)</td><td>\((n, n) \to (n)\)</td></tr>
+        <tr><td>Column sums</td><td><code>ij-&gt;j</code></td><td>\(\sum_i a_{ij}\)</td><td>\((m, n) \to (n)\)</td></tr>
+        <tr><td>Batched matmul</td><td><code>bij,bjk-&gt;bik</code></td><td>\(\sum_j a_{bij} b_{bjk}\)</td><td>\((B, m, n), (B, n, p) \to (B, m, p)\)</td></tr>
+        <tr><td>Quadratic form</td><td><code>i,ij,j-&gt;</code></td><td>\(\mathbf{x}^\top A \mathbf{x}\)</td><td>\((n), (n, n), (n) \to ()\)</td></tr>
+        <tr><td>Linear layer on tokens</td><td><code>btc,oc-&gt;bto</code></td><td>\(\sum_c x_{btc} w_{oc}\)</td><td>\((B, T, C), (O, C) \to (B, T, O)\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Three things to notice. An index in the output but in only one input (like \(b\) in batched matmul) is a <strong>batch</strong> index: it is looped over, not summed. A repeated index inside one input (<code>ii</code>) walks the diagonal. And the last row is exactly <code>nn.Linear</code>: PyTorch stores the weight as \((C_{\text{out}}, C_{\text{in}})\), so the formula sums over the <em>second</em> index of \(W\), which is why the layer computes \(XW^\top\).</p>
+    <h3>Reading an einsum in four questions</h3>
+    <ol>
+      <li>Which letters are in the output? Those are the result's axes, in that order.</li>
+      <li>Which letters are in the inputs but not the output? Those are summed.</li>
+      <li>Does every letter have one size? A letter used on two inputs must have the same size on both (einsum does not broadcast a named letter of size 1 the way <code>+</code> does in every library, so do not rely on it).</li>
+      <li>What does it cost? Section 8.</li>
+    </ol>
+  </section>
+
+  <section id="cost">
+    <h2>8. Contraction Cost and Why Order Matters</h2>
+    <p>Evaluate a two-input einsum by looping over every combination of <em>all</em> its distinct letters, doing one multiply and one add each time. So the cost in floating-point operations is</p>
+    <div class="equation">\[ \text{FLOPs} \approx 2 \prod_{\ell \,\in\, \text{all letters}} n_\ell \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\ell\)</dt><dd>one index letter of the einsum, whether it is kept or summed</dd></div>
+      <div><dt>\(n_\ell\)</dt><dd>the size of that letter's axis</dd></div>
+      <div><dt>\(2\)</dt><dd>one multiply plus one add per combination</dd></div>
+      <div><dt>\(\prod\)</dt><dd>the product over every distinct letter, which is the number of loop iterations</dd></div>
+    </dl>
+    <p>For <code>ij,jk-&gt;ik</code> that is \(2\,ijk\), the familiar \(2mnp\) for a matrix product from the <a href="math-matrices-linear-maps.html#cost">matrices page</a>.</p>
+    <h3>Three inputs: the order of the pairwise products changes the cost</h3>
+    <p>Libraries do not evaluate a three-input einsum as one giant loop; they contract two inputs at a time. Matrix products are associative, \((AB)\mathbf{v} = A(B\mathbf{v})\), so every order gives the same answer, but not the same cost. With \(A\) and \(B\) of shape \((n, n)\) and \(\mathbf{v}\) of length \(n\):</p>
+    <div class="equation">\[ \underbrace{(AB)\mathbf{v}}_{2n^3 + 2n^2} \qquad \text{versus} \qquad \underbrace{A(B\mathbf{v})}_{2n^2 + 2n^2 = 4n^2} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(2n^3\)</dt><dd>the cost of the matrix-matrix product \(AB\)</dd></div>
+      <div><dt>\(2n^2\)</dt><dd>the cost of one matrix-vector product</dd></div>
+      <div><dt>brace</dt><dd>the label under the brace is the FLOP count of the expression above it</dd></div>
+    </dl>
+    <p>With \(n = 4096\): the left order is about \(1.37 \times 10^{11}\) FLOPs, the right about \(6.7 \times 10^7\), roughly 2,000 times fewer. Same math, same answer. This is the whole idea behind section 11 (DeepSeek's latent attention) and behind LoRA's cheap forward pass, \(W_0\mathbf{x} + B(A\mathbf{x})\) instead of forming \(BA\).</p>
+    <p>In practice: <code>numpy.einsum(..., optimize=True)</code> searches for a good order. <code>torch.einsum</code> does the same through the <code>opt_einsum</code> package when it is installed and there are at least three inputs; otherwise it contracts left to right. The setting is <code>torch.backends.opt_einsum.strategy</code> (<code>"auto"</code> by default, or <code>"greedy"</code> or <code>"optimal"</code>). Finding the best order in general is NP-hard, so the libraries use heuristics; for two or three inputs you can just reason it out with the FLOP rule.</p>
+  </section>
+
+  <section id="attention">
+    <h2>9. Attention, Written as Einsums</h2>
+    <p>Here is <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">multi-head attention</a> with every shape named. \(X\) has shape \((B, T, C)\); there are \(H\) heads of size \(D\), with \(C = HD\).</p>
+    <!-- diagram:m-einsum-attention:start -->
+<figure class="diagram" id="fig-m-einsum-attention">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="dg-m-einsum-attention-t dg-m-einsum-attention-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-einsum-attention-t">Multi-head attention as a chain of tensor operations</title>
+<desc id="dg-m-einsum-attention-d">Seven boxes. Top row, left to right: X with shape (B, T, C); Q, K, V with shape (B, T, H, D) after a matrix multiply and a reshape; heads moved first with shape (B, H, T, D); scores S with shape (B, H, T, T) from the einsum bhqd,bhkd to bhqk. An arrow goes down to the bottom row, which runs right to left: weights P with shape (B, H, T, T) after a softmax over k; O with shape (B, H, T, D) from the einsum bhqk,bhkd to bhqd; and Y with shape (B, T, C) after moving heads back and merging H times D into C.</desc>
+<defs>
+<marker id="dg-m-einsum-attention-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-einsum-attention-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-einsum-attention-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-einsum-attention-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-fill-0" x="12" y="56" width="160" height="74" rx="8"/>
+<rect class="dg-fill-0" x="204" y="56" width="160" height="74" rx="8"/>
+<rect class="dg-fill-0" x="396" y="56" width="160" height="74" rx="8"/>
+<rect class="dg-fill-1" x="588" y="56" width="160" height="74" rx="8"/>
+<rect class="dg-fill-1" x="588" y="196" width="160" height="74" rx="8"/>
+<rect class="dg-fill-2" x="396" y="196" width="160" height="74" rx="8"/>
+<rect class="dg-fill-0" x="204" y="196" width="160" height="74" rx="8"/>
+<line class="dg-v0" x1="174" y1="93" x2="202" y2="93" marker-end="url(#dg-m-einsum-attention-h0)"/>
+<line class="dg-v0" x1="366" y1="93" x2="394" y2="93" marker-end="url(#dg-m-einsum-attention-h0)"/>
+<line class="dg-v0" x1="558" y1="93" x2="586" y2="93" marker-end="url(#dg-m-einsum-attention-h0)"/>
+<line class="dg-v0" x1="668" y1="132" x2="668" y2="194" marker-end="url(#dg-m-einsum-attention-h0)"/>
+<line class="dg-v0" x1="586" y1="233" x2="558" y2="233" marker-end="url(#dg-m-einsum-attention-h0)"/>
+<line class="dg-v0" x1="394" y1="233" x2="366" y2="233" marker-end="url(#dg-m-einsum-attention-h0)"/>
+<text class="dg-t" x="92" y="78" text-anchor="middle">X</text>
+<text class="dg-n" x="92" y="98" text-anchor="middle">(B, T, C)</text>
+<text class="dg-s" x="92" y="118" text-anchor="middle">input activations</text>
+<text class="dg-t" x="284" y="78" text-anchor="middle">Q, K, V</text>
+<text class="dg-n" x="284" y="98" text-anchor="middle">(B, T, H, D)</text>
+<text class="dg-s" x="284" y="118" text-anchor="middle">X W, then reshape</text>
+<text class="dg-t" x="476" y="78" text-anchor="middle">heads first</text>
+<text class="dg-n" x="476" y="98" text-anchor="middle">(B, H, T, D)</text>
+<text class="dg-s" x="476" y="118" text-anchor="middle">transpose axes 1, 2</text>
+<text class="dg-t" x="668" y="78" text-anchor="middle">scores S</text>
+<text class="dg-n" x="668" y="98" text-anchor="middle">(B, H, T, T)</text>
+<text class="dg-s" x="668" y="118" text-anchor="middle">bhqd,bhkd → bhqk</text>
+<text class="dg-t" x="668" y="218" text-anchor="middle">weights P</text>
+<text class="dg-n" x="668" y="238" text-anchor="middle">(B, H, T, T)</text>
+<text class="dg-s" x="668" y="258" text-anchor="middle">softmax over k</text>
+<text class="dg-t" x="476" y="218" text-anchor="middle">output O</text>
+<text class="dg-n" x="476" y="238" text-anchor="middle">(B, H, T, D)</text>
+<text class="dg-s" x="476" y="258" text-anchor="middle">bhqk,bhkd → bhqd</text>
+<text class="dg-t" x="284" y="218" text-anchor="middle">Y</text>
+<text class="dg-n" x="284" y="238" text-anchor="middle">(B, T, C)</text>
+<text class="dg-s" x="284" y="258" text-anchor="middle">merge heads: C = H·D</text>
+<text class="dg-s" x="92" y="218" text-anchor="middle">B batch, T tokens,</text>
+<text class="dg-s" x="92" y="236" text-anchor="middle">H heads, D per head,</text>
+<text class="dg-s" x="92" y="254" text-anchor="middle">C = H·D model width</text>
+<text class="dg-s" x="380" y="30" text-anchor="middle">Each box is one tensor; its shape is what you should be able to say out loud.</text>
+<text class="dg-s" x="380" y="304" text-anchor="middle">The two einsums are batched matrix multiplies: b and h are kept, d (then k) is summed away.</text>
+<text class="dg-s" x="380" y="326" text-anchor="middle">S and P hold B·H·T² numbers, which is why FlashAttention never writes them to memory.</text>
+</svg>
+</div>
+<figcaption>Attention is two einsums with a softmax between them. Following the shapes is the fastest way to check the code.</figcaption>
+</figure>
+<!-- diagram:m-einsum-attention:end -->
+    <p>The two contractions in the middle are</p>
+    <div class="equation">\[ S_{bhqk} = \frac{1}{\sqrt{D}} \sum_{d} Q_{bhqd}\, K_{bhkd}, \qquad P_{bhqk} = \operatorname{softmax}_k\!\left(S_{bhqk}\right), \qquad O_{bhqd} = \sum_{k} P_{bhqk}\, V_{bhkd} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(b, h\)</dt><dd>batch and head: batch indices, kept everywhere, never summed</dd></div>
+      <div><dt>\(q, k\)</dt><dd>the query position and the key position, both running over the \(T\) tokens</dd></div>
+      <div><dt>\(d\)</dt><dd>the feature index inside one head, size \(D\); summed in the scores, kept in the output</dd></div>
+      <div><dt>\(\frac{1}{\sqrt{D}}\)</dt><dd>the scaling that keeps score variance near 1 (derived on the <a href="math-vectors-norms-dot-product.html">vectors page</a>)</dd></div>
+      <div><dt>\(\operatorname{softmax}_k\)</dt><dd>softmax along the key axis \(k\): exponentiate, then divide by the sum over \(k\), so each query's weights add up to 1</dd></div>
+      <div><dt>\(S, P, O\)</dt><dd>scores, attention weights and outputs; \(S\) and \(P\) have shape \((B, H, T, T)\), \(O\) has shape \((B, H, T, D)\)</dd></div>
+    </dl>
+    <p>In einsum strings: <code>bhqd,bhkd-&gt;bhqk</code> and <code>bhqk,bhkd-&gt;bhqd</code>. Note that \(K\) uses the letter \(k\) for its token axis: naming the axes this way <em>is</em> the transpose in \(QK^\top\), with no <code>.transpose()</code> call to get wrong.</p>
+    <p><strong>Cost and memory, worked out.</strong> One sequence (\(B = 1\)) with \(H = 32\), \(T = 4096\), \(D = 128\). By the FLOP rule, the scores cost \(2 \cdot 1 \cdot 32 \cdot 4096 \cdot 4096 \cdot 128 \approx 1.37 \times 10^{11}\) FLOPs, and \(PV\) the same. The tensor \(S\) holds \(32 \cdot 4096^2 \approx 5.4 \times 10^8\) numbers, about 1.07 GB in bfloat16, for one layer. That is why FlashAttention (see the <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">transformers page</a>) computes the same two einsums block by block and never stores \(S\) or \(P\): the math is unchanged, only the order of the loops.</p>
+  </section>
+
+  <section id="gqa">
+    <h2>10. Grouped-Query Attention: Broadcasting Instead of Copying <span class="chip chip-trend">trending</span></h2>
+    <p>During generation, the <a href="../../../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html#kv-cache">KV cache</a> stores every past key and value. <strong>Grouped-query attention</strong> (GQA, Ainslie et al., 2023) shrinks it: \(H_q\) query heads share \(H_{kv}\) key-value heads, in groups of \(R = H_q / H_{kv}\). Llama 3 8B, for example, has 32 query heads and 8 KV heads (\(R = 4\)), so its KV cache is 4 times smaller than with one KV head per query head. Most open models released in 2025 and 2026 use GQA or a further compressed variant such as MLA (next section).</p>
+    <p>The tensor question is how to compute scores when \(Q\) has 32 heads and \(K\) has 8. The slow way copies each KV head 4 times (<code>repeat_interleave</code>) to make 32. The tensor way splits the query head axis into (group, member) and lets the group index be shared:</p>
+    <div class="equation">\[ S_{bgrqk} = \frac{1}{\sqrt{D}} \sum_{d} Q_{bgrqd}\, K_{bgkd} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(g\)</dt><dd>the KV group, size \(H_{kv}\); it appears in both \(Q\) and \(K\), so it is a shared batch index</dd></div>
+      <div><dt>\(r\)</dt><dd>the member inside a group, size \(R = H_q / H_{kv}\); it appears only in \(Q\), so every member reuses the same \(K\)</dd></div>
+      <div><dt>\(Q_{bgrqd}\)</dt><dd>the queries after reshaping the head axis \(H_q\) into \((H_{kv}, R)\); a free view, no copy</dd></div>
+      <div><dt>\(K_{bgkd}\)</dt><dd>the keys with only \(H_{kv}\) heads</dd></div>
+      <div><dt>\(b, q, k, d\)</dt><dd>batch, query position, key position and head feature, as in section 9</dd></div>
+    </dl>
+    <p>As an einsum string: <code>bgrqd,bgkd-&gt;bgrqk</code>.</p>
+    <p>Because \(r\) is missing from \(K\), the einsum reuses each key for all \(R\) members, exactly like broadcasting a size-1 axis (stride 0). In plain broadcasting terms: reshape \(K\) to \((B, H_{kv}, 1, T, D)\) and multiply. PyTorch exposes this directly: <code>F.scaled_dot_product_attention(q, k, v, enable_gqa=True)</code> (added in PyTorch 2.5, October 2024) accepts fewer KV heads than query heads.</p>
+    <p>One subtlety: the reshape \(H_q \to (H_{kv}, R)\) assumes that query heads \(0, 1, 2, 3\) share KV head 0, heads \(4\) to \(7\) share KV head 1, and so on. That is the convention of <code>repeat_interleave</code> and of the Llama family. If a checkpoint uses a different grouping, the reshape gives wrong answers with no error.</p>
+  </section>
+
+  <section id="mla">
+    <h2>11. Latent Attention: Reordering a Contraction (DeepSeek MLA) <span class="chip chip-trend">trending</span></h2>
+    <p><strong>Multi-head latent attention</strong> (MLA), introduced in DeepSeek-V2 (May 2024) and used in DeepSeek-V3 and R1 and in Moonshot's Kimi K2 (2025), goes further than GQA. Instead of caching keys and values, it caches one small <strong>latent vector</strong> \(\mathbf{c}_s\) per token, of size \(d_c = 512\), and rebuilds each head's key from it with an up-projection: \(\mathbf{k}_{s,h} = W^{UK}_h \mathbf{c}_s\). The cache shrinks from \(2 H D\) numbers per token per layer to about \(d_c\) (plus a small extra part for RoPE, below).</p>
+    <p>Rebuilding every key for every past token at every decoding step sounds expensive. It would be, if you contracted in the obvious order. Write one head's score for the current query \(\mathbf{q}_h\) against past token \(s\):</p>
+    <div class="equation">\[ \text{score}_{h,s} = \mathbf{q}_h^\top \left(W^{UK}_h \mathbf{c}_s\right) = \left( (W^{UK}_h)^\top \mathbf{q}_h \right)^{\!\top} \mathbf{c}_s = \tilde{\mathbf{q}}_h^\top \mathbf{c}_s \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{q}_h\)</dt><dd>the current token's query for head \(h\), length \(D\)</dd></div>
+      <div><dt>\(W^{UK}_h\)</dt><dd>head \(h\)'s key up-projection, shape \((D, d_c)\): it turns a latent into a key</dd></div>
+      <div><dt>\(\mathbf{c}_s\)</dt><dd>the cached latent of past token \(s\), length \(d_c\)</dd></div>
+      <div><dt>\(\tilde{\mathbf{q}}_h\)</dt><dd>the "absorbed" query \((W^{UK}_h)^\top \mathbf{q}_h\), length \(d_c\): the query moved into latent space once</dd></div>
+      <div><dt>\(h, d, c, s\)</dt><dd>the einsum letters: head, head feature (size \(D\)), latent feature (size \(d_c\)) and past token (size \(S\))</dd></div>
+    </dl>
+    <p>It is the three-input contraction <code>hd,hdc,sc-&gt;hs</code> from section 8. The two orders cost (per layer, per new token, by the FLOP rule):</p>
+    <ul>
+      <li><strong>Expand the keys first</strong> (<code>hdc,sc-&gt;hsd</code>, then <code>hd,hsd-&gt;hs</code>): \(2HDd_cS + 2HDS\).</li>
+      <li><strong>Absorb into the query first</strong> (<code>hd,hdc-&gt;hc</code>, then <code>hc,sc-&gt;hs</code>): \(2HDd_c + 2Hd_cS\).</li>
+    </ul>
+    <p>With DeepSeek-V3's sizes, \(H = 128\) heads, \(D = 128\), \(d_c = 512\), and a context of \(S = 32{,}768\) tokens: expanding costs about \(5.5 \times 10^{11}\) FLOPs, absorbing about \(4.3 \times 10^9\), roughly 128 times less (the ratio tends to \(D\) as \(S\) grows). Absorbing also never builds the \((H, S, D)\) key tensor. The values work the same way: \(W^{UV}\) can be folded into the output projection. Inference engines generally use the absorbed form for decoding, where memory traffic dominates, and may use the expanded form for long prefills, where the work is compute-bound and a standard attention kernel is faster.</p>
+    <p><strong>Why MLA needs a separate RoPE part.</strong> <a href="math-matrices-linear-maps.html#gallery">RoPE</a> multiplies keys by a rotation that depends on the position: \(\mathbf{k}_{s,h} = R_s W^{UK}_h \mathbf{c}_s\). The rotation \(R_s\) sits between \(\mathbf{q}_h\) and \(W^{UK}_h\) and changes with \(s\), so \((W^{UK}_h)^\top\) can no longer be pulled onto the query once for all \(s\). DeepSeek's fix is to keep the absorbed, position-free part for most dimensions and add a small separate key part (64 dimensions, shared by all heads) that carries RoPE and is cached as is. The general lesson: you can only reorder a contraction across things that do not depend on the index you are looping over.</p>
+  </section>
+
+  <section id="block-scaling">
+    <h2>12. Block-Scaled 4-Bit Tensors: MXFP4 and NVFP4 <span class="chip chip-trend">trending</span></h2>
+    <p>A 4-bit float can only hold 16 values. The <strong>E2M1</strong> format (1 sign bit, 2 exponent bits, 1 mantissa bit) holds \(0, \pm 0.5, \pm 1, \pm 1.5, \pm 2, \pm 3, \pm 4, \pm 6\). Real weights and activations span a far larger range, so 4-bit formats attach a <strong>scale</strong> to each small block of values. Picking and applying those scales is pure tensor code: a reshape, a reduction and a broadcast.</p>
+    <!-- diagram:m-block-scaling:start -->
+<figure class="diagram" id="fig-m-block-scaling">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="dg-m-block-scaling-t dg-m-block-scaling-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-block-scaling-t">One 16-value block in 4-bit floating point with a shared scale</title>
+<desc id="dg-m-block-scaling-d">Three rows of 16 cells. Top: the original values of one block; the largest magnitude is 3.0. Middle: each value divided by the block scale 0.5 and rounded to the nearest 4-bit E2M1 number (0, 0.5, 1, 1.5, 2, 3, 4 or 6, with a sign); 3.0 becomes 6, the largest code. Bottom: the decoded values, code times 0.5. Most values are close; -2.2 becomes -2.0.</desc>
+<defs>
+<marker id="dg-m-block-scaling-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-block-scaling-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-block-scaling-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-block-scaling-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-fill-0" x="112" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="150" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="188" y="50" width="38" height="38"/>
+<rect class="dg-fill-3" x="226" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="264" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="302" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="340" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="378" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="416" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="454" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="492" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="530" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="568" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="606" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="644" y="50" width="38" height="38"/>
+<rect class="dg-fill-0" x="682" y="50" width="38" height="38"/>
+<rect class="dg-fill-1" x="112" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="150" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="188" y="106" width="38" height="38"/>
+<rect class="dg-fill-3" x="226" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="264" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="302" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="340" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="378" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="416" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="454" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="492" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="530" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="568" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="606" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="644" y="106" width="38" height="38"/>
+<rect class="dg-fill-1" x="682" y="106" width="38" height="38"/>
+<rect class="dg-fill-2" x="112" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="150" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="188" y="162" width="38" height="38"/>
+<rect class="dg-fill-3" x="226" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="264" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="302" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="340" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="378" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="416" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="454" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="492" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="530" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="568" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="606" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="644" y="162" width="38" height="38"/>
+<rect class="dg-fill-2" x="682" y="162" width="38" height="38"/>
+<text class="dg-n" x="102" y="73" text-anchor="end">x (bf16)</text>
+<text class="dg-s" x="131" y="73" text-anchor="middle">0.12</text>
+<text class="dg-s" x="169" y="73" text-anchor="middle">−0.4</text>
+<text class="dg-s" x="207" y="73" text-anchor="middle">0.9</text>
+<text class="dg-s" x="245" y="73" text-anchor="middle">3</text>
+<text class="dg-s" x="283" y="73" text-anchor="middle">−1.1</text>
+<text class="dg-s" x="321" y="73" text-anchor="middle">0.25</text>
+<text class="dg-s" x="359" y="73" text-anchor="middle">0.6</text>
+<text class="dg-s" x="397" y="73" text-anchor="middle">−0.05</text>
+<text class="dg-s" x="435" y="73" text-anchor="middle">1.4</text>
+<text class="dg-s" x="473" y="73" text-anchor="middle">0.3</text>
+<text class="dg-s" x="511" y="73" text-anchor="middle">−2.2</text>
+<text class="dg-s" x="549" y="73" text-anchor="middle">0.75</text>
+<text class="dg-s" x="587" y="73" text-anchor="middle">0.1</text>
+<text class="dg-s" x="625" y="73" text-anchor="middle">−0.6</text>
+<text class="dg-s" x="663" y="73" text-anchor="middle">1.9</text>
+<text class="dg-s" x="701" y="73" text-anchor="middle">0.45</text>
+<text class="dg-n" x="102" y="129" text-anchor="end">code q (4 bits)</text>
+<text class="dg-s" x="131" y="129" text-anchor="middle">0</text>
+<text class="dg-s" x="169" y="129" text-anchor="middle">−1</text>
+<text class="dg-s" x="207" y="129" text-anchor="middle">2</text>
+<text class="dg-s" x="245" y="129" text-anchor="middle">6</text>
+<text class="dg-s" x="283" y="129" text-anchor="middle">−2</text>
+<text class="dg-s" x="321" y="129" text-anchor="middle">0.5</text>
+<text class="dg-s" x="359" y="129" text-anchor="middle">1</text>
+<text class="dg-s" x="397" y="129" text-anchor="middle">0</text>
+<text class="dg-s" x="435" y="129" text-anchor="middle">3</text>
+<text class="dg-s" x="473" y="129" text-anchor="middle">0.5</text>
+<text class="dg-s" x="511" y="129" text-anchor="middle">−4</text>
+<text class="dg-s" x="549" y="129" text-anchor="middle">1.5</text>
+<text class="dg-s" x="587" y="129" text-anchor="middle">0</text>
+<text class="dg-s" x="625" y="129" text-anchor="middle">−1</text>
+<text class="dg-s" x="663" y="129" text-anchor="middle">4</text>
+<text class="dg-s" x="701" y="129" text-anchor="middle">1</text>
+<text class="dg-n" x="102" y="185" text-anchor="end">decoded q · s</text>
+<text class="dg-s" x="131" y="185" text-anchor="middle">0</text>
+<text class="dg-s" x="169" y="185" text-anchor="middle">−0.5</text>
+<text class="dg-s" x="207" y="185" text-anchor="middle">1</text>
+<text class="dg-s" x="245" y="185" text-anchor="middle">3</text>
+<text class="dg-s" x="283" y="185" text-anchor="middle">−1</text>
+<text class="dg-s" x="321" y="185" text-anchor="middle">0.25</text>
+<text class="dg-s" x="359" y="185" text-anchor="middle">0.5</text>
+<text class="dg-s" x="397" y="185" text-anchor="middle">0</text>
+<text class="dg-s" x="435" y="185" text-anchor="middle">1.5</text>
+<text class="dg-s" x="473" y="185" text-anchor="middle">0.25</text>
+<text class="dg-s" x="511" y="185" text-anchor="middle">−2</text>
+<text class="dg-s" x="549" y="185" text-anchor="middle">0.75</text>
+<text class="dg-s" x="587" y="185" text-anchor="middle">0</text>
+<text class="dg-s" x="625" y="185" text-anchor="middle">−0.5</text>
+<text class="dg-s" x="663" y="185" text-anchor="middle">2</text>
+<text class="dg-s" x="701" y="185" text-anchor="middle">0.5</text>
+<text class="dg-s" x="416" y="32" text-anchor="middle">block amax = 3.0, so the block scale is s = 3.0 / 6 = 0.5 (stored once, in 8 bits)</text>
+<text class="dg-s" x="380" y="232" text-anchor="middle">Cost: 16 × 4 bits + one 8-bit scale = 72 bits, 4.5 bits per value instead of 16. Largest error here: 0.2.</text>
+<text class="dg-s" x="380" y="252" text-anchor="middle">As tensor code: reshape to (n/16, 16), take amax over the last axis with keepdim, then divide by broadcasting.</text>
+</svg>
+</div>
+<figcaption>Block scaling is a reshape, a reduction and a broadcast: each block of 16 values shares one scale, chosen so its largest value maps to 6.</figcaption>
+</figure>
+<!-- diagram:m-block-scaling:end -->
+    <p>For one block \(b\) of values \(x_i\), store a code \(q_i\) per value and one shared scale \(s_b\):</p>
+    <div class="equation">\[ s_b = \frac{\max_{i \in b} |x_i|}{6}, \qquad q_i = \operatorname{round}_{\text{E2M1}}\!\left(\frac{x_i}{s_b}\right), \qquad \hat{x}_i = q_i\, s_b \]</div>
+    <dl class="math-legend">
+      <div><dt>\(b\)</dt><dd>one block of consecutive values: 32 in MXFP4, 16 in NVFP4</dd></div>
+      <div><dt>\(\max_{i \in b} |x_i|\)</dt><dd>the block's largest magnitude ("amax"), a max-reduction over the block</dd></div>
+      <div><dt>\(6\)</dt><dd>the largest E2M1 value, so the block's largest entry maps to the top code</dd></div>
+      <div><dt>\(s_b\)</dt><dd>the block scale, stored once per block in 8 bits</dd></div>
+      <div><dt>\(\operatorname{round}_{\text{E2M1}}\)</dt><dd>round to the nearest of the 15 distinct E2M1 values</dd></div>
+      <div><dt>\(q_i\)</dt><dd>the 4-bit code stored for value \(i\)</dd></div>
+      <div><dt>\(\hat{x}_i\)</dt><dd>the value you get back when decoding: an approximation of \(x_i\)</dd></div>
+    </dl>
+    <p>In tensor code for a flat tensor <code>x</code> of length \(n\):</p>
+    <pre><code class="language-python">blocks = x.reshape(-1, 16)                       # (n/16, 16): a free view
+amax   = blocks.abs().amax(dim=-1, keepdim=True) # (n/16, 1): reduce, keep the axis
+scale  = amax / 6                                # (n/16, 1)
+q      = round_to_e2m1(blocks / scale)           # (n/16, 16) / (n/16, 1): broadcast
+x_hat  = (q * scale).reshape(x.shape)            # decode</code></pre>
+    <p>The worked block in the figure has amax 3.0, so \(s_b = 0.5\). Then \(-2.2 / 0.5 = -4.4\) rounds to code \(-4\) and decodes to \(-2.0\), an error of 0.2; \(0.12 / 0.5 = 0.24\) rounds to 0. Small values in a block with one large value lose the most, which is why smaller blocks help.</p>
+    <h3>The two formats</h3>
+    <div class="lab-table-wrap"><table>
+      <thead><tr><th></th><th>MXFP4 (OCP Microscaling spec, 2023)</th><th>NVFP4 (NVIDIA Blackwell, 2025)</th></tr></thead>
+      <tbody>
+        <tr><td>Block size</td><td>32 values</td><td>16 values</td></tr>
+        <tr><td>Block scale</td><td>E8M0: a power of two only</td><td>FP8 E4M3: has mantissa bits</td></tr>
+        <tr><td>Extra scale</td><td>none</td><td>one FP32 scale per tensor, so block scales fit in E4M3's range</td></tr>
+        <tr><td>Bits per value</td><td>\(4 + 8/32 = 4.25\)</td><td>\(4 + 8/16 = 4.5\) (plus a negligible 32 bits per tensor)</td></tr>
+      </tbody>
+    </table></div>
+    <p>A power-of-two scale cannot hit "amax maps exactly to 6", so MXFP4 must round the scale and can waste part of the 4-bit range; NVFP4's smaller blocks and finer scales fit each block more tightly. NVIDIA's NVFP4 pretraining report (arXiv 2509.25149, September 2025) trained a 12-billion-parameter model on 10 trillion tokens in NVFP4 and reported loss and downstream accuracy close to an FP8 baseline, using extra tricks such as keeping some layers in higher precision, random Hadamard transforms and 2D (16 by 16) block scaling for weights. In the same report, MXFP4 needed noticeably more tokens to reach the same loss. A 2D block is just a reshape to \((n/16, 16, m/16, 16)\) and an amax over two axes. The <a href="../../../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html">quantization page</a> covers the wider picture.</p>
+  </section>
+
+  <section id="sharding">
+    <h2>13. Splitting a Contraction Across GPUs: Tensor Parallelism</h2>
+    <p>When one weight matrix does not fit, or is too slow, on one GPU, <strong>tensor parallelism</strong> splits it (the <a href="../../../AI Engineer/learn/Training-Pipeline/ai-engineering-distributed-training.html">distributed training page</a> covers the other kinds of parallelism). The einsum view tells you what each split costs. For \(Y = XW\) (<code>tc,co-&gt;to</code>), you can split the <em>free</em> output index \(o\) or the <em>contracted</em> index \(c\):</p>
+    <div class="equation">\[ \underbrace{XW = \begin{bmatrix} XW_1 &amp; XW_2 \end{bmatrix}}_{\text{split } o \text{: concatenate}} \qquad\qquad \underbrace{XW = X_1 W^{(1)} + X_2 W^{(2)}}_{\text{split } c \text{: add partial sums}} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(X\)</dt><dd>activations, shape \((T, C)\)</dd></div>
+      <div><dt>\(W\)</dt><dd>a weight, shape \((C, O)\)</dd></div>
+      <div><dt>\(W_1, W_2\)</dt><dd>the left and right halves of \(W\)'s <em>columns</em> (the free index \(o\)), one per GPU</dd></div>
+      <div><dt>\(W^{(1)}, W^{(2)}\)</dt><dd>the top and bottom halves of \(W\)'s <em>rows</em> (the contracted index \(c\))</dd></div>
+      <div><dt>\(X_1, X_2\)</dt><dd>the matching halves of \(X\)'s columns, so \(X_1 W^{(1)}\) only uses the first half of \(c\)</dd></div>
+    </dl>
+    <p>Splitting a free index needs no communication: each GPU owns some output columns. Splitting a contracted index gives each GPU a partial sum, and the GPUs must add them (an <strong>all-reduce</strong>). The Megatron-LM recipe for an MLP uses both on purpose: split the first layer's output columns (each GPU gets some hidden units and can apply the activation function locally), then split the second layer's rows (its contracted index is exactly those hidden units), and do one all-reduce at the end. One all-reduce per MLP, one per attention block. Attention itself is split by heads, a batch index, which needs no communication at all.</p>
+  </section>
+
+  <section id="code">
+    <h2>14. In Code</h2>
+    <pre><code class="language-python">import numpy as np
+import torch, torch.nn.functional as F
+
+x = torch.arange(24.).reshape(2, 3, 4)
+print(x.shape, x.stride())                 # torch.Size([2, 3, 4]) (12, 4, 1)
+print(x[1, 2, 3])                          # tensor(23.): offset 1*12 + 2*4 + 3
+xt = x.permute(2, 1, 0)                    # a view: shape (4, 3, 2), strides (1, 4, 12)
+print(xt.is_contiguous())                  # False; xt.view(-1) would raise, xt.reshape(-1) copies
+
+# reductions and keepdims
+A = torch.tensor([[1., 2, 3], [4, 5, 6]])
+print(A.sum(0), A.sum(1))                  # tensor([5., 7., 9.]) tensor([ 6., 15.])
+print(A - A.mean(1, keepdim=True))         # each row centered
+# A - A.mean(1)                            # RuntimeError: sizes 3 and 2 do not match
+
+# broadcasting
+col, row = torch.tensor([[1.], [2], [3]]), torch.tensor([[10., 20, 30, 40]])
+print(col + row)                           # (3, 4): 11 ... 43
+print(torch.broadcast_shapes((8, 1, 6, 1), (7, 1, 5)))  # torch.Size([8, 7, 6, 5])
+
+# pairwise squared distances, no (n, m, d) tensor
+X, Y = torch.randn(1000, 64), torch.randn(500, 64)
+D = (X**2).sum(1, keepdim=True) + (Y**2).sum(1) - 2 * X @ Y.T   # (1000, 500)
+print(torch.allclose(D.clamp_min(0), torch.cdist(X, Y)**2, atol=1e-3))
+
+# einsum
+A2, B2 = torch.tensor([[1., 2], [3, 4]]), torch.tensor([[5., 6], [7, 8]])
+print(torch.einsum("ij,jk->ik", A2, B2))   # [[19, 22], [43, 50]]
+print(torch.einsum("ii->", A2))            # trace: 5
+
+# attention and GQA with einsum, checked against PyTorch
+B, Hq, Hkv, T, Dh = 2, 8, 2, 16, 32
+q = torch.randn(B, Hq, T, Dh); k = torch.randn(B, Hkv, T, Dh); v = torch.randn(B, Hkv, T, Dh)
+R = Hq // Hkv
+qg = q.reshape(B, Hkv, R, T, Dh)                           # split heads into (group, member)
+s = torch.einsum("bgrqd,bgkd->bgrqk", qg, k) / Dh**0.5
+o = torch.einsum("bgrqk,bgkd->bgrqd", s.softmax(-1), v).reshape(B, Hq, T, Dh)
+ref = F.scaled_dot_product_attention(q, k, v, enable_gqa=True)   # PyTorch 2.5+
+print(torch.allclose(o, ref, atol=1e-5))                  # True
+
+# MLA-style absorption: same scores, two contraction orders
+H, Dq, dc, S = 4, 16, 32, 100
+qh, Wuk, c = torch.randn(H, Dq), torch.randn(H, Dq, dc), torch.randn(S, dc)
+keys = torch.einsum("hdc,sc->hsd", Wuk, c)                 # expand: (H, S, D)
+s1 = torch.einsum("hd,hsd->hs", qh, keys)
+s2 = torch.einsum("hc,sc->hs", torch.einsum("hd,hdc->hc", qh, Wuk), c)   # absorb
+print(torch.allclose(s1, s2, atol=1e-3))                  # True
+
+# let numpy pick the contraction order for a 3-input einsum
+n = 300
+M1, M2, vec = np.random.rand(n, n), np.random.rand(n, n), np.random.rand(n)
+path, info = np.einsum_path("ij,jk,k->i", M1, M2, vec, optimize="optimal")
+print(path)                                # ['einsum_path', (1, 2), (0, 1)]: contract M2 with vec first</code></pre>
+    <p>For complicated reshapes, the <a href="https://einops.rocks/" rel="noopener noreferrer">einops</a> library writes them with axis names: <code>rearrange(x, "b t (h d) -&gt; b h t d", h=32)</code> splits heads and moves them in one readable line, and fails loudly if the sizes do not divide.</p>
+  </section>
+
+  <section id="mistakes">
+    <h2>15. Common Mistakes</h2>
+    <ul>
+      <li><strong>The \((B,)\) versus \((B, 1)\) loss bug.</strong> <code>pred</code> of shape \((B, 1)\) minus <code>target</code> of shape \((B,)\) broadcasts to \((B, B)\). The loss is a number, training runs, and the model learns nothing useful. Squeeze or reshape so both have the same shape, and assert it.</li>
+      <li><strong>Reducing over the wrong axis.</strong> <code>x.mean(0)</code> on \((B, T, C)\) averages over the batch, not the features. Name the axis you want gone, and prefer <code>dim=-1</code> for "features".</li>
+      <li><strong>Forgetting keepdims.</strong> Subtracting a per-row statistic without <code>keepdim=True</code> either errors or, if the sizes happen to match (square matrices!), silently subtracts the wrong thing.</li>
+      <li><strong>Using <code>view</code> after <code>transpose</code>.</strong> It raises an error because the tensor is not contiguous. Use <code>reshape</code> (which may copy) or call <code>.contiguous()</code> first, and know that it copies.</li>
+      <li><strong>Mixing up reshape and transpose.</strong> Reshaping \((B, T, H, D)\) straight to \((B, H, T, D)\) has the right shape and the wrong numbers. Splitting or merging neighboring axes is a reshape; reordering axes is a transpose (permute).</li>
+      <li><strong>Building a huge broadcast intermediate.</strong> <code>X[:, None] - Y[None]</code> for pairwise distances materializes \((n, m, d)\). Expand the algebra so the big product is a matrix multiply.</li>
+      <li><strong>Assuming the GQA head grouping.</strong> Reshaping \(H_q \to (H_{kv}, R)\) only matches checkpoints that group neighboring heads. Check against the reference implementation once.</li>
+      <li><strong>Contracting three inputs in the wrong order.</strong> <code>(A @ B) @ v</code> instead of <code>A @ (B @ v)</code> can cost thousands of times more. Count FLOPs with the rule in section 8.</li>
+      <li><strong>Mixing up the two meanings of "rank".</strong> <code>x.ndim</code> (number of axes) is not the matrix rank, <code>torch.linalg.matrix_rank(x)</code>.</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>16. Practice Problems</h2>
+    <h3>Problem 1: strides and offsets</h3>
+    <p>A contiguous float16 tensor has shape \((4, 5, 6)\). Give its strides (in entries), the offset of index \((2, 3, 1)\), and the byte where that entry starts.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Strides: \(s_3 = 1\), \(s_2 = 6\), \(s_1 = 5 \cdot 6 = 30\), so \((30, 6, 1)\). Offset: \(2 \cdot 30 + 3 \cdot 6 + 1 = 79\). float16 is 2 bytes, so the entry starts at byte \(158\).</p>
+    </details>
+    <h3>Problem 2: does it broadcast?</h3>
+    <p>For each pair, give the result shape or say why it fails: (a) \((5, 1, 3)\) and \((4, 3)\); (b) \((6, 2)\) and \((6,)\); (c) \((1,)\) and \((2, 3, 4)\); (d) \((32, 128, 1)\) and \((32, 1, 128)\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>(a) Pad: \((5, 1, 3)\) and \((1, 4, 3)\), result \((5, 4, 3)\). (b) Pad: \((6, 2)\) and \((1, 6)\); the last axis has 2 and 6, neither is 1, so it fails. Use <code>b[:, None]</code> to get \((6, 1)\). (c) \((1, 1, 1)\) against \((2, 3, 4)\): result \((2, 3, 4)\). (d) Result \((32, 128, 128)\): a batch of 32 outer products, which is fine if intended and a memory blow-up if not.</p>
+    </details>
+    <h3>Problem 3: read the einsum</h3>
+    <p>Say in words what each einsum computes and give the output shape for inputs with \(i = 2, j = 3, k = 4\): (a) <code>ij,ij-&gt;</code>; (b) <code>ij-&gt;i</code>; (c) <code>ik,jk-&gt;ij</code>; (d) <code>bi,bj-&gt;bij</code> with \(b = 5\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>(a) Multiply two \((2, 3)\) matrices entry by entry and add everything: the Frobenius inner product, a scalar \(()\). (b) Row sums, shape \((2,)\). (c) Every row of the first \((2, 4)\) matrix dotted with every row of the second \((3, 4)\) matrix: \(AB^\top\), shape \((2, 3)\); this is the score pattern of attention. (d) One outer product per batch item, shape \((5, 2, 3)\).</p>
+    </details>
+    <h3>Problem 4: compute an einsum by hand</h3>
+    <p>With \(\mathbf{x} = (1, 2)\) and \(A = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 3 \end{bmatrix}\), compute <code>i,ij,j-&gt;</code> and <code>i,ij-&gt;j</code>.</p>
+    <details>
+      <summary>Solution</summary>
+      <p><code>i,ij-&gt;j</code> is \(\mathbf{x}^\top A\): \(j = 0\): \(1 \cdot 2 + 2 \cdot 1 = 4\); \(j = 1\): \(1 \cdot 1 + 2 \cdot 3 = 7\), so \((4, 7)\). <code>i,ij,j-&gt;</code> is \(\mathbf{x}^\top A\mathbf{x} = (4, 7) \cdot (1, 2) = 4 + 14 = 18\). Check by expanding: \(2 \cdot 1 + 2 \cdot 1 \cdot 2 \cdot 1 + 3 \cdot 4 = 2 + 4 + 12 = 18\).</p>
+    </details>
+    <h3>Problem 5: pick the contraction order</h3>
+    <p>\(A\) has shape \((1000, 50)\), \(B\) has shape \((50, 1000)\) and \(C\) has shape \((1000, 10)\). Compare the FLOPs of \((AB)C\) and \(A(BC)\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\((AB)C\): \(AB\) costs \(2 \cdot 1000 \cdot 50 \cdot 1000 = 10^8\) and gives \((1000, 1000)\); times \(C\) costs \(2 \cdot 1000 \cdot 1000 \cdot 10 = 2 \times 10^7\). Total \(1.2 \times 10^8\). \(A(BC)\): \(BC\) costs \(2 \cdot 50 \cdot 1000 \cdot 10 = 10^6\) and gives \((50, 10)\); \(A\) times that costs \(2 \cdot 1000 \cdot 50 \cdot 10 = 10^6\). Total \(2 \times 10^6\), 60 times cheaper, and it never builds a \(1000 \times 1000\) matrix. This is LoRA's pattern: keep the thin product thin.</p>
+    </details>
+    <h3>Problem 6: attention shapes</h3>
+    <p>A model has \(C = 2048\), \(H_q = 16\) query heads, \(H_{kv} = 4\) KV heads and a batch of 2 sequences of 1000 tokens. Give \(D\), the shapes of \(Q\), \(K\), the GQA-reshaped \(Q\), the scores, and the KV cache saving versus full multi-head attention.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(D = 2048 / 16 = 128\). \(Q\): \((2, 16, 1000, 128)\). \(K\) and \(V\): \((2, 4, 1000, 128)\). Reshaped \(Q\): \((2, 4, 4, 1000, 128)\) with \(R = 4\). Scores <code>bgrqd,bgkd-&gt;bgrqk</code>: \((2, 4, 4, 1000, 1000)\), the same count of numbers as \((2, 16, 1000, 1000)\). The KV cache is \(16 / 4 = 4\) times smaller.</p>
+    </details>
+    <h3>Problem 7: absorbed attention cost</h3>
+    <p>In an MLA layer with \(H = 16\), \(D = 64\), \(d_c = 256\) and \(S = 4096\) cached tokens, compute the score FLOPs for the expanded order and the absorbed order (section 11).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Expanded: \(2HDd_cS + 2HDS = 2 \cdot 16 \cdot 64 \cdot 256 \cdot 4096 + 2 \cdot 16 \cdot 64 \cdot 4096 = 2{,}147{,}483{,}648 + 8{,}388{,}608 \approx 2.16 \times 10^9\). Absorbed: \(2HDd_c + 2Hd_cS = 524{,}288 + 33{,}554{,}432 \approx 3.4 \times 10^7\). About 64 times fewer, close to \(D = 64\) as expected.</p>
+    </details>
+    <h3>Problem 8: quantize a block</h3>
+    <p>Quantize the 4-value block \((0.9, -0.3, 1.8, 0.05)\) with one shared scale chosen so the amax maps to 6, rounding to E2M1. Give the codes, the decoded values and the largest error.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>amax \(= 1.8\), so \(s = 0.3\). Scaled: \((3, -1, 6, 0.1\overline{6})\). Rounded to E2M1: \((3, -1, 6, 0)\). Decoded: \((0.9, -0.3, 1.8, 0)\). Only the smallest value is lost; the largest error is \(0.05\).</p>
+    </details>
+  </section>
+
+  <section id="cheat-sheet">
+    <h2>17. Cheat Sheet</h2>
+    <table>
+      <thead><tr><th>Idea</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Shape and numel</td><td>numel \(= \prod n_m\); count bytes as numel \(\times\) bytes per entry</td></tr>
+        <tr><td>Row-major strides</td><td>\(s_m = \prod_{l &gt; m} n_l\); offset \(= \sum i_m s_m\)</td></tr>
+        <tr><td>Views</td><td>permute, slice, expand and neighbor-axis reshape are free; after a permute, <code>reshape</code> may copy</td></tr>
+        <tr><td>Reductions</td><td>the named axis disappears; <code>keepdim=True</code> keeps it as size 1 for broadcasting</td></tr>
+        <tr><td>Broadcasting</td><td>align right, pad with 1s; sizes equal or one is 1; result takes the max</td></tr>
+        <tr><td>Einsum rule</td><td>letters missing from the output are summed; letters in the output are kept</td></tr>
+        <tr><td>Einsum cost</td><td>\(2 \prod_{\text{all letters}} n_\ell\) per pairwise contraction</td></tr>
+        <tr><td>Order matters</td><td>\(A(B\mathbf{v})\): \(4n^2\) versus \((AB)\mathbf{v}\): \(2n^3\); keep thin products thin</td></tr>
+        <tr><td>Attention</td><td><code>bhqd,bhkd-&gt;bhqk</code>, softmax over \(k\), <code>bhqk,bhkd-&gt;bhqd</code></td></tr>
+        <tr><td>GQA</td><td>reshape \(H_q \to (H_{kv}, R)\); <code>bgrqd,bgkd-&gt;bgrqk</code>; KV cache \(\div R\)</td></tr>
+        <tr><td>MLA absorption</td><td><code>hd,hdc-&gt;hc</code> then <code>hc,sc-&gt;hs</code>; about \(D\) times cheaper than expanding keys</td></tr>
+        <tr><td>Block scaling</td><td>reshape to \((n/16, 16)\), amax with keepdim, divide; NVFP4 4.5 bits, MXFP4 4.25 bits per value</td></tr>
+        <tr><td>Tensor parallel</td><td>split a free index: concatenate; split a summed index: all-reduce</td></tr>
+      </tbody>
+    </table>
+    <p class="refer-link"><small>Sources: <a href="https://mml-book.github.io/" rel="noopener noreferrer">Deisenroth, Faisal and Ong, Mathematics for Machine Learning</a> &middot; <a href="https://www.deeplearningbook.org/contents/linear_algebra.html" rel="noopener noreferrer">Goodfellow, Bengio and Courville, Deep Learning, chapter 2</a> &middot; <a href="https://d2l.ai/chapter_preliminaries/ndarray.html" rel="noopener noreferrer">Dive into Deep Learning, data manipulation and broadcasting</a> &middot; <a href="https://numpy.org/doc/stable/user/basics.broadcasting.html" rel="noopener noreferrer">NumPy broadcasting documentation</a> &middot; <a href="https://docs.pytorch.org/docs/stable/generated/torch.einsum.html" rel="noopener noreferrer">PyTorch torch.einsum documentation</a> &middot; <a href="https://dgasmith.github.io/opt_einsum/" rel="noopener noreferrer">opt_einsum</a> &middot; <a href="https://einops.rocks/" rel="noopener noreferrer">einops</a> &middot; <a href="https://arxiv.org/abs/2305.13245" rel="noopener noreferrer">Ainslie et al., GQA (2023)</a> &middot; <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html" rel="noopener noreferrer">PyTorch scaled_dot_product_attention (enable_gqa)</a> &middot; <a href="https://arxiv.org/abs/2405.04434" rel="noopener noreferrer">DeepSeek-AI, DeepSeek-V2 and MLA (2024)</a> &middot; <a href="https://arxiv.org/abs/2412.19437" rel="noopener noreferrer">DeepSeek-AI, DeepSeek-V3 technical report (2024)</a> &middot; <a href="https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf" rel="noopener noreferrer">OCP Microscaling Formats (MX) v1.0 (2023)</a> &middot; <a href="https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html" rel="noopener noreferrer">NVIDIA Transformer Engine, FP8 and FP4 primer</a> &middot; <a href="https://arxiv.org/abs/2509.25149" rel="noopener noreferrer">NVIDIA, Pretraining Large Language Models with NVFP4 (2025)</a> &middot; <a href="https://arxiv.org/abs/1909.08053" rel="noopener noreferrer">Shoeybi et al., Megatron-LM (2019)</a></small></p>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="math-lu-qr-cholesky.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">LU, QR &amp; Cholesky Decompositions</span></a>
+    <p class="prev-next-step">Page 13 of 13 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="math-matrices-linear-maps.html">Matrices, Matrix Multiplication &amp; Linear Maps</a> &middot; <a href="math-vectors-norms-dot-product.html">Vectors, Norms &amp; the Dot Product</a> &middot; <a href="math-svd-low-rank.html">SVD &amp; Low Rank</a> &middot; <a href="../../../Interactive Labs/einsum-broadcasting.html">Einsum and broadcasting lab</a> &middot; <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">Transformers</a> &middot; <a href="../../../roadmaps/ai-engineer.html">AI Engineer roadmap</a> &middot; <a href="../../../roadmaps/ml-engineer.html">ML Engineer roadmap</a></p>
+    <p><a href="../math-for-ml-learn.html">Back to Math for ML &amp; DL Learn</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../../index.html"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../../roadmaps/index.html">Roadmaps</a></li>
+      <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/search.js" defer></script>
+</body>
+</html>

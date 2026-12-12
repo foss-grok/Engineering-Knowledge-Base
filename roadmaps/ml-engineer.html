@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <title>ML Engineer Roadmap 2026: From Zero to Production ML, Step by Step | Roadmaps</title>
+  <meta name="description" content="A free, interactive ML engineer roadmap from zero: Python, SQL and Git, math and statistics, data pipelines and Spark, classic ML, A/B tests, PyTorch and transformers, ML system design, MLOps, serving and monitoring, and LLMs in production. Then recommendations, vision, NLP, forecasting and fraud, ML platform and GPU performance tracks. Progress saves in your browser.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/roadmap.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="canonical" href="https://engineering.msaqlain.com/roadmaps/ml-engineer.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ML Engineer Roadmap 2026: From Zero to Production ML, Step by Step | Roadmaps">
+  <meta property="og:description" content="A free, interactive ML engineer roadmap from zero: Python, SQL and Git, math and statistics, data pipelines and Spark, classic ML, A/B tests, PyTorch and transformers, ML system design, MLOps, serving and monitoring, and LLMs in production. Then recommendations, vision, NLP, forecasting and fraud, ML platform and GPU performance tracks. Progress saves in your browser.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/roadmaps/ml-engineer.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ML Engineer Roadmap 2026: From Zero to Production ML, Step by Step | Roadmaps">
+  <meta name="twitter:description" content="A free, interactive ML engineer roadmap from zero: Python, SQL and Git, math and statistics, data pipelines and Spark, classic ML, A/B tests, PyTorch and transformers, ML system design, MLOps, serving and monitoring, and LLMs in production. Then recommendations, vision, NLP, forecasting and fraud, ML platform and GPU performance tracks. Progress saves in your browser.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","headline":"ML Engineer Roadmap","name":"ML Engineer Roadmap 2026: From Zero to Production ML, Step by Step | Roadmaps","description":"A free, interactive ML engineer roadmap from zero: Python, SQL and Git, math and statistics, data pipelines and Spark, classic ML, A/B tests, PyTorch and transformers, ML system design, MLOps, serving and monitoring, and LLMs in production. Then recommendations, vision, NLP, forecasting and fraud, ML platform and GPU performance tracks. Progress saves in your browser.","url":"https://engineering.msaqlain.com/roadmaps/ml-engineer.html","mainEntityOfPage":"https://engineering.msaqlain.com/roadmaps/ml-engineer.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"},"learningResourceType":"Learning roadmap","isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Roadmaps","item":"https://engineering.msaqlain.com/roadmaps/index.html"},{"@type":"ListItem","position":3,"name":"ML Engineer","item":"https://engineering.msaqlain.com/roadmaps/ml-engineer.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="roadmap-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html" aria-label="Engineering Knowledge Base home"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../Math-for-ML/math-for-ml.html">Math for ML</a>
+      <a href="../interview-guide/index.html">Interview Guide</a>
+      <a href="../roadmaps/index.html" aria-current="true">Roadmaps</a>
+      <a href="../Interactive Labs/index.html">Labs</a>
+      <a href="../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../index.html">Home</a> &rsaquo; <a href="index.html">Roadmaps</a> &rsaquo; ML Engineer</p>
+  </nav>
+  <h1>ML Engineer Roadmap</h1>
+  <p>A path from writing your first line of Python to training, shipping and running machine learning systems in production. Follow the stages from top to bottom. Click any topic to see what it is, why it matters, what to learn, how long it takes and where to learn it. Tick topics as you finish them; your progress stays in this browser.</p>
+</header>
+
+<main class="wide">
+
+  <section id="how-to-use">
+    <h2>How to Use This Roadmap</h2>
+    <ul class="rm-howto">
+      <li><span class="rm-badge rm-badge-core">Core</span> Learn this. Almost every ML engineer job expects it.</li>
+      <li><span class="rm-badge rm-badge-recommended">Recommended</span> Learn it soon. Many jobs ask for it.</li>
+      <li><span class="rm-badge rm-badge-optional">Optional</span> Learn it when your work needs it.</li>
+      <li><span class="rm-badge rm-badge-trend">Trending</span> New in 2025 and 2026 and showing up in job posts now.</li>
+    </ul>
+    <p>Times assume about 10 hours of study a week. You do not need to finish a stage before peeking at the next one: the arrows show the usual order, and each topic lists what to learn first. A good plan is to do every <strong>core</strong> topic on the main path, build the projects, then pick one specialization at the bottom.</p>
+    <p>Keyboard: press Tab to reach the topics, the arrow keys to move between them, Enter to open one, and Escape to close it.</p>
+  </section>
+
+  <section id="roadmap">
+    <h2>The Roadmap</h2>
+    <div class="rm-app" data-roadmap="ml-engineer" data-root="../">
+      <p class="rm-nojs">The interactive roadmap needs JavaScript. Every topic is also listed in full below.</p>
+    </div>
+  </section>
+
+  <section id="all-topics">
+    <h2>Every Topic as a List</h2>
+    <p>The same roadmap as plain text, in reading order: for reading on paper, for screen readers, and for searching the page.</p>
+    <details class="rm-list" open>
+      <summary>Show all topics with what to learn and links</summary>
+<!-- roadmap:list:start -->
+<div class="rm-list-body">
+<section class="rm-list-group" id="list-start">
+  <h3>Stage 1: Programming and tools</h3>
+  <p>Write Python for a team, use Git and the terminal, query data with SQL, and pass coding rounds. Up to about 35 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-python-basics">
+    <h4>Python basics</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">6 to 8 weeks</span></p>
+    <p><strong>What it is.</strong> Python is the main language of machine learning. Basics means writing small programs: values and types, if and loops, functions, lists and dictionaries, files and errors.</p>
+    <p><strong>Why it matters.</strong> Python is the most named skill in ML engineer job posts (about half of all posts in late 2026). Every later topic on this map is written in it.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Variables, numbers, strings and booleans</li><li>if, for and while</li><li>Functions, arguments and return values</li><li>Lists, tuples, dictionaries and sets</li><li>Reading and writing files</li><li>Errors and try / except</li></ul>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://docs.python.org/3/tutorial/" rel="noopener noreferrer">The official Python tutorial</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://missing.csail.mit.edu/" rel="noopener noreferrer">The Missing Semester of Your CS Education (MIT)</a> <span class="rm-link-kind">(outside resources)</span> <span class="rm-link-note">the shell, editors and debugging</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-python-pro">
+    <h4>Production Python</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 to 4 weeks</span></p>
+    <p><strong>What it is.</strong> Python written for a team: modules and packages, classes, type hints, virtual environments, tests, logging and profiling slow code.</p>
+    <p><strong>Why it matters.</strong> An ML engineer&#x27;s code runs every day in pipelines and services. Tests, types and clean packages let others trust and change it.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Modules, packages and imports</li><li>Classes and dataclasses</li><li>Virtual environments and uv or pip</li><li>Type hints and Pydantic models</li><li>Testing with pytest, including tests for data code</li><li>Logging</li><li>Profiling slow code (cProfile, line timers)</li><li>async for many network calls</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python-basics">Python basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-io-models-event-loops.html">I/O Models &amp; Event Loops</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-memory-allocation-gc.html">Memory Allocation &amp; Garbage Collection</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.pytest.org/en/stable/getting-started.html" rel="noopener noreferrer">pytest: get started</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://docs.pydantic.dev/latest/" rel="noopener noreferrer">Pydantic documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-git">
+    <h4>Git and GitHub</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Git saves snapshots of your code so you can go back, work on branches and merge work from many people. GitHub hosts the code, the reviews and the automated checks.</p>
+    <p><strong>Why it matters.</strong> Every ML team uses Git for code, configs and pipeline definitions. Your public projects on GitHub are also your portfolio.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Commits, branches and merges</li><li>Pull requests and code review</li><li>Resolving a merge conflict</li><li>Keeping data, model files and secrets out of the repo</li><li>GitHub Actions for tests</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python-basics">Python basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://git-scm.com/book/en/v2" rel="noopener noreferrer">Pro Git (free book)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#ci">CI/CD and MLOps on Kubernetes</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-linux">
+    <h4>Linux and the command line</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Training jobs and model servers run on Linux machines that you reach through a terminal. The shell lets you move files, watch processes, read logs and use a remote GPU box.</p>
+    <p><strong>Why it matters.</strong> When a training job hangs or a disk fills up at 2 a.m., the shell is how you find out why.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Files, folders and permissions</li><li>Pipes, grep, find and less</li><li>Processes, signals and top / htop</li><li>Environment variables</li><li>ssh, scp and tmux</li><li>nvidia-smi to watch GPUs</li><li>Shell scripts</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python-basics">Python basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-processes-threads-scheduling.html">Processes, Threads &amp; CPU Scheduling</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-file-systems-io.html">File Systems &amp; Disk I/O</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-virtual-memory-paging.html">Virtual Memory &amp; Paging</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-disk-full.html">Scenario: The Disk Is Full</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://missing.csail.mit.edu/" rel="noopener noreferrer">The Missing Semester of Your CS Education (MIT)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-sql">
+    <h4>SQL and databases</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> SQL is the language for asking questions of tables. Most training data, labels and features start life as rows in a database or a warehouse.</p>
+    <p><strong>Why it matters.</strong> ML engineers write SQL every week to build training sets and features. Window functions and joins are a standard interview topic.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>SELECT, WHERE, ORDER BY</li><li>JOIN across tables</li><li>GROUP BY and window functions</li><li>Indexes and slow queries</li><li>Transactions</li><li>Warehouses such as BigQuery and Snowflake (column stores)</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python-basics">Python basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Databases/dbms-sql-aggregation-window-functions.html">SQL Aggregation, GROUP BY &amp; Window Functions</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Databases/dbms-joins-execution.html">SQL Joins &amp; How the Database Executes Them</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Databases/dbms-indexing-btrees-query-plans.html">Indexing, B+ Trees &amp; Query Plans</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Databases/dbms-normalization-schema-design.html">Normalization &amp; Schema Design</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://sqlbolt.com/" rel="noopener noreferrer">SQLBolt: interactive SQL lessons</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-dsa">
+    <h4>Data structures and algorithms</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">6 to 8 weeks</span></p>
+    <p><strong>What it is.</strong> The building blocks of programs (arrays, hash maps, heaps, trees, graphs) and the classic ways to use them, with a feel for how cost grows with input size.</p>
+    <p><strong>Why it matters.</strong> Most ML engineer loops still have one or two coding rounds. Big-O thinking also tells you whether a feature job will finish in minutes or days.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Big-O time and memory</li><li>Arrays, strings and hash maps</li><li>Stacks, queues and heaps</li><li>Trees, graphs, BFS and DFS</li><li>Binary search and two pointers</li><li>Sorting and top-k</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python-basics">Python basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../interview-guide/ai-engineer/dsa-patterns.html">DSA Patterns for AI Engineer Loops</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../interview-guide/ai-engineer/ml-coding.html">ML Coding from Scratch</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="https://visualgo.net/" rel="noopener noreferrer">VisuAlgo: animated data structures</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-second-language">
+    <h4>A second language: Java, Scala or C++</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">4 to 6 weeks</span></p>
+    <p><strong>What it is.</strong> Some ML teams work in Java or Scala (big data jobs on the JVM) or C++ (fast inference and on-device models). This is one typed, compiled language next to Python.</p>
+    <p><strong>Why it matters.</strong> Java and Scala each appear in a noticeable share of ML engineer posts, mostly at large companies with existing data platforms. C++ matters for latency-critical serving.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Static types and compilation</li><li>Build tools (Maven or Gradle, CMake)</li><li>Calling a model from a JVM or C++ service</li><li>Reading a team&#x27;s existing code</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python-pro">Production Python</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://dev.java/learn/" rel="noopener noreferrer">Learn Java (dev.java)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://docs.scala-lang.org/scala3/book/introduction.html" rel="noopener noreferrer">Scala 3 book</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-agentic-coding">
+    <h4>Coding with AI agents</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">1 to 2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Using coding agents (tools that read your repo, write code and run tests for you) to work faster, while you still review and own every change.</p>
+    <p><strong>Why it matters.</strong> Most teams now expect you to use AI coding tools well and safely: give clear tasks, check the diff, keep tests green.</p>
+    <p><strong>What is new.</strong> Coding agents became an everyday tool in 2025 and 2026, and AI-assisted coding rounds started to appear in interview loops in 2026.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Writing a clear task and the context it needs</li><li>Reviewing a generated diff line by line</li><li>Letting the agent run tests, not trusting it blindly</li><li>Keeping secrets and data out of prompts</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-git">Git and GitHub</a>, <a href="#topic-python-pro">Production Python</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://www.anthropic.com/engineering/claude-code-best-practices" rel="noopener noreferrer">Claude Code: best practices for agentic coding (Anthropic)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-math">
+  <h3>Stage 2: Math foundations</h3>
+  <p>Enough math to read formulas, understand training and judge results with statistics. Up to about 23 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-math-notation">
+    <h4>Math notation, sets and functions</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 week</span></p>
+    <p><strong>What it is.</strong> The symbols used in ML papers and docs: sets, sums, products, functions, exp and log.</p>
+    <p><strong>Why it matters.</strong> You cannot read a model card, a paper or a loss function without the notation.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Sets and number sets</li><li>Sigma and product notation</li><li>Functions, exp and log</li><li>argmax and argmin</li></ul>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Math-for-ML/learn/Foundations/math-notation-sets-functions.html">Math Notation, Sets &amp; Functions</a> <span class="rm-link-kind">(math for ml pages)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-linear-algebra">
+    <h4>Linear algebra</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">6 to 8 weeks</span></p>
+    <p><strong>What it is.</strong> Vectors, matrices and the ways to break a matrix into simpler pieces. Data is a matrix, every layer is a matrix multiply, and embeddings are vectors.</p>
+    <p><strong>Why it matters.</strong> Shapes, dot products, least squares, PCA and the decompositions behind every solver show up in ML system design, debugging and interviews.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Vectors, norms and the dot product</li><li>Matrix multiplication and shapes</li><li>Rank, span and basis</li><li>Linear systems and least squares</li><li>Eigenvalues and the SVD</li><li>PCA</li><li>LU, QR and Cholesky: how solvers really work</li><li>Tensors, einsum and broadcasting: the shapes of model code</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-math-notation">Math notation, sets and functions</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html">Vectors, Norms &amp; the Dot Product</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-matrices-linear-maps.html">Matrices, Matrix Multiplication &amp; Linear Maps</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-span-basis-rank.html">Span, Linear Independence, Basis &amp; Rank</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-linear-systems.html">Systems of Linear Equations &amp; Gaussian Elimination</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-orthogonality-projections.html">Orthogonality, Projections &amp; Least Squares</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html">Eigenvalues &amp; Eigenvectors</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-symmetric-positive-definite.html">Symmetric &amp; Positive Definite Matrices</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html">Singular Value Decomposition &amp; Low-Rank Approximation</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-pca.html">PCA From Scratch</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html">LU, QR &amp; Cholesky Decompositions</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html">Tensors, Einsum &amp; Broadcasting</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Interactive Labs/vectors-matrices.html">Vectors &amp; Matrices, Hands On</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="../Interactive Labs/linear-systems.html">Solve a Linear System, Step by Step</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="../Interactive Labs/eigenvectors.html">Eigenvector Explorer</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="../Interactive Labs/svd-low-rank.html">SVD &amp; Low-Rank Lab</a> <span class="rm-link-kind">(interactive labs)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-calculus">
+    <h4>Calculus and gradients</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 to 4 weeks</span></p>
+    <p><strong>What it is.</strong> Derivatives measure how a small change in an input changes an output. Gradients and the chain rule are how every model learns.</p>
+    <p><strong>Why it matters.</strong> Backpropagation, learning rates and exploding gradients all make sense only with the chain rule.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Derivatives and slopes</li><li>Partial derivatives and the gradient</li><li>The chain rule</li><li>Gradients of common losses</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-math-notation">Math notation, sets and functions</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">Neural Network and Deep Learning Foundations</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://www.3blue1brown.com/topics/calculus" rel="noopener noreferrer">Essence of Calculus (3Blue1Brown)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://mml-book.github.io/" rel="noopener noreferrer">Mathematics for Machine Learning (free book), chapter 5</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-probability">
+    <h4>Probability</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 to 4 weeks</span></p>
+    <p><strong>What it is.</strong> The math of uncertainty: random variables, distributions, expectation, conditional probability and Bayes&#x27; rule.</p>
+    <p><strong>Why it matters.</strong> Classifiers output probabilities, losses are log-likelihoods, and calibration and sampling both need it.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Random variables and distributions</li><li>Expectation and variance</li><li>Conditional probability and Bayes&#x27; rule</li><li>The normal distribution</li><li>Maximum likelihood</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-math-notation">Math notation, sets and functions</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://seeing-theory.brown.edu/" rel="noopener noreferrer">Seeing Theory: visual probability (Brown University)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://mml-book.github.io/" rel="noopener noreferrer">Mathematics for Machine Learning (free book), chapter 6</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-statistics">
+    <h4>Statistics for ML engineers</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Statistics turns samples into decisions: confidence intervals, hypothesis tests, and how much data you need to trust a difference.</p>
+    <p><strong>Why it matters.</strong> ML engineers decide whether a new model is really better. Offline metrics and online A/B tests both need error bars, not single numbers.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Sampling and the central limit theorem</li><li>Confidence intervals and the bootstrap</li><li>Hypothesis tests and p-values</li><li>Statistical power and sample size</li><li>Multiple comparisons</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-probability">Probability</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://seeing-theory.brown.edu/" rel="noopener noreferrer">Seeing Theory: visual probability (Brown University)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://www.statlearning.com/" rel="noopener noreferrer">An Introduction to Statistical Learning (free book)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-optimization">
+    <h4>Optimization</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> How training finds good weights: gradient descent, momentum, Adam, learning-rate schedules and why some problems are easy (convex) and some are not.</p>
+    <p><strong>Why it matters.</strong> Most training bugs look like optimization problems: a loss that will not go down, or one that explodes.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Gradient descent and step size</li><li>Convex versus non-convex problems</li><li>SGD, momentum and Adam / AdamW</li><li>Learning-rate warmup and decay</li><li>Condition number and why it slows training</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-calculus">Calculus and gradients</a>, <a href="#topic-linear-algebra">Linear algebra</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Math-for-ML/learn/Linear-Algebra/math-symmetric-positive-definite.html#hessian">Positive definite matrices: Hessians, convexity and the condition number</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">Neural Network and Deep Learning Foundations</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-data">
+  <h3>Stage 3: Data and pipelines</h3>
+  <p>Load, explore, clean, validate and move data at any size. Up to about 15 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-numpy-pandas">
+    <h4>NumPy and pandas</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> NumPy works with arrays of numbers fast. pandas works with tables: load, filter, join and group data in Python.</p>
+    <p><strong>Why it matters.</strong> Nearly every ML notebook and pipeline starts with these two libraries. Vectorized code is often 100 times faster than loops.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Arrays, shapes and broadcasting</li><li>Vectorized math instead of loops</li><li>DataFrames, indexing and filtering</li><li>groupby, merge and pivot</li><li>Missing values</li><li>Polars as a faster DataFrame option</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python-basics">Python basics</a>, <a href="#topic-linear-algebra">Linear algebra</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://numpy.org/doc/stable/user/absolute_beginners.html" rel="noopener noreferrer">NumPy: the absolute basics</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://pandas.pydata.org/docs/user_guide/10min.html" rel="noopener noreferrer">10 minutes to pandas</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-cpu-caches-memory-hierarchy.html">CPU Caches &amp; the Memory Hierarchy</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-eda">
+    <h4>Exploring and cleaning data</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Looking at data before modelling: distributions, outliers, missing values, duplicates and label problems, with plots.</p>
+    <p><strong>Why it matters.</strong> Most model problems are data problems. A day of exploring often saves a week of tuning.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Summary statistics and histograms</li><li>Outliers and missing values</li><li>Duplicates and label noise</li><li>Class imbalance</li><li>Plots with Matplotlib or seaborn</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-numpy-pandas">NumPy and pandas</a>, <a href="#topic-statistics">Statistics for ML engineers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html#leakage">Classical ML: data leakage</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://matplotlib.org/stable/users/explain/quick_start.html" rel="noopener noreferrer">Matplotlib quick start</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-data-pipelines">
+    <h4>Data pipelines and orchestration</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> A pipeline moves data from where it is made to where models use it, on a schedule, with checks. Orchestrators such as Airflow run the steps in order and retry failures.</p>
+    <p><strong>Why it matters.</strong> Training data, features and batch predictions all come from pipelines. When a pipeline breaks silently, the model gets worse silently.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Batch jobs and scheduling</li><li>DAGs in Airflow, Dagster or Prefect</li><li>File formats: CSV, JSONL, Parquet</li><li>Idempotent steps and backfills</li><li>Data versioning</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-sql">SQL and databases</a>, <a href="#topic-numpy-pandas">NumPy and pandas</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#reproducible">MLOps: reproducible data and runs</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html" rel="noopener noreferrer">Airflow tutorial: fundamentals</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://parquet.apache.org/docs/" rel="noopener noreferrer">Apache Parquet documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-spark">
+    <h4>Big data with Spark</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Spark splits a big table across many machines and runs the same SQL or DataFrame code on all of them. It is the usual tool once data stops fitting on one machine.</p>
+    <p><strong>Why it matters.</strong> Feature and training-set jobs at large companies run on Spark or similar engines. Knowing shuffles and partitions explains why a job is slow.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>DataFrames and Spark SQL</li><li>Partitions and shuffles</li><li>Lazy evaluation and the query plan</li><li>Joins at scale and data skew</li><li>Lakehouse tables (Delta Lake, Iceberg)</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-data-pipelines">Data pipelines and orchestration</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Databases/dbms-joins-execution.html">SQL Joins &amp; How the Database Executes Them</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Databases/dbms-replication-sharding-cap.html">Replication, Sharding &amp; the CAP Theorem</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://spark.apache.org/docs/latest/sql-getting-started.html" rel="noopener noreferrer">Spark SQL getting started</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-data-quality">
+    <h4>Data quality and validation</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Checks that catch bad data before it reaches a model: schemas, ranges, null rates, freshness and distribution tests.</p>
+    <p><strong>Why it matters.</strong> A broken upstream column is one of the most common causes of a bad model in production.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Schemas and data contracts</li><li>Range, null and uniqueness checks</li><li>Freshness checks</li><li>Distribution checks between train and serve</li><li>Where to put checks in a pipeline</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-data-pipelines">Data pipelines and orchestration</a>, <a href="#topic-eda">Exploring and cleaning data</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#skew">MLOps: training-serving skew</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.greatexpectations.io/docs/" rel="noopener noreferrer">Great Expectations documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-llm-labeling">
+    <h4>Labeling data with LLMs</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">1 to 2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Using a large language model to label examples or write synthetic ones, then checking a sample by hand, to build training data faster and cheaper.</p>
+    <p><strong>Why it matters.</strong> Labels are often the slowest part of an ML project. LLM labels plus a human check can turn weeks into days, if you measure their quality.</p>
+    <p><strong>What is new.</strong> Teams started using LLMs as labelers and synthetic-data generators in 2024, then training small models on those labels (Hugging Face showed this in Feb 2024).</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Writing a labeling prompt with clear rules</li><li>Measuring agreement with human labels</li><li>Synthetic data and its risks</li><li>Training a small fast model on LLM labels (distillation)</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-data-quality">Data quality and validation</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-prompt-engineering.html">Prompt Engineering</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-slms.html">Small Language Models</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://huggingface.co/blog/synthetic-data-save-costs" rel="noopener noreferrer">Synthetic data: save money, time and carbon with open source (Hugging Face, 2024)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-ml">
+  <h3>Stage 4: Core machine learning</h3>
+  <p>Classic models, good features, honest metrics and online experiments. Up to about 15 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-ml-basics">
+    <h4>Machine learning basics</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">4 weeks</span></p>
+    <p><strong>What it is.</strong> Supervised learning from scratch: linear and logistic regression, train / validation / test splits, overfitting, regularization and feature scaling.</p>
+    <p><strong>Why it matters.</strong> These ideas are the base of every model you will ship and every classic ML interview question.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Regression and classification</li><li>Linear and logistic regression</li><li>Loss functions</li><li>Overfitting, regularization and bias-variance</li><li>Splits and cross-validation</li><li>scikit-learn pipelines</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-numpy-pandas">NumPy and pandas</a>, <a href="#topic-calculus">Calculus and gradients</a>, <a href="#topic-probability">Probability</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">Classical Machine Learning from Zero</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/classic-ml.html">Classic ML Refresher for AI Engineers</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="https://scikit-learn.org/stable/user_guide.html" rel="noopener noreferrer">scikit-learn user guide</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-trees">
+    <h4>Trees and gradient boosting</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> Decision trees, random forests and gradient boosting (XGBoost, LightGBM, CatBoost): the strongest models for tables of data.</p>
+    <p><strong>Why it matters.</strong> Most production ML on tabular data (fraud, churn, pricing, ranking features) still uses boosted trees.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Decision trees and impurity</li><li>Random forests</li><li>Gradient boosting</li><li>XGBoost, LightGBM and CatBoost</li><li>Feature importance and SHAP</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-basics">Machine learning basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-trees-ensembles.html">Decision Trees, Random Forests &amp; Gradient Boosting</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/classic-ml.html">Classic ML Refresher for AI Engineers</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-unsupervised">
+    <h4>Unsupervised learning</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Finding structure without labels: clustering, PCA and anomaly scores.</p>
+    <p><strong>Why it matters.</strong> Used for segmenting users, compressing features, finding outliers and exploring embeddings.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>k-means and its limits</li><li>Hierarchical clustering and DBSCAN</li><li>PCA for features and plots</li><li>Anomaly scores</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-basics">Machine learning basics</a>, <a href="#topic-linear-algebra">Linear algebra</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-unsupervised-learning.html">Unsupervised Learning: Clustering, PCA &amp; Anomaly Detection</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-pca.html">PCA From Scratch</a> <span class="rm-link-kind">(math for ml pages)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-ml-eval">
+    <h4>Model evaluation and metrics</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Choosing the right metric and the right split, so the number you report predicts how the model will do on real users.</p>
+    <p><strong>Why it matters.</strong> A model with the wrong metric or a leaky split looks great offline and fails in production.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Precision, recall, F1, ROC and PR curves</li><li>Regression metrics</li><li>Ranking metrics (NDCG, MAP, recall at k)</li><li>Time-based and group-based splits</li><li>Data leakage</li><li>Calibration</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-basics">Machine learning basics</a>, <a href="#topic-statistics">Statistics for ML engineers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html#metrics">Classical ML: metrics</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-metrics.html">LLM Metrics and Observability: Complete Reference</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/classic-ml.html">Classic ML Refresher for AI Engineers</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-feature-engineering">
+    <h4>Feature engineering</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Turning raw data into model inputs: encoding categories, scaling numbers, time windows, text and ID features, and avoiding features that leak the answer.</p>
+    <p><strong>Why it matters.</strong> For tabular and ranking models, good features matter more than the choice of algorithm.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>One-hot, target and hash encoding</li><li>Scaling and transforms</li><li>Time-window aggregates</li><li>Point-in-time correct joins</li><li>Embeddings as features</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-basics">Machine learning basics</a>, <a href="#topic-sql">SQL and databases</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#point-in-time">MLOps: point-in-time joins</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html#scaling">Classical ML: feature scaling</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-experiments">
+    <h4>A/B testing and online experiments</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Showing a new model to a random slice of users and comparing it with the old one, with a test that says whether the difference is real.</p>
+    <p><strong>Why it matters.</strong> Offline metrics do not always match user behavior. Almost every product ML team decides launches with online experiments.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Randomization units and guardrail metrics</li><li>Sample size and test length</li><li>Novelty effects and peeking</li><li>Offline-online gaps</li><li>Interleaving for ranking</li><li>Shadow and canary launches</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-eval">Model evaluation and metrics</a>, <a href="#topic-statistics">Statistics for ML engineers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#releases">CI/CD: release strategies</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://exp-platform.com/" rel="noopener noreferrer">Experimentation Platform: talks and papers on online controlled experiments</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-dl">
+  <h3>Stage 5: Deep learning</h3>
+  <p>Neural networks, PyTorch, transformers and embeddings. Up to about 17 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-neural-nets">
+    <h4>Neural networks and backpropagation</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Layers of weighted sums and nonlinear functions, trained by backpropagation (the chain rule run backwards through the network).</p>
+    <p><strong>Why it matters.</strong> Every deep model, from a recommender tower to an LLM, is built from these parts.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Neurons, layers and activations</li><li>Forward pass and loss</li><li>Backpropagation</li><li>Initialization</li><li>Overfitting and dropout</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-basics">Machine learning basics</a>, <a href="#topic-calculus">Calculus and gradients</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">Neural Network and Deep Learning Foundations</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://karpathy.ai/zero-to-hero.html" rel="noopener noreferrer">Neural Networks: Zero to Hero (Andrej Karpathy)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://d2l.ai/" rel="noopener noreferrer">Dive into Deep Learning (free book)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-pytorch">
+    <h4>PyTorch</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 to 4 weeks</span></p>
+    <p><strong>What it is.</strong> The main deep learning library: tensors on CPU or GPU, automatic gradients, modules, datasets and the training loop.</p>
+    <p><strong>Why it matters.</strong> PyTorch is the most named deep learning framework in ML engineer posts, and model code reviews assume you can read it.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Tensors, shapes and devices</li><li>autograd</li><li>nn.Module and optimizers</li><li>Dataset and DataLoader</li><li>A clean training loop with checkpoints</li><li>Saving and loading models</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-neural-nets">Neural networks and backpropagation</a>, <a href="#topic-numpy-pandas">NumPy and pandas</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html">Tensors, Einsum &amp; Broadcasting</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Interactive Labs/einsum-broadcasting.html">Einsum &amp; Broadcasting Lab</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="../interview-guide/ai-engineer/ml-coding.html">ML Coding from Scratch</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../Interactive Labs/llm-memory.html">Will This LLM Fit on My GPU?</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="https://docs.pytorch.org/tutorials/beginner/basics/intro.html" rel="noopener noreferrer">Learn the basics (PyTorch tutorials)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-training-craft">
+    <h4>Training deep networks well</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> The practical side of training: normalization, learning-rate schedules, mixed precision, gradient clipping and reading loss curves.</p>
+    <p><strong>Why it matters.</strong> Training that is unstable or slow wastes GPU money. These habits make runs repeatable and cheap.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Batch norm and layer norm</li><li>Learning-rate warmup and schedules</li><li>Mixed precision (bf16)</li><li>Gradient clipping</li><li>Reading loss curves and spotting bugs</li><li>Seeds and reproducibility</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-pytorch">PyTorch</a>, <a href="#topic-optimization">Optimization</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">Neural Network and Deep Learning Foundations</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html">Pretraining</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-cnn-rnn">
+    <h4>CNNs and sequence models</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Convolutional networks for images and recurrent networks for sequences: the models before transformers, still used on edge devices and in time series.</p>
+    <p><strong>Why it matters.</strong> Many production vision and signal models are still CNNs. They also explain why transformers won.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Convolution, pooling and receptive field</li><li>ResNets and transfer learning</li><li>RNNs, LSTMs and GRUs</li><li>1-D convolutions for time series</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-pytorch">PyTorch</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://cs231n.github.io/" rel="noopener noreferrer">CS231n notes (Stanford)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://d2l.ai/" rel="noopener noreferrer">Dive into Deep Learning (free book)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-transformers">
+    <h4>Attention and transformers</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> The architecture behind LLMs and most modern models: self-attention, multi-head attention, positions and the transformer block.</p>
+    <p><strong>Why it matters.</strong> Text, vision, recommendation and speech models now often use transformers. You need to read and debug them.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Self-attention step by step</li><li>Multi-head attention</li><li>Positional encodings and RoPE</li><li>Encoder, decoder and encoder-decoder models</li><li>Cost of attention with sequence length</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-pytorch">PyTorch</a>, <a href="#topic-linear-algebra">Linear algebra</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">Transformer Architecture</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Interactive Labs/attention.html">Self-Attention, Step by Step</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-matrices-linear-maps.html">Matrices, Matrix Multiplication &amp; Linear Maps</a> <span class="rm-link-kind">(math for ml pages)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-embeddings">
+    <h4>Embeddings</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Vectors that place similar items (words, users, products, images) close together, learned by a model.</p>
+    <p><strong>Why it matters.</strong> Search, recommendations, deduplication and clustering in production all run on embeddings.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>What an embedding is</li><li>Cosine similarity</li><li>Training embeddings with contrastive loss</li><li>Two-tower models for users and items</li><li>Choosing and evaluating an embedding model</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-transformers">Attention and transformers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html">Embeddings</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html">Vectors, Norms &amp; the Dot Product</a> <span class="rm-link-kind">(math for ml pages)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-design">
+  <h3>Stage 6: ML system design</h3>
+  <p>Design whole ML products: retrieval, features and how predictions are delivered. Up to about 10 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-ml-system-design">
+    <h4>ML system design</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 to 4 weeks</span></p>
+    <p><strong>What it is.</strong> Designing a whole ML product end to end: the goal and the metric, data and labels, features, the model, training, serving, monitoring and the feedback loop.</p>
+    <p><strong>Why it matters.</strong> ML system design is a core round in ML engineer interviews and the daily job of senior ML engineers.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Turning a business goal into an ML problem</li><li>Labels and feedback loops</li><li>Candidate generation then ranking</li><li>Batch versus online prediction</li><li>Latency, cost and capacity estimates</li><li>Failure modes and fallbacks</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-eval">Model evaluation and metrics</a>, <a href="#topic-feature-engineering">Feature engineering</a>, <a href="#topic-embeddings">Embeddings</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Safety-and-System-Design/ai-engineering-system-design.html">AI System Design</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/system-design.html">GenAI System Design</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../CS-Fundamentals/learn/Computer-Networks/cn-load-balancing-reverse-proxies.html">Load Balancing &amp; Reverse Proxies</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Interactive Labs/load-balancing.html">Load Balancing Simulator</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="https://huyenchip.com/machine-learning-systems-design/toc.html" rel="noopener noreferrer">Machine learning systems design (Chip Huyen, free notes)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-retrieval">
+    <h4>Vector search and retrieval</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Finding the nearest embeddings among millions in milliseconds with approximate nearest neighbor (ANN) indexes, often mixed with keyword search.</p>
+    <p><strong>Why it matters.</strong> The first stage of most recommenders, search engines and RAG systems is a retrieval step.</p>
+    <p><strong>What is new.</strong> Vector search moved into everyday databases in 2024 to 2026 (Postgres with pgvector, Elasticsearch, Redis), and 2026 ML engineer posts list vector stores such as Qdrant in their stack.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Exact versus approximate search</li><li>HNSW and IVF indexes</li><li>Recall versus latency trade-offs</li><li>Hybrid keyword plus vector search</li><li>Filtering and updates</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-embeddings">Embeddings</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-vector-databases.html">Vector Databases</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html">Embeddings</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://github.com/pgvector/pgvector" rel="noopener noreferrer">pgvector: vector search in Postgres</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-feature-stores">
+    <h4>Feature stores and real-time features</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> A feature store keeps features in one place so training and serving use the same values: an offline store for training and an online store for fast lookups.</p>
+    <p><strong>Why it matters.</strong> Training-serving skew (different feature code in training and in production) is one of the most common silent ML bugs.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Offline and online stores</li><li>Point-in-time correct training sets</li><li>Streaming features with Kafka</li><li>Feature freshness</li><li>Feast or a managed store</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-feature-engineering">Feature engineering</a>, <a href="#topic-data-pipelines">Data pipelines and orchestration</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#feature-store">MLOps: feature stores</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#skew">MLOps: training-serving skew</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.feast.dev/" rel="noopener noreferrer">Feast documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-batch-online">
+    <h4>Batch, online and streaming prediction</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Three ways to deliver predictions: a nightly batch job writes scores to a table, an online service answers each request, or a stream scores events as they arrive.</p>
+    <p><strong>Why it matters.</strong> This choice sets your latency, cost and freshness, and it is usually the first decision in an ML system design.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>When batch is enough</li><li>Online serving and latency budgets</li><li>Streaming scoring</li><li>Caching predictions</li><li>Fallback scores when a model is down</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-system-design">ML system design</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Safety-and-System-Design/ai-engineering-system-design.html">AI System Design</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-slow-api-debugging.html">Scenario: Debugging a Slow API End to End</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-mlops">
+  <h3>Stage 7: MLOps and production</h3>
+  <p>Package, deploy, retrain and watch models in production. Up to about 19 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-docker">
+    <h4>Docker and containers</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> A container packs your code, its libraries and its settings into one image that runs the same way everywhere.</p>
+    <p><strong>Why it matters.</strong> Training jobs and model servers ship as containers. Docker shows up in a good share of ML engineer posts.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Images, layers and Dockerfiles</li><li>Small and safe images</li><li>GPU containers</li><li>Docker Compose for local stacks</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-linux">Linux and the command line</a>, <a href="#topic-python-pro">Production Python</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Docker/docker-fundamentals.html">Docker Fundamentals</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Docker/containers-under-the-hood.html">How Containers Really Work</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Docker/docker-compose.html">Docker Compose</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/cheatsheets/docker-cli-cheatsheet.html">Docker CLI Cheat Sheet</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-kubernetes">
+    <h4>Kubernetes for ML</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">3 to 4 weeks</span></p>
+    <p><strong>What it is.</strong> Kubernetes runs many containers across many machines, restarts them when they fail and scales them with load. It also schedules GPU jobs.</p>
+    <p><strong>Why it matters.</strong> Most ML platforms run on Kubernetes. Production posts in 2026 ask for Kubernetes at scale.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Pods, deployments and services</li><li>Jobs for training and batch scoring</li><li>Autoscaling and probes</li><li>GPU scheduling</li><li>Reading logs and debugging a pod</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-docker">Docker and containers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-architecture.html">Kubernetes Architecture</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-workloads.html">Kubernetes Workloads</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-autoscaling-probes-rollouts.html">Autoscaling, Probes &amp; Rollouts</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html">GPU Scheduling on Kubernetes</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-troubleshooting.html">Debugging Pods: Pending, CrashLoopBackOff, ImagePullBackOff</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-pod-oomkilled-memory-leak.html">Scenario: A Pod Keeps Getting OOMKilled</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-cloud">
+    <h4>Cloud ML platforms</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Renting compute, storage and managed ML services from AWS, Azure or Google Cloud: buckets, GPU machines, managed training and endpoints.</p>
+    <p><strong>Why it matters.</strong> Azure, AWS and GCP are among the most named skills in ML engineer posts. Most jobs expect at least one of them.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Storage buckets and IAM permissions</li><li>GPU instances and cost</li><li>Managed training (SageMaker, Azure ML, Vertex AI)</li><li>Managed endpoints</li><li>Infrastructure as code (Terraform)</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-docker">Docker and containers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-infrastructure-as-code.html">Infrastructure as Code</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html" rel="noopener noreferrer">What is Amazon SageMaker AI?</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning" rel="noopener noreferrer">What is Azure Machine Learning?</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://cloud.google.com/vertex-ai/docs/start/introduction-unified-platform" rel="noopener noreferrer">Introduction to Vertex AI</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-tracking">
+    <h4>Experiment tracking and model registry</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Recording every training run (code version, data version, settings, metrics) and keeping approved models in a registry with stages such as staging and production.</p>
+    <p><strong>Why it matters.</strong> Without tracking, nobody can say which data and code made the model in production, or roll it back.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Logging runs with MLflow or Weights &amp; Biases</li><li>Comparing runs</li><li>Model registry and promotion</li><li>Model cards and lineage</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-pytorch">PyTorch</a>, <a href="#topic-git">Git and GitHub</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#tracking">MLOps: experiment tracking</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#registry">MLOps: model registry</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://mlflow.org/docs/latest/ml/" rel="noopener noreferrer">MLflow documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-ml-pipelines">
+    <h4>Training pipelines and CI/CD for ML</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> Automating the path from new data to a new model in production: scheduled retraining, tests for data and models, an evaluation gate and an automatic or approved deploy.</p>
+    <p><strong>Why it matters.</strong> Retraining and promotion workflows are named in senior ML engineer posts. Manual retraining does not scale past one model.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>CI for code, data and model tests</li><li>Continuous training on a schedule or trigger</li><li>Evaluation gates before promotion</li><li>Canary and shadow deploys</li><li>Rollback</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-tracking">Experiment tracking and model registry</a>, <a href="#topic-data-pipelines">Data pipelines and orchestration</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#mlops">CI/CD and MLOps: MLOps pipelines</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#gate">CI/CD and MLOps: the evaluation gate</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#promotion">MLOps: promotion</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-serving">
+    <h4>Model serving</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> Putting a model behind an API: load it once, batch requests, keep latency low and scale with traffic.</p>
+    <p><strong>Why it matters.</strong> A model only creates value when it serves predictions reliably. Latency and cost targets are part of most ML engineer jobs.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>A FastAPI model server</li><li>Batching requests</li><li>ONNX and model export</li><li>Serving frameworks (Triton, TorchServe, KServe)</li><li>Latency percentiles (p50, p99)</li><li>Autoscaling on load</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-docker">Docker and containers</a>, <a href="#topic-batch-online">Batch, online and streaming prediction</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#serving">CI/CD and MLOps: serving</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-deployment.html">Deployment</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Computer-Networks/cn-dns-http.html">DNS &amp; HTTP: From a Name to a Web Page</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://fastapi.tiangolo.com/tutorial/" rel="noopener noreferrer">FastAPI tutorial</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-monitoring">
+    <h4>Monitoring and drift</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Watching a live model: service health, input data drift, prediction drift and, when labels arrive, real accuracy, with alerts and runbooks.</p>
+    <p><strong>Why it matters.</strong> Models get worse quietly as the world changes. Monitoring and incident response are named in many 2026 ML engineer posts.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Service metrics: latency, errors, traffic</li><li>Data and prediction drift tests</li><li>Delayed labels and proxy metrics</li><li>Dashboards and alerts</li><li>Incident response and retraining triggers</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-serving">Model serving</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#monitoring">CI/CD and MLOps: monitoring</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-helm-observability.html">Helm &amp; Observability</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-llmops-monitoring.html">LLMOps and Monitoring</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-llm">
+  <h3>Stage 8: LLMs in production</h3>
+  <p>Add LLMs to products: evaluate them, fine-tune them and serve them cheaply. Up to about 15 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-llm-basics">
+    <h4>How LLMs work</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Large language models predict the next token. Learn tokens, context windows, pretraining versus fine-tuning, decoding and what drives cost.</p>
+    <p><strong>Why it matters.</strong> LLMs appear in close to a third of ML engineer posts in late 2026, and many ML products now include an LLM step.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Tokens and tokenizers</li><li>Context windows</li><li>Pretraining, instruction tuning and alignment</li><li>Temperature and sampling</li><li>Cost per token and latency</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-transformers">Attention and transformers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-llms.html">Large Language Models: A Deep Dive</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html">Tokenization</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html">Decoding &amp; Sampling: How an LLM Picks Each Token</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Interactive Labs/sampling.html">How an LLM Picks the Next Token</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="../interview-guide/ai-engineer/llm-fundamentals.html">LLM Fundamentals</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-rag">
+    <h4>Retrieval-augmented generation (RAG)</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> Giving an LLM the right documents at question time: chunk, embed, retrieve, rerank, then generate an answer that cites them.</p>
+    <p><strong>Why it matters.</strong> RAG is the most common way companies connect LLMs to their own data, and it reuses the retrieval skills on this map.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Chunking documents</li><li>Hybrid retrieval and reranking</li><li>Prompting with retrieved context</li><li>Measuring retrieval and answer quality</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-llm-basics">How LLMs work</a>, <a href="#topic-retrieval">Vector search and retrieval</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-rag.html">Retrieval-Augmented Generation (RAG)</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/rag.html">RAG End to End</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-evals">
+    <h4>Evaluating LLM systems</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Building test sets and graders for LLM features: exact checks, human review and LLM-as-judge, run on every change.</p>
+    <p><strong>Why it matters.</strong> LLM outputs are open-ended, so a careful eval set is the only way to know a change helped.</p>
+    <p><strong>What is new.</strong> LLM-as-judge and eval suites became a standard part of shipping LLM features in 2025 and 2026, and they are now named in many senior ML and AI engineer posts.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Building an eval set from real traffic</li><li>Code-based checks</li><li>LLM-as-judge and its biases</li><li>Regression testing in CI</li><li>Online feedback</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-llm-basics">How LLMs work</a>, <a href="#topic-ml-eval">Model evaluation and metrics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html">LLM Evaluation: Complete Reference</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/evaluation.html">Evaluating LLM Apps</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="https://hamel.dev/blog/posts/evals/" rel="noopener noreferrer">Your AI product needs evals (Hamel Husain)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-fine-tuning">
+    <h4>Fine-tuning and LoRA</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 to 3 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Training a pretrained model a little more on your own data. LoRA trains small low-rank add-on matrices instead of all the weights, so it fits on one GPU.</p>
+    <p><strong>Why it matters.</strong> Fine-tuned small open models are often cheaper and faster than a big API model for one narrow task.</p>
+    <p><strong>What is new.</strong> LoRA (2021) and QLoRA (May 2023) made fine-tuning open models on one GPU normal, and in 2025 and 2026 many teams fine-tune small open models to replace expensive API calls.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>When to fine-tune and when to prompt</li><li>Supervised fine-tuning data</li><li>LoRA and QLoRA</li><li>Evaluating a fine-tuned model</li><li>Preference tuning (DPO) at a high level</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-llm-basics">How LLMs work</a>, <a href="#topic-training-craft">Training deep networks well</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Training-Pipeline/ai-engineering-fine-tuning.html">Fine-Tuning</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Training-Pipeline/ai-engineering-post-training.html">Post-Training and Alignment</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/post-training.html">Fine-Tuning and Post-Training</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html">Singular Value Decomposition &amp; Low-Rank Approximation</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="https://huggingface.co/docs/trl/index" rel="noopener noreferrer">Hugging Face TRL documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-llm-serving">
+    <h4>Serving LLMs in production</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Running open LLMs on your own GPUs with an inference engine such as vLLM: continuous batching, the KV cache, quantization and the trade-off between latency, throughput and cost.</p>
+    <p><strong>Why it matters.</strong> LLM serving cost is now a large part of many ML budgets. GPU utilization and batching decide whether a feature is affordable.</p>
+    <p><strong>What is new.</strong> 2026 ML engineer posts ask for LLM serving directly: inference infrastructure, GPU utilization, batching, caching and quantization with vLLM, TGI or TensorRT-LLM (for example an OpenTable staff ML engineer post, Sep 2026).</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Prefill and decode</li><li>The KV cache and its memory</li><li>Continuous batching and PagedAttention</li><li>Prefix caching</li><li>Quantization (INT8, FP8, 4-bit)</li><li>Speculative decoding</li><li>TTFT, TPOT and throughput</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-llm-basics">How LLMs work</a>, <a href="#topic-serving">Model serving</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html">Inference Optimization</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html">Quantization Deep Dive</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Interactive Labs/llm-memory.html">Will This LLM Fit on My GPU?</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="../interview-guide/ai-engineer/inference-serving.html">LLM Inference and Serving</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="https://docs.vllm.ai/en/stable/" rel="noopener noreferrer">vLLM documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-agents">
+    <h4>LLM agents and tool calls</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Letting an LLM call tools (search, databases, your APIs) in a loop to finish a task, with protocols such as MCP to plug tools in.</p>
+    <p><strong>Why it matters.</strong> Product teams now ship agent features, and ML engineers are asked to serve, evaluate and monitor them.</p>
+    <p><strong>What is new.</strong> 2026 ML engineer posts list agent work next to classic ML, including tool calls, MCP and agent-to-agent protocols (OpenTable, Sep 2026). MCP itself only launched in Nov 2024.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Tool calling and structured outputs</li><li>The agent loop and stop conditions</li><li>MCP servers and clients</li><li>Evaluating agents</li><li>Cost and safety limits</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-llm-basics">How LLMs work</a>, <a href="#topic-evals">Evaluating LLM systems</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Agents-and-Protocols/ai-engineering-agents.html">AI Agents and Tool Use</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Agents-and-Protocols/ai-engineering-mcp.html">Model Context Protocol (MCP)</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/agents-mcp.html">Agents, Tool Use and MCP</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-hired">
+  <h3>Stage 9: Show your work and get hired</h3>
+  <p>End-to-end projects and a prepared interview loop. Up to about 16 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-projects">
+    <h4>Build and ship projects</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">6 to 10 weeks</span></p>
+    <p><strong>What it is.</strong> Two or three end-to-end projects that look like real ML engineer work: data pipeline, model, served API, monitoring and a write-up.</p>
+    <p><strong>Why it matters.</strong> Hiring managers look for proof that you can take a model to production, not only train it in a notebook.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>A tabular model with a pipeline, a served API and a drift dashboard</li><li>A retrieval or ranking project with offline metrics</li><li>An LLM feature with an eval set and cost numbers</li><li>A clear README with what failed and why</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-monitoring">Monitoring and drift</a>, <a href="#topic-ml-pipelines">Training pipelines and CI/CD for ML</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../interview-guide/ai-engineer/project-deep-dive.html">The Project Deep Dive</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../AI Engineer/learn/Safety-and-System-Design/ai-engineering-system-design.html">AI System Design</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-interviews">
+    <h4>Interview preparation</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">4 to 6 weeks</span></p>
+    <p><strong>What it is.</strong> The ML engineer loop usually has coding, ML fundamentals, ML system design, an ML coding or debugging round and behavioral questions.</p>
+    <p><strong>Why it matters.</strong> Preparing for each round type, with mock interviews, is the fastest way to turn skills into an offer.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>The rounds and what each tests</li><li>ML system design practice</li><li>ML coding: implement a model or a metric</li><li>A story bank for behavioral rounds</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-projects">Build and ship projects</a>, <a href="#topic-dsa">Data structures and algorithms</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../interview-guide/ai-engineer/index.html">AI Engineer interview guide: rounds, topics and study plan</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../interview-guide/ai-engineer/classic-ml.html">Classic ML Refresher for AI Engineers</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../interview-guide/ai-engineer/system-design.html">GenAI System Design</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../interview-guide/ai-engineer/ml-coding.html">ML Coding from Scratch</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../interview-guide/ai-engineer/behavioral.html">Behavioral Rounds</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-recsys">
+  <h3>Specialization: Recommendations and ranking</h3>
+  <p>Feeds, search and ads: from matrix factorization to generative recommenders. Up to about 10 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-recsys-1">
+    <h4>Recommender basics</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Recommending items to users: collaborative filtering, matrix factorization and content features, measured with ranking metrics.</p>
+    <p><strong>Why it matters.</strong> Feeds, shops, ads and search are recommendation problems, and they employ a large share of ML engineers.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Implicit and explicit feedback</li><li>Matrix factorization</li><li>Content-based and hybrid models</li><li>Ranking metrics and offline evaluation</li><li>Cold start</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-system-design">ML system design</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html">Singular Value Decomposition &amp; Low-Rank Approximation</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-pca.html#ratings">PCA: the ratings matrix worked example</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="https://developers.google.com/machine-learning/recommendation" rel="noopener noreferrer">Recommendation systems course (Google)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-recsys-2">
+    <h4>Two-stage ranking systems</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Large recommenders run in stages: retrieve a few thousand candidates with two-tower models and ANN, then rank them with a heavier model, then re-rank for rules and variety.</p>
+    <p><strong>Why it matters.</strong> This retrieve-then-rank design is the standard industry pattern and a classic system design question.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Two-tower retrieval</li><li>Learning to rank (pointwise, pairwise, listwise)</li><li>Deep ranking models</li><li>Position bias and feedback loops</li><li>Re-ranking for diversity and business rules</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-recsys-1">Recommender basics</a>, <a href="#topic-retrieval">Vector search and retrieval</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-vector-databases.html">Vector Databases</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Graph ML/learn/Practice/graph-ml-gnns-and-llms.html">GNNs in the LLM Era</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/" rel="noopener noreferrer">Deep Neural Networks for YouTube Recommendations (Google, 2016)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-recsys-3">
+    <h4>Generative and sequence recommenders</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">3 to 4 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> New recommenders treat a user&#x27;s history as a sequence and use transformer models to predict the next action, or generate item IDs directly.</p>
+    <p><strong>Why it matters.</strong> Large platforms have started moving ranking to these models because they keep improving as they grow.</p>
+    <p><strong>What is new.</strong> Meta&#x27;s HSTU generative recommender (Feb 2024) and semantic-ID generative retrieval (TIGER, 2023) started a shift to transformer-based, generative recommenders in 2024 to 2026.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Sequential recommendation with transformers</li><li>Semantic IDs for items</li><li>Generative retrieval</li><li>Scaling laws for recommenders</li><li>Serving cost of long user histories</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-recsys-2">Two-stage ranking systems</a>, <a href="#topic-transformers">Attention and transformers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html">Transformer Architecture</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://arxiv.org/abs/2402.17152" rel="noopener noreferrer">Actions Speak Louder than Words: generative recommenders (Meta, Feb 2024)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://arxiv.org/abs/2305.05065" rel="noopener noreferrer">Recommender Systems with Generative Retrieval (TIGER, May 2023)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-cv">
+  <h3>Specialization: Computer vision</h3>
+  <p>Images and video: detection, edge deployment and foundation models. Up to about 9 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-cv-1">
+    <h4>Computer vision foundations</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Images as tensors, CNNs, transfer learning from pretrained backbones and data augmentation.</p>
+    <p><strong>Why it matters.</strong> Vision models run in retail, health, manufacturing and content moderation.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Images as arrays</li><li>CNN backbones and transfer learning</li><li>Augmentation</li><li>Classification metrics for images</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-cnn-rnn">CNNs and sequence models</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://cs231n.github.io/" rel="noopener noreferrer">CS231n notes (Stanford)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://huggingface.co/learn/computer-vision-course" rel="noopener noreferrer">Hugging Face computer vision course</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-cv-2">
+    <h4>Detection, segmentation and edge deployment</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Finding and outlining objects in images, then making the model small and fast enough for a phone or a camera.</p>
+    <p><strong>Why it matters.</strong> Most vision products need detection or segmentation, and many run on devices with tight limits.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Object detection (YOLO family)</li><li>Segmentation</li><li>Export to ONNX or TensorRT</li><li>Quantization for edge devices</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-cv-1">Computer vision foundations</a>, <a href="#topic-serving">Model serving</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html">Quantization Deep Dive</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.ultralytics.com/" rel="noopener noreferrer">Ultralytics YOLO documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-cv-3">
+    <h4>Vision foundation models</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">3 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Large pretrained vision models that work on many tasks with little or no training: self-supervised backbones, promptable segmentation and vision-language models.</p>
+    <p><strong>Why it matters.</strong> Teams now start from these models instead of training from scratch, which changes how vision projects are built.</p>
+    <p><strong>What is new.</strong> SAM 2 (Aug 2024) and DINOv3 (Aug 2025) made general vision backbones good enough to replace many task-specific models.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Self-supervised features (DINO family)</li><li>Promptable segmentation (SAM family)</li><li>Vision transformers</li><li>CLIP-style image-text models</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-cv-2">Detection, segmentation and edge deployment</a>, <a href="#topic-transformers">Attention and transformers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://arxiv.org/abs/2508.10104" rel="noopener noreferrer">DINOv3 (Meta, Aug 2025)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://arxiv.org/abs/2408.00714" rel="noopener noreferrer">SAM 2: Segment Anything in Images and Videos (Meta, Aug 2024)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-nlp">
+  <h3>Specialization: NLP</h3>
+  <p>Text pipelines, fine-tuned encoders and small language models. Up to about 9 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-nlp-1">
+    <h4>NLP foundations</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> Working with text: cleaning, tokenizing, classic text features and text classification.</p>
+    <p><strong>Why it matters.</strong> Search, support tickets, moderation and document processing are all text problems.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Tokenization</li><li>Bag of words and TF-IDF</li><li>Text classification</li><li>Named entity recognition</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-basics">Machine learning basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html">Tokenization</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://web.stanford.edu/~jurafsky/slp3/" rel="noopener noreferrer">Speech and Language Processing (Jurafsky and Martin, free draft)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-nlp-2">
+    <h4>Fine-tuned encoders for text tasks</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> Fine-tuning BERT-style encoder models for classification, search and extraction, often cheaper and faster than an LLM call.</p>
+    <p><strong>Why it matters.</strong> Encoders still power most high-volume text classification and search ranking in production.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Encoder models (BERT family)</li><li>Fine-tuning for classification</li><li>Cross-encoders for reranking</li><li>Serving encoders with low latency</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-nlp-1">NLP foundations</a>, <a href="#topic-transformers">Attention and transformers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html">Embeddings</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://huggingface.co/learn/llm-course" rel="noopener noreferrer">Hugging Face LLM course</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-nlp-3">
+    <h4>Small language models and distillation</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">2 to 3 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Training or fine-tuning small language models, often taught by a bigger model (distillation), to run a narrow task cheaply and fast.</p>
+    <p><strong>Why it matters.</strong> Replacing a large model with a small one can cut cost and latency many times over.</p>
+    <p><strong>What is new.</strong> Small open models such as SmolLM2 (Feb 2025) and distillation from large models made small task-specific models a common production choice in 2025 and 2026.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Picking a small open model</li><li>Distillation from a large model</li><li>Fine-tuning and evaluating it</li><li>Quantizing and serving it</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-nlp-2">Fine-tuned encoders for text tasks</a>, <a href="#topic-fine-tuning">Fine-tuning and LoRA</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-slms.html">Small Language Models</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Training-Pipeline/ai-engineering-fine-tuning.html">Fine-Tuning</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://arxiv.org/abs/2502.02737" rel="noopener noreferrer">SmolLM2: data-centric training of a small language model (Hugging Face, Feb 2025)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-tabular">
+  <h3>Specialization: Forecasting, fraud and causal ML</h3>
+  <p>Tabular and time series problems that run most businesses. Up to about 9 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-tabular-1">
+    <h4>Time series forecasting</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Predicting future values from past ones: demand, traffic, prices and load, with time-aware splits.</p>
+    <p><strong>Why it matters.</strong> Forecasting drives inventory, staffing and capacity planning in many companies.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Trend, seasonality and lags</li><li>Time-based validation</li><li>Gradient boosting with lag features</li><li>Classic models (ARIMA, exponential smoothing)</li><li>Forecast metrics</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-trees">Trees and gradient boosting</a>, <a href="#topic-ml-eval">Model evaluation and metrics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-trees-ensembles.html">Decision Trees, Random Forests &amp; Gradient Boosting</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://otexts.com/fpp3/" rel="noopener noreferrer">Forecasting: Principles and Practice (free book)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-tabular-2">
+    <h4>Fraud and anomaly detection</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> Spotting rare bad events (fraud, abuse, failures) in large streams of normal ones, often in real time.</p>
+    <p><strong>Why it matters.</strong> Payments, security and marketplaces depend on these models, and they bring hard problems: rare labels, adversaries and drift.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Heavy class imbalance</li><li>Anomaly scores and isolation forests</li><li>Real-time features and rules</li><li>Precision at a fixed review budget</li><li>Adversarial drift</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-tabular-1">Time series forecasting</a>, <a href="#topic-feature-stores">Feature stores and real-time features</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-unsupervised-learning.html">Unsupervised Learning: Clustering, PCA &amp; Anomaly Detection</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Graph ML/learn/Practice/graph-ml-when-to-use-evaluation.html">When to Use GNNs &amp; Evaluation</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-tabular-3">
+    <h4>Causal ML and uplift modelling</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Estimating what an action causes, not only what it predicts: who will respond to a discount, not just who will buy.</p>
+    <p><strong>Why it matters.</strong> Marketing, pricing and policy teams need causal answers, and correlation-based models can mislead them.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Correlation versus causation</li><li>Randomized experiments as the gold standard</li><li>Uplift models</li><li>Propensity scores and double ML</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-tabular-2">Fraud and anomaly detection</a>, <a href="#topic-experiments">A/B testing and online experiments</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://matheusfacure.github.io/python-causality-handbook/landing-page.html" rel="noopener noreferrer">Causal Inference for the Brave and True (free book)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-platform">
+  <h3>Specialization: ML platform and MLOps</h3>
+  <p>Build the shared tools, GPU clusters and LLM gateways other teams use. Up to about 9 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-platform-1">
+    <h4>ML platform foundations</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Building the shared tools other ML engineers use: training job runners, feature stores, registries and serving templates.</p>
+    <p><strong>Why it matters.</strong> Platform teams multiply the speed of every model team, and they are a common ML engineer career path.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Self-serve training jobs</li><li>Shared feature and model registries</li><li>Templates and golden paths</li><li>Access control and quotas</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-kubernetes">Kubernetes for ML</a>, <a href="#topic-ml-pipelines">Training pipelines and CI/CD for ML</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#kubernetes">MLOps: on Kubernetes</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-operators-crds.html">Operators &amp; Custom Resources</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-config-security.html">Config, Secrets &amp; Security</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-platform-2">
+    <h4>GPU clusters and job scheduling</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Sharing expensive GPUs fairly across teams: queues, quotas, priorities, preemption and keeping utilization high.</p>
+    <p><strong>Why it matters.</strong> Idle GPUs are wasted money. Scheduling and utilization are named in 2026 serving and platform posts.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>GPU scheduling on Kubernetes</li><li>Job queues (Kueue) and quotas</li><li>Preemption and checkpoints</li><li>Measuring GPU utilization</li><li>Ray for distributed Python jobs</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-platform-1">ML platform foundations</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html">GPU Scheduling on Kubernetes</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-scheduling.html">Scheduling: Taints, Affinity, Spreading &amp; Priority</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://kueue.sigs.k8s.io/docs/overview/" rel="noopener noreferrer">Kueue overview</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://docs.ray.io/en/latest/ray-overview/index.html" rel="noopener noreferrer">Ray overview</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-platform-3">
+    <h4>LLM platforms: gateways and cost control</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">2 to 3 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> A shared layer in front of many LLMs: one API, routing between models, rate limits, caching, logging and spend tracking per team.</p>
+    <p><strong>Why it matters.</strong> Companies now use several model providers and self-hosted models. A gateway keeps cost, safety and logging under control.</p>
+    <p><strong>What is new.</strong> LLM gateways and per-team cost controls became a standard platform layer in 2025 and 2026 as companies mixed API and self-hosted models.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>One API for many models</li><li>Routing and fallbacks</li><li>Rate limits and budgets</li><li>Caching and logging</li><li>Self-hosted plus API models</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-platform-2">GPU clusters and job scheduling</a>, <a href="#topic-llm-serving">Serving LLMs in production</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-llmops-monitoring.html">LLMOps and Monitoring</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Safety-and-System-Design/ai-engineering-safety.html">AI Safety</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.litellm.ai/docs/" rel="noopener noreferrer">LiteLLM documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-perf">
+  <h3>Specialization: GPU performance and scale</h3>
+  <p>Make training and serving faster: profiling, compilers, low precision, many GPUs. Up to about 10 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-perf-1">
+    <h4>GPU fundamentals</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> How a GPU runs your model: thousands of cores, memory bandwidth, and why some operations are limited by math and others by memory.</p>
+    <p><strong>Why it matters.</strong> Knowing where time goes is the first step to making training and serving faster and cheaper.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>GPU memory and bandwidth</li><li>Compute-bound versus memory-bound</li><li>Profiling with the PyTorch profiler</li><li>Data loading bottlenecks</li><li>GPU memory math for a model</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-training-craft">Training deep networks well</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-cpu-caches-memory-hierarchy.html">CPU Caches &amp; the Memory Hierarchy</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Interactive Labs/llm-memory.html">Will This LLM Fit on My GPU?</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html" rel="noopener noreferrer">PyTorch profiler recipe</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-perf-2">
+    <h4>Compilers and low precision</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">3 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Making models faster without changing what they compute: torch.compile fuses operations, and lower precision (bf16, FP8) moves fewer bytes.</p>
+    <p><strong>Why it matters.</strong> These tools often give large speedups for little code change, so teams expect ML engineers to use them.</p>
+    <p><strong>What is new.</strong> FP8 training moved into standard PyTorch tooling (torchao) in 2024 and 2025, and torch.compile is now the default first step to speed up a model.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>torch.compile and graph breaks</li><li>Operator fusion</li><li>bf16 and FP8 training</li><li>Quantized inference</li><li>Checking accuracy after each change</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-perf-1">GPU fundamentals</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html">Quantization Deep Dive</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html#low-precision">LU, QR and Cholesky: low precision and iterative refinement</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="https://docs.pytorch.org/docs/stable/torch.compiler.html" rel="noopener noreferrer">torch.compiler documentation</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://github.com/pytorch/ao" rel="noopener noreferrer">torchao: PyTorch quantization and low-precision training</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-perf-3">
+    <h4>Distributed training and custom kernels</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">4 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Training models too big or too slow for one GPU (data, sharded and model parallelism), and writing your own GPU kernels in Triton when libraries are not fast enough.</p>
+    <p><strong>Why it matters.</strong> Large-model teams need engineers who can scale training across many GPUs and fix the slowest operation.</p>
+    <p><strong>What is new.</strong> FSDP2 (per-parameter sharding with fully_shard, 2024) replaced the older FSDP API, and Triton kernels became a common way for ML engineers to write custom GPU code.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>DDP and FSDP2</li><li>Tensor and pipeline parallelism</li><li>Communication cost and overlap</li><li>Writing a Triton kernel</li><li>Checkpointing and failure recovery</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-perf-2">Compilers and low precision</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Training-Pipeline/ai-engineering-distributed-training.html">Distributed Training</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html" rel="noopener noreferrer">Getting started with FSDP2 (PyTorch tutorial)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://triton-lang.org/main/getting-started/tutorials/index.html" rel="noopener noreferrer">Triton tutorials</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+</div>
+<!-- roadmap:list:end -->
+    </details>
+  </section>
+
+  <section id="why-this-order">
+    <h2>Why This Order</h2>
+    <p>The main path follows what ML engineer job posts ask for in 2025 and 2026. A count of 2,000 open ML engineer listings in December 2026 puts Python first (about half of posts), then machine learning, a cloud platform (Azure, AWS or GCP, each in about 1 in 4 to 1 in 3 posts), LLMs (close to 1 in 3), PyTorch (about 1 in 5), then Kubernetes, SQL and Docker. Senior posts add production MLOps: monitoring, drift, retraining and promotion workflows, safe rollout and rollback. So the map goes from code and data, to models, to running models in production, and only then to LLMs and specializations.</p>
+    <p>The ML engineer path differs from the <a href="ai-engineer.html">AI Engineer roadmap</a> in three ways. Statistics and A/B tests are core, because ML engineers decide launches with experiments. Data pipelines, Spark and feature stores get their own stages, because most ML engineer models are trained on company data. And ML system design (retrieval, ranking, batch versus online prediction) comes before LLMs, because it is the main design round in ML engineer interviews.</p>
+    <p>About a fifth of the topics are new skills marked <span class="rm-badge rm-badge-trend">Trending</span>: coding with AI agents, labeling data with LLMs, vector search in everyday databases, LLM evals, LoRA fine-tuning of small open models, LLM serving with vLLM, agents and MCP, generative recommenders, vision foundation models, small language models, LLM gateways, FP8 with torch.compile, and FSDP2 with Triton kernels. Each one sits inside the stage or specialization it belongs to.</p>
+    <p class="refer-link"><small>Sources: <a href="https://rolivajobs.com/insights/skills/machine-learning-engineer" rel="noopener noreferrer">ROLIVA, most-mentioned skills in 2,000 ML engineer listings (Dec 2026)</a> &middot; <a href="https://365datascience.com/career-advice/machine-learning-engineer-job-outlook/" rel="noopener noreferrer">365 Data Science, ML engineer job outlook (1,000+ LinkedIn postings)</a> &middot; <a href="https://job-boards.greenhouse.io/opentable/jobs/8737838002" rel="noopener noreferrer">an example 2026 staff ML engineer post (OpenTable, Sep 2026)</a></small></p>
+  </section>
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="index.html">All roadmaps</a> &middot; <a href="ai-engineer.html">AI Engineer Roadmap</a> &middot; <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; Kubernetes</a> &middot; <a href="../AI Engineer/learn/ai-engineering-learn.html">AI Engineering Learn</a> &middot; <a href="../Math-for-ML/math-for-ml.html">Math for ML &amp; DL</a> &middot; <a href="../interview-guide/ai-engineer/index.html">AI Engineer Interview Guide</a> &middot; <a href="../Interactive Labs/index.html">Interactive Labs</a></p>
+    <p><a href="index.html">Back to Roadmaps</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../roadmaps/index.html">Roadmaps</a></li>
+      <li><a href="../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="data/ml-engineer.js"></script>
+<script src="../assets/roadmap.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/search.js" defer></script>
+</body>
+</html>
