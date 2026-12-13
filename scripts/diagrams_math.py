@@ -1515,6 +1515,480 @@ def block_scaling():
     return f, TE, "Block scaling is a reshape, a reduction and a broadcast: each block of 16 values shares one scale, chosen so its largest value maps to 6."
 
 
+# ───────────────────────── Calculus: limits, derivatives, chain rule, gradients ─────────────────────────
+CA = "Math-for-ML/learn/Calculus/"
+LD = CA + "math-limits-derivatives.html"
+CR = CA + "math-derivative-rules-chain-rule.html"
+PG = CA + "math-partial-derivatives-gradients.html"
+
+
+def _sup(k):
+    return "10" + "".join("⁰¹²³⁴⁵⁶⁷⁸⁹"[int(c)] if c.isdigit() else "⁻" for c in str(k))
+
+
+def secant_tangent():
+    f = Figure("m-secant-tangent", 760, 370, "Secant lines turning into the tangent line of y = x squared at x = 1",
+               "The curve y = x squared from x = -0.5 to 3.2. The point P = (1, 1) is fixed. Grey secant lines join P to Q at x = 3, "
+               "x = 2 and x = 1.5, with slopes 4, 3 and 2.5. As Q slides toward P the slopes shrink toward 2. The dashed pink line "
+               "is the tangent at P, slope 2, which only touches the curve.")
+    a = f.axes((50, 20, 400, 300), (-0.5, 3.5), (-1, 10))
+    a.grid(1)
+    a.curve(lambda x: x * x, -0.5, 3.16, "dg-plot", n=120)
+    for q in (3, 2, 1.5):
+        m = q + 1
+        a.curve(lambda x, m=m: m * (x - 1) + 1, 0.55, 3.5, "dg-v0", n=40)
+        a.dot((q, q * q), "dg-dot-2", 4.5)
+    a.curve(lambda x: 2 * x - 1, 0.0, 3.5, "dg-plot-3", n=40)
+    a.dot((1, 1), "dg-dot", 5)
+    a.label((1, 1), "P", "dg-n", "end", dx=-10, dy=-4)
+    a.label((3, 9), "Q at x = 3", "dg-c2", "end", dx=-14, dy=4)
+    X = 475
+    f.text(X, 50, "slope of the line through P and Q:", "dg-n", "start")
+    f.text(X, 76, "Q at x = 3:    (9 − 1) / 2 = 4", "dg-c2", "start")
+    f.text(X, 98, "Q at x = 2:    (4 − 1) / 1 = 3", "dg-c2", "start")
+    f.text(X, 120, "Q at x = 1.5:  (2.25 − 1) / 0.5 = 2.5", "dg-c2", "start")
+    f.text(X, 142, "Q at x = 1.01: 2.01", "dg-c2", "start")
+    f.text(X, 182, "limit as Q reaches P: slope 2", "dg-c3", "start")
+    f.text(X, 204, "(dashed line: the tangent)", "dg-c3", "start")
+    f.text(X, 244, "grey lines: secants (average rate)", "dg-s", "start")
+    f.text(X, 264, "teal curve: y = x²", "dg-s", "start")
+    f.text(380, 356, "The derivative is the slope the secants settle on as the gap h = (Q's x) − 1 shrinks to 0.", "dg-s")
+    return f, LD, "Each secant slope is an average rate of change. Their limit, 2, is the derivative of x squared at x = 1."
+
+
+def discontinuities():
+    f = Figure("m-discontinuities", 760, 290, "Three ways a function can fail to be continuous",
+               "Left: the step function jumps from 0 to 1 at x = 0; the left limit is 0 and the right limit is 1. "
+               "Middle: (x squared minus 1) divided by (x minus 1) is the line y = x + 1 with a single hole at (1, 2); the limit is 2 "
+               "but the function has no value there. Right: 1 over x shoots up to plus infinity on the right of 0 and down to minus "
+               "infinity on the left.")
+    A = f.axes((20, 40, 220, 170), (-2, 2), (-0.6, 1.6))
+    A.grid(1, ticks=False)
+    A.seg((-2, 0), (0, 0), "dg-plot", dash=False)
+    A.seg((0, 1), (2, 1), "dg-plot", dash=False)
+    A.dot((0, 0), "dg-dot-open", 5)
+    A.dot((0, 1), "dg-dot", 5)
+    f.text(130, 26, "jump: the step function", "dg-c1")
+    f.text(130, 236, "left limit 0, right limit 1:", "dg-s")
+    f.text(130, 254, "no single limit at 0", "dg-s")
+    B = f.axes((270, 40, 220, 170), (-1, 3), (-0.5, 4.5))
+    B.grid(1, ticks=False)
+    B.seg((-1, 0), (0.92, 1.92), "dg-plot", dash=False)
+    B.seg((1.08, 2.08), (3, 4), "dg-plot", dash=False)
+    B.dot((1, 2), "dg-dot-open", 5)
+    B.label((1, 2), "hole at (1, 2)", "dg-n", "start", dx=10, dy=18)
+    f.text(380, 26, "removable: one missing point", "dg-c1")
+    f.text(380, 236, "limit is 2, but f(1) does not exist;", "dg-s")
+    f.text(380, 254, "define f(1) = 2 to repair it", "dg-s")
+    C = f.axes((520, 40, 220, 170), (-3, 3), (-4, 4))
+    C.grid(1, ticks=False)
+    C.curve(lambda x: 1 / x, 0.25, 3, "dg-plot", n=80)
+    C.curve(lambda x: 1 / x, -3, -0.25, "dg-plot", n=80)
+    f.text(630, 26, "infinite: y = 1 / x", "dg-c1")
+    f.text(630, 236, "values grow without bound", "dg-s")
+    f.text(630, 254, "as x approaches 0", "dg-s")
+    f.text(380, 282, "Open circle: the point is missing. Filled circle: the value the function actually takes.", "dg-s")
+    return f, LD, "A jump, a hole and a blow-up. A function is continuous at a point only if none of these happen there."
+
+
+def f_and_fprime():
+    f = Figure("m-f-fprime", 700, 360, "A function and its derivative drawn together",
+               "f(x) = x cubed minus 3x in teal and its derivative f'(x) = 3x squared minus 3 in indigo, for x from -2.5 to 2.5. "
+               "Where f' is positive (x below -1 and above 1) f rises; where f' is negative (between -1 and 1) f falls. "
+               "At x = -1 and x = 1, f' crosses zero and f has a flat top (a local maximum of 2) and a flat bottom (a local minimum of -2).")
+    a = f.axes((50, 20, 600, 270), (-2.5, 2.5), (-4.5, 6))
+    a.grid(1)
+    a.curve(lambda x: x ** 3 - 3 * x, -2.5, 2.5, "dg-plot", n=160)
+    a.curve(lambda x: 3 * x * x - 3, -2.5, 2.5, "dg-plot-2", n=160)
+    for x in (-1, 1):
+        a.seg((x, -4.5), (x, 6), "dg-v0", dash=True, guard=False)
+    a.dot((-1, 2), "dg-dot", 5)
+    a.dot((1, -2), "dg-dot", 5)
+    a.dot((-1, 0), "dg-dot-2", 4.5)
+    a.dot((1, 0), "dg-dot-2", 4.5)
+    a.label((0.15, 5.0), "f(x) = x³ − 3x", "dg-c1", "start")
+    a.label((0.15, 4.0), "f′(x) = 3x² − 3", "dg-c2", "start")
+    f.text(350, 318, "f′ > 0 (left and right): f climbs.   f′ < 0 (middle): f falls.", "dg-s")
+    f.text(350, 340, "f′ = 0 at the dashed lines: a flat peak at (−1, 2) and a flat valley at (1, −2) (pink dots).", "dg-s")
+    return f, LD, "The derivative's sign says whether the function climbs or falls. Its zeros mark the flat points: candidates for a minimum or a maximum."
+
+
+def fd_error():
+    f = Figure("m-fd-error", 760, 380, "Error of finite-difference derivatives against the step size h",
+               "Log-log plot of the error when estimating the derivative of e to the x at x = 1, in 64-bit floating point, for step sizes "
+               "h from 10 to the minus 12 up to 10 to the minus 1. The forward difference (teal) falls in a straight line with slope 1 "
+               "until about h = 10 to the minus 8, where its error is smallest (about 7 times 10 to the minus 9); for smaller h the error "
+               "grows again because of round-off. The central difference (indigo) falls twice as fast, slope 2, and is best near "
+               "h = 10 to the minus 5 or 10 to the minus 6 (error about 6 times 10 to the minus 11).")
+    a = f.axes((80, 20, 470, 290), (-12, -1), (-12, 0))
+    for k in range(-12, 0):
+        f.line(a.px(k, -12), a.px(k, 0), "dg-grid", guard=False, z=0)
+        if k % 2 == 0 or k == -1:
+            X, Y = a.px(k, -12)
+            f.text(X, Y + 16, _sup(k), "dg-tick", check=False, tick=True)
+    for k in range(-12, 1, 2):
+        f.line(a.px(-12, k), a.px(-1, k), "dg-grid", guard=False, z=0)
+        X, Y = a.px(-12, k)
+        f.text(X - 8, Y + 4, _sup(k) if k else "1", "dg-tick", anchor="end", check=False, tick=True)
+    f.line(a.px(-12, -12), a.px(-1, -12), "dg-axis", guard=False, z=0)
+    f.line(a.px(-12, -12), a.px(-12, 0), "dg-axis", guard=False, z=0)
+    t = math.e
+    fw, ce = [], []
+    for i in range(0, 111):
+        k = -12 + i * 0.1
+        h = 10.0 ** k
+        e1 = abs((math.exp(1 + h) - math.exp(1)) / h - t)
+        e2 = abs((math.exp(1 + h) - math.exp(1 - h)) / (2 * h) - t)
+        fw.append(a.px(k, max(-12, math.log10(max(e1, 1e-13)))))
+        ce.append(a.px(k, max(-12, math.log10(max(e2, 1e-13)))))
+    f.polyline(fw, "dg-plot")
+    f.polyline(ce, "dg-plot-2")
+    a.label((-11.8, -1.0), "round-off error", "dg-c3", "start")
+    a.label((-11.8, -2.0), "grows like ε / h", "dg-c3", "start")
+    X = 572
+    f.text(X, 50, "teal: forward difference", "dg-c1", "start")
+    f.text(X, 70, "error ≈ h (slope 1)", "dg-s", "start")
+    f.text(X, 88, "best h ≈ 10⁻⁸ (about √ε)", "dg-s", "start")
+    f.text(X, 122, "indigo: central difference", "dg-c2", "start")
+    f.text(X, 142, "error ≈ h² (slope 2)", "dg-s", "start")
+    f.text(X, 160, "best h ≈ 10⁻⁵ (about ∛ε)", "dg-s", "start")
+    f.text(X, 198, "ε = 2.2 × 10⁻¹⁶ is the", "dg-s", "start")
+    f.text(X, 216, "float64 machine epsilon", "dg-s", "start")
+    f.text(315, 346, "step size h (log scale)", "dg-n")
+    f.text(380, 368, "Measured for d/dx eˣ at x = 1. Too big an h: the formula is off. Too small: the subtraction loses digits.", "dg-s")
+    return f, LD, "Shrinking h helps only until round-off takes over. The central difference is both more accurate and safer."
+
+
+def ste_fig():
+    f = Figure("m-ste", 760, 360, "The straight-through estimator for rounding",
+               "Left: the forward pass. A ternary quantizer, round then clip to -1, 0 or 1, is a staircase in teal. Its true slope is 0 "
+               "on every flat step and undefined at the jumps at -0.5 and 0.5. The dashed pink line y = x is what the straight-through "
+               "estimator pretends the function is during the backward pass. Right: the derivative. The true derivative is 0 almost "
+               "everywhere (teal, on the axis), so no gradient would reach the weight; the estimator uses 1 everywhere (indigo).")
+    A = f.axes((40, 40, 300, 200), (-2, 2), (-2, 2))
+    A.grid(1)
+    for lo, hi, v in ((-2, -0.5, -1), (-0.5, 0.5, 0), (0.5, 2, 1)):
+        A.seg((lo + (0.03 if lo > -2 else 0), v), (hi - (0.03 if hi < 2 else 0), v), "dg-plot", dash=False)
+    A.curve(lambda x: x, -2, 2, "dg-plot-3", n=10)
+    f.text(190, 262, "teal: q = round(w), clipped to [−1, 1]", "dg-c1")
+    f.text(190, 282, "dashed: the backward pass pretends q = w", "dg-c3")
+    f.text(190, 26, "forward pass", "dg-t")
+    B = f.axes((420, 40, 300, 200), (-2, 2), (-0.5, 1.5))
+    B.grid(1)
+    B.seg((-2, 0.0), (2, 0.0), "dg-plot", dash=False, guard=False)
+    B.seg((-2, 1), (2, 1), "dg-plot-2", dash=False)
+    f.text(570, 262, "teal: true dq/dw = 0 (undefined at ±0.5)", "dg-c1")
+    f.text(570, 282, "indigo: the STE uses dq/dw = 1", "dg-c2")
+    f.text(570, 26, "backward pass", "dg-t")
+    f.text(380, 322, "PyTorch trick: q = w + (quantize(w) − w).detach(). The value is quantize(w); the gradient is that of w.", "dg-s")
+    f.text(380, 344, "Used to train BitNet b1.58 ternary weights and most quantization-aware training.", "dg-s")
+    return f, LD, "Rounding has slope 0 almost everywhere, so a true gradient is useless. The straight-through estimator swaps in slope 1 on the way back."
+
+
+def product_rule_fig():
+    f = Figure("m-product-rule", 700, 360, "The product rule as the area of a growing rectangle",
+               "A rectangle with width f and height g has area f times g. When f grows by a small amount delta f and g by delta g, the "
+               "new area adds a strip of g times delta f on the right, a strip of f times delta g on top, and a tiny corner delta f times "
+               "delta g. Dividing by the small change and shrinking it, the corner disappears and the change in area is f' g + f g'.")
+    x0, y0, W, H, dw, dh = 90, 70, 300, 180, 70, 50
+    f.rect(x0, y0 + dh, W, H, "dg-fill-0", rx=2)
+    f.rect(x0 + W, y0 + dh, dw, H, "dg-fill-1", rx=2)
+    f.rect(x0, y0, W, dh, "dg-fill-2", rx=2)
+    f.rect(x0 + W, y0, dw, dh, "dg-fill-3", rx=2)
+    f.text(x0 + W / 2, y0 + dh + H / 2 + 5, "area f · g", "dg-t")
+    f.text(x0 + W + dw / 2, y0 + dh + H / 2 - 4, "g · Δf", "dg-c1")
+    f.text(x0 + W / 2, y0 + dh / 2 + 5, "f · Δg", "dg-c2")
+    f.text(x0 + W + dw / 2, y0 - 10, "Δf · Δg", "dg-c3")
+    f.text(x0 + W / 2, y0 + dh + H + 22, "f", "dg-n")
+    f.text(x0 + W + dw / 2, y0 + dh + H + 22, "Δf", "dg-n")
+    f.text(x0 - 12, y0 + dh + H / 2 + 4, "g", "dg-n", "end")
+    f.text(x0 - 12, y0 + dh / 2 + 4, "Δg", "dg-n", "end")
+    X = 500
+    f.text(X, 100, "new area − old area", "dg-n", "start")
+    f.text(X, 122, "= g·Δf + f·Δg + Δf·Δg", "dg-n", "start")
+    f.text(X, 160, "divide by Δx, let Δx → 0:", "dg-s", "start")
+    f.text(X, 182, "(fg)′ = f′g + fg′", "dg-c1", "start")
+    f.text(X, 220, "the corner Δf·Δg is", "dg-s", "start")
+    f.text(X, 238, "small × small: it vanishes", "dg-s", "start")
+    f.text(350, 348, "Two strips survive, one for each factor's change. That is the whole product rule.", "dg-s")
+    return f, CR, "Grow both sides a little: the extra area is two strips plus a corner too small to matter."
+
+
+def chain_graph():
+    d = Diagram("m-chain-graph", 760, 190, "The chain rule multiplies local derivatives along a chain",
+                "x goes into the box u = 3x + 1, whose local derivative du/dx is 3. u goes into the box y = u to the fifth, whose local "
+                "derivative dy/du is 5 u to the fourth. The derivative of y with respect to x is the product, 15 (3x + 1) to the fourth. "
+                "At x = 0: u = 1, y = 1, and dy/dx = 15.")
+    d.box("x", 20, 50, 120, 64, "input x", ["x = 0"])
+    d.box("u", 280, 50, 150, 64, "u = 3x + 1", ["u = 1"], cls="dg-hl")
+    d.box("y", 590, 50, 150, 64, "y = u⁵", ["y = 1"], cls="dg-hl-2")
+    d.arrow("x", "u", label="du/dx = 3")
+    d.arrow("u", "y", label="dy/du = 5u⁴")
+    d.note(380, 150, "dy/dx = (dy/du) · (du/dx) = 5u⁴ · 3 = 15(3x + 1)⁴, which is 15 at x = 0.")
+    d.note(380, 174, "Each box only needs its own slope. The chain rule multiplies them.")
+    return d, CR, "Each box knows only its own local slope. Multiply the slopes along the chain to get the slope of the whole thing."
+
+
+def act_derivs():
+    f = Figure("m-act-derivs", 700, 350, "Derivatives of four activation functions",
+               "For x from -4 to 4: the sigmoid's derivative (teal) is a bump with maximum 0.25 at x = 0. Tanh's derivative (indigo) is a "
+               "taller bump with maximum 1 at x = 0. ReLU's derivative (grey) is 0 for negative x and 1 for positive x. SiLU's derivative "
+               "(pink, dashed) is smooth, dips slightly below 0 near x = -2.4 (to about -0.1) and rises above 1 near x = 2.4 (to about 1.1).")
+    a = f.axes((60, 20, 580, 260), (-4, 4), (-0.3, 1.3))
+    a.grid(1, ticks=False)
+    for k in (-3, -2, -1, 1, 2, 3):
+        X, Y = a.px(k, 0)
+        f.text(X, Y + 14, fmt(k).replace("-", "−"), "dg-tick", check=False, tick=True)
+    for v in (0.25, 0.5, 1.0):
+        f.line(a.px(-4, v), a.px(4, v), "dg-grid", guard=False, z=0)
+        X, Y = a.px(-4, v)
+        f.text(X - 6, Y + 4, fmt(v) if v != 0.25 else "0.25", "dg-tick", anchor="end", check=False, tick=True)
+    s = lambda x: 1 / (1 + math.exp(-x))
+    a.curve(lambda x: s(x) * (1 - s(x)), -4, 4, "dg-plot", n=160)
+    a.curve(lambda x: 1 - math.tanh(x) ** 2, -4, 4, "dg-plot-2", n=160)
+    a.seg((-4, 0.0), (-0.04, 0.0), "dg-v0", dash=False, guard=False)
+    a.seg((0.04, 1.0), (4, 1.0), "dg-v0", dash=False)
+    a.curve(lambda x: s(x) * (1 + x * (1 - s(x))), -4, 4, "dg-plot-3", n=160)
+    a.label((-3.9, 0.36), "sigmoid′: at most 0.25", "dg-c1", "start")
+    a.label((-3.9, 0.75), "tanh′: at most 1", "dg-c2", "start")
+    a.label((2.0, 0.88), "ReLU′: 0 or 1", "dg-n", "start", dx=10)
+    a.label((-3.9, -0.2), "SiLU′: dips below 0", "dg-c3", "start")
+    a.label((2.45, 1.18), "SiLU′ peaks near 1.1", "dg-c3", "end", dx=-14)
+    f.text(350, 318, "A deep chain multiplies these numbers. Sigmoid′ ≤ 0.25 shrinks the gradient fast;", "dg-s")
+    f.text(350, 338, "ReLU′ = 1 and SiLU′ ≈ 1 for positive inputs let it pass through.", "dg-s")
+    return f, CR, "The slope each activation passes back. Values well below 1 shrink gradients in deep chains; values near 1 keep them."
+
+
+def vanishing_fig():
+    f = Figure("m-vanishing", 740, 360, "Gradient size after a chain of layers, on a log scale",
+               "The product of the local derivatives after L layers, for L from 0 to 20, on a log scale from 10 to the minus 13 to 10. "
+               "With a local slope of 0.25 per layer (a sigmoid at its best) the product falls to about 10 to the minus 12 after 20 layers. "
+               "With 0.9 it falls to 0.12. A residual connection with slope 1 keeps it at 1. With 1.1 it grows to 6.7.")
+    a = f.axes((80, 20, 470, 270), (0, 20), (-13, 1))
+    for k in range(0, 21, 5):
+        f.line(a.px(k, -13), a.px(k, 1), "dg-grid", guard=False, z=0)
+        X, Y = a.px(k, -13)
+        f.text(X, Y + 16, str(k), "dg-tick", check=False, tick=True)
+    for k in range(-12, 1, 3):
+        f.line(a.px(0, k), a.px(20, k), "dg-grid", guard=False, z=0)
+        X, Y = a.px(0, k)
+        f.text(X - 8, Y + 4, _sup(k) if k else "1", "dg-tick", anchor="end", check=False, tick=True)
+    f.line(a.px(0, -13), a.px(20, -13), "dg-axis", guard=False, z=0)
+    f.line(a.px(0, -13), a.px(0, 1), "dg-axis", guard=False, z=0)
+    for r, cls in ((0.25, "dg-plot"), (0.9, "dg-plot-2"), (1.0, "dg-v0"), (1.1, "dg-plot-3")):
+        a.curve(lambda L, r=r: L * math.log10(r), 0, 20, cls, n=40)
+    X = 568
+    f.text(X, a.px(20, 20 * math.log10(1.1))[1] - 2, "1.1 per layer: 6.7", "dg-c3", "start")
+    f.text(X, a.px(20, 0)[1] + 18, "1 per layer: 1", "dg-n", "start")
+    f.text(X, a.px(20, 20 * math.log10(0.9))[1] + 22, "0.9 per layer: 0.12", "dg-c2", "start")
+    f.text(X, a.px(20, 20 * math.log10(0.25))[1] + 4, "0.25 per layer:", "dg-c1", "start")
+    f.text(X, a.px(20, 20 * math.log10(0.25))[1] + 22, "9 × 10⁻¹³", "dg-c1", "start")
+    f.text(315, 330, "number of layers L", "dg-n")
+    f.text(370, 350, "The chain rule multiplies one factor per layer, so small differences per layer become huge after many layers.", "dg-s")
+    return f, CR, "Multiplying 20 local slopes: below 1 the gradient vanishes, above 1 it explodes, and exactly 1 (a residual path) keeps it alive."
+
+
+def backprop_1d():
+    d = Diagram("m-backprop-1d", 760, 250, "Forward and backward pass through a one-neuron network",
+                "Inputs x = 2, w = 0.5 and b = -0.5 feed the box z = w x + b, which gives 0.5. Then a = sigmoid(z) gives 0.6225. Then "
+                "the loss L = (a - y) squared with y = 1 gives 0.1425. Going backward: dL/da = 2(a - y) = -0.7551; da/dz = a(1 - a) = "
+                "0.2350; so dL/dz = -0.1774; then dL/dw = dL/dz times x = -0.3549 and dL/db = dL/dz = -0.1774.")
+    d.box("in", 16, 60, 130, 92, "inputs", ["x = 2, w = 0.5", "b = −0.5", "y = 1"])
+    d.box("z", 206, 60, 160, 92, "z = wx + b", ["z = 0.5", "∂L/∂z = −0.1774"], cls="dg-hl")
+    d.box("a", 416, 60, 150, 92, "a = σ(z)", ["a = 0.6225", "∂L/∂a = −0.7551"], cls="dg-hl")
+    d.box("L", 616, 60, 128, 92, "L = (a − y)²", ["L = 0.1425", "∂L/∂L = 1"], cls="dg-hl-2")
+    d.arrow("in", "z")
+    d.arrow("z", "a")
+    d.arrow("a", "L")
+    d.note(380, 190, "Forward (left to right): compute and remember each value. Backward (right to left): multiply local slopes.")
+    d.note(380, 214, "∂L/∂w = ∂L/∂z · x = −0.1774 × 2 = −0.3549, and ∂L/∂b = ∂L/∂z · 1 = −0.1774")
+    d.note(380, 238, "Both are negative, so increasing w and b lowers the loss. A finite-difference check gives −0.354894.")
+    return d, CR, "Backpropagation on one neuron: the forward pass stores the values, the backward pass multiplies local derivatives from the loss back to each weight."
+
+
+def contour_gradient():
+    f = Figure("m-contour-gradient", 700, 380, "Contour lines of f(x, y) = x squared + 3 y squared with gradient arrows",
+               "Ellipses where f equals 1, 4, 9 and 16. At three points on the f = 4 ellipse, (2, 0), (1, 1) and (-1.5, 0.76), the gradient "
+               "(2x, 6y) is drawn as an arrow, scaled down. Each arrow points straight across the contour line, at a right angle, toward "
+               "higher values. A dashed line at (1, 1) shows the tangent to the contour; the gradient is perpendicular to it.")
+    a = f.axes((40, 20, 460, 320), (-4.6, 4.6), (-3.2, 3.2))
+    a.grid(1, ticks=False)
+    T = [i * math.pi / 60 for i in range(121)]
+    for c in (1, 4, 9, 16):
+        f.polyline([a.px(math.sqrt(c) * math.cos(t), math.sqrt(c / 3) * math.sin(t)) for t in T], "dg-plot-2", guard=False)
+    pts = [(2, 0), (1, 1), (-1.5, math.sqrt((4 - 2.25) / 3))]
+    for (x, y) in pts:
+        g = (2 * x, 6 * y)
+        a.vec((x, y), (x + 0.22 * g[0], y + 0.22 * g[1]), 1)
+        a.dot((x, y), "dg-dot", 4.5)
+    a.seg((1 - 1.2, 1 + 0.4), (1 + 1.2, 1 - 0.4), "dg-plot-3", dash=False)
+    a.label((1.44, 2.32), "∇f(1, 1) = (2, 6)", "dg-c1", "start", dx=8)
+    a.label((2.88, 0), "∇f(2, 0) = (4, 0)", "dg-c1", "start", dx=8, dy=-10)
+    a.label((-2.16, 2.72), "∇f(−1.5, 0.76)", "dg-c1", "end", dx=-4)
+    a.label((2.2, 0.6), "tangent", "dg-c3", "start", dx=6, dy=-6)
+    a.label((0, -1.0 * math.sqrt(1 / 3)), "f = 1", "dg-c2", "start", dx=6, dy=-6)
+    a.label((0, -2 / math.sqrt(3)), "f = 4", "dg-c2", "start", dx=6, dy=-6)
+    a.label((0, -3 / math.sqrt(3)), "f = 9", "dg-c2", "start", dx=6, dy=-6)
+    a.label((0, -4 / math.sqrt(3)), "f = 16", "dg-c2", "start", dx=6, dy=-6)
+    X = 520
+    f.text(X, 60, "contours: lines where f", "dg-s", "start")
+    f.text(X, 78, "has one fixed value", "dg-s", "start")
+    f.text(X, 116, "the gradient arrow is", "dg-n", "start")
+    f.text(X, 134, "perpendicular to the", "dg-n", "start")
+    f.text(X, 152, "contour and points uphill", "dg-n", "start")
+    f.text(X, 190, "long arrow = steep:", "dg-s", "start")
+    f.text(X, 208, "contours packed tightly", "dg-s", "start")
+    f.text(350, 366, "Arrows drawn at 0.22 × their true length. Steepest in y, because f grows 3 times faster in y.", "dg-s")
+    return f, PG, "The gradient at each point is perpendicular to the contour line through it and points toward higher values."
+
+
+def partial_slice():
+    f = Figure("m-partial-slice", 760, 330, "A partial derivative is the slope of a one-variable slice",
+               "Left: contour lines of f(x, y) = x squared + 3 y squared with a horizontal dashed line at y = 1 and a vertical dashed line "
+               "at x = 1, crossing at the point (1, 1). Right: the slice along y = 1, the curve g(x) = f(x, 1) = x squared + 3, with its "
+               "tangent at x = 1 of slope 2. That slope is the partial derivative of f with respect to x at (1, 1).")
+    a = f.axes((30, 30, 300, 230), (-2.6, 2.6), (-2, 2))
+    a.grid(1, ticks=False)
+    T = [i * math.pi / 60 for i in range(121)]
+    for c in (1, 4):
+        f.polyline([a.px(math.sqrt(c) * math.cos(t), math.sqrt(c / 3) * math.sin(t)) for t in T], "dg-plot-2", guard=False)
+    a.seg((-2.6, 1), (2.6, 1), "dg-plot-3", dash=True)
+    a.seg((1, -2), (1, 2), "dg-v0", dash=True)
+    a.dot((1, 1), "dg-dot", 5)
+    a.label((-2.5, 1), "slice y = 1", "dg-c3", "start", dy=-8)
+    a.label((1, -1.7), "slice x = 1", "dg-n", "start", dx=6)
+    a.label((1, 1), "(1, 1)", "dg-n", "start", dx=8, dy=-8)
+    f.text(180, 20, "top view: contours of f", "dg-t")
+    b = f.axes((420, 30, 310, 230), (-2.5, 2.5), (0, 10))
+    b.grid(1, ticks=False)
+    for k in (-2, -1, 1, 2):
+        X, Y = b.px(k, 0)
+        f.text(X, Y + 14, str(k).replace("-", "−"), "dg-tick", check=False, tick=True)
+    for v in (2, 4, 6, 8):
+        X, Y = b.px(0, v)
+        f.text(X - 6, Y + 4, str(v), "dg-tick", anchor="end", check=False, tick=True)
+    b.curve(lambda x: x * x + 3, -2.5, 2.5, "dg-plot-3", n=100)
+    b.curve(lambda x: 2 * (x - 1) + 4, -0.2, 2.5, "dg-v0", n=20)
+    b.dot((1, 4), "dg-dot", 5)
+    b.label((0.15, 9.3), "g(x) = x² + 3", "dg-c3", "start")
+    b.label((2.45, 0.8), "slope 2 = ∂f/∂x", "dg-n", "end")
+    f.text(575, 20, "side view of the slice y = 1", "dg-t")
+    f.text(380, 300, "Freeze y, and f becomes an ordinary one-variable function of x. Its slope is ∂f/∂x.", "dg-s")
+    f.text(380, 320, "Freeze x = 1 instead: f(1, y) = 1 + 3y², slope 6y = 6 at y = 1. That is ∂f/∂y.", "dg-s")
+    return f, PG, "Hold every other input fixed and the function becomes a curve in one variable. A partial derivative is that curve's slope."
+
+
+def directional_fig():
+    f = Figure("m-directional", 700, 360, "The directional derivative is the gradient's shadow on a direction",
+               "The gradient g = (3, 4), length 5, drawn from a point. A unit vector u makes a 60 degree angle with it. Dropping a "
+               "perpendicular from the tip of g onto the line of u gives a shadow of length 5 cos 60 degrees = 2.5: the rate f changes "
+               "when you move along u. Along g itself the rate is 5, the most possible; at 90 degrees it is 0; opposite g it is -5.")
+    a = f.axes((40, 20, 420, 300), (-1, 6), (-1, 4.5))
+    a.grid(1, ticks=False)
+    g = (3, 4)
+    th = math.atan2(4, 3) - math.radians(60)
+    u = (math.cos(th), math.sin(th))
+    a.seg((-0.6 * u[0], -0.6 * u[1]), (5.5 * u[0], 5.5 * u[1]), "dg-v0", dash=True, guard=True)
+    a.vec((0, 0), g, 1)
+    a.vec((0, 0), (u[0], u[1]), 3)
+    sh = 2.5
+    a.seg(g, (sh * u[0], sh * u[1]), "dg-v0", dash=True)
+    a.seg((0, 0), (sh * u[0], sh * u[1]), "dg-v2", dash=False)
+    a.label(g, "g = ∇f = (3, 4), length 5", "dg-c1", "start", dx=-60, dy=-12)
+    a.label((u[0], u[1]), "u", "dg-c3", "end", dx=-6, dy=22)
+    a.label((sh * u[0], sh * u[1]), "shadow 2.5", "dg-c2", "end", dx=-6, dy=22)
+    a.label((0.55, 0.32), "60°", "dg-n", "start", dx=12, dy=-18)
+    X = 490
+    f.text(X, 60, "rate of change along u:", "dg-n", "start")
+    f.text(X, 82, "Dᵤf = ∇f · u = ‖∇f‖ cos θ", "dg-c1", "start")
+    f.text(X, 120, "θ = 0°:   5 (steepest up)", "dg-s", "start")
+    f.text(X, 140, "θ = 60°:  2.5", "dg-s", "start")
+    f.text(X, 160, "θ = 90°:  0 (along a contour)", "dg-s", "start")
+    f.text(X, 180, "θ = 180°: −5 (steepest down)", "dg-s", "start")
+    f.text(350, 350, "Every direction's rate is a shadow of one vector, the gradient. So the gradient direction wins.", "dg-s")
+    return f, PG, "Moving in direction u changes f at the rate gradient · u, the shadow of the gradient on u. It is largest along the gradient itself."
+
+
+def chain_paths():
+    d = Diagram("m-chain-paths", 760, 260, "The multivariable chain rule: multiply along each path, add the paths",
+                "t feeds two boxes, x(t) and y(t). Both feed f(x, y). The arrow from t to x carries dx/dt, from t to y carries dy/dt, from x "
+                "to f carries the partial of f with respect to x, and from y to f the partial with respect to y. The total derivative of f "
+                "with respect to t is the sum over the two paths of the products along each path.")
+    d.box("t", 20, 90, 110, 56, "t", ["one input"])
+    d.box("x", 300, 20, 160, 56, "x = x(t)", [], cls="dg-hl")
+    d.box("y", 300, 160, 160, 56, "y = y(t)", [], cls="dg-hl")
+    d.box("f", 620, 90, 120, 56, "f(x, y)", ["output"], cls="dg-hl-2")
+    d.arrow("t", "x", "r", "l", label="dx/dt", offa=-14)
+    d.arrow("t", "y", "r", "l", label="dy/dt", offa=14)
+    d.arrow("x", "f", "r", "l", label="∂f/∂x")
+    d.arrow("y", "f", "r", "l", label="∂f/∂y")
+    d.note(380, 244, "df/dt = (∂f/∂x)(dx/dt) + (∂f/∂y)(dy/dt). Backpropagation does exactly this, for millions of paths.")
+    return d, PG, "When an input reaches the output by several routes, multiply the slopes along each route and add the routes."
+
+
+def gd_2d():
+    f = Figure("m-gd-2d", 700, 370, "Gradient descent on f(x, y) = x squared + 3 y squared with two learning rates",
+               "Contours of the bowl f = x squared + 3 y squared. Both runs start at (-2.5, 1.2). With learning rate 0.1 (teal) each step "
+               "multiplies x by 0.8 and y by 0.4, so the path curves smoothly into the minimum. With learning rate 0.3 (pink) each step "
+               "multiplies x by 0.4 and y by -0.8: x shrinks fast but y overshoots and flips sign every step, a zig-zag. Any learning rate "
+               "above 1/3 makes y grow and the run diverge.")
+    a = f.axes((40, 20, 620, 270), (-3, 3), (-1.4, 1.4))
+    a.grid(1, ticks=False)
+    T = [i * math.pi / 60 for i in range(121)]
+    for c in (0.5, 2, 4.5):
+        f.polyline([a.px(math.sqrt(c) * math.cos(t), math.sqrt(c / 3) * math.sin(t)) for t in T], "dg-plot-2", guard=False)
+    for eta, c in ((0.1, 1), (0.3, 3)):
+        p = (-2.5, 1.2)
+        pts = [p]
+        for _ in range(8):
+            p = (p[0] * (1 - 2 * eta), p[1] * (1 - 6 * eta))
+            pts.append(p)
+        for s, q in zip(pts, pts[1:]):
+            if math.hypot(q[0] - s[0], q[1] - s[1]) > 0.08:
+                a.vec(s, q, c)
+    a.dot((-2.5, 1.2), "dg-dot", 5)
+    a.dot((0, 0), "dg-dot-1", 5)
+    a.label((-2.5, 1.2), "start (−2.5, 1.2)", "dg-n", "start", dx=10, dy=-4)
+    a.label((-2.0, -1.2), "η = 0.3: zig-zags in y", "dg-c3", "start", dx=-30)
+    a.label((-1.6, 0.75), "η = 0.1: smooth", "dg-c1", "start")
+    a.label((0, 0), "minimum", "dg-n", "start", dx=10, dy=18)
+    f.text(350, 318, "Each step: (x, y) ← (x, y) − η (2x, 6y), so x shrinks by (1 − 2η) and y by (1 − 6η).", "dg-s")
+    f.text(350, 340, "η = 0.1: factors 0.8 and 0.4.   η = 0.3: factors 0.4 and −0.8 (a flip).   η > 1/3: |1 − 6η| > 1, it blows up.", "dg-s")
+    return f, PG, "The steep direction sets the speed limit: the learning rate must stay below 2 divided by the largest curvature."
+
+
+def norm_steepest():
+    f = Figure("m-norm-steepest", 760, 344, "Steepest descent under three different rulers",
+               "Three panels, each with the gradient g = (2, 1) and the set of all steps of size 1 under a different norm. Left, the "
+               "Euclidean norm: the unit circle; the best step is minus g divided by its length, (-0.89, -0.45). Middle, the max norm: "
+               "the unit square; the best step is the corner (-1, -1), minus the sign of g, which is sign descent. Right, the L1 norm: the "
+               "diamond; the best step is (-1, 0), moving only the coordinate with the biggest gradient.")
+    g = (2, 1)
+    specs = [("L2 ruler: circle", "step = −g / ‖g‖₂", "(−0.89, −0.45): plain gradient descent", (-2 / math.sqrt(5), -1 / math.sqrt(5)), "circle"),
+             ("L∞ ruler: square", "step = −sign(g)", "(−1, −1): sign descent, like Adam or Lion", (-1, -1), "square"),
+             ("L1 ruler: diamond", "step = −e (largest |gᵢ|)", "(−1, 0): one coordinate at a time", (-1, 0), "diamond")]
+    for i, (title, rule, res, step, shape) in enumerate(specs):
+        X0 = 20 + i * 250
+        a = f.axes((X0 + 15, 50, 200, 200), (-1.6, 1.6), (-1.6, 1.6))
+        a.grid(1, ticks=False)
+        if shape == "circle":
+            T = [k * math.pi / 60 for k in range(121)]
+            f.polyline([a.px(math.cos(t), math.sin(t)) for t in T], "dg-plot-2", guard=False)
+        elif shape == "square":
+            f.polyline([a.px(*p) for p in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))], "dg-plot-2", guard=False)
+        else:
+            f.polyline([a.px(*p) for p in ((0, -1), (1, 0), (0, 1), (-1, 0), (0, -1))], "dg-plot-2", guard=False)
+        a.vec((0, 0), (0.6 * g[0] / 1.0 * 0.5 * 1.6, 0.6 * g[1] * 0.5 * 1.6), 0)
+        a.vec((0, 0), step, 1)
+        a.dot(step, "dg-dot", 4.5)
+        f.text(X0 + 115, 30, title, "dg-c2")
+        f.text(X0 + 115, 276, rule, "dg-n")
+        f.text(X0 + 115, 296, res, "dg-s")
+        a.label((0.96, 0.48), "g", "dg-n", "start", dx=6, dy=-4)
+    f.text(380, 332, "Same gradient, different idea of 'size of a step', different best step. Muon uses the spectral norm for matrices.", "dg-s")
+    return f, PG, "The steepest step depends on how you measure step size. The usual gradient is the answer for the Euclidean ruler only."
+
+
 DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             vec_arrow, vec_add, norm_balls, dot_proj, cos_cases,
             matmul_shapes, lin_map, rotation, order_matters,
@@ -1524,7 +1998,10 @@ DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             quad_forms, pd_ellipse, gd_zigzag, svd_steps, svd_spectrum, lora_shapes,
             pca_projection, pca_variance_angle, pca_ratings,
             factor_shapes, householder_fig, chol_sampling, orth_loss,
-            tensor_ranks, broadcast_fig, einsum_attention, block_scaling]
+            tensor_ranks, broadcast_fig, einsum_attention, block_scaling,
+            secant_tangent, discontinuities, f_and_fprime, fd_error, ste_fig,
+            product_rule_fig, chain_graph, act_derivs, vanishing_fig, backprop_1d,
+            contour_gradient, partial_slice, directional_fig, chain_paths, gd_2d, norm_steepest]
 
 
 def main():

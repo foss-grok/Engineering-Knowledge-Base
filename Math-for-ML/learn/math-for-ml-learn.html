@@ -78,6 +78,9 @@
       <li><a href="Linear-Algebra/math-pca.html">PCA From Scratch</a>: the directions where data spreads the most, derived two ways</li>
       <li><a href="Linear-Algebra/math-lu-qr-cholesky.html">LU, QR &amp; Cholesky Decompositions</a>: how solvers factor a matrix once and solve with it many times</li>
       <li><a href="Linear-Algebra/math-tensors-einsum-broadcasting.html">Tensors, Einsum &amp; Broadcasting</a>: shapes, broadcasting and einsum, the everyday language of model code</li>
+      <li><a href="Calculus/math-limits-derivatives.html">Limits, Continuity &amp; Derivatives</a>: the slope of a curve at a point, built from limits</li>
+      <li><a href="Calculus/math-derivative-rules-chain-rule.html">Derivative Rules &amp; the Chain Rule</a>: the rules behind every backward pass</li>
+      <li><a href="Calculus/math-partial-derivatives-gradients.html">Partial Derivatives &amp; Gradients</a>: many inputs, the steepest direction and gradient descent</li>
     </ol>
   </section>
 
@@ -104,7 +107,17 @@
       <li><a href="Linear-Algebra/math-lu-qr-cholesky.html"><strong>LU, QR &amp; Cholesky Decompositions</strong></a>: forward and back substitution, LU as elimination written down, reusing a factorization and the determinant for free, partial pivoting and PA = LU, Householder reflections and QR by hand, Givens rotations, loss of orthogonality in Gram-Schmidt versus Householder (measured), Cholesky as symmetric LU and why it needs no pivoting, jitter, which factorization to use when, stable least squares, Gaussian sampling, Gaussian process regression worked by hand, Glow's LU-parameterized layers, orthogonal initialization, CholeskyQR and the Dion optimizer, sketch-and-precondition least squares and its stability, RPCholesky for kernels, and low-precision factorizations with iterative refinement and FP64 emulation</li>
       <li><a href="Linear-Algebra/math-tensors-einsum-broadcasting.html"><strong>Tensors, Einsum &amp; Broadcasting</strong></a>: scalars to higher tensors, the shapes of real models, row-major strides and offsets, views versus copies and contiguity, elementwise operations, reductions and keepdims, the broadcasting rule with worked examples and its two classic bugs, pairwise distances without a giant intermediate, einsum and its full vocabulary, the FLOP rule and why contraction order matters, multi-head attention written as einsums with its cost and memory, grouped-query attention as broadcasting (enable_gqa), DeepSeek MLA weight absorption as a reordered contraction and why RoPE needs a separate part, MXFP4 and NVFP4 block scaling as reshape, reduce and broadcast, and tensor parallelism as splitting free versus summed indices</li>
     </ul>
-    <p>Part 1 is complete. Next: Part 2, calculus, starting with limits, continuity and derivatives. See the <a href="../math-for-ml.html#syllabus">syllabus</a>.</p>
+    <p>Part 1 is complete.</p>
+  </section>
+
+  <section>
+    <h2>Part 2: Calculus</h2>
+    <ul>
+      <li><a href="Calculus/math-limits-derivatives.html"><strong>Limits, Continuity &amp; Derivatives</strong></a>: average and instantaneous rate of change, limits and the epsilon-delta idea, continuity and the kinds of breaks, the derivative from its definition, tangent lines, reading a function from its derivative, second derivatives, kinks and ReLU at zero, numerical derivatives and their float64 error, gradient descent in one dimension, the straight-through estimator for quantized training <span class="chip chip-trend">trending</span></li>
+      <li><a href="Calculus/math-derivative-rules-chain-rule.html"><strong>Derivative Rules &amp; the Chain Rule</strong></a>: linearity, the product and quotient rules, the chain rule derived and worked, logs and the log-derivative trick behind REINFORCE and GRPO, derivatives of sigmoid, tanh, ReLU, GELU, SiLU and SwiGLU, loss gradients (p minus y), vanishing and exploding gradients, one-neuron backprop by hand, residual connections, hyper-connections and DeepSeek's mHC <span class="chip chip-trend">trending</span></li>
+      <li><a href="Calculus/math-partial-derivatives-gradients.html"><strong>Partial Derivatives &amp; Gradients</strong></a>: contour lines, partial derivatives as slices, the gradient vector, directional derivatives and steepest ascent, tangent planes, the multivariable chain rule, gradients of MSE, logistic regression and softmax cross-entropy, gradient descent and the 2 over lambda max limit, saddle points, steepest descent under other norms (sign descent, Lion, Muon) <span class="chip chip-trend">trending</span></li>
+    </ul>
+    <p>Next: Jacobians and Hessians. See the <a href="../math-for-ml.html#syllabus">syllabus</a>.</p>
   </section>
 
   <section>
@@ -114,6 +127,8 @@
       <li><a href="../../Interactive Labs/linear-systems.html"><strong>Linear Systems lab</strong></a>: step through Gaussian elimination with exact fractions and see the rank, the determinant and the solution set</li>
       <li><a href="../../Interactive Labs/eigenvectors.html"><strong>Eigenvector Explorer</strong></a>: turn a unit vector until A only stretches it, see real, repeated and complex eigenvalues, and run power iteration step by step</li>
       <li><a href="../../Interactive Labs/svd-low-rank.html"><strong>SVD &amp; Low-Rank lab</strong></a>: watch V transpose, Sigma and U turn a circle into an ellipse, then compress a picture or your own image with a rank-k SVD</li>
+      <li><a href="../../Interactive Labs/einsum-broadcasting.html"><strong>Einsum &amp; Broadcasting lab</strong></a>: type an einsum and shapes to see the loops, the output shape, the cost and the cheapest contraction order, then line up two shapes to see why they broadcast</li>
+      <li><a href="../../Interactive Labs/gradient-descent.html"><strong>Gradient Descent Playground</strong></a>: click a start point on a loss surface and watch gradient descent, momentum, sign descent and Adam walk downhill, with the curvature and the stable learning-rate limit</li>
     </ul>
   </section>
 

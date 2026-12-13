@@ -219,8 +219,19 @@ server ACKs: ack=2461, ack=3921, ack=4001</code></pre>
 \text{BDP} &amp;= \text{bandwidth} \times \text{RTT} = 100{,}000{,}000 \text{ bit/s} \times 0.050 \text{ s} \\
 &amp;= 5{,}000{,}000 \text{ bits} = 625{,}000 \text{ bytes} \;(\approx 610 \text{ KiB})
 \end{aligned} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{BDP}\)</dt><dd>the bandwidth-delay product: how much data must be in flight, sent but not yet acknowledged, to keep the link busy</dd></div>
+      <div><dt>\(\text{bandwidth}\)</dt><dd>the link speed, here 100 million bits per second</dd></div>
+      <div><dt>\(\text{RTT}\)</dt><dd>the round-trip time: from sending a segment to receiving its ACK, here 50 ms = 0.050 s</dd></div>
+      <div><dt>\(\text{KiB}\)</dt><dd>kibibyte, 1,024 bytes; 8 bits make a byte</dd></div>
+    </dl>
     <p>Max throughput with a 64 KiB window (no scaling):</p>
     <div class="equation">\[ \frac{\text{window}}{\text{RTT}} = \frac{65{,}535 \text{ B}}{0.050 \text{ s}} = 1{,}310{,}700 \text{ B/s} \approx 10.5 \text{ Mbit/s} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{window}\)</dt><dd>the most unacknowledged data the receiver allows, 65,535 bytes without window scaling</dd></div>
+      <div><dt>\(\text{RTT}\)</dt><dd>the round-trip time, 0.050 s; at most one full window can be sent per round trip</dd></div>
+      <div><dt>\(\text{B/s}\)</dt><dd>bytes per second; multiply by 8 for bits per second</dd></div>
+    </dl>
     <p>Without window scaling you would use about 10% of the link no matter how fast it is. General rule: \(\text{throughput} \le \dfrac{\text{window}}{\text{RTT}}\).</p>
   </section>
 
@@ -229,6 +240,12 @@ server ACKs: ack=2461, ack=3921, ack=4001</code></pre>
     <p>Flow control protects the receiver. <strong>Congestion control</strong> protects the network between. If every sender blasted at full speed, router queues would overflow, packets would drop, everyone would retransmit, and throughput would collapse. (This actually happened on the early Internet in 1986, leading to Van Jacobson's congestion control algorithms.)</p>
     <p>The sender keeps a second limit, the <strong>congestion window (cwnd)</strong>, its own guess of how much the network can handle. The real limit on data in flight is:</p>
     <div class="equation">\[ \text{bytes in flight} \le \min(\text{cwnd}, \text{rwnd}) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{bytes in flight}\)</dt><dd>data sent but not yet acknowledged</dd></div>
+      <div><dt>\(\text{cwnd}\)</dt><dd>the congestion window: the sender's own estimate of what the network can carry</dd></div>
+      <div><dt>\(\text{rwnd}\)</dt><dd>the receive window: the free buffer space the receiver advertises</dd></div>
+      <div><dt>\(\min\)</dt><dd>the smaller of the two; whichever limit is tighter wins</dd></div>
+    </dl>
     <h3>Slow start</h3>
     <p>A new connection does not know the network's capacity. It starts small (modern stacks use an initial cwnd of <strong>10 segments</strong>, about 14.6 KB) and <strong>increases cwnd by one segment for every ACK</strong>. Since each full window of segments is acknowledged in one RTT, cwnd <strong>doubles every RTT</strong>. "Slow" only refers to the small start; the growth is exponential.</p>
     <h4>Worked example: how many round trips to send a 100 KB response?</h4>

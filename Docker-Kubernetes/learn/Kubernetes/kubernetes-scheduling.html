@@ -166,6 +166,13 @@
     <h2>3. How Much Room Does a Node Have? Allocatable</h2>
     <p>A node with 4 CPUs and 16 GiB of memory does not offer all of it to pods. The operating system, the kubelet and the container runtime need some, and the kubelet keeps a small safety margin for evictions:</p>
     <div class="equation">\[ \text{allocatable} = \text{capacity} - \text{system-reserved} - \text{kube-reserved} - \text{eviction threshold} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{capacity}\)</dt><dd>the node's total CPU and memory</dd></div>
+      <div><dt>\(\text{system-reserved}\)</dt><dd>kept for the operating system and its daemons</dd></div>
+      <div><dt>\(\text{kube-reserved}\)</dt><dd>kept for the kubelet and the container runtime</dd></div>
+      <div><dt>\(\text{eviction threshold}\)</dt><dd>a safety margin; below it the kubelet starts evicting pods</dd></div>
+      <div><dt>\(\text{allocatable}\)</dt><dd>what is left for pods; the scheduler only uses this number</dd></div>
+    </dl>
     <p><strong>Worked example.</strong> Capacity 4 CPU (4000m) and 16 GiB (16384 Mi). Reserved: system 100m CPU and 1 GiB, kube 100m CPU and 1 GiB. Hard eviction threshold: 100 Mi of memory (the default <code>memory.available&lt;100Mi</code>).</p>
     <ul>
       <li>CPU: \(4000\text{m} - 100\text{m} - 100\text{m} = \mathbf{3800m}\).</li>
@@ -175,6 +182,12 @@
     <pre><code>kubectl describe node worker-1     # look at "Capacity", "Allocatable", and "Allocated resources"</code></pre>
     <p>The scheduler checks <strong>requests</strong>, not real use. A pod fits if:</p>
     <div class="equation">\[ \sum_{\text{pods on node}} \text{request} \;+\; \text{this pod&#39;s request} \;\le\; \text{allocatable} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\sum_{\text{pods on node}}\)</dt><dd>add up over every pod already placed on the node</dd></div>
+      <div><dt>\(\text{request}\)</dt><dd>the CPU or memory a pod asks for in its spec (not what it actually uses)</dd></div>
+      <div><dt>\(\text{allocatable}\)</dt><dd>the node's room for pods, from the formula above</dd></div>
+      <div><dt>\(\le\)</dt><dd>checked separately for CPU and for memory; both must fit</dd></div>
+    </dl>
     <p>So a node can be "full" while its CPUs sit at 10% use, because pods requested far more than they use. And a pod with no requests always "fits", even on a busy node. Managed clouds set the reserved amounts for you, and often reserve more on bigger machines.</p>
   </section>
 
@@ -192,6 +205,11 @@
     <p><strong>Filter.</strong> Node C has only 0.5 CPU free and the pod needs 1. C is removed. A and B pass.</p>
     <p><strong>Score.</strong> Many scoring plugins run, each giving 0 to 100. The main resource one, by default, is <strong>LeastAllocated</strong>: prefer the node that will have the most room left, as a share of its size. For each resource, after adding the pod:</p>
     <div class="equation">\[ \text{score} = \frac{\text{allocatable} - \text{requested after placing the pod}}{\text{allocatable}} \times 100 \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{score}\)</dt><dd>LeastAllocated's score for one resource, from 0 to 100; higher is better</dd></div>
+      <div><dt>\(\text{allocatable}\)</dt><dd>the node's room for pods</dd></div>
+      <div><dt>\(\text{requested after placing the pod}\)</dt><dd>the sum of requests on the node, including the new pod</dd></div>
+    </dl>
     <table>
       <thead><tr><th>Node</th><th>CPU score</th><th>Memory score</th><th>Average</th></tr></thead>
       <tbody>

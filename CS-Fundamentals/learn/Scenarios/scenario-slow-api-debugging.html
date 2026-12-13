@@ -271,11 +271,11 @@ db_pool_acquire_seconds_p99    2.9</code></pre>
     <h2>8. Step 4: Little's Law and the Connection Pool</h2>
     <p><strong>Little's law</strong> is one of the most useful formulas in all of systems work. For any stable system:</p>
     <div class="equation">\[ L = \lambda \times W \]</div>
-    <ul>
-      <li>\(L\) = average number of items inside the system (busy connections, people in a shop)</li>
-      <li>\(\lambda\) = arrival rate (items per second). \(\lambda\) is the Greek letter "lambda".</li>
-      <li>\(W\) = average time each item spends inside (seconds)</li>
-    </ul>
+    <dl class="math-legend">
+      <div><dt>\(L\)</dt><dd>average number of items inside the system (busy connections, people in a shop)</dd></div>
+      <div><dt>\(\lambda\)</dt><dd>arrival rate, items per second; \(\lambda\) is the Greek letter "lambda"</dd></div>
+      <div><dt>\(W\)</dt><dd>average time each item spends inside, in seconds</dd></div>
+    </dl>
     <div class="callout callout-intuition">
       <strong>Intuition:</strong> a coffee shop gets 2 customers per minute, and each one stays 10 minutes. On average, 2 &times; 10 = 20 customers are inside. If they start staying 30 minutes, you need room for 60, even though no more people are arriving.
     </div>
@@ -306,6 +306,12 @@ db_pool_acquire_seconds_p99    2.9</code></pre>
 \text{4 servers, sale day}: &amp;\quad 4 \times 100 = 400 \text{ req/s} \\
 \text{5 ms more per borrow } (W = 0.105\text{ s}): &amp;\quad 4 \times 10 / 0.105 \approx 381 \text{ req/s}
 \end{aligned} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{max rate}\)</dt><dd>the most requests per second a connection pool can complete</dd></div>
+      <div><dt>\(\text{pool size}\)</dt><dd>connections in the pool, here 10 per server</dd></div>
+      <div><dt>\(W\)</dt><dd>how long each request holds a connection, in seconds</dd></div>
+      <div><dt>\(\text{req/s}\)</dt><dd>requests per second</dd></div>
+    </dl>
     <p>400 requests per second is exactly today's traffic, so four servers have no room to spare. That last line matches the ~380 queries per second the database was completing. And this is the trap. Once requests arrive faster than they can be served, the line does not stay a fixed length. It <strong>grows every second</strong>. With 400 arriving and about 380 served, the line grows by about 20 every second. After 100 seconds, about 2,000 are waiting, and a new arrival must wait about 2,000 / 380 &asymp; 5 seconds. The load balancer gives up at 3 seconds, which produces the 504s we saw.</p>
     <div class="callout">
       <strong>Why not just make the pool bigger?</strong> It may help a little, but the pool is protecting the database. 4 servers &times; 50 connections = 200 connections, each one a process on the database server, all fighting for the same CPU and disk. The queries get even slower, so W goes up and L goes up with it. A bigger pool often moves the queue from the app into the database, where it is harder to see. Fix the <em>W</em> first.
@@ -363,6 +369,11 @@ WHERE customer_id = 4242 ORDER BY created_at DESC LIMIT 20;
     <p>One more detail from the RED numbers: at 18:20 the API was receiving <strong>more than 400</strong> requests per second, even though the number of users had stopped growing. The mobile app retried failed requests up to 3 times, right away.</p>
     <p>Do the math. If most requests time out and each is tried up to 4 times in total (1 + 3 retries):</p>
     <div class="equation">\[ \begin{aligned} \text{real user demand} &amp;= 400 \text{ requests/s} \\ \text{worst case with retries} &amp;= 400 \times 4 = 1{,}600 \text{ requests/s} \end{aligned} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{real user demand}\)</dt><dd>requests per second that users actually make</dd></div>
+      <div><dt>\(\times 4\)</dt><dd>each failing request is tried up to 4 times: 1 original attempt plus 3 retries</dd></div>
+      <div><dt>\(\text{worst case with retries}\)</dt><dd>the load if every attempt fails and is retried</dd></div>
+    </dl>
     <p>The system was already over capacity at 400. Retries pushed even more work onto the busiest part, which made more requests fail, which caused more retries. This loop is called a <strong>retry storm</strong>. It can keep a system down even after the original cause is gone. The <a href="scenario-retry-storm.html">retry-storm scenario</a> runs this loop in a lab, with measured success rates for backoff, jitter, and load shedding.</p>
     <p>Safe retries follow four rules:</p>
     <ol>

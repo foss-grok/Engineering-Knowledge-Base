@@ -104,6 +104,9 @@ TRACKS = {
         "Linear-Algebra/math-pca.html",
         "Linear-Algebra/math-lu-qr-cholesky.html",
         "Linear-Algebra/math-tensors-einsum-broadcasting.html",
+        "Calculus/math-limits-derivatives.html",
+        "Calculus/math-derivative-rules-chain-rule.html",
+        "Calculus/math-partial-derivatives-gradients.html",
     ]),
     "interview-guide/ai-engineer": ("index.html", [
         "classic-ml.html",

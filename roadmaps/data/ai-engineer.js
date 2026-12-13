@@ -4,7 +4,7 @@ window.EKB_ROADMAPS["ai-engineer"] = {
  "id": "ai-engineer",
  "title": "AI Engineer Roadmap",
  "subtitle": "From zero to building, shipping and specialising in AI systems",
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "hoursPerWeek": 10,
  "levels": {
   "core": "Learn this. Almost every AI engineer job expects it.",
@@ -594,6 +594,26 @@ window.EKB_ROADMAPS["ai-engineer"] = {
    ],
    "links": [
     {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-limits-derivatives.html",
+     "title": "Limits, continuity and derivatives"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-derivative-rules-chain-rule.html",
+     "title": "Derivative rules and the chain rule (backprop by hand)"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-partial-derivatives-gradients.html",
+     "title": "Partial derivatives and gradients"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/gradient-descent.html",
+     "title": "Gradient Descent Playground"
+    },
+    {
      "type": "kb",
      "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html",
      "title": "Neural Network and Deep Learning Foundations"
@@ -609,7 +629,7 @@ window.EKB_ROADMAPS["ai-engineer"] = {
      "title": "Mathematics for Machine Learning (free book), chapter 5"
     }
    ],
-   "gap": "Math for ML Part 2: calculus (next in the syllabus)"
+   "gap": "Math for ML Part 2 continues: Jacobians and Hessians, matrix calculus, backpropagation in full"
   },
   "probability": {
    "title": "Probability and statistics",
@@ -670,6 +690,16 @@ window.EKB_ROADMAPS["ai-engineer"] = {
     "linear-algebra"
    ],
    "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-partial-derivatives-gradients.html#gradient-descent",
+     "title": "Gradient descent, the learning-rate limit and saddle points"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/gradient-descent.html",
+     "title": "Gradient Descent Playground (GD, momentum, sign descent, Adam)"
+    },
     {
      "type": "kb",
      "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html",
@@ -944,6 +974,11 @@ window.EKB_ROADMAPS["ai-engineer"] = {
     "calculus"
    ],
    "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-derivative-rules-chain-rule.html#backprop",
+     "title": "Backpropagation by hand on one neuron"
+    },
     {
      "type": "kb",
      "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html",
