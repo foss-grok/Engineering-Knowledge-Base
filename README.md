@@ -28,7 +28,7 @@
 
 - **130+ pages** of written guides, from first principles to production topics
 - **Five subjects:** AI Engineering, Math for ML and DL, CS Fundamentals, Docker and Kubernetes, and Graph Machine Learning
-- **12 interactive labs** that run in the browser, with no account and no libraries
+- **13 interactive labs** that run in the browser, with no account and no libraries
 - **An AI Engineer interview pack** with an overview and 14 topic pages (complete), built from real interview reports
 - **Interactive roadmaps:** clickable AI Engineer (70 topics, 7 specializations) and ML Engineer (69 topics, 6 specializations) roadmaps with progress saved in your browser
 - Typeset formulas with a "where" line for each symbol, and SVG diagrams (not ASCII boxes)
@@ -131,9 +131,9 @@ Docker, Kubernetes (architecture, workloads, scheduling, autoscaling, networking
 | Track | Path | Pages |
 |-------|------|------:|
 | Hub (with the full syllabus) | [`Math-for-ML/math-for-ml.html`](Math-for-ML/math-for-ml.html) | 1 |
-| Learn | [`Math-for-ML/learn/`](Math-for-ML/learn/) | 14 |
+| Learn | [`Math-for-ML/learn/`](Math-for-ML/learn/) | 17 |
 
-The math of ML and deep learning from zero, grouped by part (`Foundations/`, `Linear-Algebra/`, and later `Calculus/`, `Probability/`, and so on). Every display formula has a "where" legend that explains each symbol. Diagrams live in `scripts/diagrams_math.py` (`python3 scripts/diagrams_math.py`, `--check` in CI).
+The math of ML and deep learning from zero, grouped by part (`Foundations/`, `Linear-Algebra/`, `Calculus/`, and later `Probability/` and so on). Every display formula has a "where" legend that explains each symbol. Diagrams live in `scripts/diagrams_math.py` (`python3 scripts/diagrams_math.py`, `--check` in CI).
 
 ### Interview Guide
 
@@ -168,6 +168,7 @@ Each roadmap is one JSON file in `roadmaps/data/` drawn by a shared renderer (`a
 | Eigenvector explorer (eigenvalues, eigen-lines, power iteration) | [`Interactive Labs/eigenvectors.html`](Interactive%20Labs/eigenvectors.html) |
 | SVD and low-rank (rotate-stretch-rotate, rank-k image compression) | [`Interactive Labs/svd-low-rank.html`](Interactive%20Labs/svd-low-rank.html) |
 | Einsum and broadcasting (indices, loops, FLOPs, contraction order, shape alignment) | [`Interactive Labs/einsum-broadcasting.html`](Interactive%20Labs/einsum-broadcasting.html) |
+| Gradient descent playground (loss surfaces, learning rate, momentum, sign descent, Adam, curvature) | [`Interactive Labs/gradient-descent.html`](Interactive%20Labs/gradient-descent.html) |
 | Self-attention, step by step | [`Interactive Labs/attention.html`](Interactive%20Labs/attention.html) |
 | LLM sampling (temperature, top-k, top-p, min-p) | [`Interactive Labs/sampling.html`](Interactive%20Labs/sampling.html) |
 | LLM GPU memory (weights, KV cache, context length) | [`Interactive Labs/llm-memory.html`](Interactive%20Labs/llm-memory.html) |
@@ -301,7 +302,7 @@ Formulas are typeset with KaTeX, self-hosted in `assets/katex/`. `apply-layout.p
     <div><dt>\(x_i\)</dt><dd>its component number \(i\)</dd></div>
   </dl>
   ```
-  Pure arithmetic whose every number is explained in the sentence before it may opt out with `data-legend="none"` on its block. Older pages without legends are listed in `scripts/math-legend-allowlist.txt` and are being retrofitted a batch at a time; the list only shrinks.
+  Pure arithmetic whose every number is explained in the sentence before it may opt out with `data-legend="none"` on its block. Every page follows this rule; there is no allowlist.
 - `$` is not a math delimiter, so prices like $10 are safe.
 - Never put a formula in a `<blockquote>`, `<pre>` or `<code>`. Real code stays in `<pre><code>`; if code trips the checker, mark it `<pre data-math="code">`.
 - Escape `<`, `>` and `&` as `&lt;`, `&gt;` and `&amp;` inside math, like anywhere else in HTML.

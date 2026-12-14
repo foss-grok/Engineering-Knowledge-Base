@@ -422,6 +422,13 @@ $ df -h --output=used /                          # used: 40G. The space is back.
 \text{triple indirect:} &amp;\quad 1{,}024^3 \text{ blocks} \times 4 \text{ KiB} = 4 \text{ TiB} \\[4pt]
 \text{total:} &amp;\quad \approx 4 \text{ TiB} \; (+\, 4 \text{ GiB} + 4 \text{ MiB} + 48 \text{ KiB})
 \end{aligned} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\text{direct}\)</dt><dd>the 12 block pointers stored in the inode itself, each pointing straight at a data block</dd></div>
+      <div><dt>\(\text{single indirect}\)</dt><dd>one pointer to a block that holds 1,024 more pointers to data blocks</dd></div>
+      <div><dt>\(\text{double indirect}\)</dt><dd>a pointer to a block of pointers to pointer blocks: \(1{,}024 \times 1{,}024\) data blocks</dd></div>
+      <div><dt>\(\text{triple indirect}\)</dt><dd>one more level: \(1{,}024^3\) data blocks</dd></div>
+      <div><dt>\(\text{KiB, MiB, GiB, TiB}\)</dt><dd>powers of 1,024 bytes: \(2^{10}, 2^{20}, 2^{30}, 2^{40}\)</dd></div>
+    </dl>
     <p>Small files only need direct pointers, so they are fast. Huge files pay for extra pointer lookups.</p>
     <h3>Worked example: where is byte 5,000,000?</h3>
     <ol>

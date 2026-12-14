@@ -167,18 +167,37 @@
   <section id="adjacency">
     <h2>4. Adjacency Matrix and Degree</h2>
     <p>The <strong>adjacency matrix</strong> \(\mathbf{A}\) encodes connections. For an undirected unweighted graph:</p>
-    \[A_{ij} = \begin{cases} 1 & \text{if } (i,j) \in E \\ 0 & \text{otherwise} \end{cases}\]
+    <div class="equation">\[A_{ij} = \begin{cases} 1 & \text{if } (i,j) \in E \\ 0 & \text{otherwise} \end{cases}\]</div>
+    <dl class="math-legend">
+      <div><dt>\(A_{ij}\)</dt><dd>the entry in row \(i\), column \(j\) of the adjacency matrix</dd></div>
+      <div><dt>\(i, j\)</dt><dd>two nodes, numbered 1 to \(n\)</dd></div>
+      <div><dt>\(E\)</dt><dd>the set of edges; \((i, j) \in E\) means \(i\) and \(j\) are connected</dd></div>
+    </dl>
     <p>For directed graphs, \(A_{ij}=1\) means an edge from \(i\) to \(j\). The matrix may be asymmetric.</p>
 
     <h3>Degree</h3>
     <p>The <strong>degree</strong> of node \(i\) is how many edges touch it:</p>
-    \[d_i = \sum_j A_{ij}\]
+    <div class="equation">\[d_i = \sum_j A_{ij}\]</div>
+    <dl class="math-legend">
+      <div><dt>\(d_i\)</dt><dd>the degree of node \(i\): how many edges touch it</dd></div>
+      <div><dt>\(\sum_j A_{ij}\)</dt><dd>add up row \(i\) of the adjacency matrix, one 1 per neighbor</dd></div>
+    </dl>
     <p>Store all degrees in a diagonal matrix:</p>
-    \[\mathbf{D} = \text{diag}(d_1, d_2, \ldots, d_n)\]
+    <div class="equation">\[\mathbf{D} = \text{diag}(d_1, d_2, \ldots, d_n)\]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{D}\)</dt><dd>the degree matrix</dd></div>
+      <div><dt>\(\text{diag}(\ldots)\)</dt><dd>a square matrix with these numbers on the diagonal and zeros everywhere else</dd></div>
+      <div><dt>\(n\)</dt><dd>the number of nodes</dd></div>
+    </dl>
 
     <h3>Normalized adjacency (used in GCN)</h3>
     <p>Raw adjacency sums can explode for high-degree nodes. GCN uses a symmetric normalization:</p>
-    \[\tilde{\mathbf{A}} = \mathbf{D}^{-1/2} \mathbf{A} \mathbf{D}^{-1/2}\]
+    <div class="equation">\[\tilde{\mathbf{A}} = \mathbf{D}^{-1/2} \mathbf{A} \mathbf{D}^{-1/2}\]</div>
+    <dl class="math-legend">
+      <div><dt>\(\tilde{\mathbf{A}}\)</dt><dd>the normalized adjacency matrix</dd></div>
+      <div><dt>\(\mathbf{D}^{-1/2}\)</dt><dd>the diagonal matrix with \(1/\sqrt{d_i}\) on the diagonal</dd></div>
+      <div><dt>\(\tilde{A}_{ij}\)</dt><dd>equals \(A_{ij}/\sqrt{d_i d_j}\): each edge is scaled down by the degrees at both ends</dd></div>
+    </dl>
     <p>Add self-loops (\(\mathbf{A} + \mathbf{I}\)) so a node can keep its own signal. We derive why in <a href="../Core/graph-ml-classic-architectures.html">Classic Architectures (GCN)</a>.</p>
 
     <div class="callout callout-derivation">
@@ -204,16 +223,31 @@ A_norm = D_inv_sqrt @ A @ D_inv_sqrt</code></pre>
     <p>The <strong>graph Laplacian</strong> is the most important matrix in spectral graph theory. It appears in GCN derivations, graph signal processing, and positional encodings.</p>
 
     <h3>Definition</h3>
-    \[\mathbf{L} = \mathbf{D} - \mathbf{A}\]
+    <div class="equation">\[\mathbf{L} = \mathbf{D} - \mathbf{A}\]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{L}\)</dt><dd>the graph Laplacian, an \(n \times n\) matrix</dd></div>
+      <div><dt>\(\mathbf{D}\)</dt><dd>the degree matrix</dd></div>
+      <div><dt>\(\mathbf{A}\)</dt><dd>the adjacency matrix</dd></div>
+    </dl>
     <p>Entry-wise: \(L_{ii} = d_i\) (degree on diagonal), \(L_{ij} = -1\) if \((i,j) \in E\), else \(0\).</p>
 
     <h3>Equivalent form</h3>
-    \[\mathbf{L} = \mathbf{B}^T \mathbf{B}\]
-    where \(\mathbf{B}\) is the signed incidence matrix (each edge row has \(+1\) and \(-1\) at endpoints). This shows \(\mathbf{L}\) is positive semi-definite.
+    <div class="equation">\[\mathbf{L} = \mathbf{B}^T \mathbf{B}\]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{B}\)</dt><dd>the signed incidence matrix: one row per edge, with \(+1\) at one endpoint and \(-1\) at the other</dd></div>
+      <div><dt>\(\mathbf{B}^T\)</dt><dd>its transpose</dd></div>
+    </dl>
+    <p>Any matrix of the form \(\mathbf{B}^T\mathbf{B}\) is positive semi-definite, so \(\mathbf{L}\) is too.</p>
 
     <h3>Quadratic form  -  smoothness measure</h3>
     <p>For signal \(\mathbf{f} \in \mathbb{R}^n\) on nodes:</p>
-    \[\mathbf{f}^T \mathbf{L} \mathbf{f} = \frac{1}{2} \sum_{(i,j) \in E} (f_i - f_j)^2\]
+    <div class="equation">\[\mathbf{f}^T \mathbf{L} \mathbf{f} = \frac{1}{2} \sum_{(i,j) \in E} (f_i - f_j)^2\]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{f}\)</dt><dd>a signal: one number \(f_i\) per node</dd></div>
+      <div><dt>\(\mathbf{f}^T \mathbf{L} \mathbf{f}\)</dt><dd>the quadratic form, a single number</dd></div>
+      <div><dt>\(\sum_{(i,j) \in E}\)</dt><dd>add over the edges; the \(\frac{1}{2}\) undoes counting each undirected edge in both directions</dd></div>
+      <div><dt>\((f_i - f_j)^2\)</dt><dd>how much the two ends of an edge disagree</dd></div>
+    </dl>
     <div class="callout callout-derivation">
       <strong>Derivation sketch:</strong> Expand \(\mathbf{f}^T(\mathbf{D}-\mathbf{A})\mathbf{f} = \sum_i d_i f_i^2 - \sum_{(i,j)\in E} f_i f_j\). Pair each undirected edge once and complete the square: \((f_i - f_j)^2 = f_i^2 + f_j^2 - 2f_i f_j\). Summing over edges gives the result.
     </div>
@@ -222,8 +256,14 @@ A_norm = D_inv_sqrt @ A @ D_inv_sqrt</code></pre>
     </div>
 
     <h3>Normalized Laplacian</h3>
-    \[\mathcal{L}_{\text{sym}} = \mathbf{I} - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}\]
-    \[\mathcal{L}_{\text{rw}} = \mathbf{I} - \mathbf{D}^{-1}\mathbf{A}\]
+    <div class="equation">\[\mathcal{L}_{\text{sym}} = \mathbf{I} - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}\]</div>
+    <div class="equation">\[\mathcal{L}_{\text{rw}} = \mathbf{I} - \mathbf{D}^{-1}\mathbf{A}\]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathcal{L}_{\text{sym}}\)</dt><dd>the symmetric normalized Laplacian</dd></div>
+      <div><dt>\(\mathcal{L}_{\text{rw}}\)</dt><dd>the random-walk Laplacian; \(\mathbf{D}^{-1}\mathbf{A}\) is the matrix of probabilities of stepping to each neighbor</dd></div>
+      <div><dt>\(\mathbf{I}\)</dt><dd>the identity matrix</dd></div>
+      <div><dt>\(\mathbf{D}^{-1/2}, \mathbf{D}^{-1}\)</dt><dd>diagonal matrices with \(1/\sqrt{d_i}\) and \(1/d_i\) on the diagonal</dd></div>
+    </dl>
     <p>Eigenvalues of \(\mathcal{L}_{\text{sym}}\) lie in \([0, 2]\). The number of zero eigenvalues equals the number of connected components.</p>
 
     <h3>Why eigenvectors matter</h3>
@@ -261,7 +301,14 @@ A_norm = D_inv_sqrt @ A @ D_inv_sqrt</code></pre>
     <p><strong>Heterophily</strong>: connected nodes tend to be <em>different</em>. Example: protein interaction networks (different types interact), fraud detection (fraudsters connect to victims).</p>
 
     <h3>Homophily ratio (Zhu et al.)</h3>
-    \[h = \frac{|\{(u,v) : (u,v) \in E \land y_u = y_v\}|}{|E|}\]
+    <div class="equation">\[h = \frac{|\{(u,v) : (u,v) \in E \land y_u = y_v\}|}{|E|}\]</div>
+    <dl class="math-legend">
+      <div><dt>\(h\)</dt><dd>the edge homophily ratio, between 0 and 1</dd></div>
+      <div><dt>\(u, v\)</dt><dd>the two endpoints of an edge</dd></div>
+      <div><dt>\(y_u, y_v\)</dt><dd>their class labels</dd></div>
+      <div><dt>\(\land\)</dt><dd>"and": the edge counts only if its two ends share a label</dd></div>
+      <div><dt>\(|E|\)</dt><dd>the total number of edges</dd></div>
+    </dl>
     <p>\(h \approx 1\) means strong homophily. \(h \approx 0\) means strong heterophily.</p>
 
     <div class="callout callout-intuition">

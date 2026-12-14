@@ -26,9 +26,8 @@ assets/math.js). Authors write inline math as \\( ... \\) and display math as
      with one row per symbol. Several display blocks in a row may share one
      legend after the last of them. A formula whose every symbol is already
      explained in the same sentence can opt out with data-legend="none" on its
-     block. Pages listed in scripts/math-legend-allowlist.txt are legacy pages
-     not yet retrofitted; they are skipped, and the check fails when a listed
-     page no longer needs to be there, so the list only shrinks.
+     block. There is no allowlist: every page on the site follows this rule
+     (the last legacy pages were retrofitted on 13 Dec 2026).
 
 Usage: python3 scripts/check-math.py
 """
@@ -57,7 +56,6 @@ BOX_DRAWING = re.compile("[\u2500-\u257f\u25b2-\u25c4]")
 # in prose only symbols that never belong outside a formula
 PROSE_SYMBOLS = re.compile("[∑∏√∫∂∇∝²³⁴ⁿᵀ]")
 ASSET = re.compile(r'<script defer src="[^"]*assets/math\.js"></script>')
-ALLOWLIST = ROOT / "scripts" / "math-legend-allowlist.txt"
 BLOCKS = {"p", "div", "li", "td", "th", "dd", "figcaption", "blockquote", "section", "details", "summary"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -225,12 +223,7 @@ def legend_problems(rel, src):
 def main() -> int:
     problems, formulas, owners = [], [], []
     pages = 0
-    allow = set()
-    if ALLOWLIST.exists():
-        allow = {ln.strip() for ln in ALLOWLIST.read_text(encoding="utf-8").splitlines()
-                 if ln.strip() and not ln.lstrip().startswith("#")}
     legend_total = legend_missing = 0
-    legacy_left = 0
     for p in sorted(ROOT.rglob("*.html")):
         if ".git" in p.parts:
             continue
@@ -275,15 +268,8 @@ def main() -> int:
                 problems.append(f"{where}: plain-text math near {around(rest, m)!r}; write it as \\( ... \\)")
         lp, n_disp = legend_problems(rel, src)
         legend_total += n_disp
-        if rel in allow:
-            allow.discard(rel)
-            if lp:
-                legacy_left += len(lp)
-            else:
-                problems.append(f"{rel}: every display formula has a legend now; remove it from scripts/math-legend-allowlist.txt")
-        else:
-            legend_missing += len(lp)
-            problems.extend(lp)
+        legend_missing += len(lp)
+        problems.extend(lp)
         if page_has_math:
             pages += 1
             if not ASSET.search(src):
@@ -301,12 +287,9 @@ def main() -> int:
         for err in json.loads(res.stdout or "[]"):
             problems.append(f"{owners[err['i']]}: KaTeX cannot render {short(formulas[err['i']]['tex'], 70)!r}: {err['error']}")
 
-    for gone in sorted(allow):
-        problems.append(f"scripts/math-legend-allowlist.txt: {gone} is not a page; remove it from the list")
     for pr in problems:
         print(pr)
-    print(f"legends: {legend_total} display formula(s); {legacy_left} without a legend on allowlisted legacy pages "
-          f"(scripts/math-legend-allowlist.txt), {legend_missing} missing elsewhere")
+    print(f"legends: {legend_total} display formula(s), {legend_missing} without a legend")
     print(f"{len(formulas)} formula(s) on {pages} page(s), {len(problems)} problem(s)")
     return 1 if problems else 0
 

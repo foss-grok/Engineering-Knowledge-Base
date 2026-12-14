@@ -70,8 +70,8 @@
       </div>
       <div class="hub-track hub-track-research">
         <h2>Try it</h2>
-        <p>Drag vectors, change a matrix and watch the plane bend, step through Gaussian elimination, hunt for eigenvectors, or compress a picture with the SVD, all in your browser.</p>
-        <p><a href="../Interactive Labs/vectors-matrices.html"><strong>Open the Vectors &amp; Matrices lab</strong></a> &middot; <a href="../Interactive Labs/linear-systems.html"><strong>Open the Linear Systems lab</strong></a> &middot; <a href="../Interactive Labs/eigenvectors.html"><strong>Open the Eigenvector Explorer</strong></a> &middot; <a href="../Interactive Labs/svd-low-rank.html"><strong>Open the SVD &amp; Low-Rank lab</strong></a></p>
+        <p>Drag vectors, change a matrix and watch the plane bend, step through Gaussian elimination, hunt for eigenvectors, compress a picture with the SVD, or race optimizers down a loss surface, all in your browser.</p>
+        <p><a href="../Interactive Labs/vectors-matrices.html"><strong>Open the Vectors &amp; Matrices lab</strong></a> &middot; <a href="../Interactive Labs/linear-systems.html"><strong>Open the Linear Systems lab</strong></a> &middot; <a href="../Interactive Labs/eigenvectors.html"><strong>Open the Eigenvector Explorer</strong></a> &middot; <a href="../Interactive Labs/svd-low-rank.html"><strong>Open the SVD &amp; Low-Rank lab</strong></a> &middot; <a href="../Interactive Labs/einsum-broadcasting.html"><strong>Open the Einsum &amp; Broadcasting lab</strong></a> &middot; <a href="../Interactive Labs/gradient-descent.html"><strong>Open the Gradient Descent Playground</strong></a></p>
       </div>
     </div>
 
@@ -92,6 +92,9 @@
       <li><a class="card" href="learn/Linear-Algebra/math-pca.html"><span class="card-title">PCA From Scratch</span><span class="card-text">Center, build the covariance, derive PCA two ways, work the ratings matrix by hand, then randomized PCA and steering vectors.</span><span class="card-go">Read guide</span></a></li>
       <li><a class="card" href="learn/Linear-Algebra/math-lu-qr-cholesky.html"><span class="card-title">LU, QR &amp; Cholesky</span><span class="card-text">How solvers really work: pivoting, Householder QR by hand, Cholesky, Gaussian processes, then CholeskyQR in Dion, sketching and low precision.</span><span class="card-go">Read guide</span></a></li>
       <li><a class="card" href="learn/Linear-Algebra/math-tensors-einsum-broadcasting.html"><span class="card-title">Tensors, Einsum &amp; Broadcasting</span><span class="card-text">Shapes, strides, reductions, the broadcasting rule and einsum, then attention, GQA, DeepSeek MLA absorption and 4-bit block scaling as tensor code.</span><span class="card-go">Read guide</span></a></li>
+      <li><a class="card" href="learn/Calculus/math-limits-derivatives.html"><span class="card-title">Limits, Continuity &amp; Derivatives</span><span class="card-text">Slopes from limits, continuity, kinks and ReLU, numerical derivatives, gradient descent in 1D and the straight-through estimator.</span><span class="card-go">Read guide</span></a></li>
+      <li><a class="card" href="learn/Calculus/math-derivative-rules-chain-rule.html"><span class="card-title">Derivative Rules &amp; the Chain Rule</span><span class="card-text">Product, quotient and chain rules, activation and loss derivatives, vanishing gradients, backprop by hand, residuals and mHC.</span><span class="card-go">Read guide</span></a></li>
+      <li><a class="card" href="learn/Calculus/math-partial-derivatives-gradients.html"><span class="card-title">Partial Derivatives &amp; Gradients</span><span class="card-text">The gradient as the steepest direction, ML loss gradients, gradient descent and its learning-rate limit, saddles, sign descent and Muon.</span><span class="card-go">Read guide</span></a></li>
       </ul>
     </section>
 
@@ -141,10 +144,10 @@
           <h3>2. Calculus</h3>
           <p>How a tiny change in a weight changes the loss: the engine of training.</p>
           <ol>
-            <li>Limits, continuity &amp; derivatives <span class="chip chip-next">coming next</span></li>
-            <li>Derivative rules &amp; the chain rule</li>
-            <li>Partial derivatives &amp; gradients</li>
-            <li>Jacobians &amp; Hessians</li>
+            <li><a href="learn/Calculus/math-limits-derivatives.html">Limits, continuity &amp; derivatives (rates of change, epsilon-delta, kinks and ReLU, numerical derivatives, 1D gradient descent; the straight-through estimator in quantized training)</a> <span class="chip chip-done">done</span> <span class="chip chip-trend">trending</span></li>
+            <li><a href="learn/Calculus/math-derivative-rules-chain-rule.html">Derivative rules &amp; the chain rule (activation and loss derivatives, the log-derivative trick, vanishing gradients, backprop on one neuron; hyper-connections and DeepSeek's mHC)</a> <span class="chip chip-done">done</span> <span class="chip chip-trend">trending</span></li>
+            <li><a href="learn/Calculus/math-partial-derivatives-gradients.html">Partial derivatives &amp; gradients (directional derivatives, ML loss gradients, gradient descent and the 2 over lambda max limit, saddles; sign descent, Lion and Muon as steepest descent under other norms)</a> <span class="chip chip-done">done</span> <span class="chip chip-trend">trending</span></li>
+            <li>Jacobians &amp; Hessians <span class="chip chip-next">coming next</span></li>
             <li>Taylor series: linear and quadratic approximation</li>
             <li>Matrix calculus: gradients of common expressions</li>
             <li>Backpropagation by hand</li>

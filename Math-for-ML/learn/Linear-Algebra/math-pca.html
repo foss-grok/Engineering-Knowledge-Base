@@ -284,7 +284,7 @@
       <div><dt>\(\arg\max_{\mathbf{u}}\)</dt><dd>"the \(\mathbf{u}\) that makes the following as large as possible"</dd></div>
       <div><dt>\(\mathbf{u}^\top\mathbf{u} = 1\)</dt><dd>the constraint: only unit vectors are allowed</dd></div>
     </dl>
-    <p><strong>Lagrange multipliers.</strong> To maximize with a constraint, add the constraint times a new unknown number \(\lambda\) and set the gradient to zero. (The idea: at the best point, you cannot climb any higher without leaving the circle of unit vectors, so the uphill direction must point straight out of the circle. The <a href="../../math-for-ml.html#syllabus">calculus part</a> of this subject will cover it in full.)</p>
+    <p><strong>Lagrange multipliers.</strong> To maximize with a constraint, add the constraint times a new unknown number \(\lambda\) and set the gradient to zero. (The idea: at the best point, you cannot climb any higher without leaving the circle of unit vectors, so the uphill direction must point straight out of the circle. Why the gradient points straight out of a level curve is shown on the <a href="../Calculus/math-partial-derivatives-gradients.html#directional">gradients page</a>.)</p>
     <p>\[ \mathcal{L}(\mathbf{u}, \lambda) = \mathbf{u}^\top C\,\mathbf{u} - \lambda\left(\mathbf{u}^\top\mathbf{u} - 1\right), \qquad \nabla_{\mathbf{u}}\mathcal{L} = 2C\mathbf{u} - 2\lambda\mathbf{u} = \mathbf{0} \;\Longrightarrow\; C\mathbf{u} = \lambda\mathbf{u} \]</p>
     <dl class="math-legend">
       <div><dt>\(\mathcal{L}\)</dt><dd>the Lagrangian: the goal minus \(\lambda\) times "how far we are from the constraint"</dd></div>
@@ -567,7 +567,7 @@ print(pca.explained_variance_ratio_)        # [0.968 0.032]
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="math-svd-low-rank.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Singular Value Decomposition &amp; Low-Rank Approximation</span></a>
     <a class="prev-next-next" href="math-lu-qr-cholesky.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">LU, QR &amp; Cholesky Decompositions</span></a>
-    <p class="prev-next-step">Page 11 of 13 in the suggested reading order</p>
+    <p class="prev-next-step">Page 11 of 16 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 

@@ -1957,6 +1957,7 @@ figure.diagram figcaption {
 .dg-plot-3 { stroke: var(--dg-accent-3); stroke-width: 2; fill: none; stroke-dasharray: 5 4; }
 .dg-dot { fill: var(--dg-accent-3); }
 .dg-dot-2 { fill: var(--dg-accent-2); }
+.dg-dot-open { fill: var(--dg-bg); stroke: var(--dg-accent); stroke-width: 2; }
 /* Coordinate-plane drawings for the Math for ML pages (scripts/diagrams_math.py) */
 .dg-grid { stroke: var(--dg-stroke); stroke-width: 0.6; opacity: 0.45; }
 .dg-axis { stroke: var(--dg-muted); stroke-width: 1.4; }
