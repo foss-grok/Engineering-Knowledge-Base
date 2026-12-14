@@ -1989,6 +1989,368 @@ def norm_steepest():
     return f, PG, "The steepest step depends on how you measure step size. The usual gradient is the answer for the Euclidean ruler only."
 
 
+JH = CA + "math-jacobians-hessians.html"
+TS = CA + "math-taylor-series.html"
+
+
+def jac_layout():
+    d = Diagram("m-jacobian-layout", 760, 300, "The Jacobian matrix: one row per output, one column per input",
+                "A function with 3 inputs x1, x2, x3 and 2 outputs f1, f2 has a 2 by 3 Jacobian. Entry in row i and column j is the "
+                "partial derivative of output i with respect to input j. Row 1 is the gradient of f1, laid flat. Column 2 says how a "
+                "nudge to x2 moves both outputs.")
+    X0, Y0, CW, CH = 200, 66, 120, 52
+    for i in range(2):
+        cells = [(f"c{i}{j}", CW, f"∂f{'₁₂'[i]}/∂x{'₁₂₃'[j]}", (), "dg-hl" if j == 1 else ("dg-hl-2" if i == 0 else "dg-box"))
+                 for j in range(3)]
+        d.strip(f"row{i}", X0, Y0 + i * (CH + 8), cells, CH)
+    for j in range(3):
+        d.note(X0 + CW * j + CW / 2, Y0 - 16, f"input x{'₁₂₃'[j]}", cls="dg-n")
+    for i in range(2):
+        d.note(X0 - 16, Y0 + i * (CH + 8) + CH / 2 + 5, f"output f{'₁₂'[i]}", anchor="end", cls="dg-n")
+    d.note(X0 + 3 * CW + 20, Y0 + CH / 2 + 5, "row 1 = (∇f₁)ᵀ", anchor="start", cls="dg-n")
+    d.note(X0 + 3 * CW + 20, Y0 + CH / 2 + 23, "the gradient of f₁, laid flat", anchor="start")
+    d.note(X0 + CW * 1.5, Y0 + 2 * CH + 34, "column 2: how a nudge to x₂ moves every output", cls="dg-n")
+    d.note(380, 236, "Shape rule: J has m rows (outputs) and n columns (inputs), so J is m × n and JΔx has the output's shape.", )
+    d.note(380, 260, "Here m = 2 and n = 3. For a scalar loss, m = 1 and the Jacobian is the gradient written as a row.")
+    return d, JH, "Read across a row to see what one output depends on. Read down a column to see what one input affects."
+
+
+def jac_local():
+    f = Figure("m-jacobian-local", 760, 380, "Near a point, a curved map looks like its Jacobian",
+               "Left: a grid in the (x, y) plane with a small shaded square around the point (1, 0.5). Right: the map F(x, y) = "
+               "(x squared minus y squared, 2 x y) bends the grid lines into curves and sends the square to a curved patch around (0.75, 1). "
+               "The dashed parallelogram is the square mapped by the Jacobian J = [[2, -1], [1, 2]] instead of by F. It nearly matches the "
+               "curved patch. Its area is det J = 5 times the square's area.")
+    F = lambda x, y: (x * x - y * y, 2 * x * y)
+    L = f.axes((30, 40, 270, 270), (0.5, 1.5), (0.0, 1.0))
+    R = f.axes((420, 40, 320, 300), (-0.6, 2.1), (0.0, 2.6))
+    gx = [0.6 + 0.2 * k for k in range(5)]
+    for v in gx:
+        f.line(L.px(v, 0.1), L.px(v, 0.9), "dg-grid", guard=False, z=0)
+        f.polyline([R.px(*F(v, 0.1 + 0.8 * i / 40)) for i in range(41)], "dg-v0", guard=False)
+    for v in [0.1 + 0.2 * k for k in range(5)]:
+        f.line(L.px(0.6, v), L.px(1.4, v), "dg-grid", guard=False, z=0)
+        f.polyline([R.px(*F(0.6 + 0.8 * i / 40, v)) for i in range(41)], "dg-v0", guard=False)
+    sq = [(0.9, 0.4), (1.1, 0.4), (1.1, 0.6), (0.9, 0.6)]
+    L.polygon(sq, "dg-fill-1")
+    L.dot((1, 0.5), "dg-dot", 4.5)
+    edge = []
+    for (a, b), (c, e) in zip(sq, sq[1:] + sq[:1]):
+        edge += [F(a + (c - a) * t / 20, b + (e - b) * t / 20) for t in range(20)]
+    R.polygon(edge, "dg-fill-1")
+    J = ((2, -1), (1, 2))
+    par = [(0.75 + J[0][0] * (x - 1) + J[0][1] * (y - 0.5), 1 + J[1][0] * (x - 1) + J[1][1] * (y - 0.5)) for x, y in sq]
+    for p, q in zip(par, par[1:] + par[:1]):
+        R.seg(p, q, "dg-plot-3", dash=True, guard=False)
+    R.dot((0.75, 1), "dg-dot", 4.5)
+    f.arrow((312, 175), (408, 175), 1, guard=False)
+    f.text(360, 162, "F", "dg-c1")
+    f.text(165, 28, "input plane: a small square", "dg-c1")
+    f.text(580, 28, "output plane: F bends the grid", "dg-c1")
+    f.text(165, 334, "square of side 0.2 around (1, 0.5)", "dg-s")
+    f.text(165, 352, "area 0.04", "dg-s")
+    f.text(560, 360, "dashed: J times the square. Area 5 × 0.04 = 0.2 = |det J| × 0.04", "dg-s")
+    return f, JH, "Zoom in far enough and F acts like the matrix J: it turns small squares into parallelograms whose area is |det J| times larger."
+
+
+def jvp_vjp():
+    d = Diagram("m-jvp-vjp", 760, 330, "Forward mode multiplies Jacobians from the input side, reverse mode from the loss side",
+                "A network x to h to z to the loss L has Jacobians J1 (size h by n), J2 (size k by h) and J3 (size 1 by k). The gradient "
+                "is J3 J2 J1. Forward mode pushes a tangent vector v of size n through J1, J2 and J3, giving one number per pass: one "
+                "directional derivative. Reverse mode pulls the row vector 1 back through J3, J2 and J1, giving the whole gradient of size "
+                "n in one pass. That is backpropagation.")
+    d.group(14, 14, 732, 128, "FORWARD MODE (JVP): left to right")
+    d.box("v", 30, 54, 120, 64, "v", ["size n"])
+    d.box("a1", 220, 54, 120, 64, "J₁v", ["size h"], cls="dg-hl")
+    d.box("a2", 410, 54, 120, 64, "J₂J₁v", ["size k"], cls="dg-hl")
+    d.box("a3", 600, 54, 130, 64, "J₃J₂J₁v", ["1 number"], cls="dg-hl")
+    d.arrow("v", "a1", label="J₁")
+    d.arrow("a1", "a2", label="J₂")
+    d.arrow("a2", "a3", label="J₃")
+    d.group(14, 158, 732, 128, "REVERSE MODE (VJP): right to left")
+    d.box("g", 24, 198, 150, 64, "∇L = 1·J₃J₂J₁", ["size n"], cls="dg-hl-2")
+    d.box("b2", 220, 198, 120, 64, "1·J₃J₂", ["size h"], cls="dg-hl-2")
+    d.box("b3", 410, 198, 120, 64, "1·J₃", ["size k"], cls="dg-hl-2")
+    d.box("u", 600, 198, 130, 64, "1", ["dL/dL"])
+    d.arrow("u", "b3", fa="l", fb="r", label="J₃")
+    d.arrow("b3", "b2", fa="l", fb="r", label="J₂")
+    d.arrow("b2", "g", fa="l", fb="r", label="J₁")
+    d.note(380, 312, "One forward pass gives one directional derivative. One reverse pass gives all n gradient entries of a scalar loss.")
+    return d, JH, "Nobody builds the full Jacobians. Forward mode carries a vector forward (JVP); reverse mode carries a row vector backward (VJP)."
+
+
+def _contour_cubic(a, c, xr, yr):
+    """Level set x^3 - 3xy + y^2 = c drawn as y = (3x +- sqrt(D)) / 2 with D = 9x^2 - 4x^3 + 4c."""
+    D = lambda x: 9 * x * x - 4 * x ** 3 + 4 * c
+    n = 700
+    xs = [xr[0] + (xr[1] - xr[0]) * i / n for i in range(n + 1)]
+
+    def root(x0, x1):
+        for _ in range(60):
+            m = (x0 + x1) / 2
+            if (D(m) >= 0) == (D(x0) >= 0):
+                x0 = m
+            else:
+                x1 = m
+        return (x0 + x1) / 2
+    runs, cur = [], []
+    for i, x in enumerate(xs):
+        if D(x) >= 0:
+            if not cur and i > 0:
+                cur.append(("r", root(xs[i - 1], x)))
+            cur.append(("x", x))
+        elif cur:
+            cur.append(("r", root(xs[i - 1], x)))
+            runs.append(cur)
+            cur = []
+    if cur:
+        runs.append(cur)
+    for run in runs:
+        xsr = [v for _, v in run]
+        plus = [(x, (3 * x + math.sqrt(max(D(x), 0))) / 2) for x in xsr]
+        minus = [(x, (3 * x - math.sqrt(max(D(x), 0))) / 2) for x in xsr]
+        closed_l, closed_r = run[0][0] == "r", run[-1][0] == "r"
+        segs = []
+        if closed_r and closed_l:
+            segs = [plus + minus[::-1] + plus[:1]]
+        elif closed_r:
+            segs = [plus + minus[::-1]]
+        elif closed_l:
+            segs = [minus[::-1] + plus]
+        else:
+            segs = [plus, minus]
+        for s in segs:
+            pts, out = [], []
+            for (x, y) in s:
+                if yr[0] <= y <= yr[1]:
+                    pts.append(a.px(x, y))
+                elif pts:
+                    out.append(pts)
+                    pts = []
+            if pts:
+                out.append(pts)
+            for p in out:
+                if len(p) > 1:
+                    a.f.polyline(p, "dg-plot-2", guard=False)
+
+
+def hess_critical():
+    f = Figure("m-hessian-critical", 760, 400, "Contours of f(x, y) = x cubed minus 3 x y plus y squared, with a saddle and a minimum",
+               "Contour lines of f. Two points have zero gradient. At (0, 0) the Hessian [[0, -3], [-3, 2]] has eigenvalues about 4.16 "
+               "and -2.16, one positive and one negative, so it is a saddle: f curves up along one arrow and down along the other. At "
+               "(1.5, 2.25) the Hessian [[9, -3], [-3, 2]] has eigenvalues about 10.11 and 0.89, both positive, so it is a local minimum "
+               "with f = -1.6875, circled by closed contour loops.")
+    a = f.axes((40, 20, 440, 340), (-1.5, 3.0), (-1.0, 4.0))
+    a.grid(1)
+    for c in (-1.5, -1.0, -0.4, 0.0, 1.5, 4.0):
+        _contour_cubic(a, c, (-1.5, 3.0), (-1.0, 4.0))
+    up = (0.585, -0.811)
+    dn = (0.811, 0.585)
+    a.vec((0, 0), (0.9 * up[0], 0.9 * up[1]), 1)
+    a.vec((0, 0), (-0.9 * up[0], -0.9 * up[1]), 1)
+    a.vec((0, 0), (0.9 * dn[0], 0.9 * dn[1]), 3)
+    a.vec((0, 0), (-0.9 * dn[0], -0.9 * dn[1]), 3)
+    a.dot((0, 0), "dg-dot", 5)
+    a.dot((1.5, 2.25), "dg-dot-1", 5)
+    a.label((1.5, 2.25), "minimum", "dg-n", "start", dx=12, dy=-6)
+    a.label((-1.35, 0.55), "saddle", "dg-n", "start")
+    X = 500
+    f.text(X, 40, "∇f = (3x² − 3y, −3x + 2y)", "dg-n", "start")
+    f.text(X, 62, "zero at (0, 0) and (1.5, 2.25)", "dg-s", "start")
+    f.text(X, 104, "saddle at (0, 0)", "dg-c3", "start")
+    f.text(X, 126, "H = [[0, −3], [−3, 2]]", "dg-s", "start")
+    f.text(X, 146, "λ ≈ 4.16 and −2.16: mixed signs", "dg-s", "start")
+    f.text(X, 166, "teal: curves up · pink: curves down", "dg-s", "start")
+    f.text(X, 208, "minimum at (1.5, 2.25)", "dg-c1", "start")
+    f.text(X, 230, "H = [[9, −3], [−3, 2]]", "dg-s", "start")
+    f.text(X, 250, "λ ≈ 10.11 and 0.89: both positive", "dg-s", "start")
+    f.text(X, 270, "f = −1.6875, closed loops around it", "dg-s", "start")
+    f.text(X, 312, "contour levels:", "dg-s", "start")
+    f.text(X, 330, "−1.5, −1, −0.4, 0, 1.5, 4", "dg-s", "start")
+    f.text(380, 392, "The gradient is zero at both points. Only the Hessian's eigenvalue signs tell them apart.", "dg-s")
+    return f, JH, "Same zero gradient, different shape: mixed-sign Hessian eigenvalues mean a saddle, all-positive mean a minimum."
+
+
+def gauss_newton():
+    d = Diagram("m-gauss-newton", 760, 250, "The Hessian of a loss splits into a Gauss-Newton part and a model-curvature part",
+                "The Hessian of the loss with respect to the weights equals the Gauss-Newton matrix, J transpose times the Hessian of "
+                "the loss with respect to the outputs times J, plus a second term: the sum over outputs of the loss's slope for that output "
+                "times the Hessian of that output with respect to the weights. The first part is always positive semidefinite for MSE and "
+                "cross-entropy. The second can be negative and shrinks when the model fits the data.")
+    d.box("h", 20, 50, 190, 84, "∇²L (weights)", ["full Hessian", "can be indefinite"])
+    d.box("gn", 260, 50, 220, 84, "Jᵀ · ∇²L(z) · J", ["Gauss-Newton matrix", "always PSD for MSE, CE"], cls="dg-hl")
+    d.box("r", 530, 50, 210, 84, "Σₐ (∂L/∂zₐ) ∇²zₐ", ["model's own curvature", "may be negative"], cls="dg-hl-2")
+    d.note(235, 98, "=", cls="dg-n")
+    d.note(505, 98, "+", cls="dg-n")
+    d.note(370, 168, "∇²L(z): the loss's curvature in z,", cls="dg-s")
+    d.note(370, 186, "seen through the Jacobian J", cls="dg-s")
+    d.note(635, 168, "weighted by the residuals ∂L/∂z,", cls="dg-s")
+    d.note(635, 186, "small when the model fits well", cls="dg-s")
+    d.note(380, 230, "z = model outputs (logits), J = ∂z/∂w. Gauss-Newton, Fisher (for cross-entropy) and K-FAC all keep the first part.")
+    return d, JH, "Second-order optimizers usually keep only the Gauss-Newton part: it is never negative, so its steps always point downhill."
+
+
+def taylor_orders():
+    f = Figure("m-taylor-orders", 760, 360, "Taylor polynomials of sin x around 0 of order 1, 3 and 5",
+               "The curve sin x from -5 to 5, with its Taylor polynomials around 0. Order 1 is the line y = x, good only near 0. "
+               "Order 3, x minus x cubed over 6, follows sin x until about x = 1.5. Order 5 adds x to the fifth over 120 and follows it "
+               "until about x = 2.5. Each extra term widens the region where the polynomial matches.")
+    a = f.axes((40, 20, 520, 300), (-5, 5), (-2.5, 2.5))
+    a.grid(1)
+    a.curve(math.sin, -5, 5, "dg-plot", n=200)
+    a.curve(lambda x: x, -5, 5, "dg-v0", n=40)
+    a.curve(lambda x: x - x ** 3 / 6, -5, 5, "dg-plot-2", n=200)
+    a.curve(lambda x: x - x ** 3 / 6 + x ** 5 / 120, -5, 5, "dg-plot-3", n=200)
+    X = 580
+    f.text(X, 50, "sin x", "dg-c1", "start")
+    f.text(X, 82, "order 1: x", "dg-n", "start")
+    f.text(X, 114, "order 3: x − x³/6", "dg-c2", "start")
+    f.text(X, 146, "order 5: + x⁵/120", "dg-c3", "start")
+    f.text(X, 196, "at x = 0.5:", "dg-s", "start")
+    f.text(X, 216, "sin = 0.479426", "dg-s", "start")
+    f.text(X, 236, "order 1: 0.5", "dg-s", "start")
+    f.text(X, 256, "order 3: 0.479167", "dg-s", "start")
+    f.text(X, 276, "order 5: 0.479427", "dg-s", "start")
+    f.text(300, 350, "More terms match sin x over a wider range. Near 0, even order 3 is almost exact.", "dg-s")
+    return f, TS, "Each higher order adds a correction term and stays close to sin x over a wider stretch around the center."
+
+
+def taylor_radius():
+    f = Figure("m-taylor-radius", 760, 360, "Taylor polynomials of ln(1 + x) only work for x between -1 and 1",
+               "The curve ln(1 + x) for x from -0.9 to 2.5 with its Taylor polynomials around 0 of order 2, 5 and 12. Left of x = 1 "
+               "the higher orders hug the curve more closely. Right of x = 1 they swing away wildly, and higher orders swing away faster: "
+               "the series has radius of convergence 1.")
+    a = f.axes((40, 20, 520, 300), (-1, 2.5), (-2.5, 2.5))
+    a.grid(1)
+
+    def T(n):
+        return lambda x: sum((-1) ** (k + 1) * x ** k / k for k in range(1, n + 1))
+    a.curve(lambda x: math.log(1 + x), -0.92, 2.5, "dg-plot", n=200)
+    a.curve(T(2), -1, 2.5, "dg-v0", n=120)
+    a.curve(T(5), -1, 2.5, "dg-plot-2", n=200)
+    a.curve(T(12), -1, 2.5, "dg-plot-3", n=300)
+    a.seg((1, -2.5), (1, 2.5), "dg-v0", dash=True, guard=False)
+    X = 580
+    f.text(X, 50, "ln(1 + x)", "dg-c1", "start")
+    f.text(X, 82, "order 2", "dg-n", "start")
+    f.text(X, 114, "order 5", "dg-c2", "start")
+    f.text(X, 146, "order 12", "dg-c3", "start")
+    f.text(X, 196, "dashed line: x = 1", "dg-s", "start")
+    f.text(X, 216, "inside: more terms help", "dg-s", "start")
+    f.text(X, 236, "outside: more terms hurt", "dg-s", "start")
+    f.text(300, 350, "A Taylor series can stop working past a distance called its radius of convergence. Here it is 1.", "dg-s")
+    return f, TS, "Inside the radius of convergence, more terms mean a better fit. Outside it, the polynomials fly away."
+
+
+def newton_steps():
+    f = Figure("m-newton-steps", 760, 360, "Newton's method jumps to the bottom of a fitted parabola",
+               "The curve f(x) = e to the x minus 2x, with its minimum at x = ln 2, about 0.693. At x0 = 0 the quadratic Taylor model "
+               "1 - x + x squared over 2 has its bottom at x = 1, so Newton jumps to x1 = 1. At x1 the new parabola has its bottom at "
+               "about 0.736, the next point x2. The next jumps land at 0.69404 and 0.693148: the error roughly squares each step.")
+    fn = lambda x: math.exp(x) - 2 * x
+    a = f.axes((50, 20, 480, 290), (-0.6, 1.9), (0.4, 2.2))
+    a.curve(fn, -0.6, 1.9, "dg-plot", n=200)
+    a.curve(lambda x: 1 - x + x * x / 2, -0.6, 1.9, "dg-plot-2", n=120)
+    e = math.e
+    q1 = lambda x: (e - 2) + (e - 2) * (x - 1) + e / 2 * (x - 1) ** 2
+    a.curve(q1, -0.6, 1.9, "dg-plot-3", n=120)
+    for x0 in (0.0, 1.0, 0.7357588823):
+        a.dot((x0, fn(x0)), "dg-dot", 4.5)
+    a.label((0.0, 1.0), "x₀ = 0", "dg-n", "end", dx=-8, dy=18)
+    a.label((1.0, fn(1.0)), "x₁ = 1", "dg-n", "start", dx=8, dy=18)
+    a.label((0.7358, fn(0.7358)), "x₂ ≈ 0.736", "dg-n", "end", dx=-8, dy=24)
+    X = 550
+    f.text(X, 50, "f(x) = eˣ − 2x", "dg-c1", "start")
+    f.text(X, 82, "model at x₀: 1 − x + x²/2", "dg-c2", "start")
+    f.text(X, 102, "bottom at x = 1", "dg-s", "start")
+    f.text(X, 134, "model at x₁ (dashed)", "dg-c3", "start")
+    f.text(X, 154, "bottom at x ≈ 0.736", "dg-s", "start")
+    f.text(X, 196, "error |x − ln 2|:", "dg-s", "start")
+    f.text(X, 216, "0.69, 0.31, 0.043,", "dg-s", "start")
+    f.text(X, 236, "0.00090, 0.0000004", "dg-s", "start")
+    f.text(X, 256, "(roughly squares each step)", "dg-s", "start")
+    f.text(300, 346, "Newton: fit the quadratic Taylor model at the current point, then jump to its minimum.", "dg-s")
+    return f, TS, "Each Newton step replaces f by its quadratic Taylor model and jumps to the model's minimum."
+
+
+def quad_lr():
+    f = Figure("m-quad-lr", 760, 350, "The quadratic Taylor model picks a learning rate along the gradient",
+               "For f(x, y) = x squared + 3 y squared + 0.5 x to the fourth at (1, 1), the gradient is (4, 6). The solid curve is the "
+               "true loss after a step of size eta along minus the gradient. The dashed parabola is its quadratic Taylor model "
+               "4.5 - 52 eta + 172 eta squared. The model's minimum is at eta about 0.151, and the model returns to the starting "
+               "loss at about 0.302, twice that. Beyond it the step makes things worse.")
+    phi = lambda t: (1 - 4 * t) ** 2 + 3 * (1 - 6 * t) ** 2 + 0.5 * (1 - 4 * t) ** 4
+    q = lambda t: 4.5 - 52 * t + 172 * t * t
+    a = f.axes((50, 20, 480, 280), (0, 0.36), (0, 5.2))
+    a.grid(1, ticks=False)
+    for k in (0.1, 0.2, 0.3):
+        X, Y = a.px(k, 0)
+        f.text(X, Y + 16, fmt(k), "dg-tick", check=False, tick=True)
+    for k in (1, 2, 3, 4, 5):
+        X, Y = a.px(0, k)
+        f.text(X - 6, Y + 4, str(k), "dg-tick", anchor="end", check=False, tick=True)
+    a.curve(phi, 0, 0.36, "dg-plot", n=120)
+    a.curve(q, 0, 0.36, "dg-plot-3", n=120)
+    es = 52 / 344
+    a.seg((es, 0), (es, q(es)), "dg-v0", dash=True, guard=False)
+    a.seg((2 * es, 0), (2 * es, 4.5), "dg-v0", dash=True, guard=False)
+    a.dot((es, q(es)), "dg-dot", 4.5)
+    a.dot((2 * es, 4.5), "dg-dot", 4.5)
+    a.dot((0, 4.5), "dg-dot-1", 4.5)
+    a.label((0, 4.5), "start: loss 4.5", "dg-n", "start", dx=10, dy=-8)
+    a.label((es, 1.3), "η* ≈ 0.151", "dg-n")
+    a.label((2 * es, 4.5), "2η* ≈ 0.302", "dg-n", "end", dx=-10, dy=-8)
+    X = 550
+    f.text(X, 50, "true loss along −g", "dg-c1", "start")
+    f.text(X, 82, "quadratic model", "dg-c3", "start")
+    f.text(X, 102, "4.5 − 52η + 172η²", "dg-s", "start")
+    f.text(X, 142, "η* = ‖g‖² / gᵀHg", "dg-n", "start")
+    f.text(X, 162, "= 52 / 344 ≈ 0.151", "dg-s", "start")
+    f.text(X, 202, "the model says: any η", "dg-s", "start")
+    f.text(X, 222, "below 2η* lowers the loss", "dg-s", "start")
+    f.text(X, 262, "the true curve is lower", "dg-s", "start")
+    f.text(X, 282, "here; the model is local", "dg-s", "start")
+    f.text(300, 338, "Horizontal axis: step size η. The quadratic model is exact at η = 0 and drifts away for big steps.", "dg-s")
+    return f, TS, "Along the gradient, the quadratic model is a parabola in the step size. Its bottom is the best step; twice that is where gains vanish."
+
+
+def taylorseer_fig():
+    f = Figure("m-taylorseer", 760, 360, "Forecasting skipped diffusion steps: reuse, first order and second order",
+               "A feature value changes smoothly over denoising steps (solid curve, rising and slowly levelling off). The model is fully run at "
+               "steps 0, 4 and 8 (big dots). For steps 9 to 12 it is skipped. Reusing the step 8 value gives flat open dots that fall "
+               "further behind (error 0.20 at step 12). A first-order forecast extends the slope from steps 4 to 8 and overshoots "
+               "(error 0.13). A second-order forecast also uses the bend from steps 0, 4 and 8 and stays closest (error 0.02).")
+    F = lambda s: 1.4 * (1 - math.exp(-0.12 * s))
+    a = f.axes((50, 30, 500, 270), (-0.5, 13), (-0.15, 1.3))
+    for s in range(0, 13):
+        X, Y = a.px(s, -0.15)
+        f.text(X, Y + 16, str(s), "dg-tick", check=False, tick=True)
+    f.line(a.px(-0.5, -0.15), a.px(13, -0.15), "dg-axis", guard=False, z=0)
+    a.curve(F, 0, 12.6, "dg-plot", n=160)
+    f0, f4, f8 = F(0), F(4), F(8)
+    d1 = (f8 - f4) / 4
+    d2 = (f8 - 2 * f4 + f0) / 16
+    for s in (9, 10, 11, 12):
+        k = s - 8
+        a.dot((s, f8), "dg-dot-open", 4)
+        a.dot((s, f8 + d1 * k), "dg-dot-2", 4)
+        a.dot((s, f8 + d1 * k + 0.5 * d2 * k * k), "dg-dot", 4)
+    for s in (0, 4, 8):
+        a.dot((s, F(s)), "dg-dot-1", 6)
+    a.label((0, F(0)), "full run", "dg-n", "start", dx=10, dy=18)
+    X = 570
+    f.text(X, 60, "true feature", "dg-c1", "start")
+    f.text(X, 92, "big dots: model was run", "dg-s", "start")
+    f.text(X, 132, "open dots: reuse step 8", "dg-n", "start")
+    f.text(X, 164, "first order (slope)", "dg-c2", "start")
+    f.text(X, 196, "second order (+ bend)", "dg-c3", "start")
+    f.text(X, 236, "TaylorSeer (ICCV 2025)", "dg-s", "start")
+    f.text(X, 256, "estimates the slope and", "dg-s", "start")
+    f.text(X, 276, "bend by finite differences", "dg-s", "start")
+    f.text(300, 336, "Horizontal axis: denoising step. Steps 9 to 12 are not computed, only forecast.", "dg-s")
+    return f, TS, "Reusing a cached feature ignores how it moves. A Taylor forecast from the last full steps follows the trend."
+
+
 DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             vec_arrow, vec_add, norm_balls, dot_proj, cos_cases,
             matmul_shapes, lin_map, rotation, order_matters,
@@ -2001,7 +2363,9 @@ DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             tensor_ranks, broadcast_fig, einsum_attention, block_scaling,
             secant_tangent, discontinuities, f_and_fprime, fd_error, ste_fig,
             product_rule_fig, chain_graph, act_derivs, vanishing_fig, backprop_1d,
-            contour_gradient, partial_slice, directional_fig, chain_paths, gd_2d, norm_steepest]
+            contour_gradient, partial_slice, directional_fig, chain_paths, gd_2d, norm_steepest,
+            jac_layout, jac_local, jvp_vjp, hess_critical, gauss_newton,
+            taylor_orders, taylor_radius, newton_steps, quad_lr, taylorseer_fig]
 
 
 def main():

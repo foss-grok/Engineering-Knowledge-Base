@@ -1248,6 +1248,7 @@ for batch in prompts:
       <div><dt>\(\pi_\theta(o_{i,t} \mid \cdot)\)</dt><dd>the probability the current model gives to the same token</dd></div>
       <div><dt>\(x - \log x - 1\)</dt><dd>the shape of the estimate, with \(x\) the ratio; it is 0 when the two models agree and grows as they differ</dd></div>
     </dl>
+    <p>Why \(x - \log x - 1\)? Its average under the current model is exactly the KL, and a Taylor expansion around \(x = 1\) shows it is about \(\tfrac12 (x-1)^2\) for small changes, so it is never negative and has low variance. The <a href="../../../Math-for-ML/learn/Calculus/math-taylor-series.html#ml">Taylor series page</a> works this out with numbers.</p>
     <p>A common mistake is to think GRPO has no clipping. It keeps the PPO clip; what it drops is the critic.</p>
 
     <h3 id="grpo-family">21.17 The GRPO family: what each fix changes <span class="chip chip-trend">trending</span></h3>
