@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <title>Taylor &amp; Newton Lab: Taylor Polynomials, Radius of Convergence and Newton's Method | Interactive Labs</title>
+  <meta name="description" content="Interactive Taylor series and Newton's method lab. Pick a function (exp, sin, ln(1 + x), 1/(1 - x), sigmoid, GELU), move the center and the order, and watch the Taylor polynomial hug the curve or fly away past the radius of convergence, with exact coefficients and the error. Then race Newton's method against gradient descent in 1D, see the quadratic model at every step, quadratic convergence, divergence from a bad start, and how damping fixes it.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>
+    .tn-wrap { background: var(--dg-bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem; }
+    .tn-plot { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+    .tn-f { fill: none; stroke: var(--dg-accent); stroke-width: 2.6; stroke-linejoin: round; }
+    .tn-t { fill: none; stroke: var(--dg-accent-3); stroke-width: 2.4; stroke-dasharray: 7 4; stroke-linejoin: round; }
+    .tn-q { fill: none; stroke: var(--dg-accent-2); stroke-width: 2; stroke-dasharray: 6 4; }
+    .tn-ctr { fill: var(--dg-accent-3); stroke: var(--dg-bg); stroke-width: 2; }
+    .tn-x { stroke: var(--dg-stroke); stroke-width: 1.4; stroke-dasharray: 4 4; }
+    .tn-rad { fill: var(--dg-accent); fill-opacity: 0.08; stroke: none; }
+    .tn-nt { fill: var(--dg-accent-2); stroke: var(--dg-bg); stroke-width: 2; }
+    .tn-gd { fill: var(--dg-accent-3); stroke: var(--dg-bg); stroke-width: 2; }
+    .tn-trail-n { fill: none; stroke: var(--dg-accent-2); stroke-width: 1.4; opacity: 0.6; }
+    .tn-trail-g { fill: none; stroke: var(--dg-accent-3); stroke-width: 1.4; opacity: 0.6; }
+    .tn-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted); }
+    .tn-legend span::before { content: ""; display: inline-block; width: 1.4rem; height: 0; border-top: 3px solid currentColor; vertical-align: middle; margin-right: 0.35rem; }
+    .tn-l-f { color: var(--dg-accent); }
+    .tn-l-t { color: var(--dg-accent-3); }
+    .tn-l-q { color: var(--dg-accent-2); }
+    .tn-coef { font-family: var(--font-mono); font-size: 0.85rem; overflow-wrap: anywhere; margin: 0.4rem 0 0; }
+    .tn-log { margin: 0; padding-left: 2.6rem; font-family: var(--font-mono); font-size: 0.82rem; max-height: 14rem; overflow-y: auto; }
+    .tn-log li { padding: 0.1rem 0; }
+  </style>
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <script defer src="../assets/katex/katex.min.js"></script>
+  <script defer src="../assets/katex/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Interactive%20Labs/taylor-newton.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Taylor &amp; Newton Lab: Taylor Polynomials, Radius of Convergence and Newton's Method | Interactive Labs">
+  <meta property="og:description" content="Interactive Taylor series and Newton's method lab. Pick a function (exp, sin, ln(1 + x), 1/(1 - x), sigmoid, GELU), move the center and the order, and watch the Taylor polynomial hug the curve or fly away past the radius of convergence, with exact coefficients and the error. Then race Newton's method against gradient descent in 1D, see the quadratic model at every step, quadratic convergence, divergence from a bad start, and how damping fixes it.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Interactive%20Labs/taylor-newton.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Taylor &amp; Newton Lab: Taylor Polynomials, Radius of Convergence and Newton's Method | Interactive Labs">
+  <meta name="twitter:description" content="Interactive Taylor series and Newton's method lab. Pick a function (exp, sin, ln(1 + x), 1/(1 - x), sigmoid, GELU), move the center and the order, and watch the Taylor polynomial hug the curve or fly away past the radius of convergence, with exact coefficients and the error. Then race Newton's method against gradient descent in 1D, see the quadratic model at every step, quadratic convergence, divergence from a bad start, and how damping fixes it.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","headline":"Taylor & Newton Lab","name":"Taylor & Newton Lab: Taylor Polynomials, Radius of Convergence and Newton's Method | Interactive Labs","description":"Interactive Taylor series and Newton's method lab. Pick a function (exp, sin, ln(1 + x), 1/(1 - x), sigmoid, GELU), move the center and the order, and watch the Taylor polynomial hug the curve or fly away past the radius of convergence, with exact coefficients and the error. Then race Newton's method against gradient descent in 1D, see the quadratic model at every step, quadratic convergence, divergence from a bad start, and how damping fixes it.","url":"https://engineering.msaqlain.com/Interactive%20Labs/taylor-newton.html","mainEntityOfPage":"https://engineering.msaqlain.com/Interactive%20Labs/taylor-newton.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"},"learningResourceType":"Interactive lab","isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Labs","item":"https://engineering.msaqlain.com/Interactive%20Labs/index.html"},{"@type":"ListItem","position":3,"name":"Taylor & Newton Lab","item":"https://engineering.msaqlain.com/Interactive%20Labs/taylor-newton.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="lab-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html" aria-label="Engineering Knowledge Base home"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../Math-for-ML/math-for-ml.html">Math for ML</a>
+      <a href="../interview-guide/index.html">Interview Guide</a>
+      <a href="../roadmaps/index.html">Roadmaps</a>
+      <a href="../Interactive Labs/index.html" aria-current="true">Labs</a>
+      <a href="../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../index.html">Home</a> &rsaquo; <a href="index.html">Labs</a> &rsaquo; Taylor &amp; Newton Lab</p>
+  </nav>
+  <h1>Taylor &amp; Newton Lab</h1>
+  <p>Part 1: pick a function, drag the center \(a\) along the curve, and raise the order \(n\). The dashed curve is the Taylor polynomial \(T_n\), built from the exact derivatives at \(a\). Watch it hug the function near the center, and watch it fly away past the radius of convergence. Part 2: race Newton's method, which jumps to the bottom of the quadratic Taylor model, against gradient descent. See quadratic convergence, a start that makes Newton diverge, and how damping rescues it.</p>
+</header>
+
+<main>
+  <h2 class="sr-only">Part 1: Taylor polynomials</h2>
+  <div class="lab" id="tn-lab">
+    <div class="lab-controls">
+      <div class="lab-panel">
+        <h2>1. Taylor polynomials</h2>
+        <div class="seg" id="tn-fns" role="group" aria-label="Function">
+          <button type="button" data-f="exp" aria-pressed="false">\(e^x\)</button>
+          <button type="button" data-f="sin" aria-pressed="true">\(\sin x\)</button>
+          <button type="button" data-f="log1p" aria-pressed="false">\(\ln(1 + x)\)</button>
+          <button type="button" data-f="geom" aria-pressed="false">\(1/(1 - x)\)</button>
+          <button type="button" data-f="sigmoid" aria-pressed="false">sigmoid</button>
+          <button type="button" data-f="gelu" aria-pressed="false">GELU</button>
+        </div>
+        <label class="field">
+          <span>Center \(a\) <output id="tn-a-out">0</output></span>
+          <input type="range" id="tn-a" min="-3" max="3" step="0.05" value="0">
+        </label>
+        <label class="field">
+          <span>Order \(n\) <output id="tn-n-out">3</output></span>
+          <input type="range" id="tn-n" min="0" max="12" step="1" value="3">
+        </label>
+        <label class="field">
+          <span>Evaluate at \(x\) <output id="tn-x-out">1</output></span>
+          <input type="range" id="tn-x" min="-3" max="3" step="0.05" value="1" aria-describedby="tn-x-help">
+          <small id="tn-x-help">Or click and drag on the plot. Hold Shift while dragging to move the center instead.</small>
+        </label>
+        <div class="btn-row">
+          <button type="button" class="lab-btn" id="tn-down">Order − 1</button>
+          <button type="button" class="lab-btn primary" id="tn-up">Order + 1</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lab-panel">
+        <h2>The function and its Taylor polynomial</h2>
+        <div class="tn-wrap"><svg class="tn-plot" id="tn-svg" viewBox="0 0 560 340" role="img" aria-labelledby="tn-svg-t"><title id="tn-svg-t">The chosen function, its Taylor polynomial around the center, the radius of convergence shaded and the evaluation point</title></svg></div>
+        <div class="tn-legend" aria-hidden="true"><span class="tn-l-f">function</span><span class="tn-l-t">Taylor polynomial</span></div>
+        <p class="tn-coef" id="tn-coef"></p>
+      </div>
+      <div class="lab-panel">
+        <h2>Accuracy at \(x\)</h2>
+        <div class="stats" id="tn-stats" aria-live="polite"></div>
+        <p class="explain" id="tn-explain" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sr-only">Part 2: Newton's method against gradient descent</h2>
+  <div class="lab" id="nw-lab">
+    <div class="lab-controls">
+      <div class="lab-panel">
+        <h2>2. Newton vs gradient descent</h2>
+        <div class="seg" id="nw-fns" role="group" aria-label="Function to minimize">
+          <button type="button" data-f="expx" aria-pressed="true">\(e^x - 2x\)</button>
+          <button type="button" data-f="quartic" aria-pressed="false">\(x^4 - 3x^2 + x\)</button>
+          <button type="button" data-f="huber" aria-pressed="false">\(\sqrt{1 + x^2}\)</button>
+          <button type="button" data-f="softplus" aria-pressed="false">\(\ln(1 + e^x) - 0.3x\)</button>
+        </div>
+        <label class="field">
+          <span>Start \(x_0\) <output id="nw-x0-out">0</output></span>
+          <input type="range" id="nw-x0" min="-3" max="3" step="0.05" value="0">
+        </label>
+        <label class="field">
+          <span>Gradient descent learning rate \(\eta\) <output id="nw-lr-out">0.3</output></span>
+          <input type="range" id="nw-lr" min="0.01" max="1.5" step="0.01" value="0.3">
+        </label>
+        <label class="field">
+          <span>Newton damping \(\lambda\) <output id="nw-lam-out">0</output></span>
+          <input type="range" id="nw-lam" min="0" max="10" step="0.05" value="0" aria-describedby="nw-lam-help">
+          <small id="nw-lam-help">Newton steps by \(-f'/(f'' + \lambda)\). \(\lambda = 0\) is plain Newton; larger \(\lambda\) is more cautious (Levenberg-Marquardt).</small>
+        </label>
+        <div class="btn-row">
+          <button type="button" class="lab-btn primary" id="nw-step">Step both</button>
+          <button type="button" class="lab-btn" id="nw-run">Run 10</button>
+          <button type="button" class="lab-btn" id="nw-reset">Reset</button>
+        </div>
+        <ol class="tn-log" id="nw-log" start="0"></ol>
+      </div>
+    </div>
+    <div>
+      <div class="lab-panel">
+        <h2>Two optimizers on one curve</h2>
+        <div class="tn-wrap"><svg class="tn-plot" id="nw-svg" viewBox="0 0 560 340" role="img" aria-labelledby="nw-svg-t"><title id="nw-svg-t">The function to minimize, Newton's current point with its quadratic Taylor model, and gradient descent's current point</title></svg></div>
+        <div class="tn-legend" aria-hidden="true"><span class="tn-l-f">function</span><span class="tn-l-q">Newton point and its quadratic model</span><span class="tn-l-t">gradient descent point</span></div>
+      </div>
+      <div class="lab-panel">
+        <h2>Where they are</h2>
+        <div class="stats" id="nw-stats" aria-live="polite"></div>
+        <p class="explain" id="nw-explain" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <section class="lab-notes" id="how-it-works">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Exact derivatives, no finite differences.</strong> The lab evaluates each function on truncated power series (also called Taylor-mode automatic differentiation). Starting from \(x = a + h\), every operation (add, multiply, divide, \(\exp\), \(\ln\), \(\sin\), \(\cos\), \(\tanh\)) is applied to the whole list of coefficients at once, so the result is the list \(f(a), f'(a), f''(a)/2!, \ldots, f^{(n)}(a)/n!\) to machine precision.</li>
+      <li><strong>The Taylor polynomial</strong> is \(T_n(a + h) = \sum_{k=0}^{n} c_k h^k\) with \(c_k = f^{(k)}(a)/k!\). The coefficients are listed under the plot.</li>
+      <li><strong>Radius of convergence.</strong> For \(\ln(1 + x)\) the series around \(a\) converges for \(|x - a| &lt; a + 1\), the distance to the singularity at \(-1\); for \(1/(1 - x)\) the radius is \(1 - a\). The sigmoid has no real singularity, but it has complex ones at \(\pm i\pi\), so its radius is \(\sqrt{a^2 + \pi^2}\). The shaded band shows the radius when it is finite.</li>
+      <li><strong>Newton's method</strong> fits the quadratic Taylor model \(f(x_k) + f'(x_k)h + \frac{1}{2}f''(x_k)h^2\) at the current point (the dashed parabola, drawn with \(f'' + \lambda\) as its curvature) and jumps to the point where the model's slope is zero: \(x_{k+1} = x_k - f'(x_k)/(f''(x_k) + \lambda)\). When \(f'' + \lambda &lt; 0\) the model opens downward and that point is its top, so the step goes uphill; the lab says so.</li>
+      <li><strong>Gradient descent</strong> steps \(x_{k+1} = x_k - \eta f'(x_k)\). Near a minimum with curvature \(f''\) it is stable only for \(\eta &lt; 2/f''\).</li>
+    </ol>
+    <h2>Things to try</h2>
+    <ul>
+      <li>\(\sin x\) at \(a = 0\): raise the order from 1 to 11 with \(x = 3\). Orders 1 and 2 give the same polynomial (the \(x^2\) coefficient is 0), and every extra odd term widens the good region.</li>
+      <li>\(\ln(1 + x)\) at \(a = 0\): set \(x = 0.9\) and raise the order: the error shrinks. Now set \(x = 1.5\) and raise it: the error grows. Move the center to \(a = 1\) and the radius becomes 2, so \(x = 1.5\) works again.</li>
+      <li>\(1/(1 - x)\) at \(a = 0\): every coefficient is 1. At \(x = 0.5\) the error halves with each order; at \(x = -1\) the polynomial jumps between 0 and 1 forever.</li>
+      <li>Sigmoid at \(a = 0\): even orders add nothing (the coefficients are 0), and the order-1 line has slope 0.25. Past \(|x| \approx 3.1\) (that is \(\pi\)) high orders blow up, even though the sigmoid looks perfectly tame on the real line.</li>
+      <li>Newton on \(e^x - 2x\) from \(x_0 = 0\): the log shows errors of about 0.31, 0.043, 0.0009 and 0.0000004. Gradient descent at \(\eta = 0.3\) gains a fixed factor each step.</li>
+      <li>Newton on \(\sqrt{1 + x^2}\): from \(x_0 = 0.5\) it converges in a few steps (each step sends \(x\) to \(-x^3\)). From \(x_0 = 1.2\) it diverges and flips sign every step. Now raise the damping to \(\lambda = 1\) and press Reset: it converges again, more slowly, because damping shortens each step.</li>
+      <li>Newton on \(x^4 - 3x^2 + x\) from \(x_0 = 0.3\): the curvature there is negative (\(f'' = -4.92\)), the quadratic model is an upside-down parabola, and plain Newton converges to the local maximum near 0.169 within a few steps. Gradient descent rolls downhill to the minimum near 1.13 instead. Raise \(\lambda\) to 7, press Reset, then Step: \(f'' \geq -6\) on this curve, so any \(\lambda\) above 6 makes every model a bowl, and damped Newton walks downhill to the minimum near 1.13. This is why Newton is attracted to saddles in many dimensions.</li>
+      <li>Newton on \(\ln(1 + e^x) - 0.3x\) from \(x_0 = 3\): the curvature there is tiny (about 0.045), so the first step overshoots to about \(-11.4\), and from there it explodes. Start at \(x_0 = 0\) and it converges to \(\ln(0.3/0.7) \approx -0.847\) in four steps. This is the classic reason logistic regression solvers use a line search or damping.</li>
+    </ul>
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="../Math-for-ML/learn/Calculus/math-taylor-series.html">Taylor Series: the full guide</a></li>
+      <li><a href="../Math-for-ML/learn/Calculus/math-taylor-series.html#newton">Newton's method, derived</a></li>
+      <li><a href="../Math-for-ML/learn/Calculus/math-jacobians-hessians.html">Jacobians &amp; Hessians</a></li>
+      <li><a href="gradient-descent.html">Lab: Gradient Descent Playground</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../roadmaps/index.html">Roadmaps</a></li>
+      <li><a href="../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/search.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
+  function fmt(v, d) {
+    if (v === null || v === undefined || isNaN(v)) return 'undefined';
+    if (!isFinite(v)) return v > 0 ? '∞' : '−∞';
+    var a = Math.abs(v), s;
+    if (a !== 0 && (a < 1e-4 || a >= 1e6)) s = v.toExponential(2);
+    else s = String(Math.round(v * Math.pow(10, d === undefined ? 4 : d)) / Math.pow(10, d === undefined ? 4 : d));
+    if (s === '-0') s = '0';
+    return s.replace(/-/g, '−');
+  }
+  function stat(label, value) { return '<div class="stat"><b>' + value + '</b><span>' + label + '</span></div>'; }
+  function pressed(group, attr, val) {
+    group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)); });
+  }
+
+  // ---- truncated power series (Taylor-mode automatic differentiation) ----
+  // A series is an array c[0..N]: c[k] is the coefficient of h^k.
+  var J = {
+    cst: function (v, N) { var r = new Array(N + 1).fill(0); r[0] = v; return r; },
+    vr: function (a, N) { var r = new Array(N + 1).fill(0); r[0] = a; if (N >= 1) r[1] = 1; return r; },
+    add: function (p, q) { return p.map(function (v, i) { return v + q[i]; }); },
+    sub: function (p, q) { return p.map(function (v, i) { return v - q[i]; }); },
+    scale: function (p, s) { return p.map(function (v) { return v * s; }); },
+    shift: function (p, s) { var r = p.slice(); r[0] += s; return r; },
+    mul: function (p, q) {
+      var N = p.length - 1, r = new Array(N + 1).fill(0);
+      for (var i = 0; i <= N; i++) for (var j = 0; i + j <= N; j++) r[i + j] += p[i] * q[j];
+      return r;
+    },
+    div: function (p, q) {
+      var N = p.length - 1, r = new Array(N + 1).fill(0);
+      for (var k = 0; k <= N; k++) {
+        var s = p[k];
+        for (var j = 1; j <= k; j++) s -= q[j] * r[k - j];
+        r[k] = s / q[0];
+      }
+      return r;
+    },
+    exp: function (p) {
+      var N = p.length - 1, r = new Array(N + 1).fill(0);
+      r[0] = Math.exp(p[0]);
+      for (var k = 1; k <= N; k++) { var s = 0; for (var j = 1; j <= k; j++) s += j * p[j] * r[k - j]; r[k] = s / k; }
+      return r;
+    },
+    log: function (p) {
+      var N = p.length - 1, r = new Array(N + 1).fill(0);
+      r[0] = Math.log(p[0]);
+      for (var k = 1; k <= N; k++) { var s = 0; for (var j = 1; j < k; j++) s += j * r[j] * p[k - j]; r[k] = (p[k] - s / k) / p[0]; }
+      return r;
+    },
+    sincos: function (p) {
+      var N = p.length - 1, s = new Array(N + 1).fill(0), c = new Array(N + 1).fill(0);
+      s[0] = Math.sin(p[0]); c[0] = Math.cos(p[0]);
+      for (var k = 1; k <= N; k++) {
+        var a = 0, b = 0;
+        for (var j = 1; j <= k; j++) { a += j * p[j] * c[k - j]; b += j * p[j] * s[k - j]; }
+        s[k] = a / k; c[k] = -b / k;
+      }
+      return [s, c];
+    },
+    tanh: function (p) { // tanh = 1 - 2 / (exp(2p) + 1)
+      var e = J.exp(J.scale(p, 2));
+      return J.sub(J.cst(1, p.length - 1), J.div(J.cst(2, p.length - 1), J.shift(e, 1)));
+    }
+  };
+  var G = Math.sqrt(2 / Math.PI);
+  var FN = {
+    exp: { f: function (s) { return J.exp(s); }, xr: [-3, 3], yr: [-1.5, 8], ar: [-2.5, 2.5], a0: 0, x0: 1.5,
+      radius: function () { return Infinity; }, name: 'e^x' },
+    sin: { f: function (s) { return J.sincos(s)[0]; }, xr: [-6.5, 6.5], yr: [-2.5, 2.5], ar: [-5, 5], a0: 0, x0: 3,
+      radius: function () { return Infinity; }, name: 'sin x' },
+    log1p: { f: function (s) { return J.log(J.shift(s, 1)); }, xr: [-1, 3.5], yr: [-3, 2.5], ar: [-0.8, 3], a0: 0, x0: 0.9,
+      radius: function (a) { return a + 1; }, dom: function (x) { return x > -1; }, name: 'ln(1 + x)' },
+    geom: { f: function (s) { var N = s.length - 1; return J.div(J.cst(1, N), J.sub(J.cst(1, N), s)); }, xr: [-2.5, 2], yr: [-3, 6], ar: [-2, 0.8], a0: 0, x0: 0.5,
+      radius: function (a) { return 1 - a; }, dom: function (x) { return Math.abs(x - 1) > 1e-9; }, name: '1/(1 − x)' },
+    sigmoid: { f: function (s) { var N = s.length - 1; return J.div(J.cst(1, N), J.shift(J.exp(J.scale(s, -1)), 1)); }, xr: [-6, 6], yr: [-0.8, 1.8], ar: [-4, 4], a0: 0, x0: 2,
+      radius: function (a) { return Math.sqrt(a * a + Math.PI * Math.PI); }, name: 'sigmoid' },
+    gelu: { f: function (s) { // 0.5 x (1 + tanh(sqrt(2/pi) (x + 0.044715 x^3)))
+        var x3 = J.mul(J.mul(s, s), s);
+        var inner = J.scale(J.add(s, J.scale(x3, 0.044715)), G);
+        return J.mul(J.scale(s, 0.5), J.shift(J.tanh(inner), 1)); }, xr: [-4, 4], yr: [-1.5, 4], ar: [-3, 3], a0: 0, x0: 1.5,
+      radius: function () { return null; }, name: 'GELU (tanh form)' }
+  };
+  function evalF(fn, x) { // plain value via a length-1 series
+    if (fn.dom && !fn.dom(x)) return NaN;
+    return fn.f([x])[0];
+  }
+
+  // ---- shared plotting helpers ----
+  var W = 560, H = 340, L = 46, R = 14, T = 12, B = 30;
+  function makeAxes(svg, xr, yr) {
+    function px(x, y) { return [L + (x - xr[0]) / (xr[1] - xr[0]) * (W - L - R), T + (yr[1] - y) / (yr[1] - yr[0]) * (H - T - B)]; }
+    function unx(X) { return xr[0] + (X - L) / (W - L - R) * (xr[1] - xr[0]); }
+    return { px: px, unx: unx, xr: xr, yr: yr };
+  }
+  function niceStep(span) { var r = span / 6, p = Math.pow(10, Math.floor(Math.log10(r))), m = r / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : 5) * p; }
+  function drawGrid(g, ax) {
+    var xs = niceStep(ax.xr[1] - ax.xr[0]), ys = niceStep(ax.yr[1] - ax.yr[0]), v, p;
+    for (v = Math.ceil(ax.xr[0] / xs) * xs; v <= ax.xr[1] + 1e-9; v += xs) {
+      p = ax.px(v, 0);
+      el('line', { 'class': 'dg-grid', x1: p[0], y1: T, x2: p[0], y2: H - B }, g);
+      var t = el('text', { 'class': 'dg-tick', x: p[0], y: H - B + 16, 'text-anchor': 'middle' }, g); t.textContent = fmt(v, 2);
+    }
+    for (v = Math.ceil(ax.yr[0] / ys) * ys; v <= ax.yr[1] + 1e-9; v += ys) {
+      p = ax.px(0, v);
+      el('line', { 'class': 'dg-grid', x1: L, y1: p[1], x2: W - R, y2: p[1] }, g);
+      var u = el('text', { 'class': 'dg-tick', x: L - 6, y: p[1] + 4, 'text-anchor': 'end' }, g); u.textContent = fmt(v, 2);
+    }
+    if (ax.yr[0] < 0 && ax.yr[1] > 0) { p = ax.px(0, 0); el('line', { 'class': 'dg-axis', x1: L, y1: p[1], x2: W - R, y2: p[1] }, g); }
+    if (ax.xr[0] < 0 && ax.xr[1] > 0) { p = ax.px(0, 0); el('line', { 'class': 'dg-axis', x1: p[0], y1: T, x2: p[0], y2: H - B }, g); }
+  }
+  function curvePath(ax, fn, x0, x1, n) {
+    var d = '', pen = false, span = ax.yr[1] - ax.yr[0];
+    for (var i = 0; i <= n; i++) {
+      var x = x0 + (x1 - x0) * i / n, y = fn(x);
+      if (!isFinite(y) || y < ax.yr[0] - 2 * span || y > ax.yr[1] + 2 * span) { pen = false; continue; }
+      var p = ax.px(x, y);
+      d += (pen ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1);
+      pen = true;
+    }
+    return d;
+  }
+  function clipRect(svg, id) {
+    var defs = el('defs', {}, svg), c = el('clipPath', { id: id }, defs);
+    el('rect', { x: L, y: T, width: W - L - R, height: H - T - B }, c);
+    return 'url(#' + id + ')';
+  }
+
+  // ================= Part 1: Taylor polynomials =================
+  var tsvg = $('tn-svg'), tclip = clipRect(tsvg, 'tn-clip');
+  var tGrid = el('g', {}, tsvg), tBand = el('g', { 'clip-path': tclip }, tsvg), tCurves = el('g', { 'clip-path': tclip }, tsvg), tPts = el('g', {}, tsvg);
+  var ts = { fn: 'sin', a: 0, n: 3, x: 3 };
+  function setRange(input, out, r, v) { input.min = r[0]; input.max = r[1]; input.value = v; out.textContent = fmt(+input.value, 2); }
+  function taylorCoefs() { return FN[ts.fn].f(J.vr(ts.a, ts.n)); }
+  function poly(c, h) { var s = 0; for (var k = c.length - 1; k >= 0; k--) s = s * h + c[k]; return s; }
+  function coefText(c) {
+    var parts = [];
+    for (var k = 0; k < c.length; k++) {
+      var v = Math.abs(c[k]) < 1e-13 ? 0 : c[k];
+      var term = fmt(v, 5) + (k === 0 ? '' : k === 1 ? '·h' : '·h' + String(k).replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]; }));
+      parts.push(term);
+    }
+    return 'T' + String(ts.n).replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; }) + '(a + h) = ' + parts.join(' + ').replace(/\+ −/g, '− ') + '   (h = x − a)';
+  }
+  function drawTaylor() {
+    var D = FN[ts.fn], ax = makeAxes(tsvg, D.xr, D.yr);
+    clear(tGrid); clear(tBand); clear(tCurves); clear(tPts);
+    drawGrid(tGrid, ax);
+    var c = taylorCoefs(), rad = D.radius(ts.a);
+    if (rad !== null && isFinite(rad)) {
+      var p0 = ax.px(Math.max(D.xr[0], ts.a - rad), 0), p1 = ax.px(Math.min(D.xr[1], ts.a + rad), 0);
+      el('rect', { 'class': 'tn-rad', x: p0[0], y: T, width: Math.max(0, p1[0] - p0[0]), height: H - T - B }, tBand);
+    }
+    var fpath = curvePath(ax, function (x) { return evalF(D, x); }, D.xr[0] + 1e-6, D.xr[1], 500);
+    el('path', { 'class': 'tn-f', d: fpath }, tCurves);
+    el('path', { 'class': 'tn-t', d: curvePath(ax, function (x) { return poly(c, x - ts.a); }, D.xr[0], D.xr[1], 500) }, tCurves);
+    var px = ax.px(ts.x, 0);
+    el('line', { 'class': 'tn-x', x1: px[0], y1: T, x2: px[0], y2: H - B }, tPts);
+    var fa = evalF(D, ts.a), pa = ax.px(ts.a, fa);
+    el('circle', { 'class': 'tn-ctr', cx: pa[0], cy: pa[1], r: 6 }, tPts);
+    var fx = evalF(D, ts.x), tx = poly(c, ts.x - ts.a);
+    if (isFinite(fx) && fx >= D.yr[0] && fx <= D.yr[1]) { var q = ax.px(ts.x, fx); el('circle', { 'class': 'tn-nt', cx: q[0], cy: q[1], r: 4.5 }, tPts); }
+    if (isFinite(tx) && tx >= D.yr[0] && tx <= D.yr[1]) { var q2 = ax.px(ts.x, tx); el('circle', { 'class': 'tn-gd', cx: q2[0], cy: q2[1], r: 4.5 }, tPts); }
+    $('tn-coef').textContent = coefText(c);
+    var h = ts.x - ts.a, err = fx - tx;
+    var next = D.f(J.vr(ts.a, ts.n + 1))[ts.n + 1];
+    $('tn-stats').innerHTML = stat('f(x)', fmt(fx, 6)) + stat('T' + '<sub>n</sub>(x)', fmt(tx, 6)) + stat('error f − T', fmt(err, 6)) +
+      stat('distance |x − a|', fmt(Math.abs(h), 3)) + stat('radius of convergence', rad === null ? 'see notes' : isFinite(rad) ? fmt(rad, 3) : '∞') +
+      stat('next term c<sub>n+1</sub>h<sup>n+1</sup>', fmt(next * Math.pow(h, ts.n + 1), 6));
+    var msg;
+    if (!isFinite(fx)) msg = 'The function is not defined at this x, so there is nothing to approximate here.';
+    else if (rad !== null && isFinite(rad) && Math.abs(h) >= rad) msg = 'x is outside the radius of convergence (|x − a| = ' + fmt(Math.abs(h), 3) + ' ≥ ' + fmt(rad, 3) + '). Adding terms will not fix this: raise the order and the error grows. Move the center closer to x instead.';
+    else if (Math.abs(err) < 1e-6) msg = 'Excellent fit: the error is below one millionth. Close to the center, a few terms are enough.';
+    else if (Math.abs(err) < 0.01) msg = 'Good fit. The error is about the size of the next term, ' + fmt(next * Math.pow(h, ts.n + 1), 5) + ', as Taylor\u2019s theorem predicts.';
+    else msg = 'Rough fit at this distance. Raise the order, or move the center closer to x. The error is roughly the next term (' + fmt(next * Math.pow(h, ts.n + 1), 4) + ') when x is well inside the radius.';
+    if (ts.n === 0) msg += ' Order 0 is just the constant f(a): it ignores the slope entirely, like reusing a cached value.';
+    $('tn-explain').textContent = msg;
+  }
+  function selectTaylor(name) {
+    ts.fn = name; var D = FN[name];
+    pressed($('tn-fns'), 'data-f', name);
+    setRange($('tn-a'), $('tn-a-out'), D.ar, D.a0); ts.a = D.a0;
+    setRange($('tn-x'), $('tn-x-out'), [D.xr[0] + (D.dom ? 0.05 : 0), D.xr[1]], D.x0); ts.x = D.x0;
+    drawTaylor();
+  }
+  $('tn-fns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) selectTaylor(b.getAttribute('data-f')); });
+  $('tn-a').addEventListener('input', function () { ts.a = +this.value; $('tn-a-out').textContent = fmt(ts.a, 2); drawTaylor(); });
+  $('tn-n').addEventListener('input', function () { ts.n = +this.value; $('tn-n-out').textContent = ts.n; drawTaylor(); });
+  $('tn-x').addEventListener('input', function () { ts.x = +this.value; $('tn-x-out').textContent = fmt(ts.x, 2); drawTaylor(); });
+  function setOrder(n) { ts.n = Math.max(0, Math.min(12, n)); $('tn-n').value = ts.n; $('tn-n-out').textContent = ts.n; drawTaylor(); }
+  $('tn-up').addEventListener('click', function () { setOrder(ts.n + 1); });
+  $('tn-down').addEventListener('click', function () { setOrder(ts.n - 1); });
+  function svgX(svg, ev) { var r = svg.getBoundingClientRect(); return (ev.clientX - r.left) / r.width * W; }
+  var dragging = false;
+  function dragTo(ev) {
+    var D = FN[ts.fn], ax = makeAxes(tsvg, D.xr, D.yr), x = ax.unx(svgX(tsvg, ev));
+    if (ev.shiftKey) {
+      x = Math.max(D.ar[0], Math.min(D.ar[1], Math.round(x / 0.05) * 0.05)); ts.a = x; $('tn-a').value = x; $('tn-a-out').textContent = fmt(x, 2);
+    } else {
+      var lo = +$('tn-x').min, hi = +$('tn-x').max;
+      x = Math.max(lo, Math.min(hi, Math.round(x / 0.05) * 0.05)); ts.x = x; $('tn-x').value = x; $('tn-x-out').textContent = fmt(x, 2);
+    }
+    drawTaylor();
+  }
+  tsvg.addEventListener('pointerdown', function (e) { dragging = true; tsvg.setPointerCapture(e.pointerId); dragTo(e); });
+  tsvg.addEventListener('pointermove', function (e) { if (dragging) dragTo(e); });
+  tsvg.addEventListener('pointerup', function () { dragging = false; });
+  tsvg.addEventListener('pointercancel', function () { dragging = false; });
+
+  // ================= Part 2: Newton vs gradient descent =================
+  var NF = {
+    expx: { f: function (s) { return J.sub(J.exp(s), J.scale(s, 2)); }, xr: [-1.5, 2.5], yr: [0, 4], x0: 0, xmin: Math.log(2) },
+    quartic: { f: function (s) { var s2 = J.mul(s, s); return J.add(J.sub(J.mul(s2, s2), J.scale(s2, 3)), s); }, xr: [-2.2, 2.2], yr: [-4.5, 4], x0: 0.3, xmin: null },
+    huber: { f: function (s) { return J.exp(J.scale(J.log(J.shift(J.mul(s, s), 1)), 0.5)); }, xr: [-3, 3], yr: [0, 3.5], x0: 1.2, xmin: 0 },
+    softplus: { f: function (s) { return J.sub(J.log(J.shift(J.exp(s), 1)), J.scale(s, 0.3)); }, xr: [-14, 6], yr: [0, 6], x0: 3, xmin: Math.log(0.3 / 0.7) }
+  };
+  var nsvg = $('nw-svg'), nclip = clipRect(nsvg, 'nw-clip');
+  var nGrid = el('g', {}, nsvg), nCurves = el('g', { 'clip-path': nclip }, nsvg), nPts = el('g', { 'clip-path': nclip }, nsvg);
+  var ns = { fn: 'expx', lr: 0.3, lam: 0, xn: 0, xg: 0, k: 0, trailN: [], trailG: [], status: '' };
+  function d012(x) { var c = NF[ns.fn].f(J.vr(x, 2)); return [c[0], c[1], 2 * c[2]]; }
+  function newtonStep() {
+    var d = d012(ns.xn), curv = d[2] + ns.lam;
+    if (!isFinite(ns.xn) || Math.abs(ns.xn) > 1e6) { ns.status = 'Newton has diverged.'; return; }
+    if (curv === 0) { ns.status = 'f″ + λ = 0: the quadratic model is a straight line, so there is no bottom to jump to.'; return; }
+    ns.xn = ns.xn - d[1] / curv;
+    ns.status = curv < 0 ? 'f″ + λ = ' + fmt(curv, 3) + ' < 0 at the last point: the quadratic model opened downward, so Newton jumped to its top, not a bottom. That step went uphill, toward a maximum. Raise λ above ' + fmt(-d[2], 2) + ' to make the model a bowl again.' : '';
+  }
+  function gdStep() { if (isFinite(ns.xg) && Math.abs(ns.xg) < 1e6) ns.xg = ns.xg - ns.lr * d012(ns.xg)[1]; }
+  function logLine() {
+    var dn = d012(ns.xn), dg = d012(ns.xg), li = document.createElement('li');
+    li.textContent = 'Newton x = ' + fmt(ns.xn, 7) + ' (|f′| ' + fmt(Math.abs(dn[1]), 3) + ')   GD x = ' + fmt(ns.xg, 5) + ' (|f′| ' + fmt(Math.abs(dg[1]), 3) + ')';
+    $('nw-log').appendChild(li); $('nw-log').scrollTop = 1e6;
+  }
+  function drawNewton() {
+    var D = NF[ns.fn], ax = makeAxes(nsvg, D.xr, D.yr);
+    clear(nGrid); clear(nCurves); clear(nPts);
+    drawGrid(nGrid, ax);
+    el('path', { 'class': 'tn-f', d: curvePath(ax, function (x) { return D.f([x])[0]; }, D.xr[0], D.xr[1], 500) }, nCurves);
+    if (isFinite(ns.xn) && Math.abs(ns.xn) < 1e6) {
+      var d = d012(ns.xn);
+      el('path', { 'class': 'tn-q', d: curvePath(ax, function (x) { var h = x - ns.xn; return d[0] + d[1] * h + 0.5 * (d[2] + ns.lam) * h * h; }, D.xr[0], D.xr[1], 300) }, nCurves);
+    }
+    function trail(arr, cls) {
+      var dd = '';
+      arr.forEach(function (x, i) { var y = D.f([x])[0]; if (!isFinite(y)) return; var p = ax.px(x, y); dd += (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); });
+      if (dd) el('path', { 'class': cls, d: dd }, nPts);
+    }
+    trail(ns.trailN, 'tn-trail-n'); trail(ns.trailG, 'tn-trail-g');
+    [[ns.xg, 'tn-gd'], [ns.xn, 'tn-nt']].forEach(function (pr) {
+      if (!isFinite(pr[0]) || Math.abs(pr[0]) > 1e6) return;
+      var fy = D.f([pr[0]])[0]; if (!isFinite(fy)) return;
+      var p = ax.px(pr[0], fy); el('circle', { 'class': pr[1], cx: p[0], cy: p[1], r: 6 }, nPts);
+    });
+    var dn = d012(ns.xn), dg = d012(ns.xg);
+    $('nw-stats').innerHTML = stat('step', ns.k) + stat('Newton x', fmt(ns.xn, 7)) + stat('Newton f′(x)', fmt(dn[1], 7)) + stat('f″(x) at Newton point', fmt(dn[2], 4)) +
+      stat('GD x', fmt(ns.xg, 5)) + stat('GD f′(x)', fmt(dg[1], 5)) + (D.xmin !== null ? stat('true minimum', fmt(D.xmin, 6)) : '');
+    var msg = ns.status;
+    if (!msg) {
+      if (!isFinite(ns.xn) || Math.abs(ns.xn) > 1e6) msg = 'Newton has diverged: a step with tiny curvature threw it far away. Raise the damping λ or start closer.';
+      else if (Math.abs(dn[1]) < 1e-10 && dn[2] < 0) msg = 'Newton converged to a point with f′ = 0 but negative curvature: a maximum. Newton finds where the slope is zero, not where the loss is low.';
+      else if (Math.abs(dn[1]) < 1e-10) msg = 'Newton has converged: |f′| is below 1e−10. Count the steps it took against gradient descent.';
+      else if (ns.k === 0) msg = 'Press Step. The dashed parabola is the quadratic Taylor model at the Newton point; Newton will jump to its lowest point.';
+      else msg = 'Newton jumped to the bottom of the last parabola. Near a minimum, the number of correct digits roughly doubles per step; gradient descent shrinks the error by about the same factor |1 − ηf″| each step.';
+      if (Math.abs(dg[1]) > 1e3 || !isFinite(ns.xg) || Math.abs(ns.xg) > 1e6) msg += ' Gradient descent has diverged: η is above 2/f″ for this curve.';
+    }
+    $('nw-explain').textContent = msg;
+  }
+  function resetNewton() {
+    ns.xn = ns.xg = +$('nw-x0').value; ns.k = 0; ns.trailN = [ns.xn]; ns.trailG = [ns.xg]; ns.status = '';
+    $('nw-log').innerHTML = ''; logLine(); drawNewton();
+  }
+  function stepBoth() {
+    newtonStep(); gdStep(); ns.k++; ns.trailN.push(ns.xn); ns.trailG.push(ns.xg); logLine(); drawNewton();
+  }
+  function selectNewton(name) {
+    ns.fn = name; pressed($('nw-fns'), 'data-f', name);
+    var D = NF[name], i = $('nw-x0');
+    i.min = D.xr[0]; i.max = D.xr[1]; i.value = D.x0; $('nw-x0-out').textContent = fmt(D.x0, 2);
+    resetNewton();
+  }
+  $('nw-fns').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) selectNewton(b.getAttribute('data-f')); });
+  $('nw-x0').addEventListener('input', function () { $('nw-x0-out').textContent = fmt(+this.value, 2); resetNewton(); });
+  $('nw-lr').addEventListener('input', function () { ns.lr = +this.value; $('nw-lr-out').textContent = fmt(ns.lr, 2); });
+  $('nw-lam').addEventListener('input', function () { ns.lam = +this.value; $('nw-lam-out').textContent = fmt(ns.lam, 2); drawNewton(); });
+  $('nw-step').addEventListener('click', stepBoth);
+  $('nw-run').addEventListener('click', function () { for (var i = 0; i < 10; i++) stepBoth(); });
+  $('nw-reset').addEventListener('click', resetNewton);
+
+  selectTaylor('sin');
+  setOrder(3);
+  selectNewton('expx');
+  window.EKB_TN = { ts: ts, ns: ns, J: J, FN: FN, NF: NF, stepBoth: stepBoth };
+})();
+</script>
+</body>
+</html>

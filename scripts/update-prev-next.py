@@ -107,6 +107,8 @@ TRACKS = {
         "Calculus/math-limits-derivatives.html",
         "Calculus/math-derivative-rules-chain-rule.html",
         "Calculus/math-partial-derivatives-gradients.html",
+        "Calculus/math-jacobians-hessians.html",
+        "Calculus/math-taylor-series.html",
     ]),
     "interview-guide/ai-engineer": ("index.html", [
         "classic-ml.html",

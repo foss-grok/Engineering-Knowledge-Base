@@ -439,7 +439,7 @@
       <div><dt>\(\iff\)</dt><dd>"exactly when"</dd></div>
     </dl>
     <p>With \(\lambda = 10\): \(\eta = 0.05\) gives factor 0.5 (smooth descent), \(\eta = 0.15\) gives \(-0.5\) (zig-zag but converges), \(\eta = 0.25\) gives \(-1.5\) (each step 1.5 times further away: divergence). The limit is \(2/10 = 0.2\). In many dimensions, write the weights in the Hessian's eigenvector basis: each coordinate evolves on its own with factor \(1 - \eta\lambda_i\). The steepest direction, \(\lambda_{\max}\), breaks first, so stable training needs \(\eta &lt; 2/\lambda_{\max}\). The flattest direction, \(\lambda_{\min}\), is the slowest to converge. Their ratio \(\lambda_{\max}/\lambda_{\min}\) is the condition number of the problem, and a large one is why plain gradient descent zig-zags and why momentum and adaptive optimizers help (see <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html">SGD, Adam and AdamW in the foundations guide</a>).</p>
-    <h3>The edge of stability <span class="chip chip-trend">trending</span></h3>
+    <h3 id="edge-of-stability">The edge of stability <span class="chip chip-trend">trending</span></h3>
     <p>Real networks are not fixed bowls: the Hessian changes as the weights move. Cohen et al. (<a href="https://arxiv.org/abs/2103.00065" rel="noopener noreferrer">ICLR 2021</a>) measured the top Hessian eigenvalue (the "sharpness") during full-batch training and found it rises until it reaches about \(2/\eta\), then hovers there, while the loss keeps going down in a bumpy way. They named this the <strong>edge of stability</strong>. So the rule above is not only a limit you stay under: training pushes itself up to it. A 2024 follow-up from the same group, "central flows" (<a href="https://arxiv.org/abs/2410.24206" rel="noopener noreferrer">arXiv 2410.24206</a>), models this motion directly, and the Muon write-up cites it when discussing why optimizers behave as they do. People measure the sharpness with power iteration on Hessian-vector products, which never form the Hessian (for example the <a href="https://arxiv.org/abs/1912.07145" rel="noopener noreferrer">PyHessian</a> toolkit).</p>
     <h3>Exploding and vanishing signals in RNNs</h3>
     <p>A linear recurrence \(\mathbf{h}_t = W\mathbf{h}_{t-1}\) gives \(\mathbf{h}_t = W^t\mathbf{h}_0\). By section 8, eigenvalues with \(|\lambda| &gt; 1\) explode and those with \(|\lambda| &lt; 1\) fade, exponentially in the number of steps. Gradients flowing backward through time obey the same rule. This is the classic exploding and vanishing gradient problem, and it is why LSTMs added gates and why orthogonal recurrent weights (all \(|\lambda| = 1\)) are a common start.</p>
@@ -610,7 +610,7 @@ for lr in (0.05, 0.15, 0.25):
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="math-orthogonality-projections.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Orthogonality, Projections &amp; Least Squares</span></a>
     <a class="prev-next-next" href="math-symmetric-positive-definite.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Symmetric &amp; Positive Definite Matrices</span></a>
-    <p class="prev-next-step">Page 8 of 16 in the suggested reading order</p>
+    <p class="prev-next-step">Page 8 of 18 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 

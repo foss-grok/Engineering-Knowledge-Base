@@ -4,7 +4,7 @@ window.EKB_ROADMAPS["ai-engineer"] = {
  "id": "ai-engineer",
  "title": "AI Engineer Roadmap",
  "subtitle": "From zero to building, shipping and specialising in AI systems",
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "hoursPerWeek": 10,
  "levels": {
   "core": "Learn this. Almost every AI engineer job expects it.",
@@ -609,9 +609,24 @@ window.EKB_ROADMAPS["ai-engineer"] = {
      "title": "Partial derivatives and gradients"
     },
     {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-jacobians-hessians.html",
+     "title": "Jacobians and Hessians (layer Jacobians, JVPs and VJPs)"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-taylor-series.html",
+     "title": "Taylor series (linear and quadratic approximation, Newton's method)"
+    },
+    {
      "type": "lab",
      "href": "Interactive Labs/gradient-descent.html",
      "title": "Gradient Descent Playground"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/taylor-newton.html",
+     "title": "Taylor & Newton lab"
     },
     {
      "type": "kb",
@@ -629,7 +644,7 @@ window.EKB_ROADMAPS["ai-engineer"] = {
      "title": "Mathematics for Machine Learning (free book), chapter 5"
     }
    ],
-   "gap": "Math for ML Part 2 continues: Jacobians and Hessians, matrix calculus, backpropagation in full"
+   "gap": "Math for ML Part 2 continues: matrix calculus, backpropagation in full, integrals and expectations"
   },
   "probability": {
    "title": "Probability and statistics",

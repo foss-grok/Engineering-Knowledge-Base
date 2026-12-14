@@ -1,0 +1,2121 @@
+{
+ "id": "research-engineer",
+ "title": "Research Engineer Roadmap",
+ "subtitle": "From zero to the engineer who makes frontier AI research run: training at scale, post-training and RL, and rigorous experiments",
+ "updated": "2026-12-14",
+ "hoursPerWeek": 10,
+ "levels": {
+  "core": "Learn this. Almost every research engineer job expects it.",
+  "recommended": "Learn this soon. It makes you much stronger, and many teams ask for it.",
+  "optional": "Learn this when your team or interests need it."
+ },
+ "stages": [
+  {
+   "id": "start",
+   "title": "Programming and research tooling",
+   "summary": "Write fast, tested Python, work on remote GPU clusters, and use coding agents well.",
+   "nodes": [
+    "python-basics",
+    "python-pro",
+    "git",
+    "linux-cluster",
+    "dsa",
+    "agentic-coding"
+   ]
+  },
+  {
+   "id": "math",
+   "title": "Math for research",
+   "summary": "Enough math to derive gradients, reason about curvature and read any paper's equations.",
+   "nodes": [
+    "linear-algebra",
+    "calculus",
+    "probability-stats",
+    "optimization",
+    "info-theory",
+    "reading-math"
+   ]
+  },
+  {
+   "id": "dl",
+   "title": "Deep learning foundations",
+   "summary": "Build, train and debug neural networks in PyTorch (and optionally JAX).",
+   "nodes": [
+    "ml-basics",
+    "neural-nets",
+    "pytorch",
+    "jax",
+    "training-craft",
+    "cnn-rnn"
+   ]
+  },
+  {
+   "id": "llm",
+   "title": "Transformers and pretraining",
+   "summary": "Write a transformer from scratch, understand pretraining and predict results with scaling laws.",
+   "nodes": [
+    "transformers",
+    "tokenization",
+    "efficient-attention",
+    "pretraining",
+    "scaling-laws",
+    "moe"
+   ]
+  },
+  {
+   "id": "method",
+   "title": "Research methods",
+   "summary": "Read, reproduce, ablate, evaluate and write up: the habits that make results trustworthy.",
+   "nodes": [
+    "reading-papers",
+    "reproduce",
+    "experiment-design",
+    "tracking",
+    "eval-research",
+    "writing"
+   ]
+  },
+  {
+   "id": "scale",
+   "title": "Training at scale",
+   "summary": "Make training fast and reliable on many GPUs: hardware, profiling, precision, parallelism and kernels.",
+   "nodes": [
+    "gpu-basics",
+    "profiling",
+    "mixed-precision",
+    "distributed",
+    "kernels",
+    "fault-tolerance",
+    "data-at-scale"
+   ]
+  },
+  {
+   "id": "post",
+   "title": "Post-training and RL",
+   "summary": "Turn base models into assistants and reasoners: SFT, preferences, RL with verifiable rewards and its infrastructure.",
+   "nodes": [
+    "sft",
+    "preference",
+    "rlvr",
+    "reasoning",
+    "rl-infra"
+   ]
+  },
+  {
+   "id": "ship",
+   "title": "Inference, compression and your portfolio",
+   "summary": "Serve and compress models, and show your work publicly.",
+   "nodes": [
+    "inference",
+    "quantization",
+    "research-portfolio"
+   ]
+  }
+ ],
+ "branchesIntro": "After the main path, pick one research area. Each one matches a kind of team at frontier labs and AI institutes. Its topics run from first steps to open research problems.",
+ "branches": [
+  {
+   "id": "pretrain",
+   "title": "Pretraining and architectures",
+   "summary": "Data, optimizers and new architectures for base models.",
+   "nodes": [
+    "pt-data",
+    "pt-optimizers",
+    "pt-long-context"
+   ]
+  },
+  {
+   "id": "rl",
+   "title": "RL and reasoning",
+   "summary": "Deeper RL, agents in environments and better reward signals.",
+   "nodes": [
+    "rl-fundamentals",
+    "agentic-rl",
+    "process-rewards"
+   ]
+  },
+  {
+   "id": "interp",
+   "title": "Interpretability",
+   "summary": "Understand what models compute inside.",
+   "nodes": [
+    "interp-basics",
+    "saes",
+    "steering"
+   ]
+  },
+  {
+   "id": "safety",
+   "title": "Safety and alignment",
+   "summary": "Find failures and supervise capable models.",
+   "nodes": [
+    "safety-basics",
+    "red-teaming",
+    "oversight"
+   ]
+  },
+  {
+   "id": "infra",
+   "title": "ML systems and infrastructure",
+   "summary": "Serving systems, compilers and the training platform.",
+   "nodes": [
+    "infra-serving",
+    "infra-compilers",
+    "infra-cluster"
+   ]
+  },
+  {
+   "id": "gen",
+   "title": "Multimodal and generative",
+   "summary": "Diffusion, vision-language and speech models.",
+   "nodes": [
+    "diffusion-flow",
+    "vlms",
+    "audio-speech"
+   ]
+  }
+ ],
+ "nodes": {
+  "python-basics": {
+   "title": "Python for research code",
+   "level": "core",
+   "time": "4 to 6 weeks",
+   "what": "Write clean Python: functions, classes, data structures, files, virtual environments and tests.",
+   "why": "Every research codebase at every lab is Python. You cannot run, change or debug experiments without fluent Python.",
+   "learn": [
+    "Core syntax, functions and classes",
+    "Lists, dicts, sets and comprehensions",
+    "Virtual environments and packaging (uv or pip)",
+    "pytest basics",
+    "Reading other people's code"
+   ],
+   "prereqs": [],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html"
+    },
+    {
+     "type": "external",
+     "href": "https://docs.python.org/3/tutorial/",
+     "title": "The Python Tutorial (official)"
+    }
+   ],
+   "gap": "Python from zero as its own subject"
+  },
+  "python-pro": {
+   "title": "Python for performance and scale",
+   "level": "core",
+   "time": "3 weeks",
+   "what": "Write Python that is fast and safe in big codebases: profiling, vectorization, typing, multiprocessing and async.",
+   "why": "Research engineers own codebases that hundreds of runs depend on. Slow data loading or a silent bug can waste thousands of GPU hours.",
+   "learn": [
+    "Profiling with cProfile and py-spy",
+    "Vectorize with NumPy instead of loops",
+    "Type hints and dataclasses",
+    "Multiprocessing and the GIL",
+    "Config systems (Hydra or plain dataclasses)"
+   ],
+   "prereqs": [
+    "python-basics"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "CS-Fundamentals/learn/Operating-Systems/os-processes-threads-scheduling.html"
+    },
+    {
+     "type": "kb",
+     "href": "CS-Fundamentals/learn/Operating-Systems/os-cpu-caches-memory-hierarchy.html"
+    },
+    {
+     "type": "external",
+     "href": "https://docs.python.org/3/library/profile.html",
+     "title": "The Python profilers (official docs)"
+    }
+   ]
+  },
+  "git": {
+   "title": "Git and code review",
+   "level": "core",
+   "time": "1 to 2 weeks",
+   "what": "Track changes, branch, merge, rebase and review code with others.",
+   "why": "Research code is shared: you will review teammates' training changes and bisect regressions in loss curves back to a commit.",
+   "learn": [
+    "Commits, branches and merges",
+    "Rebase and resolve conflicts",
+    "git bisect to find a regression",
+    "Pull requests and code review"
+   ],
+   "prereqs": [],
+   "links": [
+    {
+     "type": "external",
+     "href": "https://git-scm.com/book/en/v2",
+     "title": "Pro Git (free book)"
+    }
+   ]
+  },
+  "linux-cluster": {
+   "title": "Linux, SSH and clusters",
+   "level": "core",
+   "time": "2 to 3 weeks",
+   "what": "Use the shell, SSH into remote GPU machines, manage jobs on a cluster scheduler such as Slurm or Kubernetes, and watch them.",
+   "why": "Research runs happen on shared clusters, not laptops. Launching, monitoring and debugging multi-node jobs is daily work.",
+   "learn": [
+    "Shell, pipes, tmux and SSH",
+    "nvidia-smi and GPU monitoring",
+    "Slurm: sbatch, srun, job arrays",
+    "Containers for reproducible environments",
+    "Reading logs of a crashed multi-node job"
+   ],
+   "prereqs": [
+    "python-basics"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "CS-Fundamentals/learn/Operating-Systems/os-processes-threads-scheduling.html"
+    },
+    {
+     "type": "kb",
+     "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html"
+    },
+    {
+     "type": "kb",
+     "href": "Docker-Kubernetes/learn/Docker/docker-fundamentals.html"
+    },
+    {
+     "type": "external",
+     "href": "https://slurm.schedmd.com/quickstart.html",
+     "title": "Slurm quick start (official)"
+    }
+   ]
+  },
+  "dsa": {
+   "title": "Data structures and algorithms",
+   "level": "recommended",
+   "time": "4 to 6 weeks",
+   "what": "Arrays, hash maps, heaps, trees, graphs, sorting, search, dynamic programming and complexity.",
+   "why": "Most research engineer loops still include coding rounds, and good algorithms keep data pipelines and evaluation code fast.",
+   "learn": [
+    "Big-O analysis",
+    "Hash maps, heaps and two pointers",
+    "Trees, graphs, BFS and DFS",
+    "Dynamic programming"
+   ],
+   "prereqs": [
+    "python-basics"
+   ],
+   "links": [
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/dsa-patterns.html"
+    },
+    {
+     "type": "external",
+     "href": "https://neetcode.io/roadmap",
+     "title": "NeetCode roadmap"
+    }
+   ],
+   "gap": "DSA as a full subject"
+  },
+  "agentic-coding": {
+   "title": "Coding with AI agents",
+   "level": "recommended",
+   "time": "1 to 2 weeks",
+   "what": "Use coding agents to write, refactor and test research code, and review what they produce.",
+   "why": "Frontier labs expect engineers to move fast with agents, and several 2025 to 2026 interview loops allow AI tools in coding rounds.",
+   "learn": [
+    "Give an agent a clear task, tests and context",
+    "Review agent diffs like a teammate's",
+    "Use agents to read a new codebase",
+    "Know when not to trust the output"
+   ],
+   "prereqs": [
+    "git"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Agents-and-Protocols/ai-engineering-agents.html"
+    },
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/ml-coding.html"
+    },
+    {
+     "type": "external",
+     "href": "https://www.anthropic.com/engineering/claude-code-best-practices",
+     "title": "Claude Code: best practices for agentic coding (Anthropic)"
+    }
+   ],
+   "trending": "Agentic coding tools became standard in research teams in 2025 and 2026.",
+   "gap": "A page on working with coding agents"
+  },
+  "linear-algebra": {
+   "title": "Linear algebra",
+   "level": "core",
+   "time": "5 to 6 weeks",
+   "what": "Vectors, matrices, rank, eigenvalues, SVD, decompositions and tensors: the language every model is written in.",
+   "why": "Attention, LoRA, Muon, low-rank compression and every shape bug are linear algebra. Research papers assume it without explanation.",
+   "learn": [
+    "Matrix multiplication as a linear map",
+    "Rank, span and null space",
+    "Eigenvalues and SVD",
+    "QR, Cholesky and least squares",
+    "Tensors and einsum"
+   ],
+   "prereqs": [],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/svd-low-rank.html"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/einsum-broadcasting.html"
+    }
+   ]
+  },
+  "calculus": {
+   "title": "Calculus: gradients, Jacobians, Hessians and Taylor",
+   "level": "core",
+   "time": "4 to 5 weeks",
+   "what": "Derivatives, the chain rule, gradients, Jacobians, Hessians and Taylor approximations: how training changes weights and why it can fail.",
+   "why": "You will derive gradients for new losses, reason about curvature and learning rates, and read optimizer papers that are all Taylor expansions.",
+   "learn": [
+    "The chain rule and backprop by hand",
+    "Gradients of common losses",
+    "Jacobians, JVPs and VJPs",
+    "Hessians, curvature and the 2 over lambda limit",
+    "Taylor models, Newton and Gauss-Newton"
+   ],
+   "prereqs": [
+    "linear-algebra"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-derivative-rules-chain-rule.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-partial-derivatives-gradients.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-jacobians-hessians.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-taylor-series.html"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/gradient-descent.html"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/taylor-newton.html"
+    }
+   ],
+   "gap": "Math for ML Part 2 continues: matrix calculus, backpropagation in full, automatic differentiation"
+  },
+  "probability-stats": {
+   "title": "Probability and statistics",
+   "level": "core",
+   "time": "4 to 5 weeks",
+   "what": "Random variables, distributions, expectation, Bayes, sampling, estimators, confidence intervals and hypothesis tests.",
+   "why": "Losses are log-likelihoods, sampling is how LLMs generate, and every claim in a paper needs error bars and a fair comparison.",
+   "learn": [
+    "Distributions and expectation",
+    "Maximum likelihood and cross-entropy",
+    "Variance, standard error and confidence intervals",
+    "Bootstrap and significance tests"
+   ],
+   "prereqs": [
+    "calculus"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/sampling.html"
+    },
+    {
+     "type": "external",
+     "href": "https://www.probabilitycourse.com/",
+     "title": "Introduction to Probability, Statistics and Random Processes (free book)"
+    }
+   ],
+   "gap": "Math for ML Parts 3 and 4: probability and statistics"
+  },
+  "optimization": {
+   "title": "Optimization for deep learning",
+   "level": "core",
+   "time": "3 weeks",
+   "what": "Gradient descent, momentum, Adam and AdamW, learning-rate schedules, weight decay and the newer matrix optimizers.",
+   "why": "Choosing and tuning the optimizer is one of the highest-leverage research engineering jobs, and new optimizers appear every year.",
+   "learn": [
+    "SGD, momentum and Adam",
+    "Warmup and cosine or WSD schedules",
+    "Weight decay and gradient clipping",
+    "Curvature and the stable learning rate",
+    "Muon, Shampoo and SOAP at a high level"
+   ],
+   "prereqs": [
+    "calculus"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-partial-derivatives-gradients.html#norms",
+     "title": "Steepest descent under other norms (sign descent, Lion, Muon)"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-taylor-series.html#step-size",
+     "title": "What the quadratic model says about step size"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/gradient-descent.html"
+    },
+    {
+     "type": "external",
+     "href": "https://kellerjordan.github.io/posts/muon/",
+     "title": "Muon (Keller Jordan)"
+    }
+   ],
+   "trending": "Muon moved into frontier training in 2025 (Kimi K2, GLM-4.5) and PyTorch 2.9 ships torch.optim.Muon.",
+   "gap": "Math for ML Part 6: optimization as its own part"
+  },
+  "info-theory": {
+   "title": "Information theory",
+   "level": "recommended",
+   "time": "1 to 2 weeks",
+   "what": "Entropy, cross-entropy, KL divergence, mutual information and bits per token.",
+   "why": "Language-model loss is cross-entropy in nats, KL penalties shape RLHF and distillation, and compression results use bits.",
+   "learn": [
+    "Entropy and cross-entropy",
+    "KL divergence and its asymmetry",
+    "Perplexity and bits per byte",
+    "Mutual information"
+   ],
+   "prereqs": [
+    "probability-stats"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-taylor-series.html#ml",
+     "title": "KL divergence as a local quadratic (Fisher)"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-post-training.html"
+    },
+    {
+     "type": "external",
+     "href": "https://colah.github.io/posts/2015-09-Visual-Information/",
+     "title": "Visual Information Theory (Chris Olah)"
+    }
+   ],
+   "gap": "Math for ML Part 5: information theory"
+  },
+  "reading-math": {
+   "title": "Reading proofs and paper math",
+   "level": "recommended",
+   "time": "2 weeks",
+   "what": "Read notation-heavy papers: definitions, lemmas, proofs, big-O and the appendix where the real details live.",
+   "why": "Research engineers implement papers. Misreading one symbol in an update rule can silently break a reproduction.",
+   "learn": [
+    "Common notation and conventions",
+    "Reading a proof line by line",
+    "Checking a derivation numerically",
+    "Turning an equation into tested code"
+   ],
+   "prereqs": [
+    "linear-algebra",
+    "calculus"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Foundations/math-notation-sets-functions.html"
+    },
+    {
+     "type": "external",
+     "href": "https://web.stanford.edu/class/cs103/",
+     "title": "Stanford CS103: Mathematical Foundations of Computing"
+    }
+   ],
+   "gap": "Math for ML Part 0: reading proofs"
+  },
+  "ml-basics": {
+   "title": "Machine learning foundations",
+   "level": "core",
+   "time": "3 to 4 weeks",
+   "what": "Supervised learning, losses, overfitting, regularization, train, validation and test splits, and classic models.",
+   "why": "Generalization, bias and variance, and honest evaluation are the base every research result stands on.",
+   "learn": [
+    "Linear and logistic regression",
+    "Overfitting and regularization",
+    "Cross-validation and data leakage",
+    "Trees and ensembles at a high level"
+   ],
+   "prereqs": [
+    "probability-stats"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-trees-ensembles.html"
+    },
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/classic-ml.html"
+    }
+   ]
+  },
+  "neural-nets": {
+   "title": "Neural networks and backprop",
+   "level": "core",
+   "time": "3 weeks",
+   "what": "Layers, activations, losses and backpropagation, built and checked by hand.",
+   "why": "Debugging a new architecture means knowing exactly how gradients flow through every layer.",
+   "learn": [
+    "MLPs and activations",
+    "Backpropagation as a chain of VJPs",
+    "Initialization and vanishing gradients",
+    "Gradient checking"
+   ],
+   "prereqs": [
+    "ml-basics",
+    "calculus"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-jacobians-hessians.html#chain",
+     "title": "The chain rule multiplies Jacobians"
+    },
+    {
+     "type": "external",
+     "href": "https://karpathy.ai/zero-to-hero.html",
+     "title": "Neural Networks: Zero to Hero (Andrej Karpathy)"
+    }
+   ]
+  },
+  "pytorch": {
+   "title": "PyTorch in depth",
+   "level": "core",
+   "time": "4 weeks",
+   "what": "Tensors, autograd, modules, data loading, mixed precision, torch.compile and torch.func.",
+   "why": "PyTorch is the default research framework at most labs. You need to read and change model internals, not just call fit.",
+   "learn": [
+    "Autograd and custom autograd functions",
+    "nn.Module, hooks and state dicts",
+    "DataLoader and fast input pipelines",
+    "torch.func: vmap, jvp, vjp, jacrev",
+    "torch.compile basics"
+   ],
+   "prereqs": [
+    "neural-nets",
+    "python-pro"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-jacobians-hessians.html#jvp-vjp",
+     "title": "JVPs and VJPs in torch.func"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/llm-memory.html"
+    },
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/ml-coding.html"
+    },
+    {
+     "type": "external",
+     "href": "https://docs.pytorch.org/tutorials/",
+     "title": "PyTorch tutorials"
+    }
+   ]
+  },
+  "jax": {
+   "title": "JAX",
+   "level": "optional",
+   "time": "2 to 3 weeks",
+   "what": "A NumPy-like library with composable transforms: grad, jit, vmap and sharding across devices.",
+   "why": "Google DeepMind and several other labs train in JAX, and its sharding model is a clean way to learn parallelism.",
+   "learn": [
+    "jit, grad and vmap",
+    "Pure functions and PRNG keys",
+    "pytrees",
+    "Sharding with jax.sharding"
+   ],
+   "prereqs": [
+    "pytorch"
+   ],
+   "links": [
+    {
+     "type": "external",
+     "href": "https://docs.jax.dev/en/latest/quickstart.html",
+     "title": "JAX quickstart (official)"
+    },
+    {
+     "type": "external",
+     "href": "https://jax-ml.github.io/scaling-book/",
+     "title": "How to Scale Your Model (Google DeepMind)"
+    }
+   ]
+  },
+  "training-craft": {
+   "title": "Training craft and debugging",
+   "level": "core",
+   "time": "3 weeks",
+   "what": "Make training work: normalization, initialization, learning-rate finding, loss spikes, NaNs and overfitting a single batch.",
+   "why": "Most research time goes into runs that do not work yet. Knowing the debugging playbook saves weeks.",
+   "learn": [
+    "Overfit one batch first",
+    "LayerNorm and RMSNorm",
+    "Learning-rate range tests",
+    "Diagnosing loss spikes and NaNs",
+    "Gradient norms and activation statistics"
+   ],
+   "prereqs": [
+    "pytorch"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-jacobians-hessians.html#hvp",
+     "title": "Curvature, sharpness and the edge of stability"
+    },
+    {
+     "type": "external",
+     "href": "https://karpathy.github.io/2019/04/25/recipe/",
+     "title": "A Recipe for Training Neural Networks (Karpathy)"
+    }
+   ]
+  },
+  "cnn-rnn": {
+   "title": "CNNs and RNNs",
+   "level": "optional",
+   "time": "2 weeks",
+   "what": "Convolutions for images and recurrent networks for sequences: the architectures before transformers.",
+   "why": "Many ideas in modern state-space and vision models come from them, and older baselines still appear in papers.",
+   "learn": [
+    "Convolution, padding and stride",
+    "ResNets and skip connections",
+    "RNNs, LSTMs and vanishing gradients"
+   ],
+   "prereqs": [
+    "neural-nets"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html"
+    },
+    {
+     "type": "external",
+     "href": "https://cs231n.github.io/convolutional-networks/",
+     "title": "CS231n: convolutional networks"
+    }
+   ],
+   "gap": "A CNN and RNN page"
+  },
+  "transformers": {
+   "title": "Transformers from scratch",
+   "level": "core",
+   "time": "4 weeks",
+   "what": "Self-attention, multi-head attention, positional encodings (RoPE), residual streams and the decoder-only language model.",
+   "why": "Almost every frontier model is a transformer. You must be able to write one from memory and explain every tensor shape.",
+   "learn": [
+    "Scaled dot-product attention",
+    "Multi-head attention and the residual stream",
+    "RoPE and position handling",
+    "Write a GPT from scratch"
+   ],
+   "prereqs": [
+    "pytorch"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/attention.html"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/research/attention-is-all-you-need.html"
+    },
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/llm-fundamentals.html"
+    },
+    {
+     "type": "external",
+     "href": "https://github.com/karpathy/nanoGPT",
+     "title": "nanoGPT"
+    }
+   ]
+  },
+  "tokenization": {
+   "title": "Tokenization and data formats",
+   "level": "core",
+   "time": "1 week",
+   "what": "Byte-pair encoding, vocabularies, special tokens, chat templates and how text becomes training sequences.",
+   "why": "Tokenizer bugs silently ruin data and evals. Packing, masking and templates decide what the model actually learns.",
+   "learn": [
+    "BPE and byte-level tokenizers",
+    "Special tokens and chat templates",
+    "Sequence packing and loss masking"
+   ],
+   "prereqs": [
+    "transformers"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html"
+    }
+   ]
+  },
+  "efficient-attention": {
+   "title": "Efficient attention",
+   "level": "recommended",
+   "time": "2 weeks",
+   "what": "FlashAttention, grouped-query and multi-head latent attention, sliding windows and linear attention.",
+   "why": "Attention cost decides context length and serving cost. Research engineers choose and implement these variants.",
+   "learn": [
+    "FlashAttention and IO-aware kernels",
+    "GQA and MLA",
+    "KV cache size math",
+    "Linear attention and state-space hybrids"
+   ],
+   "prereqs": [
+    "transformers"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-taylor-series.html#trending",
+     "title": "Taylor linear attention (Based)"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2205.14135",
+     "title": "FlashAttention (Dao et al., 2022)"
+    }
+   ],
+   "trending": "DeepSeek's MLA and hybrid linear-attention models spread through 2025 and 2026 open models."
+  },
+  "pretraining": {
+   "title": "Pretraining LLMs",
+   "level": "core",
+   "time": "3 weeks",
+   "what": "How base models are trained: data mixtures, next-token loss, batch size, schedules, and what to monitor.",
+   "why": "Pretraining teams are the core of every frontier lab, and every later stage builds on the base model.",
+   "learn": [
+    "Next-token loss and data mixtures",
+    "Batch size, schedule and warmup",
+    "Loss curves and evaluation during training",
+    "Data quality filters and deduplication"
+   ],
+   "prereqs": [
+    "transformers",
+    "optimization"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-llms.html"
+    }
+   ]
+  },
+  "scaling-laws": {
+   "title": "Scaling laws and muP",
+   "level": "core",
+   "time": "2 weeks",
+   "what": "How loss falls with parameters, data and compute; compute-optimal training; and muP for transferring hyperparameters across sizes.",
+   "why": "Labs decide what to train by fitting scaling laws on small runs. Getting this wrong wastes millions of dollars of compute.",
+   "learn": [
+    "Kaplan and Chinchilla scaling laws",
+    "Fitting a power law to small runs",
+    "Compute-optimal versus inference-optimal training",
+    "muP and hyperparameter transfer"
+   ],
+   "prereqs": [
+    "pretraining"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2203.15556",
+     "title": "Training Compute-Optimal LLMs (Chinchilla)"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2203.03466",
+     "title": "Tensor Programs V: muP (Yang et al.)"
+    }
+   ],
+   "trending": "Scaling laws for RL compute (ScaleRL, 2025) and for over-trained small models are active 2025 to 2026 topics."
+  },
+  "moe": {
+   "title": "Mixture of experts",
+   "level": "recommended",
+   "time": "2 weeks",
+   "what": "Sparse layers where a router sends each token to a few expert MLPs, so parameters grow without growing compute per token.",
+   "why": "Most frontier open models in 2025 and 2026 (DeepSeek-V3 and V4, Qwen3, Kimi K2) are MoE, with their own training and serving problems.",
+   "learn": [
+    "Top-k routing and load balancing",
+    "Expert parallelism",
+    "Auxiliary-loss-free balancing",
+    "Serving MoE models"
+   ],
+   "prereqs": [
+    "transformers"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-distributed-training.html"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2412.19437",
+     "title": "DeepSeek-V3 technical report"
+    }
+   ],
+   "trending": "Fine-grained MoE with shared experts became the default open-model design in 2025.",
+   "gap": "A page on mixture-of-experts architectures"
+  },
+  "reading-papers": {
+   "title": "Reading papers",
+   "level": "core",
+   "time": "2 weeks",
+   "what": "Find, triage and read papers: abstract, figures, method, then the details you need to reproduce. Two weeks starts the habit; after that it is a few hours every week.",
+   "why": "Research engineers track a fast field. Reading ten papers a week and spotting which one matters is a core skill.",
+   "learn": [
+    "Three-pass reading",
+    "arXiv, Hugging Face Papers and alphaXiv",
+    "Keeping notes and a reading list",
+    "Spotting weak baselines"
+   ],
+   "prereqs": [
+    "transformers",
+    "reading-math"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/research/research-hub.html"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/research/post-training-mastery.html"
+    },
+    {
+     "type": "external",
+     "href": "https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf",
+     "title": "How to Read a Paper (S. Keshav)"
+    }
+   ]
+  },
+  "reproduce": {
+   "title": "Reproducing a paper",
+   "level": "core",
+   "time": "4 weeks",
+   "what": "Re-implement a paper's method and match its reported numbers, then write down every gap you found.",
+   "why": "Reproduction is the most common first project in a research engineer job and the best portfolio piece for applying to one.",
+   "learn": [
+    "Pick a paper with public numbers",
+    "Match data, preprocessing and evaluation exactly",
+    "Debug gaps one variable at a time",
+    "Write up results and deviations"
+   ],
+   "prereqs": [
+    "reading-papers",
+    "training-craft"
+   ],
+   "links": [
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/project-deep-dive.html"
+    },
+    {
+     "type": "external",
+     "href": "https://paperswithcode.com/",
+     "title": "Papers with Code"
+    }
+   ]
+  },
+  "experiment-design": {
+   "title": "Experiment design and ablations",
+   "level": "core",
+   "time": "2 weeks",
+   "what": "Ask one question per run: baselines, controlled ablations, multiple seeds, compute budgets and stopping rules.",
+   "why": "Most wrong research conclusions come from confounded comparisons or a single lucky seed.",
+   "learn": [
+    "Baselines first",
+    "One change per ablation",
+    "Seeds, variance and error bars",
+    "Budget-matched comparisons",
+    "Sweeps: grid, random and Bayesian"
+   ],
+   "prereqs": [
+    "reproduce",
+    "probability-stats"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html#ab-testing"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2411.00640",
+     "title": "Adding Error Bars to Evals (Miller, Anthropic, 2024)"
+    }
+   ]
+  },
+  "tracking": {
+   "title": "Experiment tracking and reproducibility",
+   "level": "core",
+   "time": "1 week",
+   "what": "Log configs, metrics, code versions and checkpoints so any run can be found, compared and rerun.",
+   "why": "A lab runs thousands of experiments. Without tracking, results cannot be trusted or reproduced.",
+   "learn": [
+    "Weights and Biases or MLflow",
+    "Config and seed logging",
+    "Checkpoint naming and retention",
+    "Deterministic runs and their limits"
+   ],
+   "prereqs": [
+    "git",
+    "experiment-design"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html"
+    },
+    {
+     "type": "external",
+     "href": "https://docs.wandb.ai/quickstart",
+     "title": "Weights and Biases quickstart"
+    }
+   ]
+  },
+  "eval-research": {
+   "title": "Designing evaluations",
+   "level": "core",
+   "time": "2 to 3 weeks",
+   "what": "Build benchmarks and eval harnesses that measure what you care about: contamination checks, LLM judges and statistical power.",
+   "why": "Evals decide which runs ship. Labs hire research engineers specifically to build them.",
+   "learn": [
+    "Benchmark design and contamination",
+    "pass@k and sampling settings",
+    "LLM-as-judge and its biases",
+    "Eval harnesses (lm-evaluation-harness, Inspect)"
+   ],
+   "prereqs": [
+    "experiment-design"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html"
+    },
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/evaluation.html"
+    },
+    {
+     "type": "external",
+     "href": "https://inspect.aisi.org.uk/",
+     "title": "Inspect (UK AI Security Institute)"
+    }
+   ],
+   "trending": "Agentic and long-horizon evals (SWE-bench Verified, METR task length) became central in 2025 and 2026."
+  },
+  "writing": {
+   "title": "Writing up research",
+   "level": "recommended",
+   "time": "ongoing",
+   "what": "Explain results clearly in internal docs, blog posts and papers, with honest plots and limitations.",
+   "why": "Research only has impact if others understand and trust it. Clear writing is also how you get noticed when applying.",
+   "learn": [
+    "One clear claim per figure",
+    "Write the limitations section first",
+    "Internal research memos",
+    "Blog posts and arXiv papers"
+   ],
+   "prereqs": [
+    "experiment-design"
+   ],
+   "links": [
+    {
+     "type": "external",
+     "href": "https://www.cs.columbia.edu/~hgs/etc/writing-style.html",
+     "title": "Writing technical articles (Henning Schulzrinne)"
+    },
+    {
+     "type": "external",
+     "href": "https://colah.github.io/",
+     "title": "Chris Olah's blog, a model of clear research writing"
+    }
+   ]
+  },
+  "gpu-basics": {
+   "title": "GPU architecture and the roofline",
+   "level": "core",
+   "time": "2 weeks",
+   "what": "How GPUs work: SMs, tensor cores, HBM and SRAM, memory bandwidth versus compute, and the roofline model.",
+   "why": "Every scaling decision (batch size, precision, kernel choice) comes down to whether you are compute bound or memory bound.",
+   "learn": [
+    "SMs, warps and tensor cores",
+    "HBM, SRAM and bandwidth",
+    "Arithmetic intensity and the roofline",
+    "FLOPs and MFU for a transformer"
+   ],
+   "prereqs": [
+    "pytorch"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "CS-Fundamentals/learn/Operating-Systems/os-cpu-caches-memory-hierarchy.html"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html#memory-bound"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/llm-memory.html"
+    },
+    {
+     "type": "external",
+     "href": "https://jax-ml.github.io/scaling-book/roofline/",
+     "title": "All About Rooflines (How to Scale Your Model)"
+    }
+   ]
+  },
+  "profiling": {
+   "title": "Profiling and performance",
+   "level": "core",
+   "time": "2 weeks",
+   "what": "Find where time goes: PyTorch profiler, Nsight Systems, data-loader stalls, communication waits and kernel launch overhead.",
+   "why": "A 20% throughput gain on a large run saves weeks of cluster time. Research engineers are expected to find it.",
+   "learn": [
+    "torch.profiler and trace viewing",
+    "Nsight Systems timelines",
+    "Data loading bottlenecks",
+    "CUDA graphs and torch.compile"
+   ],
+   "prereqs": [
+    "gpu-basics"
+   ],
+   "links": [
+    {
+     "type": "external",
+     "href": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html",
+     "title": "PyTorch profiler recipe"
+    },
+    {
+     "type": "external",
+     "href": "https://horace.io/brrr_intro.html",
+     "title": "Making Deep Learning Go Brrrr (Horace He)"
+    }
+   ]
+  },
+  "mixed-precision": {
+   "title": "Mixed precision and numerics",
+   "level": "core",
+   "time": "2 weeks",
+   "what": "Train in bf16 and FP8: number formats, loss scaling, scaling factors, overflow and where precision matters.",
+   "why": "Low precision doubles throughput but causes subtle divergence. Knowing the numerics keeps big runs stable.",
+   "learn": [
+    "fp32, bf16, fp16 and FP8 formats",
+    "Loss scaling and master weights",
+    "Block scaling: MXFP8, MXFP4 and NVFP4",
+    "Where to keep high precision"
+   ],
+   "prereqs": [
+    "gpu-basics"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2209.05433",
+     "title": "FP8 Formats for Deep Learning (2022)"
+    }
+   ],
+   "trending": "FP8 training is standard on H100 and B200 clusters, and NVFP4 pretraining results appeared in 2025.",
+   "gap": "A numerical formats page (Math for ML Part 9)"
+  },
+  "distributed": {
+   "title": "Distributed training",
+   "level": "core",
+   "time": "4 weeks",
+   "what": "Data, tensor, pipeline, sequence and expert parallelism, ZeRO and FSDP, and the collectives they use.",
+   "why": "No frontier model fits on one GPU. Parallelism strategy is a core research engineering responsibility.",
+   "learn": [
+    "All-reduce, all-gather and reduce-scatter",
+    "DDP and FSDP2 (ZeRO)",
+    "Tensor and sequence parallelism",
+    "Pipeline parallelism and bubbles",
+    "Choosing a parallelism layout"
+   ],
+   "prereqs": [
+    "gpu-basics",
+    "pytorch"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-distributed-training.html"
+    },
+    {
+     "type": "external",
+     "href": "https://huggingface.co/spaces/nanotron/ultrascale-playbook",
+     "title": "The Ultra-Scale Playbook (Hugging Face)"
+    }
+   ]
+  },
+  "kernels": {
+   "title": "Writing GPU kernels",
+   "level": "recommended",
+   "time": "4 weeks",
+   "what": "Write fast custom operations in Triton or CUDA: tiling, memory coalescing and fusing operations.",
+   "why": "New architectures need new kernels. Engineers who can write them unblock research ideas that would otherwise be too slow.",
+   "learn": [
+    "Triton programming model",
+    "Tiling and shared memory",
+    "Fusing element-wise ops",
+    "Benchmarking against PyTorch"
+   ],
+   "prereqs": [
+    "profiling"
+   ],
+   "links": [
+    {
+     "type": "external",
+     "href": "https://triton-lang.org/main/getting-started/tutorials/index.html",
+     "title": "Triton tutorials (official)"
+    },
+    {
+     "type": "external",
+     "href": "https://github.com/gpu-mode/lectures",
+     "title": "GPU MODE lectures"
+    }
+   ]
+  },
+  "fault-tolerance": {
+   "title": "Checkpointing and fault tolerance",
+   "level": "recommended",
+   "time": "1 to 2 weeks",
+   "what": "Keep long runs alive: sharded and asynchronous checkpoints, automatic restarts, detecting bad nodes and silent data corruption.",
+   "why": "At thousands of GPUs, hardware fails daily. A run that cannot resume quickly wastes enormous compute.",
+   "learn": [
+    "Sharded and async checkpoints",
+    "Elastic restarts",
+    "Detecting slow or faulty nodes",
+    "Loss-spike rollback"
+   ],
+   "prereqs": [
+    "distributed"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-troubleshooting.html"
+    },
+    {
+     "type": "external",
+     "href": "https://docs.pytorch.org/docs/stable/distributed.checkpoint.html",
+     "title": "torch.distributed.checkpoint (official docs)"
+    }
+   ]
+  },
+  "data-at-scale": {
+   "title": "Data pipelines at scale",
+   "level": "recommended",
+   "time": "2 weeks",
+   "what": "Process and stream trillions of tokens: filtering, deduplication, tokenization at scale and streaming loaders.",
+   "why": "Data quality is often the biggest lever on model quality, and data jobs are research engineering work.",
+   "learn": [
+    "Streaming datasets and shards",
+    "MinHash deduplication",
+    "Quality classifiers",
+    "Mixture weights and curricula"
+   ],
+   "prereqs": [
+    "pretraining",
+    "python-pro"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html"
+    },
+    {
+     "type": "external",
+     "href": "https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1",
+     "title": "FineWeb: decanting the web (Hugging Face)"
+    }
+   ],
+   "gap": "Data engineering as a subject"
+  },
+  "sft": {
+   "title": "Supervised fine-tuning",
+   "level": "core",
+   "time": "2 weeks",
+   "what": "Train a base model on instruction and chat data, with LoRA or full fine-tuning.",
+   "why": "SFT is the first post-training stage of every assistant and the cheapest way to test a data idea.",
+   "learn": [
+    "Instruction data and chat templates",
+    "Loss masking on prompts",
+    "LoRA and full fine-tuning",
+    "Catastrophic forgetting"
+   ],
+   "prereqs": [
+    "pretraining",
+    "tokenization"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-fine-tuning.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html"
+    },
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/post-training.html"
+    }
+   ]
+  },
+  "preference": {
+   "title": "Preference optimization: RLHF and DPO",
+   "level": "core",
+   "time": "3 weeks",
+   "what": "Learn from human or AI preferences: reward models, PPO-based RLHF, DPO and its variants.",
+   "why": "Preference tuning shapes helpfulness and safety. Every lab's post-training team works on it.",
+   "learn": [
+    "Bradley-Terry reward models",
+    "PPO with a KL penalty",
+    "DPO and why it works",
+    "Reward hacking and overoptimization"
+   ],
+   "prereqs": [
+    "sft",
+    "info-theory"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-post-training.html"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html#ppo-dpo-grpo"
+    },
+    {
+     "type": "external",
+     "href": "https://rlhfbook.com/",
+     "title": "RLHF Book (Nathan Lambert)"
+    }
+   ]
+  },
+  "rlvr": {
+   "title": "RL with verifiable rewards: GRPO and friends",
+   "level": "core",
+   "time": "3 to 4 weeks",
+   "what": "Train reasoning with rewards that a program can check: GRPO, DAPO, Dr. GRPO and GSPO, group advantages and KL control.",
+   "why": "RLVR produced the 2025 reasoning models and is where much frontier post-training effort now goes.",
+   "learn": [
+    "Policy gradients and the log-derivative trick",
+    "GRPO's group-relative advantage",
+    "Clipping, KL and the k3 estimator",
+    "DAPO, Dr. GRPO and GSPO fixes",
+    "Reward design and hacking"
+   ],
+   "prereqs": [
+    "preference",
+    "optimization"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html#grpo-objective"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html#grpo-family"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-post-training.html#rlvr"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-taylor-series.html#ml",
+     "title": "Why the k3 KL estimator behaves well (Taylor)"
+    }
+   ],
+   "trending": "DeepSeek-R1 (January 2025) made GRPO the default; DAPO, Dr. GRPO, GSPO and CISPO followed during 2025."
+  },
+  "reasoning": {
+   "title": "Reasoning models and test-time compute",
+   "level": "core",
+   "time": "2 weeks",
+   "what": "How reasoning models are trained and used: long chains of thought, process versus outcome rewards, and spending more compute at inference.",
+   "why": "Reasoning ability now drives frontier progress, and test-time compute changes how models are evaluated and served.",
+   "learn": [
+    "The R1 training pipeline",
+    "Outcome versus process rewards",
+    "Self-consistency and best-of-n",
+    "Budgeting thinking tokens"
+   ],
+   "prereqs": [
+    "rlvr"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-reasoning-test-time-compute.html"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-reasoning-test-time-compute.html#r1-pipeline"
+    }
+   ],
+   "trending": "Reasoning and thinking-budget controls shipped across major model families in 2025."
+  },
+  "rl-infra": {
+   "title": "RL infrastructure",
+   "level": "recommended",
+   "time": "3 weeks",
+   "what": "Build the systems that run RL for LLMs: fast rollout generation with an inference engine, weight sync, async training and reward services.",
+   "why": "In RL for LLMs most time is spent generating rollouts. Labs hire research engineers specifically for RL infrastructure.",
+   "learn": [
+    "Rollouts with vLLM or SGLang",
+    "Syncing weights between trainer and generator",
+    "Asynchronous and off-policy RL",
+    "Sandboxed reward and tool environments"
+   ],
+   "prereqs": [
+    "rlvr",
+    "distributed"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html#engineering"
+    },
+    {
+     "type": "external",
+     "href": "https://github.com/volcengine/verl",
+     "title": "verl (open RL training framework)"
+    },
+    {
+     "type": "external",
+     "href": "https://thinkingmachines.ai/blog/",
+     "title": "Thinking Machines blog (Tinker and on-policy distillation)"
+    }
+   ],
+   "trending": "Asynchronous RL systems and dedicated RL-infrastructure roles appeared at many labs in 2025 and 2026."
+  },
+  "inference": {
+   "title": "Inference and serving",
+   "level": "recommended",
+   "time": "2 to 3 weeks",
+   "what": "How models run in production: KV cache, batching, paged attention, speculative decoding and parallelism for serving.",
+   "why": "Research ideas must be cheap to serve, and RL and evals depend on fast generation.",
+   "learn": [
+    "Prefill versus decode",
+    "KV cache and paged attention",
+    "Continuous batching",
+    "Speculative decoding"
+   ],
+   "prereqs": [
+    "efficient-attention"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html"
+    },
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/inference-serving.html"
+    },
+    {
+     "type": "external",
+     "href": "https://docs.vllm.ai/",
+     "title": "vLLM documentation"
+    }
+   ]
+  },
+  "quantization": {
+   "title": "Quantization and compression",
+   "level": "recommended",
+   "time": "2 weeks",
+   "what": "Shrink models with lower-precision weights and activations: GPTQ, AWQ, FP8 and 4-bit formats, and distillation.",
+   "why": "Smaller models are cheaper to serve and to run in RL loops, and compression research is active at every lab.",
+   "learn": [
+    "Post-training quantization",
+    "GPTQ and second-order error correction",
+    "FP8, MXFP4 and NVFP4",
+    "Distillation"
+   ],
+   "prereqs": [
+    "mixed-precision"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-taylor-series.html#ml",
+     "title": "Second-order saliency, OBS and GPTQ"
+    }
+   ]
+  },
+  "research-portfolio": {
+   "title": "A research portfolio",
+   "level": "core",
+   "time": "ongoing",
+   "what": "Public evidence of research engineering: a reproduction, an open-source contribution to a major library, and a write-up.",
+   "why": "Research engineer hiring weighs demonstrated work heavily. One strong public project beats many certificates.",
+   "learn": [
+    "Reproduce and extend one paper",
+    "Contribute to PyTorch, vLLM, Transformers or Diffusers",
+    "Write a clear blog post",
+    "Prepare a project deep dive"
+   ],
+   "prereqs": [
+    "reproduce",
+    "writing"
+   ],
+   "links": [
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/project-deep-dive.html"
+    },
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/behavioral.html"
+    },
+    {
+     "type": "external",
+     "href": "https://www.anthropic.com/careers",
+     "title": "Anthropic careers (research engineer roles)"
+    }
+   ]
+  },
+  "pt-data": {
+   "title": "Data curation research",
+   "level": "recommended",
+   "time": "3 weeks",
+   "what": "Study how data choices change models: filtering, mixtures, synthetic data and data attribution.",
+   "why": "Data work often moves benchmarks more than architecture work, and it is a core pretraining research area.",
+   "learn": [
+    "Quality filtering ablations",
+    "Mixture optimization",
+    "Synthetic data generation",
+    "Decontamination"
+   ],
+   "prereqs": [
+    "data-at-scale"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2406.11794",
+     "title": "DataComp-LM (2024)"
+    }
+   ]
+  },
+  "pt-optimizers": {
+   "title": "Optimizer and architecture research",
+   "level": "optional",
+   "time": "4 weeks",
+   "what": "Design and test new optimizers and architecture changes at small scale, then check they transfer to large scale.",
+   "why": "Small wins in optimizers and architectures compound over every future run, so labs invest in careful research here.",
+   "learn": [
+    "Muon, Shampoo and SOAP in practice",
+    "Second-order ideas: Gauss-Newton and K-FAC",
+    "Normalization and residual variants",
+    "Small-to-large transfer checks"
+   ],
+   "prereqs": [
+    "scaling-laws",
+    "optimization"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-taylor-series.html#gauss-newton",
+     "title": "Gauss-Newton and how much second order is worth"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-jacobians-hessians.html#gauss-newton",
+     "title": "The Gauss-Newton matrix"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2510.09378",
+     "title": "Full Gauss-Newton for LLMs (Abreu et al., 2025)"
+    }
+   ],
+   "trending": "2025 studies measured how far today's optimizers are from ideal second-order steps; Muon reached frontier pretraining."
+  },
+  "pt-long-context": {
+   "title": "Long context and new architectures",
+   "level": "optional",
+   "time": "3 weeks",
+   "what": "Extend context length with RoPE scaling and efficient attention, and explore state-space and hybrid models.",
+   "why": "Long context powers agents and coding tools, and hybrid architectures are a live frontier.",
+   "learn": [
+    "RoPE scaling (YaRN)",
+    "Context-parallel training",
+    "State-space models (Mamba)",
+    "Hybrid attention and SSM stacks"
+   ],
+   "prereqs": [
+    "efficient-attention",
+    "distributed"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-matrices-linear-maps.html"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2312.00752",
+     "title": "Mamba (Gu and Dao, 2023)"
+    }
+   ],
+   "gap": "A long-context page and a state-space models page"
+  },
+  "rl-fundamentals": {
+   "title": "Classic RL in depth",
+   "level": "recommended",
+   "time": "4 weeks",
+   "what": "MDPs, value functions, policy gradients, actor-critic and PPO, beyond what LLM post-training needs.",
+   "why": "RL research for LLMs borrows heavily from classic RL, and a deep base helps you spot what is new and what is not.",
+   "learn": [
+    "Bellman equations",
+    "Policy gradient theorem",
+    "GAE and actor-critic",
+    "PPO and TRPO"
+   ],
+   "prereqs": [
+    "rlvr"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html"
+    },
+    {
+     "type": "external",
+     "href": "http://incompleteideas.net/book/the-book-2nd.html",
+     "title": "Reinforcement Learning: An Introduction (Sutton and Barto)"
+    }
+   ]
+  },
+  "agentic-rl": {
+   "title": "Agentic RL and environments",
+   "level": "optional",
+   "time": "4 weeks",
+   "what": "Train models to act over many steps with tools: environments, multi-turn rollouts and credit assignment.",
+   "why": "Agents for coding and computer use are trained with RL in environments, and labs are hiring for exactly this.",
+   "learn": [
+    "Building RL environments",
+    "Multi-turn rollouts with tools",
+    "Credit assignment over long horizons",
+    "Reward hacking in agent tasks"
+   ],
+   "prereqs": [
+    "rl-infra",
+    "rl-fundamentals"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Agents-and-Protocols/ai-engineering-agents.html"
+    },
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html#environments"
+    },
+    {
+     "type": "external",
+     "href": "https://www.swebench.com/",
+     "title": "SWE-bench"
+    }
+   ],
+   "trending": "Environment-based RL for coding and computer-use agents grew fast through 2025 and 2026."
+  },
+  "process-rewards": {
+   "title": "Process rewards and verifiers",
+   "level": "optional",
+   "time": "2 weeks",
+   "what": "Score each reasoning step instead of only the final answer, and train verifiers that check work.",
+   "why": "Better verifiers mean better RL signals and safer reasoning, an active research direction.",
+   "learn": [
+    "Outcome versus process reward models",
+    "Training verifiers",
+    "Best-of-n with verifiers",
+    "Failure modes of PRMs"
+   ],
+   "prereqs": [
+    "reasoning"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-reasoning-test-time-compute.html#outcome-vs-process"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2305.20050",
+     "title": "Let's Verify Step by Step (OpenAI, 2023)"
+    }
+   ]
+  },
+  "interp-basics": {
+   "title": "Mechanistic interpretability basics",
+   "level": "recommended",
+   "time": "3 weeks",
+   "what": "Look inside models: the residual stream, attention heads, probing, activation patching and circuits.",
+   "why": "Interpretability teams at Anthropic, Google DeepMind and OpenAI hire research engineers, and the tools are useful for debugging too.",
+   "learn": [
+    "The residual stream view",
+    "Probing and activation patching",
+    "Induction heads",
+    "TransformerLens and nnsight"
+   ],
+   "prereqs": [
+    "transformers"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-pca.html"
+    },
+    {
+     "type": "external",
+     "href": "https://www.arena.education/",
+     "title": "ARENA: AI safety and interpretability course"
+    },
+    {
+     "type": "external",
+     "href": "https://transformer-circuits.pub/",
+     "title": "Transformer Circuits Thread"
+    }
+   ]
+  },
+  "saes": {
+   "title": "Sparse autoencoders and transcoders",
+   "level": "optional",
+   "time": "3 weeks",
+   "what": "Learn sparse dictionaries of features from activations, and sparse replacements for layers, to read what models compute.",
+   "why": "SAEs and transcoders are the main tools of current interpretability research, with open tooling and many open problems.",
+   "learn": [
+    "SAE training and TopK",
+    "Feature evaluation",
+    "Transcoders and attribution graphs",
+    "Jacobian sparse autoencoders"
+   ],
+   "prereqs": [
+    "interp-basics"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-jacobians-hessians.html#layers",
+     "title": "Jacobians in interpretability (JSAEs)"
+    },
+    {
+     "type": "external",
+     "href": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html",
+     "title": "Circuit tracing with attribution graphs (Anthropic, 2025)"
+    }
+   ],
+   "trending": "Attribution graphs (Anthropic, March 2025) and Jacobian SAEs (ICML 2025) extended SAEs from features to computations."
+  },
+  "steering": {
+   "title": "Probing, steering and model diffing",
+   "level": "optional",
+   "time": "2 weeks",
+   "what": "Change behavior by editing activations, and compare models before and after fine-tuning.",
+   "why": "Steering and diffing are practical safety tools and quick ways to test hypotheses about a model.",
+   "learn": [
+    "Steering vectors and difference of means",
+    "Representation engineering",
+    "Model diffing with crosscoders",
+    "Evaluating steering side effects"
+   ],
+   "prereqs": [
+    "interp-basics"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Linear-Algebra/math-pca.html#steering"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2310.01405",
+     "title": "Representation Engineering (2023)"
+    }
+   ]
+  },
+  "safety-basics": {
+   "title": "Alignment and safety foundations",
+   "level": "recommended",
+   "time": "3 weeks",
+   "what": "The core problems: specification, reward hacking, robustness, deception and how labs evaluate dangerous capabilities.",
+   "why": "Every frontier lab has safety teams, and research engineers build their training, evals and infrastructure.",
+   "learn": [
+    "Reward hacking and specification gaming",
+    "Jailbreaks and prompt injection",
+    "Dangerous capability evaluations",
+    "Responsible scaling policies"
+   ],
+   "prereqs": [
+    "preference"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Safety-and-System-Design/ai-engineering-safety.html"
+    },
+    {
+     "type": "interview",
+     "href": "interview-guide/ai-engineer/llmops-guardrails-security.html"
+    },
+    {
+     "type": "external",
+     "href": "https://aisafetyfundamentals.com/",
+     "title": "BlueDot Impact: AI safety courses"
+    }
+   ]
+  },
+  "red-teaming": {
+   "title": "Red teaming and adversarial robustness",
+   "level": "optional",
+   "time": "2 weeks",
+   "what": "Attack models to find failures: automated red teaming, jailbreak search and robustness training.",
+   "why": "Finding failures before release is a growing research engineering job at labs and AI security institutes.",
+   "learn": [
+    "Manual and automated red teaming",
+    "Jailbreak attacks and defenses",
+    "Adversarial training",
+    "Classifier-based safeguards"
+   ],
+   "prereqs": [
+    "safety-basics"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Safety-and-System-Design/ai-engineering-safety.html"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2501.18837",
+     "title": "Constitutional Classifiers (Anthropic, 2025)"
+    }
+   ],
+   "trending": "Classifier-based safeguards and large public red-teaming exercises were a 2025 focus."
+  },
+  "oversight": {
+   "title": "Scalable oversight and control",
+   "level": "optional",
+   "time": "3 weeks",
+   "what": "Supervise models that may be smarter than their checkers: debate, weak-to-strong generalization, monitoring chains of thought and AI control.",
+   "why": "These are open research problems that labs and safety institutes fund heavily.",
+   "learn": [
+    "Weak-to-strong generalization",
+    "Debate and recursive oversight",
+    "Chain-of-thought monitoring",
+    "AI control protocols"
+   ],
+   "prereqs": [
+    "safety-basics",
+    "reasoning"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Safety-and-System-Design/ai-engineering-safety.html"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2312.09390",
+     "title": "Weak-to-Strong Generalization (OpenAI, 2023)"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2312.06942",
+     "title": "AI Control (Redwood Research, 2023)"
+    }
+   ]
+  },
+  "infra-serving": {
+   "title": "Inference systems research",
+   "level": "optional",
+   "time": "4 weeks",
+   "what": "Advance serving: disaggregated prefill and decode, KV-cache offloading, speculative decoding research and scheduling.",
+   "why": "Serving cost dominates at scale, and inference teams work on the edge between systems and modeling.",
+   "learn": [
+    "Prefill and decode disaggregation",
+    "KV-cache compression and offload",
+    "EAGLE-style speculative decoding",
+    "Batch scheduling for RL rollouts"
+   ],
+   "prereqs": [
+    "inference",
+    "kernels"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html#speculative"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2401.09670",
+     "title": "DistServe: disaggregated serving (2024)"
+    }
+   ]
+  },
+  "infra-compilers": {
+   "title": "ML compilers",
+   "level": "optional",
+   "time": "3 weeks",
+   "what": "How torch.compile, XLA and Triton turn model code into fast kernels: graphs, fusion and autotuning.",
+   "why": "Compilers decide real throughput on new hardware, and understanding them lets you write code they can optimize.",
+   "learn": [
+    "TorchDynamo and Inductor",
+    "XLA and JAX jit",
+    "Operator fusion",
+    "Autotuning"
+   ],
+   "prereqs": [
+    "kernels"
+   ],
+   "links": [
+    {
+     "type": "external",
+     "href": "https://docs.pytorch.org/docs/stable/torch.compiler.html",
+     "title": "torch.compiler (official docs)"
+    }
+   ]
+  },
+  "infra-cluster": {
+   "title": "Cluster and training platform",
+   "level": "optional",
+   "time": "3 weeks",
+   "what": "Run the platform under research: scheduling, storage, networking (InfiniBand, NVLink), monitoring and cost.",
+   "why": "Large runs depend on fast networks and reliable schedulers. Platform research engineers keep thousands of GPUs busy.",
+   "learn": [
+    "NVLink, InfiniBand and NCCL",
+    "Kubernetes and Slurm for ML",
+    "Shared storage for checkpoints",
+    "Utilization and cost dashboards"
+   ],
+   "prereqs": [
+    "fault-tolerance"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html"
+    },
+    {
+     "type": "kb",
+     "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-scheduling.html"
+    },
+    {
+     "type": "external",
+     "href": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html",
+     "title": "NCCL user guide"
+    }
+   ]
+  },
+  "diffusion-flow": {
+   "title": "Diffusion and flow matching",
+   "level": "recommended",
+   "time": "4 weeks",
+   "what": "Generative models that turn noise into data: diffusion, flow matching, and the new few-step and one-step methods.",
+   "why": "Image, video and audio generation run on these models, and few-step methods are an active 2025 to 2026 frontier.",
+   "learn": [
+    "DDPM and score matching",
+    "Flow matching and rectified flow",
+    "Classifier-free guidance",
+    "Consistency models and MeanFlow"
+   ],
+   "prereqs": [
+    "transformers",
+    "probability-stats"
+   ],
+   "links": [
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-jacobians-hessians.html#jvp-vjp",
+     "title": "JVPs in MeanFlow and consistency models"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-taylor-series.html#trending",
+     "title": "TaylorSeer feature forecasting"
+    },
+    {
+     "type": "external",
+     "href": "https://arxiv.org/abs/2210.02747",
+     "title": "Flow Matching for Generative Modeling (2022)"
+    }
+   ],
+   "trending": "One-step generators (MeanFlow, NeurIPS 2025) and training-free caching (TaylorSeer, ICCV 2025) cut sampling cost.",
+   "gap": "A diffusion and flow matching page"
+  },
+  "vlms": {
+   "title": "Vision-language models",
+   "level": "optional",
+   "time": "3 weeks",
+   "what": "Models that read images and text: vision encoders, projection layers, interleaved data and multimodal evals.",
+   "why": "Most frontier assistants are multimodal, and multimodal pretraining and evaluation are growing teams.",
+   "learn": [
+    "ViT and image patches",
+    "Connecting a vision encoder to an LLM",
+    "Interleaved image-text data",
+    "Multimodal benchmarks"
+   ],
+   "prereqs": [
+    "transformers"
+   ],
+   "links": [
+    {
+     "type": "kb",
+     "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html"
+    },
+    {
+     "type": "external",
+     "href": "https://huggingface.co/blog/vlms-2025",
+     "title": "Vision Language Models (Better, Faster, Stronger), Hugging Face 2025"
+    }
+   ],
+   "gap": "A multimodal models page"
+  },
+  "audio-speech": {
+   "title": "Speech and audio models",
+   "level": "optional",
+   "time": "3 weeks",
+   "what": "Speech recognition, text to speech and audio language models, from spectrograms to tokens.",
+   "why": "Voice interfaces became a frontier product area in 2025 and 2026, with research engineer roles to match.",
+   "learn": [
+    "Spectrograms and audio tokenizers",
+    "ASR with Whisper-style models",
+    "Neural TTS",
+    "Full-duplex speech models"
+   ],
+   "prereqs": [
+    "transformers"
+   ],
+   "links": [
+    {
+     "type": "external",
+     "href": "https://huggingface.co/learn/audio-course/",
+     "title": "Hugging Face audio course"
+    }
+   ],
+   "gap": "Speech and audio pages"
+  }
+ }
+}
