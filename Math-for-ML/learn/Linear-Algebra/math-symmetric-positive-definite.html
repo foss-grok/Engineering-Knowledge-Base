@@ -474,7 +474,7 @@
       <li><strong>Determinants.</strong> \(\det A = (\det L)^2 = (\ell_{11}\ell_{22}\cdots\ell_{nn})^2\), so \(\log\det A = 2\sum_i \log\ell_{ii}\), with no overflow. For \(B\): \((2 \cdot 2 \cdot 2)^2 = 64\), matching section 5.</li>
       <li><strong>Sampling from a Gaussian.</strong> If \(\mathbf{z}\) has independent standard normal entries, then \(\mathbf{x} = \boldsymbol{\mu} + L\mathbf{z}\) has mean \(\boldsymbol{\mu}\) and covariance \(L\,I\,L^\top = \Sigma\). Example: \(\Sigma = \begin{bmatrix} 4 &amp; 2 \\ 2 &amp; 5 \end{bmatrix}\), \(L = \begin{bmatrix} 2 &amp; 0 \\ 1 &amp; 2 \end{bmatrix}\), and the draw \(\mathbf{z} = (1, -1)\) becomes \(L\mathbf{z} = (2, -1)\) around the mean.</li>
     </ul>
-    <p>Cholesky, LU and QR get their own page later in this part, with the algorithms, their costs and their numerical behavior.</p>
+    <p>Cholesky, LU and QR have their own page: <a href="math-lu-qr-cholesky.html">LU, QR &amp; Cholesky decompositions</a>, with the algorithms, their costs, their numerical behavior and Gaussian process regression worked by hand.</p>
   </section>
 
   <section id="ml">
@@ -654,7 +654,7 @@ print(np.allclose(B_half @ B_half, B))     # True</code></pre>
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="math-eigenvalues-eigenvectors.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Eigenvalues &amp; Eigenvectors</span></a>
     <a class="prev-next-next" href="math-svd-low-rank.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Singular Value Decomposition &amp; Low-Rank Approximation</span></a>
-    <p class="prev-next-step">Page 9 of 11 in the suggested reading order</p>
+    <p class="prev-next-step">Page 9 of 13 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 

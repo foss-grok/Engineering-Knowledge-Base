@@ -1224,6 +1224,297 @@ def pca_ratings():
     return f, PCA, "After centering, one component keeps 96.8% of the ratings' variance and the third keeps none."
 
 
+DC = LA + "math-lu-qr-cholesky.html"
+
+
+def factor_shapes():
+    f = Figure("m-factor-shapes", 760, 276, "The shapes of the three factorizations",
+               "Three panels. LU: a square matrix A equals a lower triangular L (shaded below the diagonal, with 1s on it) times an "
+               "upper triangular U. QR: a tall matrix A equals a tall matrix Q with orthonormal columns times a small square upper "
+               "triangular R. Cholesky: a symmetric positive definite A equals a lower triangular L times its transpose, which is upper triangular.")
+    S = 62
+
+    def tri(x, y, s, lower, cls):
+        if lower:
+            f.polygon([(x, y), (x, y + s), (x + s, y + s)], cls)
+        else:
+            f.polygon([(x, y), (x + s, y), (x + s, y + s)], cls)
+        f.add(2, f'<rect class="dg-a" x="{fmt(x)}" y="{fmt(y)}" width="{fmt(s)}" height="{fmt(s)}" fill="none"/>', [(x, y), (x + s, y + s)])
+
+    def full(x, y, w, h, cls):
+        f.rect(x, y, w, h, cls, rx=2)
+
+    top = 74
+    # LU
+    x0 = 10
+    full(x0, top, S, S, "dg-fill-0")
+    f.text(x0 + S / 2, top + S / 2 + 5, "A", "dg-t")
+    f.text(x0 + S + 14, top + S / 2 + 5, "=", "dg-t", px=18)
+    tri(x0 + S + 28, top, S, True, "dg-fill-1")
+    f.text(x0 + S + 28 + 22, top + S - 12, "L", "dg-c1")
+    tri(x0 + 2 * S + 36, top, S, False, "dg-fill-2")
+    f.text(x0 + 2 * S + 36 + S - 22, top + 24, "U", "dg-c2")
+    f.text(x0 + 1.5 * S + 18, 46, "LU: any square A", "dg-t")
+    f.text(x0 + 1.5 * S + 18, top + S + 30, "L: 1s on the diagonal", "dg-s")
+    f.text(x0 + 1.5 * S + 18, top + S + 50, "(with row swaps: PA = LU)", "dg-s")
+    # QR
+    x1 = 290
+    H = 96
+    full(x1, top - 18, 44, H, "dg-fill-0")
+    f.text(x1 + 22, top - 18 + H / 2 + 5, "A", "dg-t")
+    f.text(x1 + 58, top - 18 + H / 2 + 5, "=", "dg-t", px=18)
+    full(x1 + 72, top - 18, 44, H, "dg-fill-3")
+    f.text(x1 + 94, top - 18 + H / 2 + 5, "Q", "dg-c3")
+    tri(x1 + 126, top - 18, 44, False, "dg-fill-2")
+    f.text(x1 + 126 + 30, top - 18 + 18, "R", "dg-c2")
+    f.text(x1 + 98, 46 - 18 + 6, "QR: tall A (m × n)", "dg-t")
+    f.text(x1 + 98, top + S + 30, "Q: orthonormal columns", "dg-s")
+    f.text(x1 + 98, top + S + 50, "R: small, upper triangular", "dg-s")
+    # Cholesky
+    x2 = 545
+    full(x2, top, S, S, "dg-fill-0")
+    f.text(x2 + S / 2, top + S / 2 + 5, "A", "dg-t")
+    f.text(x2 + S + 14, top + S / 2 + 5, "=", "dg-t", px=18)
+    c = S * 0.74
+    cy = top + (S - c) / 2
+    tri(x2 + S + 28, cy, c, True, "dg-fill-1")
+    tri(x2 + S + 36 + c, cy, c, False, "dg-fill-1")
+    f.text(x2 + S + 28 + c / 3, cy + 2 * c / 3 + 5, "L", "dg-c1")
+    f.text(x2 + S + 36 + c + 2 * c / 3 + 2, cy + c / 3 + 2, "Lᵀ", "dg-c1")
+    f.text(x2 + 1.2 * S + 10, 46, "Cholesky: SPD A", "dg-t")
+    f.text(x2 + 1.2 * S + 10, top + S + 30, "half the work of LU", "dg-s")
+    f.text(x2 + 1.2 * S + 10, top + S + 50, "one factor, used twice", "dg-s")
+    f.text(380, 236, "Shaded triangles hold the numbers; the empty halves are all zeros.", "dg-s")
+    f.text(380, 258, "Triangular and orthonormal matrices are the two kinds a computer can solve with cheaply and safely.", "dg-s")
+    return f, DC, "Each factorization writes A as a product of matrices that are easy to solve with: triangular ones, and ones with orthonormal columns."
+
+
+def householder_fig():
+    f = Figure("m-householder", 640, 360, "A Householder reflection sends a vector onto an axis",
+               "a = (3, 4) has length 5. The reflection H = I − 2vvᵀ/(vᵀv) with v = a + 5e₁ = (8, 4) mirrors the plane across the dashed "
+               "line through the origin that is perpendicular to v. It sends a to Ha = (−5, 0) on the x-axis. The segment from a to Ha "
+               "is parallel to v and crosses the mirror at its midpoint (−1, 2) at a right angle.")
+    a = f.axes((70, 20, 500, 290), (-6, 4.4), (-1.4, 4.6))
+    a.grid(1)
+    a.seg((0.7, -1.4), (-2.3, 4.6), "dg-v0", True)
+    a.vec((0, 0), (3, 4), 1)
+    a.vec((0, 0), (-5, 0), 2)
+    a.seg((3, 4), (-5, 0), "dg-plot-3", True)
+    m = a.px(-1, 2)
+    right_angle(f, m, (a.px(0, 2.5)[0] - m[0], a.px(0, 2.5)[1] - m[1]), (a.px(-1.5, 3)[0] - m[0], a.px(-1.5, 3)[1] - m[1]), 10)
+    a.dot((-1, 2), "dg-dot", 4)
+    a.label((3, 4), "a = (3, 4)", "dg-c1", "end", dx=-8, dy=-8)
+    a.label((-5, 0), "Ha = (−5, 0)", "dg-c2", "middle", dx=0, dy=-30)
+    a.label((-2.3, 4.6), "mirror (⟂ v)", "dg-n", "end", dx=-8, dy=6)
+    a.label((-1, 2), "midpoint (−1, 2)", "dg-c3", "end", dx=-14, dy=-6)
+    f.text(320, 334, "v = a + ‖a‖e₁ = (8, 4) points from Ha to a. H flips the v part and keeps the mirror part.", "dg-s")
+    f.text(320, 354, "Lengths are kept: ‖Ha‖ = ‖a‖ = 5.", "dg-s")
+    return f, DC, "A Householder reflection mirrors a onto the first axis. Applied to each column in turn, it builds QR one column at a time."
+
+
+def chol_sampling():
+    f = Figure("m-chol-sampling", 760, 340, "Sampling a correlated Gaussian with the Cholesky factor",
+               "Left: standard normal draws z live around a circle of radius 1; one draw z = (1, −1) is marked. Right: x = Lz with "
+               "L = [2 0; 1 2], the Cholesky factor of Σ = [4 2; 2 5]. The circle becomes the tilted ellipse of all points one "
+               "standard deviation from the mean, and the marked draw lands at Lz = (2, −1).")
+    T = [i * math.pi / 60 for i in range(121)]
+    a = f.axes((40, 40, 250, 230), (-2.6, 2.6), (-2.4, 2.4))
+    a.grid(1)
+    f.polyline([a.px(math.cos(t), math.sin(t)) for t in T], "dg-plot-2", guard=False)
+    a.dot((1, -1), "dg-dot-1", 5)
+    a.label((1, -1), "z = (1, −1)", "dg-c1", "start", dx=8, dy=16)
+    f.text(165, 24, "z: independent, variance 1", "dg-t")
+    f.arrow((316, 155), (380, 155), 0, guard=False)
+    f.text(348, 140, "x = Lz", "dg-n")
+    b = f.axes((420, 40, 320, 230), (-3.6, 3.6), (-3.3, 3.3))
+    b.grid(1)
+    f.polyline([b.px(2 * math.cos(t), math.cos(t) + 2 * math.sin(t)) for t in T], "dg-plot", guard=False)
+    b.dot((2, -1), "dg-dot-1", 5)
+    b.label((2, -1), "Lz = (2, −1)", "dg-c1", "middle", dx=0, dy=22)
+    f.text(580, 24, "x: covariance LLᵀ = Σ", "dg-t")
+    f.text(380, 306, "L = [2 0; 1 2] turns the unit circle into the 1-standard-deviation ellipse of Σ = [4 2; 2 5].", "dg-s")
+    f.text(380, 328, "Add the mean μ at the end: x = μ + Lz.", "dg-s")
+    return f, DC, "Multiply independent standard normal draws by the Cholesky factor: the circle of draws becomes the ellipse of the target covariance."
+
+
+def orth_loss():
+    f = Figure("m-orth-loss", 680, 340, "How far each method's Q is from orthonormal, for a matrix with condition number 10⁸",
+               "Bar chart on a log scale of the loss of orthogonality, the spectral norm of QᵀQ − I, for a 1000 by 20 matrix with condition "
+               "number 10⁸, computed in float64. Classical Gram-Schmidt: 0.31. CholeskyQR: 0.078. Modified Gram-Schmidt: 4.7 × 10⁻⁹. "
+               "CholeskyQR2: 9.0 × 10⁻¹⁶. Householder QR: 7.9 × 10⁻¹⁶. Smaller is better; 10⁻¹⁶ is the best float64 can do.")
+    base, top = 250, 40
+    lo, hi = -16, 0
+    def ypx(e):
+        return base - (e - lo) / (hi - lo) * (base - top)
+    for e in (0, -4, -8, -12, -16):
+        f.line((110, ypx(e)), (650, ypx(e)), "dg-grid", guard=False, z=0)
+        f.text(100, ypx(e) + 4, ("10" + str(e).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))) if e else "1", "dg-tick", anchor="end", check=False, tick=True)
+    f.line((110, base), (650, base), "dg-axis", guard=False)
+    vals = [("classical GS", 0.31, "0.31", "dg-fill-3"), ("CholeskyQR", 0.078, "0.078", "dg-fill-3"),
+            ("modified GS", 4.7e-9, "4.7e−9", "dg-fill-2"), ("CholeskyQR2", 9.0e-16, "9.0e−16", "dg-fill-1"),
+            ("Householder", 7.9e-16, "7.9e−16", "dg-fill-1")]
+    for i, (name, v, lab, cls) in enumerate(vals):
+        x = 128 + i * 104
+        y = ypx(math.log10(v))
+        h = base - y
+        f.rect(x, y, 70, max(h, 2), cls, rx=3)
+        f.text(x + 35, y - 8, lab, "dg-n")
+        f.text(x + 35, base + 20, name, "dg-s")
+    f.text(340, 300, "‖QᵀQ − I‖ for a 1000 × 20 matrix with condition number 10⁸, float64, log scale.", "dg-s")
+    f.text(340, 322, "Short bars are good. Methods that square the condition number lose the most.", "dg-s")
+    return f, DC, "Householder QR and CholeskyQR2 keep Q orthonormal to full precision; classical Gram-Schmidt and one-pass CholeskyQR do not."
+
+
+TE = LA + "math-tensors-einsum-broadcasting.html"
+
+
+def _cell(f, x, y, s, cls="dg-fill-0", dash=False):
+    extra = ' stroke-dasharray="4 3"' if dash else ""
+    f.add(1, f'<rect class="{cls}" x="{fmt(x)}" y="{fmt(y)}" width="{fmt(s)}" height="{fmt(s)}"{extra}/>', [(x, y), (x + s, y + s)])
+
+
+def tensor_ranks():
+    f = Figure("m-tensor-ranks", 760, 290, "Scalars, vectors, matrices and higher tensors",
+               "Four panels from left to right. A scalar is one cell with shape (). A vector is a row of 4 cells with shape (4,). "
+               "A matrix is a grid of 3 rows and 4 columns with shape (3, 4). A 3-tensor is two such grids stacked one behind "
+               "the other with shape (2, 3, 4). Under each panel is a typical ML example and the number of axes.")
+    s = 26
+    # scalar
+    _cell(f, 60, 110, s, "dg-fill-1")
+    f.text(73, 60, "scalar", "dg-t")
+    f.text(73, 80, "shape ()", "dg-n")
+    f.text(73, 182, "0 axes", "dg-s")
+    f.text(73, 202, "a loss value", "dg-s")
+    # vector
+    vx = 150
+    for j in range(4):
+        _cell(f, vx + j * s, 110, s, "dg-fill-1")
+    f.text(vx + 2 * s, 60, "vector", "dg-t")
+    f.text(vx + 2 * s, 80, "shape (4,)", "dg-n")
+    f.text(vx + 2 * s, 182, "1 axis", "dg-s")
+    f.text(vx + 2 * s, 202, "one embedding", "dg-s")
+    # matrix
+    mx = 320
+    for i in range(3):
+        for j in range(4):
+            _cell(f, mx + j * s, 97 + i * s, s, "dg-fill-2")
+    f.text(mx + 2 * s, 60, "matrix", "dg-t")
+    f.text(mx + 2 * s, 80, "shape (3, 4)", "dg-n")
+    f.text(mx + 2 * s, 196, "2 axes: rows, columns", "dg-s")
+    f.text(mx + 2 * s, 216, "a batch of 3 embeddings", "dg-s")
+    # 3-tensor: back slice then front slice
+    tx, off = 540, 16
+    for i in range(3):
+        for j in range(4):
+            _cell(f, tx + off + j * s, 97 - off + i * s, s, "dg-fill-0")
+    for i in range(3):
+        for j in range(4):
+            _cell(f, tx + j * s, 97 + i * s, s, "dg-fill-0")
+            _cell(f, tx + j * s, 97 + i * s, s, "dg-fill-3")
+    f.text(tx + 2 * s + 8, 46, "3-tensor", "dg-t")
+    f.text(tx + 2 * s + 8, 66, "shape (2, 3, 4)", "dg-n")
+    f.text(tx + 2 * s + 8, 196, "3 axes: slice, row, column", "dg-s")
+    f.text(tx + 2 * s + 8, 216, "2 sequences × 3 tokens × 4 features", "dg-s")
+    f.text(380, 256, "The shape lists the size of each axis. The number of entries is the product of the sizes: 2 × 3 × 4 = 24.", "dg-s")
+    f.text(380, 278, "A batch of images (N, C, H, W) is a 4-tensor; attention scores (B, H, T, T) are a 4-tensor too.", "dg-s")
+    return f, TE, "A tensor is a grid of numbers with any number of axes. Its shape lists the size of each axis."
+
+
+def broadcast_fig():
+    f = Figure("m-broadcast", 700, 290, "Broadcasting a column and a row into a matrix",
+               "Left: A has shape (3, 1) and holds 1, 2, 3 in one solid column; three dashed copies to its right show how the column "
+               "is reused across 4 columns. Middle: B has shape (1, 4) and holds 10, 20, 30, 40 in one solid row; dashed copies below "
+               "show it reused across 3 rows. Right: the sum C = A + B has shape (3, 4) with entries 11 to 43. The dashed cells are "
+               "never stored.")
+    s = 34
+    top = 70
+
+    def grid(x0, vals, solid, cls):
+        for i in range(3):
+            for j in range(4):
+                isolid = solid(i, j)
+                _cell(f, x0 + j * s, top + i * s, s, cls if isolid else "dg-fill-0", dash=not isolid)
+                f.text(x0 + j * s + s / 2, top + i * s + s / 2 + 4, str(vals(i, j)), "dg-n" if isolid else "dg-s")
+
+    grid(20, lambda i, j: i + 1, lambda i, j: j == 0, "dg-fill-1")
+    f.text(20 + 2 * s, 40, "A: shape (3, 1)", "dg-c1")
+    f.text(20 + 4 * s + 20, top + 1.5 * s + 6, "+", "dg-t", px=20)
+    grid(196, lambda i, j: 10 * (j + 1), lambda i, j: i == 0, "dg-fill-2")
+    f.text(196 + 2 * s, 40, "B: shape (1, 4)", "dg-c2")
+    f.text(196 + 4 * s + 20, top + 1.5 * s + 6, "=", "dg-t", px=20)
+    grid(372, lambda i, j: (i + 1) + 10 * (j + 1), lambda i, j: True, "dg-fill-3")
+    f.text(372 + 2 * s, 40, "C = A + B: shape (3, 4)", "dg-c3")
+    f.text(350, 222, "Dashed cells are not stored: a size-1 axis is simply reused (its stride is 0).", "dg-s")
+    f.text(350, 244, "Rule: line the shapes up from the right. Each pair of sizes must be equal, or one of them must be 1.", "dg-s")
+    f.text(350, 266, "(3, 1) and (1, 4) give (3, 4). (2, 3) and (2,) fail: 3 and 2 differ and neither is 1.", "dg-s")
+    return f, TE, "Broadcasting stretches size-1 axes to match without copying: a (3, 1) column plus a (1, 4) row is a (3, 4) matrix."
+
+
+def einsum_attention():
+    f = Figure("m-einsum-attention", 760, 350, "Multi-head attention as a chain of tensor operations",
+               "Seven boxes. Top row, left to right: X with shape (B, T, C); Q, K, V with shape (B, T, H, D) after a matrix multiply "
+               "and a reshape; heads moved first with shape (B, H, T, D); scores S with shape (B, H, T, T) from the einsum "
+               "bhqd,bhkd to bhqk. An arrow goes down to the bottom row, which runs right to left: weights P with shape (B, H, T, T) "
+               "after a softmax over k; O with shape (B, H, T, D) from the einsum bhqk,bhkd to bhqd; and Y with shape (B, T, C) after "
+               "moving heads back and merging H times D into C.")
+    w, h, gap = 160, 74, 32
+    xs = [12 + i * (w + gap) for i in range(4)]
+    y1, y2 = 56, 196
+
+    def box(x, y, title, shape, op, cls="dg-fill-0"):
+        f.rect(x, y, w, h, cls, rx=8)
+        f.text(x + w / 2, y + 22, title, "dg-t")
+        f.text(x + w / 2, y + 42, shape, "dg-n")
+        f.text(x + w / 2, y + 62, op, "dg-s")
+
+    box(xs[0], y1, "X", "(B, T, C)", "input activations")
+    box(xs[1], y1, "Q, K, V", "(B, T, H, D)", "X W, then reshape")
+    box(xs[2], y1, "heads first", "(B, H, T, D)", "transpose axes 1, 2")
+    box(xs[3], y1, "scores S", "(B, H, T, T)", "bhqd,bhkd → bhqk", "dg-fill-1")
+    box(xs[3], y2, "weights P", "(B, H, T, T)", "softmax over k", "dg-fill-1")
+    box(xs[2], y2, "output O", "(B, H, T, D)", "bhqk,bhkd → bhqd", "dg-fill-2")
+    box(xs[1], y2, "Y", "(B, T, C)", "merge heads: C = H·D")
+    for i in range(3):
+        f.arrow((xs[i] + w + 2, y1 + h / 2), (xs[i + 1] - 2, y1 + h / 2), 0)
+    f.arrow((xs[3] + w / 2, y1 + h + 2), (xs[3] + w / 2, y2 - 2), 0)
+    f.arrow((xs[3] - 2, y2 + h / 2), (xs[2] + w + 2, y2 + h / 2), 0)
+    f.arrow((xs[2] - 2, y2 + h / 2), (xs[1] + w + 2, y2 + h / 2), 0)
+    f.text(xs[0] + w / 2, y2 + 22, "B batch, T tokens,", "dg-s")
+    f.text(xs[0] + w / 2, y2 + 40, "H heads, D per head,", "dg-s")
+    f.text(xs[0] + w / 2, y2 + 58, "C = H·D model width", "dg-s")
+    f.text(380, 30, "Each box is one tensor; its shape is what you should be able to say out loud.", "dg-s")
+    f.text(380, 304, "The two einsums are batched matrix multiplies: b and h are kept, d (then k) is summed away.", "dg-s")
+    f.text(380, 326, "S and P hold B·H·T² numbers, which is why FlashAttention never writes them to memory.", "dg-s")
+    return f, TE, "Attention is two einsums with a softmax between them. Following the shapes is the fastest way to check the code."
+
+
+def block_scaling():
+    xs_ = [0.12, -0.4, 0.9, 3.0, -1.1, 0.25, 0.6, -0.05, 1.4, 0.3, -2.2, 0.75, 0.1, -0.6, 1.9, 0.45]
+    q = [0, -1, 2, 6, -2, 0.5, 1, 0, 3, 0.5, -4, 1.5, 0, -1, 4, 1]
+    f = Figure("m-block-scaling", 760, 262, "One 16-value block in 4-bit floating point with a shared scale",
+               "Three rows of 16 cells. Top: the original values of one block; the largest magnitude is 3.0. Middle: each value divided "
+               "by the block scale 0.5 and rounded to the nearest 4-bit E2M1 number (0, 0.5, 1, 1.5, 2, 3, 4 or 6, with a sign); "
+               "3.0 becomes 6, the largest code. Bottom: the decoded values, code times 0.5. Most values are close; -2.2 becomes -2.0.")
+    s = 38
+    x0 = 112
+
+    def num(v):
+        t = (f"{v:.2f}").rstrip("0").rstrip(".") if v != int(v) else str(int(v))
+        return t.replace("-", "−") if v < 0 else t
+
+    rows = [("x (bf16)", xs_, "dg-fill-0"), ("code q (4 bits)", q, "dg-fill-1"), ("decoded q · s", [v * 0.5 for v in q], "dg-fill-2")]
+    for r, (lab, vals, cls) in enumerate(rows):
+        y = 50 + r * 56
+        f.text(x0 - 10, y + s / 2 + 4, lab, "dg-n", anchor="end")
+        for j, v in enumerate(vals):
+            _cell(f, x0 + j * s, y, s, "dg-fill-3" if j == 3 else cls)
+            f.text(x0 + j * s + s / 2, y + s / 2 + 4, num(v), "dg-s")
+    f.text(x0 + 8 * s, 32, "block amax = 3.0, so the block scale is s = 3.0 / 6 = 0.5 (stored once, in 8 bits)", "dg-s")
+    f.text(380, 232, "Cost: 16 × 4 bits + one 8-bit scale = 72 bits, 4.5 bits per value instead of 16. Largest error here: 0.2.", "dg-s")
+    f.text(380, 252, "As tensor code: reshape to (n/16, 16), take amax over the last axis with keepdim, then divide by broadcasting.", "dg-s")
+    return f, TE, "Block scaling is a reshape, a reduction and a broadcast: each block of 16 values shares one scale, chosen so its largest value maps to 6."
+
+
 DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             vec_arrow, vec_add, norm_balls, dot_proj, cos_cases,
             matmul_shapes, lin_map, rotation, order_matters,
@@ -1231,7 +1522,9 @@ DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             proj_line, ls_geometry, ls_fit, gram_schmidt_fig,
             eigen_idea, eigen_cases, power_iter_fig,
             quad_forms, pd_ellipse, gd_zigzag, svd_steps, svd_spectrum, lora_shapes,
-            pca_projection, pca_variance_angle, pca_ratings]
+            pca_projection, pca_variance_angle, pca_ratings,
+            factor_shapes, householder_fig, chol_sampling, orth_loss,
+            tensor_ranks, broadcast_fig, einsum_attention, block_scaling]
 
 
 def main():

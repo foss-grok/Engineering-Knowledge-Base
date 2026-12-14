@@ -28,9 +28,9 @@
 
 - **130+ pages** of written guides, from first principles to production topics
 - **Five subjects:** AI Engineering, Math for ML and DL, CS Fundamentals, Docker and Kubernetes, and Graph Machine Learning
-- **11 interactive labs** that run in the browser, with no account and no libraries
+- **12 interactive labs** that run in the browser, with no account and no libraries
 - **An AI Engineer interview pack** with an overview and 14 topic pages (complete), built from real interview reports
-- **Interactive roadmaps:** a clickable AI Engineer roadmap (70 topics, 9 stages, 7 specializations) with progress saved in your browser
+- **Interactive roadmaps:** clickable AI Engineer (70 topics, 7 specializations) and ML Engineer (69 topics, 6 specializations) roadmaps with progress saved in your browser
 - Typeset formulas with a "where" line for each symbol, and SVG diagrams (not ASCII boxes)
 
 <p align="center">
@@ -131,7 +131,7 @@ Docker, Kubernetes (architecture, workloads, scheduling, autoscaling, networking
 | Track | Path | Pages |
 |-------|------|------:|
 | Hub (with the full syllabus) | [`Math-for-ML/math-for-ml.html`](Math-for-ML/math-for-ml.html) | 1 |
-| Learn | [`Math-for-ML/learn/`](Math-for-ML/learn/) | 12 |
+| Learn | [`Math-for-ML/learn/`](Math-for-ML/learn/) | 14 |
 
 The math of ML and deep learning from zero, grouped by part (`Foundations/`, `Linear-Algebra/`, and later `Calculus/`, `Probability/`, and so on). Every display formula has a "where" legend that explains each symbol. Diagrams live in `scripts/diagrams_math.py` (`python3 scripts/diagrams_math.py`, `--check` in CI).
 
@@ -153,7 +153,8 @@ To add a pack, follow [`interview-guide/ROLE-PACK-TEMPLATE.md`](interview-guide/
 |---------|------|-------:|
 | Hub (ready and planned roadmaps) | [`roadmaps/index.html`](roadmaps/index.html) | |
 | AI Engineer (zero to advanced, 7 specializations) | [`roadmaps/ai-engineer.html`](roadmaps/ai-engineer.html) | 70 |
-| ML Engineer, MLOps, Backend and DevOps, Data Scientist, Research Engineer | planned | |
+| ML Engineer (zero to production ML, 6 specializations) | [`roadmaps/ml-engineer.html`](roadmaps/ml-engineer.html) | 69 |
+| MLOps, Backend and DevOps, Data Scientist, Research Engineer | planned | |
 
 Each roadmap is one JSON file in `roadmaps/data/` drawn by a shared renderer (`assets/roadmap.js`, `assets/roadmap.css`): stages down a main line, topics on both sides, specializations at the bottom, a side panel per topic (what it is, why it matters, what to learn, time, prerequisites, links) and progress checkboxes stored in `localStorage`. `python3 scripts/build-roadmaps.py` validates the JSON (every prerequisite and internal link must exist) and writes `roadmaps/data/<id>.js` and the plain-HTML topic list inside each roadmap page, so the content is indexed and readable without JavaScript; `--check` runs in CI. The format is described in [`docs/roadmap-format.md`](docs/roadmap-format.md).
 
@@ -166,6 +167,7 @@ Each roadmap is one JSON file in `roadmaps/data/` drawn by a shared renderer (`a
 | Linear systems (Gaussian elimination step by step, rank, solutions) | [`Interactive Labs/linear-systems.html`](Interactive%20Labs/linear-systems.html) |
 | Eigenvector explorer (eigenvalues, eigen-lines, power iteration) | [`Interactive Labs/eigenvectors.html`](Interactive%20Labs/eigenvectors.html) |
 | SVD and low-rank (rotate-stretch-rotate, rank-k image compression) | [`Interactive Labs/svd-low-rank.html`](Interactive%20Labs/svd-low-rank.html) |
+| Einsum and broadcasting (indices, loops, FLOPs, contraction order, shape alignment) | [`Interactive Labs/einsum-broadcasting.html`](Interactive%20Labs/einsum-broadcasting.html) |
 | Self-attention, step by step | [`Interactive Labs/attention.html`](Interactive%20Labs/attention.html) |
 | LLM sampling (temperature, top-k, top-p, min-p) | [`Interactive Labs/sampling.html`](Interactive%20Labs/sampling.html) |
 | LLM GPU memory (weights, KV cache, context length) | [`Interactive Labs/llm-memory.html`](Interactive%20Labs/llm-memory.html) |

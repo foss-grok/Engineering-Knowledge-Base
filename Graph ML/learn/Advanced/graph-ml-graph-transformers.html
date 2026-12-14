@@ -106,14 +106,28 @@
       <li><strong>Spatial encoding</strong>  -  shortest-path distance between nodes</li>
       <li><strong>Edge encoding</strong>  -  edge features in attention</li>
     </ul>
-    \[\text{Attn}(i,j) = \text{softmax}\left(\frac{Q_i K_j^T}{\sqrt{d}} + b_{\text{spatial}}(i,j) + b_{\text{edge}}(i,j)\right)\]
+    <p>\[\text{Attn}(i,j) = \text{softmax}\left(\frac{Q_i K_j^T}{\sqrt{d}} + b_{\text{spatial}}(i,j) + b_{\text{edge}}(i,j)\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\text{Attn}(i,j)\)</dt><dd>how much node \(i\) attends to node \(j\)</dd></div>
+      <div><dt>\(Q_i, K_j\)</dt><dd>the query vector of node \(i\) and the key vector of node \(j\), both linear projections of node features</dd></div>
+      <div><dt>\(d\)</dt><dd>the query and key dimension; dividing by \(\sqrt{d}\) keeps the scores at a stable size</dd></div>
+      <div><dt>\(b_{\text{spatial}}(i,j)\)</dt><dd>a learned bias per shortest-path distance between \(i\) and \(j\), so attention knows the graph structure</dd></div>
+      <div><dt>\(b_{\text{edge}}(i,j)\)</dt><dd>a bias computed from the edge features along the path from \(i\) to \(j\)</dd></div>
+      <div><dt>\(\text{softmax}\)</dt><dd>normalize over all \(j\) so node \(i\)'s weights add up to 1</dd></div>
+    </dl>
   </section>
 
   <section id="gps">
     <h2>4. GPS and Hybrid Models</h2>
     <p class="refer-link"><small>Paper: <a href="https://arxiv.org/abs/2205.12454" rel="noopener noreferrer">Rampášek et al.  -  Recipe for a General, Powerful, Scalable Graph Transformer (GPS, 2022)</a></small></p>
     <p><strong>GPS = MPNN + Transformer:</strong></p>
-    \[\mathbf{h}_i' = \text{MLP}\left(\text{MPNN}(\mathbf{h})_i + \text{Transformer}(\mathbf{h})_i\right)\]
+    <p>\[\mathbf{h}_i' = \text{MLP}\left(\text{MPNN}(\mathbf{h})_i + \text{Transformer}(\mathbf{h})_i\right)\]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{h}_i'\)</dt><dd>the new embedding of node \(i\) after one GPS layer</dd></div>
+      <div><dt>\(\text{MPNN}(\mathbf{h})_i\)</dt><dd>node \(i\)'s output from a local message-passing layer (neighbors only)</dd></div>
+      <div><dt>\(\text{Transformer}(\mathbf{h})_i\)</dt><dd>node \(i\)'s output from global attention over all nodes</dd></div>
+      <div><dt>\(\text{MLP}\)</dt><dd>a small feed-forward network that mixes the two</dd></div>
+    </dl>
     <p>Local message passing captures neighborhood structure; global attention fixes over-squashing. State-of-the-art on many OGB benchmarks.</p>
     <p>Also see: <strong>GRIT</strong>, <strong>SAN</strong>, <strong>Exphormer</strong> (sparse expander attention).</p>
   </section>

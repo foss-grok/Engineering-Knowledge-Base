@@ -240,6 +240,8 @@ per-group:    one scale per block of g numbers in each row (g = 32, 64, 128)
       </tbody>
     </table>
     <p>Group size 128 is a common default: small overhead, most of the accuracy benefit.</p>
+    <h3>Groups built into the hardware: MXFP4 and NVFP4 <span class="chip chip-trend">trending</span></h3>
+    <p>Recent GPUs run 4-bit math with per-group scales in hardware. Both formats store each value as a 4-bit float (E2M1, which can hold 0, 0.5, 1, 1.5, 2, 3, 4 and 6, with a sign) and give each small block its own 8-bit scale. <strong>MXFP4</strong> (the Open Compute Project's Microscaling spec, 2023) uses blocks of 32 and power-of-two scales: 4 + 8/32 = 4.25 bits per value. <strong>NVFP4</strong> (NVIDIA Blackwell, 2025) uses blocks of 16 with FP8 E4M3 scales plus one FP32 scale per tensor: 4 + 8/16 = 4.5 bits per value, and a tighter fit for each block. NVIDIA reported pretraining a 12-billion-parameter model on 10 trillion tokens in NVFP4 (September 2025) with accuracy close to FP8. The <a href="../../../Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html#block-scaling">tensors and einsum page</a> works one block by hand and shows the scaling as three lines of tensor code: reshape, max-reduce and broadcast.</p>
   </section>
 
   <section id="zero-point">

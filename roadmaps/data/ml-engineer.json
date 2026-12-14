@@ -1,0 +1,2521 @@
+{
+  "id": "ml-engineer",
+  "title": "ML Engineer Roadmap",
+  "subtitle": "From zero to training, shipping and running machine learning systems in production",
+  "updated": "2026-12-12",
+  "hoursPerWeek": 10,
+  "levels": {
+    "core": "Learn this. Almost every ML engineer job expects it.",
+    "recommended": "Learn this soon. It makes you much stronger, and many jobs ask for it.",
+    "optional": "Learn this when your work or interests need it."
+  },
+  "stages": [
+    {
+      "id": "start",
+      "title": "Programming and tools",
+      "summary": "Write Python for a team, use Git and the terminal, query data with SQL, and pass coding rounds.",
+      "nodes": [
+        "python-basics",
+        "python-pro",
+        "git",
+        "linux",
+        "sql",
+        "dsa",
+        "second-language",
+        "agentic-coding"
+      ]
+    },
+    {
+      "id": "math",
+      "title": "Math foundations",
+      "summary": "Enough math to read formulas, understand training and judge results with statistics.",
+      "nodes": [
+        "math-notation",
+        "linear-algebra",
+        "calculus",
+        "probability",
+        "statistics",
+        "optimization"
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Data and pipelines",
+      "summary": "Load, explore, clean, validate and move data at any size.",
+      "nodes": [
+        "numpy-pandas",
+        "eda",
+        "data-pipelines",
+        "spark",
+        "data-quality",
+        "llm-labeling"
+      ]
+    },
+    {
+      "id": "ml",
+      "title": "Core machine learning",
+      "summary": "Classic models, good features, honest metrics and online experiments.",
+      "nodes": [
+        "ml-basics",
+        "trees",
+        "unsupervised",
+        "ml-eval",
+        "feature-engineering",
+        "experiments"
+      ]
+    },
+    {
+      "id": "dl",
+      "title": "Deep learning",
+      "summary": "Neural networks, PyTorch, transformers and embeddings.",
+      "nodes": [
+        "neural-nets",
+        "pytorch",
+        "training-craft",
+        "cnn-rnn",
+        "transformers",
+        "embeddings"
+      ]
+    },
+    {
+      "id": "design",
+      "title": "ML system design",
+      "summary": "Design whole ML products: retrieval, features and how predictions are delivered.",
+      "nodes": [
+        "ml-system-design",
+        "retrieval",
+        "feature-stores",
+        "batch-online"
+      ]
+    },
+    {
+      "id": "mlops",
+      "title": "MLOps and production",
+      "summary": "Package, deploy, retrain and watch models in production.",
+      "nodes": [
+        "docker",
+        "kubernetes",
+        "cloud",
+        "tracking",
+        "ml-pipelines",
+        "serving",
+        "monitoring"
+      ]
+    },
+    {
+      "id": "llm",
+      "title": "LLMs in production",
+      "summary": "Add LLMs to products: evaluate them, fine-tune them and serve them cheaply.",
+      "nodes": [
+        "llm-basics",
+        "rag",
+        "evals",
+        "fine-tuning",
+        "llm-serving",
+        "agents"
+      ]
+    },
+    {
+      "id": "hired",
+      "title": "Show your work and get hired",
+      "summary": "End-to-end projects and a prepared interview loop.",
+      "nodes": [
+        "projects",
+        "interviews"
+      ]
+    }
+  ],
+  "branchesIntro": "Pick one specialization (or two) once the core path feels comfortable. Each one goes from zero to advanced.",
+  "branches": [
+    {
+      "id": "recsys",
+      "title": "Recommendations and ranking",
+      "summary": "Feeds, search and ads: from matrix factorization to generative recommenders.",
+      "nodes": [
+        "recsys-1",
+        "recsys-2",
+        "recsys-3"
+      ]
+    },
+    {
+      "id": "cv",
+      "title": "Computer vision",
+      "summary": "Images and video: detection, edge deployment and foundation models.",
+      "nodes": [
+        "cv-1",
+        "cv-2",
+        "cv-3"
+      ]
+    },
+    {
+      "id": "nlp",
+      "title": "NLP",
+      "summary": "Text pipelines, fine-tuned encoders and small language models.",
+      "nodes": [
+        "nlp-1",
+        "nlp-2",
+        "nlp-3"
+      ]
+    },
+    {
+      "id": "tabular",
+      "title": "Forecasting, fraud and causal ML",
+      "summary": "Tabular and time series problems that run most businesses.",
+      "nodes": [
+        "tabular-1",
+        "tabular-2",
+        "tabular-3"
+      ]
+    },
+    {
+      "id": "platform",
+      "title": "ML platform and MLOps",
+      "summary": "Build the shared tools, GPU clusters and LLM gateways other teams use.",
+      "nodes": [
+        "platform-1",
+        "platform-2",
+        "platform-3"
+      ]
+    },
+    {
+      "id": "perf",
+      "title": "GPU performance and scale",
+      "summary": "Make training and serving faster: profiling, compilers, low precision, many GPUs.",
+      "nodes": [
+        "perf-1",
+        "perf-2",
+        "perf-3"
+      ]
+    }
+  ],
+  "nodes": {
+    "python-basics": {
+      "title": "Python basics",
+      "level": "core",
+      "time": "6 to 8 weeks",
+      "what": "Python is the main language of machine learning. Basics means writing small programs: values and types, if and loops, functions, lists and dictionaries, files and errors.",
+      "why": "Python is the most named skill in ML engineer job posts (about half of all posts in late 2026). Every later topic on this map is written in it.",
+      "learn": [
+        "Variables, numbers, strings and booleans",
+        "if, for and while",
+        "Functions, arguments and return values",
+        "Lists, tuples, dictionaries and sets",
+        "Reading and writing files",
+        "Errors and try / except"
+      ],
+      "prereqs": [],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://docs.python.org/3/tutorial/",
+          "title": "The official Python tutorial"
+        },
+        {
+          "type": "external",
+          "href": "https://missing.csail.mit.edu/",
+          "title": "The Missing Semester of Your CS Education (MIT)",
+          "note": "the shell, editors and debugging"
+        }
+      ],
+      "gap": "Python from zero"
+    },
+    "python-pro": {
+      "title": "Production Python",
+      "level": "core",
+      "time": "3 to 4 weeks",
+      "what": "Python written for a team: modules and packages, classes, type hints, virtual environments, tests, logging and profiling slow code.",
+      "why": "An ML engineer's code runs every day in pipelines and services. Tests, types and clean packages let others trust and change it.",
+      "learn": [
+        "Modules, packages and imports",
+        "Classes and dataclasses",
+        "Virtual environments and uv or pip",
+        "Type hints and Pydantic models",
+        "Testing with pytest, including tests for data code",
+        "Logging",
+        "Profiling slow code (cProfile, line timers)",
+        "async for many network calls"
+      ],
+      "prereqs": [
+        "python-basics"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Operating-Systems/os-io-models-event-loops.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Operating-Systems/os-memory-allocation-gc.html"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.pytest.org/en/stable/getting-started.html",
+          "title": "pytest: get started"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.pydantic.dev/latest/",
+          "title": "Pydantic documentation"
+        }
+      ]
+    },
+    "git": {
+      "title": "Git and GitHub",
+      "level": "core",
+      "time": "1 to 2 weeks",
+      "what": "Git saves snapshots of your code so you can go back, work on branches and merge work from many people. GitHub hosts the code, the reviews and the automated checks.",
+      "why": "Every ML team uses Git for code, configs and pipeline definitions. Your public projects on GitHub are also your portfolio.",
+      "learn": [
+        "Commits, branches and merges",
+        "Pull requests and code review",
+        "Resolving a merge conflict",
+        "Keeping data, model files and secrets out of the repo",
+        "GitHub Actions for tests"
+      ],
+      "prereqs": [
+        "python-basics"
+      ],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://git-scm.com/book/en/v2",
+          "title": "Pro Git (free book)"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#ci"
+        }
+      ]
+    },
+    "linux": {
+      "title": "Linux and the command line",
+      "level": "core",
+      "time": "2 weeks",
+      "what": "Training jobs and model servers run on Linux machines that you reach through a terminal. The shell lets you move files, watch processes, read logs and use a remote GPU box.",
+      "why": "When a training job hangs or a disk fills up at 2 a.m., the shell is how you find out why.",
+      "learn": [
+        "Files, folders and permissions",
+        "Pipes, grep, find and less",
+        "Processes, signals and top / htop",
+        "Environment variables",
+        "ssh, scp and tmux",
+        "nvidia-smi to watch GPUs",
+        "Shell scripts"
+      ],
+      "prereqs": [
+        "python-basics"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Operating-Systems/os-processes-threads-scheduling.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Operating-Systems/os-file-systems-io.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Operating-Systems/os-virtual-memory-paging.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Scenarios/scenario-disk-full.html"
+        },
+        {
+          "type": "external",
+          "href": "https://missing.csail.mit.edu/",
+          "title": "The Missing Semester of Your CS Education (MIT)"
+        }
+      ]
+    },
+    "sql": {
+      "title": "SQL and databases",
+      "level": "core",
+      "time": "2 to 3 weeks",
+      "what": "SQL is the language for asking questions of tables. Most training data, labels and features start life as rows in a database or a warehouse.",
+      "why": "ML engineers write SQL every week to build training sets and features. Window functions and joins are a standard interview topic.",
+      "learn": [
+        "SELECT, WHERE, ORDER BY",
+        "JOIN across tables",
+        "GROUP BY and window functions",
+        "Indexes and slow queries",
+        "Transactions",
+        "Warehouses such as BigQuery and Snowflake (column stores)"
+      ],
+      "prereqs": [
+        "python-basics"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Databases/dbms-sql-aggregation-window-functions.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Databases/dbms-joins-execution.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Databases/dbms-indexing-btrees-query-plans.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Databases/dbms-normalization-schema-design.html"
+        },
+        {
+          "type": "external",
+          "href": "https://sqlbolt.com/",
+          "title": "SQLBolt: interactive SQL lessons"
+        }
+      ]
+    },
+    "dsa": {
+      "title": "Data structures and algorithms",
+      "level": "core",
+      "time": "6 to 8 weeks",
+      "what": "The building blocks of programs (arrays, hash maps, heaps, trees, graphs) and the classic ways to use them, with a feel for how cost grows with input size.",
+      "why": "Most ML engineer loops still have one or two coding rounds. Big-O thinking also tells you whether a feature job will finish in minutes or days.",
+      "learn": [
+        "Big-O time and memory",
+        "Arrays, strings and hash maps",
+        "Stacks, queues and heaps",
+        "Trees, graphs, BFS and DFS",
+        "Binary search and two pointers",
+        "Sorting and top-k"
+      ],
+      "prereqs": [
+        "python-basics"
+      ],
+      "links": [
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/dsa-patterns.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/ml-coding.html"
+        },
+        {
+          "type": "external",
+          "href": "https://visualgo.net/",
+          "title": "VisuAlgo: animated data structures"
+        }
+      ],
+      "gap": "data structures and algorithms as a full subject"
+    },
+    "second-language": {
+      "title": "A second language: Java, Scala or C++",
+      "level": "optional",
+      "time": "4 to 6 weeks",
+      "what": "Some ML teams work in Java or Scala (big data jobs on the JVM) or C++ (fast inference and on-device models). This is one typed, compiled language next to Python.",
+      "why": "Java and Scala each appear in a noticeable share of ML engineer posts, mostly at large companies with existing data platforms. C++ matters for latency-critical serving.",
+      "learn": [
+        "Static types and compilation",
+        "Build tools (Maven or Gradle, CMake)",
+        "Calling a model from a JVM or C++ service",
+        "Reading a team's existing code"
+      ],
+      "prereqs": [
+        "python-pro"
+      ],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://dev.java/learn/",
+          "title": "Learn Java (dev.java)"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.scala-lang.org/scala3/book/introduction.html",
+          "title": "Scala 3 book"
+        }
+      ],
+      "gap": "a page on serving models from JVM and C++ services"
+    },
+    "agentic-coding": {
+      "title": "Coding with AI agents",
+      "level": "recommended",
+      "time": "1 to 2 weeks",
+      "what": "Using coding agents (tools that read your repo, write code and run tests for you) to work faster, while you still review and own every change.",
+      "why": "Most teams now expect you to use AI coding tools well and safely: give clear tasks, check the diff, keep tests green.",
+      "learn": [
+        "Writing a clear task and the context it needs",
+        "Reviewing a generated diff line by line",
+        "Letting the agent run tests, not trusting it blindly",
+        "Keeping secrets and data out of prompts"
+      ],
+      "prereqs": [
+        "git",
+        "python-pro"
+      ],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://www.anthropic.com/engineering/claude-code-best-practices",
+          "title": "Claude Code: best practices for agentic coding (Anthropic)"
+        }
+      ],
+      "trending": "Coding agents became an everyday tool in 2025 and 2026, and AI-assisted coding rounds started to appear in interview loops in 2026.",
+      "gap": "a page on working with coding agents"
+    },
+    "math-notation": {
+      "title": "Math notation, sets and functions",
+      "level": "core",
+      "time": "1 week",
+      "what": "The symbols used in ML papers and docs: sets, sums, products, functions, exp and log.",
+      "why": "You cannot read a model card, a paper or a loss function without the notation.",
+      "learn": [
+        "Sets and number sets",
+        "Sigma and product notation",
+        "Functions, exp and log",
+        "argmax and argmin"
+      ],
+      "prereqs": [],
+      "links": [
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Foundations/math-notation-sets-functions.html"
+        }
+      ]
+    },
+    "linear-algebra": {
+      "title": "Linear algebra",
+      "level": "core",
+      "time": "6 to 8 weeks",
+      "what": "Vectors, matrices and the ways to break a matrix into simpler pieces. Data is a matrix, every layer is a matrix multiply, and embeddings are vectors.",
+      "why": "Shapes, dot products, least squares, PCA and the decompositions behind every solver show up in ML system design, debugging and interviews.",
+      "learn": [
+        "Vectors, norms and the dot product",
+        "Matrix multiplication and shapes",
+        "Rank, span and basis",
+        "Linear systems and least squares",
+        "Eigenvalues and the SVD",
+        "PCA",
+        "LU, QR and Cholesky: how solvers really work",
+        "Tensors, einsum and broadcasting: the shapes of model code"
+      ],
+      "prereqs": [
+        "math-notation"
+      ],
+      "links": [
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-matrices-linear-maps.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-span-basis-rank.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-linear-systems.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-orthogonality-projections.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-symmetric-positive-definite.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-pca.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/vectors-matrices.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/linear-systems.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/eigenvectors.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/svd-low-rank.html"
+        }
+      ]
+    },
+    "calculus": {
+      "title": "Calculus and gradients",
+      "level": "core",
+      "time": "3 to 4 weeks",
+      "what": "Derivatives measure how a small change in an input changes an output. Gradients and the chain rule are how every model learns.",
+      "why": "Backpropagation, learning rates and exploding gradients all make sense only with the chain rule.",
+      "learn": [
+        "Derivatives and slopes",
+        "Partial derivatives and the gradient",
+        "The chain rule",
+        "Gradients of common losses"
+      ],
+      "prereqs": [
+        "math-notation"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html"
+        },
+        {
+          "type": "external",
+          "href": "https://www.3blue1brown.com/topics/calculus",
+          "title": "Essence of Calculus (3Blue1Brown)"
+        },
+        {
+          "type": "external",
+          "href": "https://mml-book.github.io/",
+          "title": "Mathematics for Machine Learning (free book), chapter 5"
+        }
+      ],
+      "gap": "Math for ML Part 2: calculus (next in the syllabus)"
+    },
+    "probability": {
+      "title": "Probability",
+      "level": "core",
+      "time": "3 to 4 weeks",
+      "what": "The math of uncertainty: random variables, distributions, expectation, conditional probability and Bayes' rule.",
+      "why": "Classifiers output probabilities, losses are log-likelihoods, and calibration and sampling both need it.",
+      "learn": [
+        "Random variables and distributions",
+        "Expectation and variance",
+        "Conditional probability and Bayes' rule",
+        "The normal distribution",
+        "Maximum likelihood"
+      ],
+      "prereqs": [
+        "math-notation"
+      ],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://seeing-theory.brown.edu/",
+          "title": "Seeing Theory: visual probability (Brown University)"
+        },
+        {
+          "type": "external",
+          "href": "https://mml-book.github.io/",
+          "title": "Mathematics for Machine Learning (free book), chapter 6"
+        }
+      ],
+      "gap": "Math for ML Part 3: probability"
+    },
+    "statistics": {
+      "title": "Statistics for ML engineers",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "Statistics turns samples into decisions: confidence intervals, hypothesis tests, and how much data you need to trust a difference.",
+      "why": "ML engineers decide whether a new model is really better. Offline metrics and online A/B tests both need error bars, not single numbers.",
+      "learn": [
+        "Sampling and the central limit theorem",
+        "Confidence intervals and the bootstrap",
+        "Hypothesis tests and p-values",
+        "Statistical power and sample size",
+        "Multiple comparisons"
+      ],
+      "prereqs": [
+        "probability"
+      ],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://seeing-theory.brown.edu/",
+          "title": "Seeing Theory: visual probability (Brown University)"
+        },
+        {
+          "type": "external",
+          "href": "https://www.statlearning.com/",
+          "title": "An Introduction to Statistical Learning (free book)"
+        }
+      ],
+      "gap": "Math for ML Part 4: statistics"
+    },
+    "optimization": {
+      "title": "Optimization",
+      "level": "recommended",
+      "time": "2 to 3 weeks",
+      "what": "How training finds good weights: gradient descent, momentum, Adam, learning-rate schedules and why some problems are easy (convex) and some are not.",
+      "why": "Most training bugs look like optimization problems: a loss that will not go down, or one that explodes.",
+      "learn": [
+        "Gradient descent and step size",
+        "Convex versus non-convex problems",
+        "SGD, momentum and Adam / AdamW",
+        "Learning-rate warmup and decay",
+        "Condition number and why it slows training"
+      ],
+      "prereqs": [
+        "calculus",
+        "linear-algebra"
+      ],
+      "links": [
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-symmetric-positive-definite.html#hessian",
+          "title": "Positive definite matrices: Hessians, convexity and the condition number"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html"
+        }
+      ],
+      "gap": "Math for ML Part 6: optimization"
+    },
+    "numpy-pandas": {
+      "title": "NumPy and pandas",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "NumPy works with arrays of numbers fast. pandas works with tables: load, filter, join and group data in Python.",
+      "why": "Nearly every ML notebook and pipeline starts with these two libraries. Vectorized code is often 100 times faster than loops.",
+      "learn": [
+        "Arrays, shapes and broadcasting",
+        "Vectorized math instead of loops",
+        "DataFrames, indexing and filtering",
+        "groupby, merge and pivot",
+        "Missing values",
+        "Polars as a faster DataFrame option"
+      ],
+      "prereqs": [
+        "python-basics",
+        "linear-algebra"
+      ],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+          "title": "NumPy: the absolute basics"
+        },
+        {
+          "type": "external",
+          "href": "https://pandas.pydata.org/docs/user_guide/10min.html",
+          "title": "10 minutes to pandas"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Operating-Systems/os-cpu-caches-memory-hierarchy.html"
+        }
+      ]
+    },
+    "eda": {
+      "title": "Exploring and cleaning data",
+      "level": "core",
+      "time": "2 weeks",
+      "what": "Looking at data before modelling: distributions, outliers, missing values, duplicates and label problems, with plots.",
+      "why": "Most model problems are data problems. A day of exploring often saves a week of tuning.",
+      "learn": [
+        "Summary statistics and histograms",
+        "Outliers and missing values",
+        "Duplicates and label noise",
+        "Class imbalance",
+        "Plots with Matplotlib or seaborn"
+      ],
+      "prereqs": [
+        "numpy-pandas",
+        "statistics"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html#leakage",
+          "title": "Classical ML: data leakage"
+        },
+        {
+          "type": "external",
+          "href": "https://matplotlib.org/stable/users/explain/quick_start.html",
+          "title": "Matplotlib quick start"
+        }
+      ]
+    },
+    "data-pipelines": {
+      "title": "Data pipelines and orchestration",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "A pipeline moves data from where it is made to where models use it, on a schedule, with checks. Orchestrators such as Airflow run the steps in order and retry failures.",
+      "why": "Training data, features and batch predictions all come from pipelines. When a pipeline breaks silently, the model gets worse silently.",
+      "learn": [
+        "Batch jobs and scheduling",
+        "DAGs in Airflow, Dagster or Prefect",
+        "File formats: CSV, JSONL, Parquet",
+        "Idempotent steps and backfills",
+        "Data versioning"
+      ],
+      "prereqs": [
+        "sql",
+        "numpy-pandas"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#reproducible",
+          "title": "MLOps: reproducible data and runs"
+        },
+        {
+          "type": "external",
+          "href": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html",
+          "title": "Airflow tutorial: fundamentals"
+        },
+        {
+          "type": "external",
+          "href": "https://parquet.apache.org/docs/",
+          "title": "Apache Parquet documentation"
+        }
+      ],
+      "gap": "data engineering (batch pipelines, orchestration, warehouses)"
+    },
+    "spark": {
+      "title": "Big data with Spark",
+      "level": "recommended",
+      "time": "3 weeks",
+      "what": "Spark splits a big table across many machines and runs the same SQL or DataFrame code on all of them. It is the usual tool once data stops fitting on one machine.",
+      "why": "Feature and training-set jobs at large companies run on Spark or similar engines. Knowing shuffles and partitions explains why a job is slow.",
+      "learn": [
+        "DataFrames and Spark SQL",
+        "Partitions and shuffles",
+        "Lazy evaluation and the query plan",
+        "Joins at scale and data skew",
+        "Lakehouse tables (Delta Lake, Iceberg)"
+      ],
+      "prereqs": [
+        "data-pipelines"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Databases/dbms-joins-execution.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Databases/dbms-replication-sharding-cap.html"
+        },
+        {
+          "type": "external",
+          "href": "https://spark.apache.org/docs/latest/sql-getting-started.html",
+          "title": "Spark SQL getting started"
+        }
+      ],
+      "gap": "distributed data processing (Spark, shuffles, skew)"
+    },
+    "data-quality": {
+      "title": "Data quality and validation",
+      "level": "core",
+      "time": "1 to 2 weeks",
+      "what": "Checks that catch bad data before it reaches a model: schemas, ranges, null rates, freshness and distribution tests.",
+      "why": "A broken upstream column is one of the most common causes of a bad model in production.",
+      "learn": [
+        "Schemas and data contracts",
+        "Range, null and uniqueness checks",
+        "Freshness checks",
+        "Distribution checks between train and serve",
+        "Where to put checks in a pipeline"
+      ],
+      "prereqs": [
+        "data-pipelines",
+        "eda"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#skew",
+          "title": "MLOps: training-serving skew"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.greatexpectations.io/docs/",
+          "title": "Great Expectations documentation"
+        }
+      ]
+    },
+    "llm-labeling": {
+      "title": "Labeling data with LLMs",
+      "level": "optional",
+      "time": "1 to 2 weeks",
+      "what": "Using a large language model to label examples or write synthetic ones, then checking a sample by hand, to build training data faster and cheaper.",
+      "why": "Labels are often the slowest part of an ML project. LLM labels plus a human check can turn weeks into days, if you measure their quality.",
+      "learn": [
+        "Writing a labeling prompt with clear rules",
+        "Measuring agreement with human labels",
+        "Synthetic data and its risks",
+        "Training a small fast model on LLM labels (distillation)"
+      ],
+      "prereqs": [
+        "data-quality"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-prompt-engineering.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-slms.html"
+        },
+        {
+          "type": "external",
+          "href": "https://huggingface.co/blog/synthetic-data-save-costs",
+          "title": "Synthetic data: save money, time and carbon with open source (Hugging Face, 2024)"
+        }
+      ],
+      "trending": "Teams started using LLMs as labelers and synthetic-data generators in 2024, then training small models on those labels (Hugging Face showed this in Feb 2024).",
+      "gap": "a page on LLM labeling, synthetic data and distillation"
+    },
+    "ml-basics": {
+      "title": "Machine learning basics",
+      "level": "core",
+      "time": "4 weeks",
+      "what": "Supervised learning from scratch: linear and logistic regression, train / validation / test splits, overfitting, regularization and feature scaling.",
+      "why": "These ideas are the base of every model you will ship and every classic ML interview question.",
+      "learn": [
+        "Regression and classification",
+        "Linear and logistic regression",
+        "Loss functions",
+        "Overfitting, regularization and bias-variance",
+        "Splits and cross-validation",
+        "scikit-learn pipelines"
+      ],
+      "prereqs": [
+        "numpy-pandas",
+        "calculus",
+        "probability"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/classic-ml.html"
+        },
+        {
+          "type": "external",
+          "href": "https://scikit-learn.org/stable/user_guide.html",
+          "title": "scikit-learn user guide"
+        }
+      ]
+    },
+    "trees": {
+      "title": "Trees and gradient boosting",
+      "level": "core",
+      "time": "2 to 3 weeks",
+      "what": "Decision trees, random forests and gradient boosting (XGBoost, LightGBM, CatBoost): the strongest models for tables of data.",
+      "why": "Most production ML on tabular data (fraud, churn, pricing, ranking features) still uses boosted trees.",
+      "learn": [
+        "Decision trees and impurity",
+        "Random forests",
+        "Gradient boosting",
+        "XGBoost, LightGBM and CatBoost",
+        "Feature importance and SHAP"
+      ],
+      "prereqs": [
+        "ml-basics"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-trees-ensembles.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/classic-ml.html"
+        }
+      ]
+    },
+    "unsupervised": {
+      "title": "Unsupervised learning",
+      "level": "recommended",
+      "time": "2 weeks",
+      "what": "Finding structure without labels: clustering, PCA and anomaly scores.",
+      "why": "Used for segmenting users, compressing features, finding outliers and exploring embeddings.",
+      "learn": [
+        "k-means and its limits",
+        "Hierarchical clustering and DBSCAN",
+        "PCA for features and plots",
+        "Anomaly scores"
+      ],
+      "prereqs": [
+        "ml-basics",
+        "linear-algebra"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-unsupervised-learning.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-pca.html"
+        }
+      ]
+    },
+    "ml-eval": {
+      "title": "Model evaluation and metrics",
+      "level": "core",
+      "time": "2 weeks",
+      "what": "Choosing the right metric and the right split, so the number you report predicts how the model will do on real users.",
+      "why": "A model with the wrong metric or a leaky split looks great offline and fails in production.",
+      "learn": [
+        "Precision, recall, F1, ROC and PR curves",
+        "Regression metrics",
+        "Ranking metrics (NDCG, MAP, recall at k)",
+        "Time-based and group-based splits",
+        "Data leakage",
+        "Calibration"
+      ],
+      "prereqs": [
+        "ml-basics",
+        "statistics"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html#metrics",
+          "title": "Classical ML: metrics"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-metrics.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/classic-ml.html"
+        }
+      ]
+    },
+    "feature-engineering": {
+      "title": "Feature engineering",
+      "level": "core",
+      "time": "2 weeks",
+      "what": "Turning raw data into model inputs: encoding categories, scaling numbers, time windows, text and ID features, and avoiding features that leak the answer.",
+      "why": "For tabular and ranking models, good features matter more than the choice of algorithm.",
+      "learn": [
+        "One-hot, target and hash encoding",
+        "Scaling and transforms",
+        "Time-window aggregates",
+        "Point-in-time correct joins",
+        "Embeddings as features"
+      ],
+      "prereqs": [
+        "ml-basics",
+        "sql"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#point-in-time",
+          "title": "MLOps: point-in-time joins"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html#scaling",
+          "title": "Classical ML: feature scaling"
+        }
+      ],
+      "gap": "a feature engineering page"
+    },
+    "experiments": {
+      "title": "A/B testing and online experiments",
+      "level": "core",
+      "time": "2 weeks",
+      "what": "Showing a new model to a random slice of users and comparing it with the old one, with a test that says whether the difference is real.",
+      "why": "Offline metrics do not always match user behavior. Almost every product ML team decides launches with online experiments.",
+      "learn": [
+        "Randomization units and guardrail metrics",
+        "Sample size and test length",
+        "Novelty effects and peeking",
+        "Offline-online gaps",
+        "Interleaving for ranking",
+        "Shadow and canary launches"
+      ],
+      "prereqs": [
+        "ml-eval",
+        "statistics"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#releases",
+          "title": "CI/CD: release strategies"
+        },
+        {
+          "type": "external",
+          "href": "https://exp-platform.com/",
+          "title": "Experimentation Platform: talks and papers on online controlled experiments"
+        }
+      ],
+      "gap": "experimentation and A/B testing"
+    },
+    "neural-nets": {
+      "title": "Neural networks and backpropagation",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "Layers of weighted sums and nonlinear functions, trained by backpropagation (the chain rule run backwards through the network).",
+      "why": "Every deep model, from a recommender tower to an LLM, is built from these parts.",
+      "learn": [
+        "Neurons, layers and activations",
+        "Forward pass and loss",
+        "Backpropagation",
+        "Initialization",
+        "Overfitting and dropout"
+      ],
+      "prereqs": [
+        "ml-basics",
+        "calculus"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html"
+        },
+        {
+          "type": "external",
+          "href": "https://karpathy.ai/zero-to-hero.html",
+          "title": "Neural Networks: Zero to Hero (Andrej Karpathy)"
+        },
+        {
+          "type": "external",
+          "href": "https://d2l.ai/",
+          "title": "Dive into Deep Learning (free book)"
+        }
+      ]
+    },
+    "pytorch": {
+      "title": "PyTorch",
+      "level": "core",
+      "time": "3 to 4 weeks",
+      "what": "The main deep learning library: tensors on CPU or GPU, automatic gradients, modules, datasets and the training loop.",
+      "why": "PyTorch is the most named deep learning framework in ML engineer posts, and model code reviews assume you can read it.",
+      "learn": [
+        "Tensors, shapes and devices",
+        "autograd",
+        "nn.Module and optimizers",
+        "Dataset and DataLoader",
+        "A clean training loop with checkpoints",
+        "Saving and loading models"
+      ],
+      "prereqs": [
+        "neural-nets",
+        "numpy-pandas"
+      ],
+      "links": [
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/einsum-broadcasting.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/ml-coding.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/llm-memory.html"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
+          "title": "Learn the basics (PyTorch tutorials)"
+        }
+      ]
+    },
+    "training-craft": {
+      "title": "Training deep networks well",
+      "level": "core",
+      "time": "2 to 3 weeks",
+      "what": "The practical side of training: normalization, learning-rate schedules, mixed precision, gradient clipping and reading loss curves.",
+      "why": "Training that is unstable or slow wastes GPU money. These habits make runs repeatable and cheap.",
+      "learn": [
+        "Batch norm and layer norm",
+        "Learning-rate warmup and schedules",
+        "Mixed precision (bf16)",
+        "Gradient clipping",
+        "Reading loss curves and spotting bugs",
+        "Seeds and reproducibility"
+      ],
+      "prereqs": [
+        "pytorch",
+        "optimization"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-foundations.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-pretraining.html"
+        }
+      ]
+    },
+    "cnn-rnn": {
+      "title": "CNNs and sequence models",
+      "level": "recommended",
+      "time": "2 weeks",
+      "what": "Convolutional networks for images and recurrent networks for sequences: the models before transformers, still used on edge devices and in time series.",
+      "why": "Many production vision and signal models are still CNNs. They also explain why transformers won.",
+      "learn": [
+        "Convolution, pooling and receptive field",
+        "ResNets and transfer learning",
+        "RNNs, LSTMs and GRUs",
+        "1-D convolutions for time series"
+      ],
+      "prereqs": [
+        "pytorch"
+      ],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://cs231n.github.io/",
+          "title": "CS231n notes (Stanford)"
+        },
+        {
+          "type": "external",
+          "href": "https://d2l.ai/",
+          "title": "Dive into Deep Learning (free book)"
+        }
+      ],
+      "gap": "a CNN and RNN page (computer vision subject)"
+    },
+    "transformers": {
+      "title": "Attention and transformers",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "The architecture behind LLMs and most modern models: self-attention, multi-head attention, positions and the transformer block.",
+      "why": "Text, vision, recommendation and speech models now often use transformers. You need to read and debug them.",
+      "learn": [
+        "Self-attention step by step",
+        "Multi-head attention",
+        "Positional encodings and RoPE",
+        "Encoder, decoder and encoder-decoder models",
+        "Cost of attention with sequence length"
+      ],
+      "prereqs": [
+        "pytorch",
+        "linear-algebra"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/attention.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-matrices-linear-maps.html"
+        }
+      ]
+    },
+    "embeddings": {
+      "title": "Embeddings",
+      "level": "core",
+      "time": "1 to 2 weeks",
+      "what": "Vectors that place similar items (words, users, products, images) close together, learned by a model.",
+      "why": "Search, recommendations, deduplication and clustering in production all run on embeddings.",
+      "learn": [
+        "What an embedding is",
+        "Cosine similarity",
+        "Training embeddings with contrastive loss",
+        "Two-tower models for users and items",
+        "Choosing and evaluating an embedding model"
+      ],
+      "prereqs": [
+        "transformers"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html"
+        }
+      ]
+    },
+    "ml-system-design": {
+      "title": "ML system design",
+      "level": "core",
+      "time": "3 to 4 weeks",
+      "what": "Designing a whole ML product end to end: the goal and the metric, data and labels, features, the model, training, serving, monitoring and the feedback loop.",
+      "why": "ML system design is a core round in ML engineer interviews and the daily job of senior ML engineers.",
+      "learn": [
+        "Turning a business goal into an ML problem",
+        "Labels and feedback loops",
+        "Candidate generation then ranking",
+        "Batch versus online prediction",
+        "Latency, cost and capacity estimates",
+        "Failure modes and fallbacks"
+      ],
+      "prereqs": [
+        "ml-eval",
+        "feature-engineering",
+        "embeddings"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Safety-and-System-Design/ai-engineering-system-design.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/system-design.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Computer-Networks/cn-load-balancing-reverse-proxies.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/load-balancing.html"
+        },
+        {
+          "type": "external",
+          "href": "https://huyenchip.com/machine-learning-systems-design/toc.html",
+          "title": "Machine learning systems design (Chip Huyen, free notes)"
+        }
+      ]
+    },
+    "retrieval": {
+      "title": "Vector search and retrieval",
+      "level": "core",
+      "time": "2 weeks",
+      "what": "Finding the nearest embeddings among millions in milliseconds with approximate nearest neighbor (ANN) indexes, often mixed with keyword search.",
+      "why": "The first stage of most recommenders, search engines and RAG systems is a retrieval step.",
+      "learn": [
+        "Exact versus approximate search",
+        "HNSW and IVF indexes",
+        "Recall versus latency trade-offs",
+        "Hybrid keyword plus vector search",
+        "Filtering and updates"
+      ],
+      "prereqs": [
+        "embeddings"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-vector-databases.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html"
+        },
+        {
+          "type": "external",
+          "href": "https://github.com/pgvector/pgvector",
+          "title": "pgvector: vector search in Postgres"
+        }
+      ],
+      "trending": "Vector search moved into everyday databases in 2024 to 2026 (Postgres with pgvector, Elasticsearch, Redis), and 2026 ML engineer posts list vector stores such as Qdrant in their stack."
+    },
+    "feature-stores": {
+      "title": "Feature stores and real-time features",
+      "level": "recommended",
+      "time": "2 weeks",
+      "what": "A feature store keeps features in one place so training and serving use the same values: an offline store for training and an online store for fast lookups.",
+      "why": "Training-serving skew (different feature code in training and in production) is one of the most common silent ML bugs.",
+      "learn": [
+        "Offline and online stores",
+        "Point-in-time correct training sets",
+        "Streaming features with Kafka",
+        "Feature freshness",
+        "Feast or a managed store"
+      ],
+      "prereqs": [
+        "feature-engineering",
+        "data-pipelines"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#feature-store",
+          "title": "MLOps: feature stores"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#skew",
+          "title": "MLOps: training-serving skew"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.feast.dev/",
+          "title": "Feast documentation"
+        }
+      ],
+      "gap": "streaming data (Kafka, real-time features)"
+    },
+    "batch-online": {
+      "title": "Batch, online and streaming prediction",
+      "level": "core",
+      "time": "1 to 2 weeks",
+      "what": "Three ways to deliver predictions: a nightly batch job writes scores to a table, an online service answers each request, or a stream scores events as they arrive.",
+      "why": "This choice sets your latency, cost and freshness, and it is usually the first decision in an ML system design.",
+      "learn": [
+        "When batch is enough",
+        "Online serving and latency budgets",
+        "Streaming scoring",
+        "Caching predictions",
+        "Fallback scores when a model is down"
+      ],
+      "prereqs": [
+        "ml-system-design"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Safety-and-System-Design/ai-engineering-system-design.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Scenarios/scenario-slow-api-debugging.html"
+        }
+      ]
+    },
+    "docker": {
+      "title": "Docker and containers",
+      "level": "core",
+      "time": "2 weeks",
+      "what": "A container packs your code, its libraries and its settings into one image that runs the same way everywhere.",
+      "why": "Training jobs and model servers ship as containers. Docker shows up in a good share of ML engineer posts.",
+      "learn": [
+        "Images, layers and Dockerfiles",
+        "Small and safe images",
+        "GPU containers",
+        "Docker Compose for local stacks"
+      ],
+      "prereqs": [
+        "linux",
+        "python-pro"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Docker/docker-fundamentals.html"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Docker/containers-under-the-hood.html"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Docker/docker-compose.html"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/cheatsheets/docker-cli-cheatsheet.html"
+        }
+      ]
+    },
+    "kubernetes": {
+      "title": "Kubernetes for ML",
+      "level": "recommended",
+      "time": "3 to 4 weeks",
+      "what": "Kubernetes runs many containers across many machines, restarts them when they fail and scales them with load. It also schedules GPU jobs.",
+      "why": "Most ML platforms run on Kubernetes. Production posts in 2026 ask for Kubernetes at scale.",
+      "learn": [
+        "Pods, deployments and services",
+        "Jobs for training and batch scoring",
+        "Autoscaling and probes",
+        "GPU scheduling",
+        "Reading logs and debugging a pod"
+      ],
+      "prereqs": [
+        "docker"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-architecture.html"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-workloads.html"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-autoscaling-probes-rollouts.html"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-troubleshooting.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Scenarios/scenario-pod-oomkilled-memory-leak.html"
+        }
+      ]
+    },
+    "cloud": {
+      "title": "Cloud ML platforms",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "Renting compute, storage and managed ML services from AWS, Azure or Google Cloud: buckets, GPU machines, managed training and endpoints.",
+      "why": "Azure, AWS and GCP are among the most named skills in ML engineer posts. Most jobs expect at least one of them.",
+      "learn": [
+        "Storage buckets and IAM permissions",
+        "GPU instances and cost",
+        "Managed training (SageMaker, Azure ML, Vertex AI)",
+        "Managed endpoints",
+        "Infrastructure as code (Terraform)"
+      ],
+      "prereqs": [
+        "docker"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/devops-infrastructure-as-code.html"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+          "title": "What is Amazon SageMaker AI?"
+        },
+        {
+          "type": "external",
+          "href": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning",
+          "title": "What is Azure Machine Learning?"
+        },
+        {
+          "type": "external",
+          "href": "https://cloud.google.com/vertex-ai/docs/start/introduction-unified-platform",
+          "title": "Introduction to Vertex AI"
+        }
+      ],
+      "gap": "cloud platforms (AWS, Azure and GCP) for ML"
+    },
+    "tracking": {
+      "title": "Experiment tracking and model registry",
+      "level": "core",
+      "time": "1 to 2 weeks",
+      "what": "Recording every training run (code version, data version, settings, metrics) and keeping approved models in a registry with stages such as staging and production.",
+      "why": "Without tracking, nobody can say which data and code made the model in production, or roll it back.",
+      "learn": [
+        "Logging runs with MLflow or Weights & Biases",
+        "Comparing runs",
+        "Model registry and promotion",
+        "Model cards and lineage"
+      ],
+      "prereqs": [
+        "pytorch",
+        "git"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#tracking",
+          "title": "MLOps: experiment tracking"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#registry",
+          "title": "MLOps: model registry"
+        },
+        {
+          "type": "external",
+          "href": "https://mlflow.org/docs/latest/ml/",
+          "title": "MLflow documentation"
+        }
+      ]
+    },
+    "ml-pipelines": {
+      "title": "Training pipelines and CI/CD for ML",
+      "level": "core",
+      "time": "2 to 3 weeks",
+      "what": "Automating the path from new data to a new model in production: scheduled retraining, tests for data and models, an evaluation gate and an automatic or approved deploy.",
+      "why": "Retraining and promotion workflows are named in senior ML engineer posts. Manual retraining does not scale past one model.",
+      "learn": [
+        "CI for code, data and model tests",
+        "Continuous training on a schedule or trigger",
+        "Evaluation gates before promotion",
+        "Canary and shadow deploys",
+        "Rollback"
+      ],
+      "prereqs": [
+        "tracking",
+        "data-pipelines"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#mlops",
+          "title": "CI/CD and MLOps: MLOps pipelines"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#gate",
+          "title": "CI/CD and MLOps: the evaluation gate"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#promotion",
+          "title": "MLOps: promotion"
+        }
+      ]
+    },
+    "serving": {
+      "title": "Model serving",
+      "level": "core",
+      "time": "2 to 3 weeks",
+      "what": "Putting a model behind an API: load it once, batch requests, keep latency low and scale with traffic.",
+      "why": "A model only creates value when it serves predictions reliably. Latency and cost targets are part of most ML engineer jobs.",
+      "learn": [
+        "A FastAPI model server",
+        "Batching requests",
+        "ONNX and model export",
+        "Serving frameworks (Triton, TorchServe, KServe)",
+        "Latency percentiles (p50, p99)",
+        "Autoscaling on load"
+      ],
+      "prereqs": [
+        "docker",
+        "batch-online"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#serving",
+          "title": "CI/CD and MLOps: serving"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-deployment.html"
+        },
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Computer-Networks/cn-dns-http.html"
+        },
+        {
+          "type": "external",
+          "href": "https://fastapi.tiangolo.com/tutorial/",
+          "title": "FastAPI tutorial"
+        }
+      ]
+    },
+    "monitoring": {
+      "title": "Monitoring and drift",
+      "level": "core",
+      "time": "2 weeks",
+      "what": "Watching a live model: service health, input data drift, prediction drift and, when labels arrive, real accuracy, with alerts and runbooks.",
+      "why": "Models get worse quietly as the world changes. Monitoring and incident response are named in many 2026 ML engineer posts.",
+      "learn": [
+        "Service metrics: latency, errors, traffic",
+        "Data and prediction drift tests",
+        "Delayed labels and proxy metrics",
+        "Dashboards and alerts",
+        "Incident response and retraining triggers"
+      ],
+      "prereqs": [
+        "serving"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#monitoring",
+          "title": "CI/CD and MLOps: monitoring"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-helm-observability.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-llmops-monitoring.html"
+        }
+      ]
+    },
+    "llm-basics": {
+      "title": "How LLMs work",
+      "level": "core",
+      "time": "2 weeks",
+      "what": "Large language models predict the next token. Learn tokens, context windows, pretraining versus fine-tuning, decoding and what drives cost.",
+      "why": "LLMs appear in close to a third of ML engineer posts in late 2026, and many ML products now include an LLM step.",
+      "learn": [
+        "Tokens and tokenizers",
+        "Context windows",
+        "Pretraining, instruction tuning and alignment",
+        "Temperature and sampling",
+        "Cost per token and latency"
+      ],
+      "prereqs": [
+        "transformers"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-llms.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/sampling.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/llm-fundamentals.html"
+        }
+      ]
+    },
+    "rag": {
+      "title": "Retrieval-augmented generation (RAG)",
+      "level": "recommended",
+      "time": "2 to 3 weeks",
+      "what": "Giving an LLM the right documents at question time: chunk, embed, retrieve, rerank, then generate an answer that cites them.",
+      "why": "RAG is the most common way companies connect LLMs to their own data, and it reuses the retrieval skills on this map.",
+      "learn": [
+        "Chunking documents",
+        "Hybrid retrieval and reranking",
+        "Prompting with retrieved context",
+        "Measuring retrieval and answer quality"
+      ],
+      "prereqs": [
+        "llm-basics",
+        "retrieval"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-rag.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/rag.html"
+        }
+      ]
+    },
+    "evals": {
+      "title": "Evaluating LLM systems",
+      "level": "core",
+      "time": "2 weeks",
+      "what": "Building test sets and graders for LLM features: exact checks, human review and LLM-as-judge, run on every change.",
+      "why": "LLM outputs are open-ended, so a careful eval set is the only way to know a change helped.",
+      "learn": [
+        "Building an eval set from real traffic",
+        "Code-based checks",
+        "LLM-as-judge and its biases",
+        "Regression testing in CI",
+        "Online feedback"
+      ],
+      "prereqs": [
+        "llm-basics",
+        "ml-eval"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/evaluation.html"
+        },
+        {
+          "type": "external",
+          "href": "https://hamel.dev/blog/posts/evals/",
+          "title": "Your AI product needs evals (Hamel Husain)"
+        }
+      ],
+      "trending": "LLM-as-judge and eval suites became a standard part of shipping LLM features in 2025 and 2026, and they are now named in many senior ML and AI engineer posts."
+    },
+    "fine-tuning": {
+      "title": "Fine-tuning and LoRA",
+      "level": "recommended",
+      "time": "2 to 3 weeks",
+      "what": "Training a pretrained model a little more on your own data. LoRA trains small low-rank add-on matrices instead of all the weights, so it fits on one GPU.",
+      "why": "Fine-tuned small open models are often cheaper and faster than a big API model for one narrow task.",
+      "learn": [
+        "When to fine-tune and when to prompt",
+        "Supervised fine-tuning data",
+        "LoRA and QLoRA",
+        "Evaluating a fine-tuned model",
+        "Preference tuning (DPO) at a high level"
+      ],
+      "prereqs": [
+        "llm-basics",
+        "training-craft"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-fine-tuning.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-post-training.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/post-training.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html"
+        },
+        {
+          "type": "external",
+          "href": "https://huggingface.co/docs/trl/index",
+          "title": "Hugging Face TRL documentation"
+        }
+      ],
+      "trending": "LoRA (2021) and QLoRA (May 2023) made fine-tuning open models on one GPU normal, and in 2025 and 2026 many teams fine-tune small open models to replace expensive API calls."
+    },
+    "llm-serving": {
+      "title": "Serving LLMs in production",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "Running open LLMs on your own GPUs with an inference engine such as vLLM: continuous batching, the KV cache, quantization and the trade-off between latency, throughput and cost.",
+      "why": "LLM serving cost is now a large part of many ML budgets. GPU utilization and batching decide whether a feature is affordable.",
+      "learn": [
+        "Prefill and decode",
+        "The KV cache and its memory",
+        "Continuous batching and PagedAttention",
+        "Prefix caching",
+        "Quantization (INT8, FP8, 4-bit)",
+        "Speculative decoding",
+        "TTFT, TPOT and throughput"
+      ],
+      "prereqs": [
+        "llm-basics",
+        "serving"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/llm-memory.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/inference-serving.html"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.vllm.ai/en/stable/",
+          "title": "vLLM documentation"
+        }
+      ],
+      "trending": "2026 ML engineer posts ask for LLM serving directly: inference infrastructure, GPU utilization, batching, caching and quantization with vLLM, TGI or TensorRT-LLM (for example an OpenTable staff ML engineer post, Sep 2026)."
+    },
+    "agents": {
+      "title": "LLM agents and tool calls",
+      "level": "optional",
+      "time": "2 weeks",
+      "what": "Letting an LLM call tools (search, databases, your APIs) in a loop to finish a task, with protocols such as MCP to plug tools in.",
+      "why": "Product teams now ship agent features, and ML engineers are asked to serve, evaluate and monitor them.",
+      "learn": [
+        "Tool calling and structured outputs",
+        "The agent loop and stop conditions",
+        "MCP servers and clients",
+        "Evaluating agents",
+        "Cost and safety limits"
+      ],
+      "prereqs": [
+        "llm-basics",
+        "evals"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Agents-and-Protocols/ai-engineering-agents.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Agents-and-Protocols/ai-engineering-mcp.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/agents-mcp.html"
+        }
+      ],
+      "trending": "2026 ML engineer posts list agent work next to classic ML, including tool calls, MCP and agent-to-agent protocols (OpenTable, Sep 2026). MCP itself only launched in Nov 2024."
+    },
+    "projects": {
+      "title": "Build and ship projects",
+      "level": "core",
+      "time": "6 to 10 weeks",
+      "what": "Two or three end-to-end projects that look like real ML engineer work: data pipeline, model, served API, monitoring and a write-up.",
+      "why": "Hiring managers look for proof that you can take a model to production, not only train it in a notebook.",
+      "learn": [
+        "A tabular model with a pipeline, a served API and a drift dashboard",
+        "A retrieval or ranking project with offline metrics",
+        "An LLM feature with an eval set and cost numbers",
+        "A clear README with what failed and why"
+      ],
+      "prereqs": [
+        "monitoring",
+        "ml-pipelines"
+      ],
+      "links": [
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/project-deep-dive.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Safety-and-System-Design/ai-engineering-system-design.html"
+        }
+      ]
+    },
+    "interviews": {
+      "title": "Interview preparation",
+      "level": "core",
+      "time": "4 to 6 weeks",
+      "what": "The ML engineer loop usually has coding, ML fundamentals, ML system design, an ML coding or debugging round and behavioral questions.",
+      "why": "Preparing for each round type, with mock interviews, is the fastest way to turn skills into an offer.",
+      "learn": [
+        "The rounds and what each tests",
+        "ML system design practice",
+        "ML coding: implement a model or a metric",
+        "A story bank for behavioral rounds"
+      ],
+      "prereqs": [
+        "projects",
+        "dsa"
+      ],
+      "links": [
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/index.html",
+          "title": "AI Engineer interview guide: rounds, topics and study plan"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/classic-ml.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/system-design.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/ml-coding.html"
+        },
+        {
+          "type": "interview",
+          "href": "interview-guide/ai-engineer/behavioral.html"
+        }
+      ],
+      "gap": "an ML Engineer interview pack"
+    },
+    "recsys-1": {
+      "title": "Recommender basics",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "Recommending items to users: collaborative filtering, matrix factorization and content features, measured with ranking metrics.",
+      "why": "Feeds, shops, ads and search are recommendation problems, and they employ a large share of ML engineers.",
+      "learn": [
+        "Implicit and explicit feedback",
+        "Matrix factorization",
+        "Content-based and hybrid models",
+        "Ranking metrics and offline evaluation",
+        "Cold start"
+      ],
+      "prereqs": [
+        "ml-system-design"
+      ],
+      "links": [
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-pca.html#ratings",
+          "title": "PCA: the ratings matrix worked example"
+        },
+        {
+          "type": "external",
+          "href": "https://developers.google.com/machine-learning/recommendation",
+          "title": "Recommendation systems course (Google)"
+        }
+      ],
+      "gap": "recommender systems as a subject"
+    },
+    "recsys-2": {
+      "title": "Two-stage ranking systems",
+      "level": "recommended",
+      "time": "3 weeks",
+      "what": "Large recommenders run in stages: retrieve a few thousand candidates with two-tower models and ANN, then rank them with a heavier model, then re-rank for rules and variety.",
+      "why": "This retrieve-then-rank design is the standard industry pattern and a classic system design question.",
+      "learn": [
+        "Two-tower retrieval",
+        "Learning to rank (pointwise, pairwise, listwise)",
+        "Deep ranking models",
+        "Position bias and feedback loops",
+        "Re-ranking for diversity and business rules"
+      ],
+      "prereqs": [
+        "recsys-1",
+        "retrieval"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-vector-databases.html"
+        },
+        {
+          "type": "kb",
+          "href": "Graph ML/learn/Practice/graph-ml-gnns-and-llms.html"
+        },
+        {
+          "type": "external",
+          "href": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+          "title": "Deep Neural Networks for YouTube Recommendations (Google, 2016)"
+        }
+      ],
+      "gap": "ranking and learning-to-rank"
+    },
+    "recsys-3": {
+      "title": "Generative and sequence recommenders",
+      "level": "optional",
+      "time": "3 to 4 weeks",
+      "what": "New recommenders treat a user's history as a sequence and use transformer models to predict the next action, or generate item IDs directly.",
+      "why": "Large platforms have started moving ranking to these models because they keep improving as they grow.",
+      "learn": [
+        "Sequential recommendation with transformers",
+        "Semantic IDs for items",
+        "Generative retrieval",
+        "Scaling laws for recommenders",
+        "Serving cost of long user histories"
+      ],
+      "prereqs": [
+        "recsys-2",
+        "transformers"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-transformers.html"
+        },
+        {
+          "type": "external",
+          "href": "https://arxiv.org/abs/2402.17152",
+          "title": "Actions Speak Louder than Words: generative recommenders (Meta, Feb 2024)"
+        },
+        {
+          "type": "external",
+          "href": "https://arxiv.org/abs/2305.05065",
+          "title": "Recommender Systems with Generative Retrieval (TIGER, May 2023)"
+        }
+      ],
+      "trending": "Meta's HSTU generative recommender (Feb 2024) and semantic-ID generative retrieval (TIGER, 2023) started a shift to transformer-based, generative recommenders in 2024 to 2026."
+    },
+    "cv-1": {
+      "title": "Computer vision foundations",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "Images as tensors, CNNs, transfer learning from pretrained backbones and data augmentation.",
+      "why": "Vision models run in retail, health, manufacturing and content moderation.",
+      "learn": [
+        "Images as arrays",
+        "CNN backbones and transfer learning",
+        "Augmentation",
+        "Classification metrics for images"
+      ],
+      "prereqs": [
+        "cnn-rnn"
+      ],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://cs231n.github.io/",
+          "title": "CS231n notes (Stanford)"
+        },
+        {
+          "type": "external",
+          "href": "https://huggingface.co/learn/computer-vision-course",
+          "title": "Hugging Face computer vision course"
+        }
+      ],
+      "gap": "computer vision as a subject"
+    },
+    "cv-2": {
+      "title": "Detection, segmentation and edge deployment",
+      "level": "recommended",
+      "time": "3 weeks",
+      "what": "Finding and outlining objects in images, then making the model small and fast enough for a phone or a camera.",
+      "why": "Most vision products need detection or segmentation, and many run on devices with tight limits.",
+      "learn": [
+        "Object detection (YOLO family)",
+        "Segmentation",
+        "Export to ONNX or TensorRT",
+        "Quantization for edge devices"
+      ],
+      "prereqs": [
+        "cv-1",
+        "serving"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.ultralytics.com/",
+          "title": "Ultralytics YOLO documentation"
+        }
+      ]
+    },
+    "cv-3": {
+      "title": "Vision foundation models",
+      "level": "optional",
+      "time": "3 weeks",
+      "what": "Large pretrained vision models that work on many tasks with little or no training: self-supervised backbones, promptable segmentation and vision-language models.",
+      "why": "Teams now start from these models instead of training from scratch, which changes how vision projects are built.",
+      "learn": [
+        "Self-supervised features (DINO family)",
+        "Promptable segmentation (SAM family)",
+        "Vision transformers",
+        "CLIP-style image-text models"
+      ],
+      "prereqs": [
+        "cv-2",
+        "transformers"
+      ],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://arxiv.org/abs/2508.10104",
+          "title": "DINOv3 (Meta, Aug 2025)"
+        },
+        {
+          "type": "external",
+          "href": "https://arxiv.org/abs/2408.00714",
+          "title": "SAM 2: Segment Anything in Images and Videos (Meta, Aug 2024)"
+        }
+      ],
+      "trending": "SAM 2 (Aug 2024) and DINOv3 (Aug 2025) made general vision backbones good enough to replace many task-specific models."
+    },
+    "nlp-1": {
+      "title": "NLP foundations",
+      "level": "core",
+      "time": "2 to 3 weeks",
+      "what": "Working with text: cleaning, tokenizing, classic text features and text classification.",
+      "why": "Search, support tickets, moderation and document processing are all text problems.",
+      "learn": [
+        "Tokenization",
+        "Bag of words and TF-IDF",
+        "Text classification",
+        "Named entity recognition"
+      ],
+      "prereqs": [
+        "ml-basics"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html"
+        },
+        {
+          "type": "external",
+          "href": "https://web.stanford.edu/~jurafsky/slp3/",
+          "title": "Speech and Language Processing (Jurafsky and Martin, free draft)"
+        }
+      ],
+      "gap": "NLP as a subject"
+    },
+    "nlp-2": {
+      "title": "Fine-tuned encoders for text tasks",
+      "level": "recommended",
+      "time": "2 to 3 weeks",
+      "what": "Fine-tuning BERT-style encoder models for classification, search and extraction, often cheaper and faster than an LLM call.",
+      "why": "Encoders still power most high-volume text classification and search ranking in production.",
+      "learn": [
+        "Encoder models (BERT family)",
+        "Fine-tuning for classification",
+        "Cross-encoders for reranking",
+        "Serving encoders with low latency"
+      ],
+      "prereqs": [
+        "nlp-1",
+        "transformers"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-embeddings.html"
+        },
+        {
+          "type": "external",
+          "href": "https://huggingface.co/learn/llm-course",
+          "title": "Hugging Face LLM course"
+        }
+      ]
+    },
+    "nlp-3": {
+      "title": "Small language models and distillation",
+      "level": "optional",
+      "time": "2 to 3 weeks",
+      "what": "Training or fine-tuning small language models, often taught by a bigger model (distillation), to run a narrow task cheaply and fast.",
+      "why": "Replacing a large model with a small one can cut cost and latency many times over.",
+      "learn": [
+        "Picking a small open model",
+        "Distillation from a large model",
+        "Fine-tuning and evaluating it",
+        "Quantizing and serving it"
+      ],
+      "prereqs": [
+        "nlp-2",
+        "fine-tuning"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-slms.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-fine-tuning.html"
+        },
+        {
+          "type": "external",
+          "href": "https://arxiv.org/abs/2502.02737",
+          "title": "SmolLM2: data-centric training of a small language model (Hugging Face, Feb 2025)"
+        }
+      ],
+      "trending": "Small open models such as SmolLM2 (Feb 2025) and distillation from large models made small task-specific models a common production choice in 2025 and 2026."
+    },
+    "tabular-1": {
+      "title": "Time series forecasting",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "Predicting future values from past ones: demand, traffic, prices and load, with time-aware splits.",
+      "why": "Forecasting drives inventory, staffing and capacity planning in many companies.",
+      "learn": [
+        "Trend, seasonality and lags",
+        "Time-based validation",
+        "Gradient boosting with lag features",
+        "Classic models (ARIMA, exponential smoothing)",
+        "Forecast metrics"
+      ],
+      "prereqs": [
+        "trees",
+        "ml-eval"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-trees-ensembles.html"
+        },
+        {
+          "type": "external",
+          "href": "https://otexts.com/fpp3/",
+          "title": "Forecasting: Principles and Practice (free book)"
+        }
+      ],
+      "gap": "time series forecasting"
+    },
+    "tabular-2": {
+      "title": "Fraud and anomaly detection",
+      "level": "recommended",
+      "time": "2 to 3 weeks",
+      "what": "Spotting rare bad events (fraud, abuse, failures) in large streams of normal ones, often in real time.",
+      "why": "Payments, security and marketplaces depend on these models, and they bring hard problems: rare labels, adversaries and drift.",
+      "learn": [
+        "Heavy class imbalance",
+        "Anomaly scores and isolation forests",
+        "Real-time features and rules",
+        "Precision at a fixed review budget",
+        "Adversarial drift"
+      ],
+      "prereqs": [
+        "tabular-1",
+        "feature-stores"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Foundations-and-Architecture/ai-engineering-unsupervised-learning.html"
+        },
+        {
+          "type": "kb",
+          "href": "Graph ML/learn/Practice/graph-ml-when-to-use-evaluation.html"
+        }
+      ],
+      "gap": "fraud and anomaly detection"
+    },
+    "tabular-3": {
+      "title": "Causal ML and uplift modelling",
+      "level": "optional",
+      "time": "3 weeks",
+      "what": "Estimating what an action causes, not only what it predicts: who will respond to a discount, not just who will buy.",
+      "why": "Marketing, pricing and policy teams need causal answers, and correlation-based models can mislead them.",
+      "learn": [
+        "Correlation versus causation",
+        "Randomized experiments as the gold standard",
+        "Uplift models",
+        "Propensity scores and double ML"
+      ],
+      "prereqs": [
+        "tabular-2",
+        "experiments"
+      ],
+      "links": [
+        {
+          "type": "external",
+          "href": "https://matheusfacure.github.io/python-causality-handbook/landing-page.html",
+          "title": "Causal Inference for the Brave and True (free book)"
+        }
+      ],
+      "gap": "causal inference and uplift modelling"
+    },
+    "platform-1": {
+      "title": "ML platform foundations",
+      "level": "core",
+      "time": "3 weeks",
+      "what": "Building the shared tools other ML engineers use: training job runners, feature stores, registries and serving templates.",
+      "why": "Platform teams multiply the speed of every model team, and they are a common ML engineer career path.",
+      "learn": [
+        "Self-serve training jobs",
+        "Shared feature and model registries",
+        "Templates and golden paths",
+        "Access control and quotas"
+      ],
+      "prereqs": [
+        "kubernetes",
+        "ml-pipelines"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#kubernetes",
+          "title": "MLOps: on Kubernetes"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-operators-crds.html"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-config-security.html"
+        }
+      ]
+    },
+    "platform-2": {
+      "title": "GPU clusters and job scheduling",
+      "level": "recommended",
+      "time": "3 weeks",
+      "what": "Sharing expensive GPUs fairly across teams: queues, quotas, priorities, preemption and keeping utilization high.",
+      "why": "Idle GPUs are wasted money. Scheduling and utilization are named in 2026 serving and platform posts.",
+      "learn": [
+        "GPU scheduling on Kubernetes",
+        "Job queues (Kueue) and quotas",
+        "Preemption and checkpoints",
+        "Measuring GPU utilization",
+        "Ray for distributed Python jobs"
+      ],
+      "prereqs": [
+        "platform-1"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html"
+        },
+        {
+          "type": "kb",
+          "href": "Docker-Kubernetes/learn/Kubernetes/kubernetes-scheduling.html"
+        },
+        {
+          "type": "external",
+          "href": "https://kueue.sigs.k8s.io/docs/overview/",
+          "title": "Kueue overview"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.ray.io/en/latest/ray-overview/index.html",
+          "title": "Ray overview"
+        }
+      ]
+    },
+    "platform-3": {
+      "title": "LLM platforms: gateways and cost control",
+      "level": "optional",
+      "time": "2 to 3 weeks",
+      "what": "A shared layer in front of many LLMs: one API, routing between models, rate limits, caching, logging and spend tracking per team.",
+      "why": "Companies now use several model providers and self-hosted models. A gateway keeps cost, safety and logging under control.",
+      "learn": [
+        "One API for many models",
+        "Routing and fallbacks",
+        "Rate limits and budgets",
+        "Caching and logging",
+        "Self-hosted plus API models"
+      ],
+      "prereqs": [
+        "platform-2",
+        "llm-serving"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-llmops-monitoring.html"
+        },
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Safety-and-System-Design/ai-engineering-safety.html"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.litellm.ai/docs/",
+          "title": "LiteLLM documentation"
+        }
+      ],
+      "trending": "LLM gateways and per-team cost controls became a standard platform layer in 2025 and 2026 as companies mixed API and self-hosted models.",
+      "gap": "LLM gateways and FinOps for ML"
+    },
+    "perf-1": {
+      "title": "GPU fundamentals",
+      "level": "core",
+      "time": "2 to 3 weeks",
+      "what": "How a GPU runs your model: thousands of cores, memory bandwidth, and why some operations are limited by math and others by memory.",
+      "why": "Knowing where time goes is the first step to making training and serving faster and cheaper.",
+      "learn": [
+        "GPU memory and bandwidth",
+        "Compute-bound versus memory-bound",
+        "Profiling with the PyTorch profiler",
+        "Data loading bottlenecks",
+        "GPU memory math for a model"
+      ],
+      "prereqs": [
+        "training-craft"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "CS-Fundamentals/learn/Operating-Systems/os-cpu-caches-memory-hierarchy.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/llm-memory.html"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html",
+          "title": "PyTorch profiler recipe"
+        }
+      ],
+      "gap": "GPU performance engineering"
+    },
+    "perf-2": {
+      "title": "Compilers and low precision",
+      "level": "recommended",
+      "time": "3 weeks",
+      "what": "Making models faster without changing what they compute: torch.compile fuses operations, and lower precision (bf16, FP8) moves fewer bytes.",
+      "why": "These tools often give large speedups for little code change, so teams expect ML engineers to use them.",
+      "learn": [
+        "torch.compile and graph breaks",
+        "Operator fusion",
+        "bf16 and FP8 training",
+        "Quantized inference",
+        "Checking accuracy after each change"
+      ],
+      "prereqs": [
+        "perf-1"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html#low-precision",
+          "title": "LU, QR and Cholesky: low precision and iterative refinement"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.pytorch.org/docs/stable/torch.compiler.html",
+          "title": "torch.compiler documentation"
+        },
+        {
+          "type": "external",
+          "href": "https://github.com/pytorch/ao",
+          "title": "torchao: PyTorch quantization and low-precision training"
+        }
+      ],
+      "trending": "FP8 training moved into standard PyTorch tooling (torchao) in 2024 and 2025, and torch.compile is now the default first step to speed up a model."
+    },
+    "perf-3": {
+      "title": "Distributed training and custom kernels",
+      "level": "optional",
+      "time": "4 weeks",
+      "what": "Training models too big or too slow for one GPU (data, sharded and model parallelism), and writing your own GPU kernels in Triton when libraries are not fast enough.",
+      "why": "Large-model teams need engineers who can scale training across many GPUs and fix the slowest operation.",
+      "learn": [
+        "DDP and FSDP2",
+        "Tensor and pipeline parallelism",
+        "Communication cost and overlap",
+        "Writing a Triton kernel",
+        "Checkpointing and failure recovery"
+      ],
+      "prereqs": [
+        "perf-2"
+      ],
+      "links": [
+        {
+          "type": "kb",
+          "href": "AI Engineer/learn/Training-Pipeline/ai-engineering-distributed-training.html"
+        },
+        {
+          "type": "external",
+          "href": "https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html",
+          "title": "Getting started with FSDP2 (PyTorch tutorial)"
+        },
+        {
+          "type": "external",
+          "href": "https://triton-lang.org/main/getting-started/tutorials/index.html",
+          "title": "Triton tutorials"
+        }
+      ],
+      "trending": "FSDP2 (per-parameter sharding with fully_shard, 2024) replaced the older FSDP API, and Triton kernels became a common way for ML engineers to write custom GPU code.",
+      "gap": "custom GPU kernels with Triton"
+    }
+  }
+}

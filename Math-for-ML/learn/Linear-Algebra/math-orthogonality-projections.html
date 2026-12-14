@@ -470,6 +470,7 @@
     </dl>
     <p>For our tiny \(X\), \(\kappa(X) \approx 2.92\) and \(\kappa(X^\top X) \approx 8.55 = 2.92^2\). Harmless. But for features that are nearly copies of each other, \(\kappa(X)\) can be \(10^6\). Then \(X^\top X\) has \(\kappa = 10^{12}\), and in 32-bit floats (about 7 digits) the normal equations give noise. QR works with \(Q\), which has \(\kappa = 1\), and \(R\), which has the same \(\kappa\) as \(A\), so it keeps about twice as many correct digits.</p>
     <p>In practice: <code>np.linalg.lstsq</code> uses an SVD-based LAPACK routine (more robust still, and it handles dependent columns), <code>scipy.linalg.qr</code> and <code>torch.linalg.qr</code> use Householder reflections, and the normal equations are fine only when \(A^\top A\) is small and well conditioned, or when adding ridge regularization \(\lambda I\) (which lowers the condition number).</p>
+    <p>How Householder QR works step by step, and how much orthogonality each method loses in practice, is on the <a href="math-lu-qr-cholesky.html#householder">LU, QR &amp; Cholesky page</a>.</p>
   </section>
 
   <section id="ml">
@@ -690,7 +691,7 @@ print(newton_schulz(np.array([[0., 2.], [1., 0.]])).round(3))   # [[0. 1.] [1. 0
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="math-inverse-determinant.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">The Inverse &amp; the Determinant</span></a>
     <a class="prev-next-next" href="math-eigenvalues-eigenvectors.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Eigenvalues &amp; Eigenvectors</span></a>
-    <p class="prev-next-step">Page 7 of 11 in the suggested reading order</p>
+    <p class="prev-next-step">Page 7 of 13 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 

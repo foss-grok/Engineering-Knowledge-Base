@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+  <title>LU, QR and Cholesky Decompositions: How Computers Solve Linear Algebra | Math for ML &amp; DL</title>
+  <meta name="description" content="LU, QR and Cholesky from zero: forward and back substitution, LU as elimination written down, pivoting and PA = LU, Householder QR worked by hand, why Gram-Schmidt loses orthogonality, Cholesky as an algorithm, which one to use, and where they show up in ML: stable least squares, Gaussian sampling, Gaussian processes, Glow. Plus CholeskyQR in the Dion optimizer, randomized sketching and RPCholesky, and low-precision factorizations with iterative refinement.">
+  <link rel="stylesheet" href="../../../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="LU, QR and Cholesky Decompositions: How Computers Solve Linear Algebra | Math for ML &amp; DL">
+  <meta property="og:description" content="LU, QR and Cholesky from zero: forward and back substitution, LU as elimination written down, pivoting and PA = LU, Householder QR worked by hand, why Gram-Schmidt loses orthogonality, Cholesky as an algorithm, which one to use, and where they show up in ML: stable least squares, Gaussian sampling, Gaussian processes, Glow. Plus CholeskyQR in the Dion optimizer, randomized sketching and RPCholesky, and low-precision factorizations with iterative refinement.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LU, QR and Cholesky Decompositions: How Computers Solve Linear Algebra | Math for ML &amp; DL">
+  <meta name="twitter:description" content="LU, QR and Cholesky from zero: forward and back substitution, LU as elimination written down, pivoting and PA = LU, Householder QR worked by hand, why Gram-Schmidt loses orthogonality, Cholesky as an algorithm, which one to use, and where they show up in ML: stable least squares, Gaussian sampling, Gaussian processes, Glow. Plus CholeskyQR in the Dion optimizer, randomized sketching and RPCholesky, and low-precision factorizations with iterative refinement.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"LU, QR & Cholesky Decompositions","name":"LU, QR and Cholesky Decompositions: How Computers Solve Linear Algebra | Math for ML & DL","description":"LU, QR and Cholesky from zero: forward and back substitution, LU as elimination written down, pivoting and PA = LU, Householder QR worked by hand, why Gram-Schmidt loses orthogonality, Cholesky as an algorithm, which one to use, and where they show up in ML: stable least squares, Gaussian sampling, Gaussian processes, Glow. Plus CholeskyQR in the Dion optimizer, randomized sketching and RPCholesky, and low-precision factorizations with iterative refinement.","url":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html","mainEntityOfPage":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"},{"@type":"ListItem","position":3,"name":"Learn","item":"https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html"},{"@type":"ListItem","position":4,"name":"LU, QR & Cholesky","item":"https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html" aria-current="true">Math for ML</a>
+      <a href="../../../interview-guide/index.html">Interview Guide</a>
+      <a href="../../../roadmaps/index.html">Roadmaps</a>
+      <a href="../../../Interactive Labs/index.html">Labs</a>
+      <a href="../../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../../index.html">Home</a> &rsaquo; <a href="../../math-for-ml.html">Math for ML &amp; DL</a> &rsaquo; <a href="../math-for-ml-learn.html">Learn</a> &rsaquo; LU, QR &amp; Cholesky</p>
+  </nav>
+  <h1>LU, QR &amp; Cholesky Decompositions</h1>
+  <p>A <strong>matrix decomposition</strong> (also called a <strong>factorization</strong>) writes one matrix as a product of simpler ones. Three of them do almost all the everyday work inside NumPy, PyTorch and every solver: <strong>LU</strong> for general square systems, <strong>QR</strong> for least squares and orthogonal bases, and <strong>Cholesky</strong> for symmetric positive definite matrices such as covariances and kernels. This page shows how each one is computed, works each one by hand, explains why libraries pick one over another, and follows them into ML: stable regression, sampling from a Gaussian, Gaussian processes, normalizing flows and the newest optimizers.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why This Matters</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#big-idea">The Big Idea: Factor Once, Solve Many Times</a></li>
+    <li><a href="#triangular">Triangular Systems: Forward and Back Substitution</a></li>
+    <li><a href="#lu">LU: Elimination, Written Down</a></li>
+    <li><a href="#pivoting">Pivoting: Why Libraries Compute PA = LU</a></li>
+    <li><a href="#householder">QR the Way Libraries Do It: Householder Reflections</a></li>
+    <li><a href="#orthogonality-loss">Gram-Schmidt or Householder? Losing Orthogonality</a></li>
+    <li><a href="#cholesky">Cholesky as an Algorithm</a></li>
+    <li><a href="#which">Which Factorization When</a></li>
+    <li><a href="#ml">Where They Show Up in ML</a></li>
+    <li><a href="#optimizers">Orthogonalizing Optimizer Updates: CholeskyQR and Dion</a></li>
+    <li><a href="#randomized">Randomized Factorizations: Sketching and RPCholesky</a></li>
+    <li><a href="#low-precision">Low Precision: Half-Precision Factors and Iterative Refinement</a></li>
+    <li><a href="#code">In Code</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#practice">Practice Problems</a></li>
+    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  <section id="why">
+    <h2>1. Why This Matters</h2>
+    <p>You almost never compute an inverse matrix. When code "solves" \(A\mathbf{x} = \mathbf{b}\), fits a linear regression, samples from a multivariate Gaussian or trains a Gaussian process, it first <em>factors</em> the matrix into triangular or orthogonal pieces, then solves with those pieces. Factoring is the expensive part; solving afterwards is cheap. Picking the right factorization decides whether the answer is fast, and whether it is right at all once rounding errors creep in.</p>
+    <p>This page builds on <a href="math-linear-systems.html">linear systems and elimination</a>, <a href="math-orthogonality-projections.html">orthogonality, projections and Gram-Schmidt</a> and <a href="math-symmetric-positive-definite.html">symmetric positive definite matrices</a>, which already showed a first QR and a first Cholesky by hand. Here we turn them into algorithms, compare them, and see where each one wins.</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <ul>
+      <li><strong>Triangular matrix</strong>: <em>lower</em> triangular has only zeros above the diagonal; <em>upper</em> triangular has only zeros below it. <strong>Unit</strong> lower triangular means it also has 1s on the diagonal.</li>
+      <li><strong>Forward substitution</strong> solves a lower triangular system from the top row down; <strong>back substitution</strong> solves an upper triangular one from the bottom row up.</li>
+      <li><strong>Pivot</strong>: the diagonal number you divide by during elimination. <strong>Multiplier</strong>: how many copies of the pivot row you subtract from a lower row.</li>
+      <li><strong>Permutation matrix</strong> \(P\): the identity matrix with its rows reordered. \(PA\) is \(A\) with its rows reordered the same way.</li>
+      <li><strong>Orthonormal columns</strong>: columns of length 1 that are perpendicular to each other, so \(Q^\top Q = I\). Multiplying by such a \(Q\) never changes lengths.</li>
+      <li><strong>Reflection</strong>: a mirror map. It flips space across a flat "mirror" through the origin and keeps lengths.</li>
+      <li><strong>SPD</strong>: symmetric positive definite, \(\mathbf{x}^\top A\mathbf{x} &gt; 0\) for every non-zero \(\mathbf{x}\) (see the <a href="math-symmetric-positive-definite.html#pd">positive definite page</a>).</li>
+      <li><strong>FLOP</strong>: one floating-point add or multiply. We count FLOPs to compare costs.</li>
+      <li><strong>Unit roundoff</strong> \(u\): the biggest relative error one rounding can make in a number format: about \(10^{-16}\) for float64, \(6 \times 10^{-8}\) for float32.</li>
+      <li><strong>Condition number</strong> \(\kappa(A)\): how much the problem itself can magnify small errors (from the <a href="math-inverse-determinant.html#conditioning">inverse page</a>). <strong>Stable</strong> algorithm: one whose answer is as good as the condition number allows.</li>
+    </ul>
+  </section>
+
+  <section id="big-idea">
+    <h2>3. The Big Idea: Factor Once, Solve Many Times</h2>
+    <p>Some matrices are easy to solve with. A triangular system is solved one unknown at a time. A matrix \(Q\) with orthonormal columns is "inverted" by transposing it: \(Q^\top Q = I\). So the plan is always the same: write \(A\) as a product of easy matrices, then peel them off one by one.</p>
+    <!-- diagram:m-factor-shapes:start -->
+<figure class="diagram" id="fig-m-factor-shapes">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 276" width="760" height="276" role="img" aria-labelledby="dg-m-factor-shapes-t dg-m-factor-shapes-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-factor-shapes-t">The shapes of the three factorizations</title>
+<desc id="dg-m-factor-shapes-d">Three panels. LU: a square matrix A equals a lower triangular L (shaded below the diagonal, with 1s on it) times an upper triangular U. QR: a tall matrix A equals a tall matrix Q with orthonormal columns times a small square upper triangular R. Cholesky: a symmetric positive definite A equals a lower triangular L times its transpose, which is upper triangular.</desc>
+<defs>
+<marker id="dg-m-factor-shapes-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-factor-shapes-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-factor-shapes-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-factor-shapes-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-fill-0" x="10" y="74" width="62" height="62" rx="2"/>
+<polygon class="dg-fill-1" points="100,74 100,136 162,136"/>
+<polygon class="dg-fill-2" points="170,74 232,74 232,136"/>
+<rect class="dg-fill-0" x="290" y="56" width="44" height="96" rx="2"/>
+<rect class="dg-fill-3" x="362" y="56" width="44" height="96" rx="2"/>
+<polygon class="dg-fill-2" points="416,56 460,56 460,100"/>
+<rect class="dg-fill-0" x="545" y="74" width="62" height="62" rx="2"/>
+<polygon class="dg-fill-1" points="635,82.1 635,127.9 680.9,127.9"/>
+<polygon class="dg-fill-1" points="688.9,82.1 734.8,82.1 734.8,127.9"/>
+<rect class="dg-a" x="100" y="74" width="62" height="62" fill="none"/>
+<rect class="dg-a" x="170" y="74" width="62" height="62" fill="none"/>
+<rect class="dg-a" x="416" y="56" width="44" height="44" fill="none"/>
+<rect class="dg-a" x="635" y="82.1" width="45.9" height="45.9" fill="none"/>
+<rect class="dg-a" x="688.9" y="82.1" width="45.9" height="45.9" fill="none"/>
+<text class="dg-t" x="41" y="110" text-anchor="middle">A</text>
+<text class="dg-t" x="86" y="110" text-anchor="middle">=</text>
+<text class="dg-c1" x="122" y="124" text-anchor="middle">L</text>
+<text class="dg-c2" x="210" y="98" text-anchor="middle">U</text>
+<text class="dg-t" x="121" y="46" text-anchor="middle">LU: any square A</text>
+<text class="dg-s" x="121" y="166" text-anchor="middle">L: 1s on the diagonal</text>
+<text class="dg-s" x="121" y="186" text-anchor="middle">(with row swaps: PA = LU)</text>
+<text class="dg-t" x="312" y="109" text-anchor="middle">A</text>
+<text class="dg-t" x="348" y="109" text-anchor="middle">=</text>
+<text class="dg-c3" x="384" y="109" text-anchor="middle">Q</text>
+<text class="dg-c2" x="446" y="74" text-anchor="middle">R</text>
+<text class="dg-t" x="388" y="34" text-anchor="middle">QR: tall A (m × n)</text>
+<text class="dg-s" x="388" y="166" text-anchor="middle">Q: orthonormal columns</text>
+<text class="dg-s" x="388" y="186" text-anchor="middle">R: small, upper triangular</text>
+<text class="dg-t" x="576" y="110" text-anchor="middle">A</text>
+<text class="dg-t" x="621" y="110" text-anchor="middle">=</text>
+<text class="dg-c1" x="650.3" y="117.6" text-anchor="middle">L</text>
+<text class="dg-c1" x="721.5" y="99.4" text-anchor="middle">Lᵀ</text>
+<text class="dg-t" x="629.4" y="46" text-anchor="middle">Cholesky: SPD A</text>
+<text class="dg-s" x="629.4" y="166" text-anchor="middle">half the work of LU</text>
+<text class="dg-s" x="629.4" y="186" text-anchor="middle">one factor, used twice</text>
+<text class="dg-s" x="380" y="236" text-anchor="middle">Shaded triangles hold the numbers; the empty halves are all zeros.</text>
+<text class="dg-s" x="380" y="258" text-anchor="middle">Triangular and orthonormal matrices are the two kinds a computer can solve with cheaply and safely.</text>
+</svg>
+</div>
+<figcaption>Each factorization writes A as a product of matrices that are easy to solve with: triangular ones, and ones with orthonormal columns.</figcaption>
+</figure>
+<!-- diagram:m-factor-shapes:end -->
+    <p>\[ A = LU, \qquad A = QR, \qquad A = LL^\top \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A\)</dt><dd>the matrix you start with</dd></div>
+      <div><dt>\(L\)</dt><dd>a lower triangular matrix (in LU it has 1s on its diagonal; in Cholesky it has positive numbers there)</dd></div>
+      <div><dt>\(U\)</dt><dd>an upper triangular matrix: what elimination leaves behind</dd></div>
+      <div><dt>\(Q\)</dt><dd>a matrix with orthonormal columns, \(Q^\top Q = I\)</dd></div>
+      <div><dt>\(R\)</dt><dd>a square upper triangular matrix</dd></div>
+      <div><dt>\(L^\top\)</dt><dd>the transpose of \(L\), which is upper triangular</dd></div>
+    </dl>
+    <p>Once you have a factorization, solving \(A\mathbf{x} = \mathbf{b}\) becomes two easy steps. With LU: solve \(L\mathbf{y} = \mathbf{b}\), then \(U\mathbf{x} = \mathbf{y}\). With QR (square \(A\)): \(R\mathbf{x} = Q^\top\mathbf{b}\). With Cholesky: \(L\mathbf{y} = \mathbf{b}\), then \(L^\top\mathbf{x} = \mathbf{y}\). The factorization can be reused for every new \(\mathbf{b}\), and that reuse is where most of the savings come from.</p>
+  </section>
+
+  <section id="triangular">
+    <h2>4. Triangular Systems: Forward and Back Substitution</h2>
+    <p>In a lower triangular system, row 1 has one unknown, row 2 has two, and so on. Solve row 1, plug the answer into row 2, and keep going down:</p>
+    <p>\[ y_i = \frac{1}{\ell_{ii}}\Big(b_i - \sum_{j=1}^{i-1} \ell_{ij}\,y_j\Big), \qquad x_i = \frac{1}{u_{ii}}\Big(y_i - \sum_{j=i+1}^{n} u_{ij}\,x_j\Big) \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\ell_{ij}\)</dt><dd>the entry of the lower triangular \(L\) in row \(i\), column \(j\) (zero when \(j &gt; i\))</dd></div>
+      <div><dt>\(u_{ij}\)</dt><dd>the entry of the upper triangular \(U\) in row \(i\), column \(j\) (zero when \(j &lt; i\))</dd></div>
+      <div><dt>\(b_i,\ y_i,\ x_i\)</dt><dd>entry \(i\) of the right-hand side, of the halfway answer and of the final answer</dd></div>
+      <div><dt>\(\sum_{j=1}^{i-1}\)</dt><dd>add over the unknowns already found above row \(i\) (forward substitution, top down)</dd></div>
+      <div><dt>\(\sum_{j=i+1}^{n}\)</dt><dd>add over the unknowns already found below row \(i\) (back substitution, bottom up)</dd></div>
+      <div><dt>\(n\)</dt><dd>the number of unknowns</dd></div>
+    </dl>
+    <p><strong>Worked.</strong> Solve \(\begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 2 &amp; 1 &amp; 0 \\ 1 &amp; 2 &amp; 1 \end{bmatrix}\mathbf{y} = \begin{bmatrix} 6 \\ 1 \\ 5 \end{bmatrix}\). Row 1: \(y_1 = 6\). Row 2: \(y_2 = 1 - 2(6) = -11\). Row 3: \(y_3 = 5 - 1(6) - 2(-11) = 21\).</p>
+    <p><strong>Cost.</strong> Row \(i\) needs about \(i\) multiplies and \(i\) adds, so the whole solve takes about \(2(1 + 2 + \dots + n) \approx n^2\) FLOPs. Factoring costs about \(n^3\). For \(n = 1000\), one triangular solve is about a million FLOPs; a factorization is about a billion. That ratio of roughly \(n\) is why "factor once, solve many times" pays off.</p>
+  </section>
+
+  <section id="lu">
+    <h2>5. LU: Elimination, Written Down</h2>
+    <p>On the <a href="math-linear-systems.html#elimination">linear systems page</a> we solved \(x + y + z = 6\), \(2x + y - z = 1\), \(x - y + 2z = 5\) by elimination. We used three multipliers: 2 and 1 to clear column 1, then 2 to clear column 2, and we ended with an upper triangular system. Keep those multipliers and you have already computed an LU factorization:</p>
+    <p>\[ \underbrace{\begin{bmatrix} 1 &amp; 1 &amp; 1 \\ 2 &amp; 1 &amp; -1 \\ 1 &amp; -1 &amp; 2 \end{bmatrix}}_{A} = \underbrace{\begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 2 &amp; 1 &amp; 0 \\ 1 &amp; 2 &amp; 1 \end{bmatrix}}_{L} \underbrace{\begin{bmatrix} 1 &amp; 1 &amp; 1 \\ 0 &amp; -1 &amp; -3 \\ 0 &amp; 0 &amp; 7 \end{bmatrix}}_{U} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(L\)</dt><dd>unit lower triangular; entry \(\ell_{ij}\) below the diagonal is the multiplier used to clear row \(i\), column \(j\) (2, 1 and 2 here)</dd></div>
+      <div><dt>\(U\)</dt><dd>the upper triangular matrix elimination ends with; its diagonal holds the pivots 1, \(-1\) and 7</dd></div>
+      <div><dt>\(\underbrace{\cdots}_{A}\)</dt><dd>a brace that just names the matrix above it</dd></div>
+    </dl>
+    <p><strong>Why the multipliers land in \(L\).</strong> Elimination subtracts multiples of earlier rows from later rows. Undoing it adds them back: row 2 of \(A\) is "2 times row 1 of \(U\), plus row 2 of \(U\)". Read row 2 of \(L\), \((2, 1, 0)\), as exactly that recipe. Check one entry: row 3 of \(L\) times column 3 of \(U\) is \(1(1) + 2(-3) + 1(7) = 2\), the bottom-right entry of \(A\).</p>
+    <p><strong>Solve with it.</strong> For \(\mathbf{b} = (6, 1, 5)\), section 4 already gave \(\mathbf{y} = (6, -11, 21)\). Back substitution with \(U\): \(7z = 21\) so \(z = 3\); \(-y - 3(3) = -11\) so \(y = 2\); \(x + 2 + 3 = 6\) so \(x = 1\). The same answer \((1, 2, 3)\) as elimination, because it <em>is</em> elimination.</p>
+    <p><strong>Reuse it.</strong> A new right-hand side \(\mathbf{b} = (3, 0, 4)\) needs no new elimination. Forward: \(y_1 = 3\), \(y_2 = 0 - 2(3) = -6\), \(y_3 = 4 - 3 - 2(-6) = 13\). Back: \(z = 13/7\), \(-y = -6 + 3(13/7) = -3/7\) so \(y = 3/7\), and \(x = 3 - 3/7 - 13/7 = 5/7\). Two triangular solves, about \(2n^2\) FLOPs, instead of a fresh \(\tfrac{2}{3}n^3\).</p>
+    <p><strong>Determinant for free.</strong> The determinant of a triangular matrix is the product of its diagonal, and \(\det L = 1\). So</p>
+    <p>\[ \det A = \det L \cdot \det U = u_{11}\,u_{22}\cdots u_{nn} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\det\)</dt><dd>the determinant (the volume scaling factor from the <a href="math-inverse-determinant.html">inverse and determinant page</a>)</dd></div>
+      <div><dt>\(u_{ii}\)</dt><dd>the pivots, the diagonal entries of \(U\)</dd></div>
+      <div><dt>\(\det L = 1\)</dt><dd>because \(L\) is triangular with 1s on its diagonal</dd></div>
+    </dl>
+    <p>Here \(\det A = 1 \cdot (-1) \cdot 7 = -7\). Libraries compute determinants exactly this way (with the sign of the row swaps from section 6), and use \(\sum_i \log|u_{ii}|\) for the log-determinant so that huge or tiny products do not overflow.</p>
+    <p><strong>The inverse, only if you must.</strong> Column \(j\) of \(A^{-1}\) solves \(A\mathbf{x} = \mathbf{e}_j\). With the LU above, \(\mathbf{e}_1 = (1, 0, 0)\) gives \(\mathbf{y} = (1, -2, 3)\) and then the first column \((-1/7, 5/7, 3/7)\). Building all \(n\) columns costs about three times as much as one factorization and is less accurate than solving directly, so code that writes <code>inv(A) @ b</code> should almost always write <code>solve(A, b)</code> instead.</p>
+    <p><strong>Cost.</strong> Clearing column \(k\) updates an \((n - k) \times (n - k)\) block, so LU takes about \(\tfrac{2}{3}n^3\) FLOPs (the count is derived on the <a href="math-linear-systems.html#cost">linear systems page</a>). Real libraries do it in <em>blocks</em>: they factor a thin panel of columns, then update the rest of the matrix with one big matrix multiplication. Almost all the FLOPs end up in that multiplication, which is why LU runs near the peak speed of a GPU. This detail matters again in section 14.</p>
+  </section>
+
+  <section id="pivoting">
+    <h2>6. Pivoting: Why Libraries Compute PA = LU</h2>
+    <p>Plain LU breaks in two ways. If a pivot is exactly zero, you cannot divide by it. If a pivot is tiny, the multipliers become huge and rounding errors swamp the answer (the linear systems page shows a <a href="math-linear-systems.html#cost">\(10^{-20}\) pivot</a> giving \(x = 0\) instead of \(x = 1\)). The fix is <strong>partial pivoting</strong>: before clearing column \(k\), swap rows so that the entry with the largest size in that column, on or below the diagonal, becomes the pivot. Recording the swaps in a permutation matrix gives:</p>
+    <p>\[ PA = LU, \qquad |\ell_{ij}| \le 1 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(P\)</dt><dd>a permutation matrix: the identity with its rows reordered by the swaps</dd></div>
+      <div><dt>\(PA\)</dt><dd>\(A\) with its rows in the order elimination used them</dd></div>
+      <div><dt>\(L,\ U\)</dt><dd>unit lower and upper triangular, as before, but for \(PA\)</dd></div>
+      <div><dt>\(|\ell_{ij}| \le 1\)</dt><dd>every multiplier has size at most 1, because each one is an entry divided by the biggest entry in its column</dd></div>
+    </dl>
+    <p><strong>Worked, the same matrix with pivoting.</strong> Column 1 of \(A\) is \((1, 2, 1)\); the biggest is the 2 in row 2, so row 2 goes first. Multipliers \(1/2\) for both other rows: \((1, 1, 1) - \tfrac{1}{2}(2, 1, -1) = (0, \tfrac{1}{2}, \tfrac{3}{2})\) and \((1, -1, 2) - \tfrac{1}{2}(2, 1, -1) = (0, -\tfrac{3}{2}, \tfrac{5}{2})\). In column 2 the bigger entry is \(-\tfrac{3}{2}\), so the old row 3 goes second. Its multiplier for the last row is \(\tfrac{1/2}{-3/2} = -\tfrac{1}{3}\), and \(\tfrac{3}{2} - (-\tfrac{1}{3})(\tfrac{5}{2}) = \tfrac{7}{3}\). So the row order is 2, 3, 1 and</p>
+    <p>\[ \underbrace{\begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ 1 &amp; 0 &amp; 0 \end{bmatrix}}_{P} A = \underbrace{\begin{bmatrix} 1 &amp; 0 &amp; 0 \\ \tfrac{1}{2} &amp; 1 &amp; 0 \\ \tfrac{1}{2} &amp; -\tfrac{1}{3} &amp; 1 \end{bmatrix}}_{L} \underbrace{\begin{bmatrix} 2 &amp; 1 &amp; -1 \\ 0 &amp; -\tfrac{3}{2} &amp; \tfrac{5}{2} \\ 0 &amp; 0 &amp; \tfrac{7}{3} \end{bmatrix}}_{U} \]</p>
+    <dl class="math-legend">
+      <div><dt>rows of \(P\)</dt><dd>row 1 of \(P\) has its 1 in column 2, so row 1 of \(PA\) is row 2 of \(A\); then row 3, then row 1</dd></div>
+      <div><dt>\(\tfrac{1}{2},\ \tfrac{1}{2},\ -\tfrac{1}{3}\)</dt><dd>the multipliers; all have size at most 1</dd></div>
+      <div><dt>\(2,\ -\tfrac{3}{2},\ \tfrac{7}{3}\)</dt><dd>the new pivots; their product is \(-7\), the same determinant as before</dd></div>
+    </dl>
+    <p>The determinant check works because this \(P\) is two swaps in a row, and each swap flips the sign: \(\det P = (-1)^2 = 1\). In general \(\det A = \det(P)\, u_{11} \cdots u_{nn}\) with \(\det P = \pm 1\). This is exactly what <code>scipy.linalg.lu</code> returns (it gives \(P^\top\), so that \(A = P^\top LU\)).</p>
+    <p><strong>How safe is partial pivoting?</strong> The danger in LU is <em>growth</em>: entries of \(U\) becoming far larger than the entries of \(A\). With \(|\ell_{ij}| \le 1\), each elimination step can at most double an entry, so the worst case is a growth of \(2^{n-1}\). Wilkinson built matrices that reach it, but such matrices almost never appear in practice, and partial pivoting is the default in LAPACK, NumPy, SciPy and PyTorch. Cholesky and Householder QR have no growth problem at all, as the next sections show.</p>
+  </section>
+
+  <section id="householder">
+    <h2>7. QR the Way Libraries Do It: Householder Reflections</h2>
+    <p>The <a href="math-orthogonality-projections.html#qr">projections page</a> built QR with Gram-Schmidt: make the columns perpendicular one at a time. Libraries do it the other way around. Instead of building \(Q\) column by column, they apply a sequence of <strong>reflections</strong> to \(A\) until it becomes upper triangular. A reflection keeps lengths, so the numbers never grow, and the result is orthonormal to full precision.</p>
+    <h3>One reflection</h3>
+    <p>To send a vector \(\mathbf{a}\) onto the first axis, mirror it across the right flat "mirror". The mirror is the set of points perpendicular to a vector \(\mathbf{v}\), and the reflection is:</p>
+    <p>\[ H = I - \frac{2\,\mathbf{v}\mathbf{v}^\top}{\mathbf{v}^\top\mathbf{v}}, \qquad \mathbf{v} = \mathbf{a} + \operatorname{sign}(a_1)\,\|\mathbf{a}\|\,\mathbf{e}_1, \qquad H\mathbf{a} = -\operatorname{sign}(a_1)\,\|\mathbf{a}\|\,\mathbf{e}_1 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(H\)</dt><dd>a Householder reflection: symmetric, orthogonal (\(H^\top H = I\)) and its own inverse (\(HH = I\))</dd></div>
+      <div><dt>\(\mathbf{v}\mathbf{v}^\top\)</dt><dd>an outer product: a matrix built from one vector; \(\frac{\mathbf{v}\mathbf{v}^\top}{\mathbf{v}^\top\mathbf{v}}\mathbf{x}\) is the projection of \(\mathbf{x}\) onto \(\mathbf{v}\)</dd></div>
+      <div><dt>\(I - 2\,(\dots)\)</dt><dd>remove the part of a vector along \(\mathbf{v}\) twice: once to reach the mirror, once more to land on the other side</dd></div>
+      <div><dt>\(\mathbf{a}\)</dt><dd>the vector (a column of the matrix) we want to send onto the first axis</dd></div>
+      <div><dt>\(a_1\)</dt><dd>its first entry; \(\operatorname{sign}(a_1)\) is \(+1\) or \(-1\)</dd></div>
+      <div><dt>\(\|\mathbf{a}\|\)</dt><dd>the length of \(\mathbf{a}\), which the reflection keeps</dd></div>
+      <div><dt>\(\mathbf{e}_1\)</dt><dd>the first axis direction, \((1, 0, \dots, 0)\)</dd></div>
+    </dl>
+    <p>The sign choice adds \(\|\mathbf{a}\|\) to \(a_1\) instead of subtracting it. Subtracting two nearly equal numbers loses digits (called <strong>cancellation</strong>), and this choice avoids it.</p>
+    <p><strong>Worked in 2D.</strong> \(\mathbf{a} = (3, 4)\) has length 5, so \(\mathbf{v} = (3 + 5, 4) = (8, 4)\) and \(\mathbf{v}^\top\mathbf{v} = 80\). Then \(\mathbf{v}^\top\mathbf{a} = 24 + 16 = 40\), and \(H\mathbf{a} = \mathbf{a} - 2\cdot\tfrac{40}{80}\mathbf{v} = (3, 4) - (8, 4) = (-5, 0)\). The length is still 5, and everything except the first entry is now zero.</p>
+    <!-- diagram:m-householder:start -->
+<figure class="diagram" id="fig-m-householder">
+<div class="dg-scroll">
+<svg viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="dg-m-householder-t dg-m-householder-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-householder-t">A Householder reflection sends a vector onto an axis</title>
+<desc id="dg-m-householder-d">a = (3, 4) has length 5. The reflection H = I − 2vvᵀ/(vᵀv) with v = a + 5e₁ = (8, 4) mirrors the plane across the dashed line through the origin that is perpendicular to v. It sends a to Ha = (−5, 0) on the x-axis. The segment from a to Ha is parallel to v and crosses the mirror at its midpoint (−1, 2) at a right angle.</desc>
+<defs>
+<marker id="dg-m-householder-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-householder-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-householder-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-householder-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="70" y1="310" x2="70" y2="20"/>
+<line class="dg-grid" x1="118.1" y1="310" x2="118.1" y2="20"/>
+<line class="dg-grid" x1="166.2" y1="310" x2="166.2" y2="20"/>
+<line class="dg-grid" x1="214.2" y1="310" x2="214.2" y2="20"/>
+<line class="dg-grid" x1="262.3" y1="310" x2="262.3" y2="20"/>
+<line class="dg-grid" x1="310.4" y1="310" x2="310.4" y2="20"/>
+<line class="dg-grid" x1="358.5" y1="310" x2="358.5" y2="20"/>
+<line class="dg-grid" x1="406.5" y1="310" x2="406.5" y2="20"/>
+<line class="dg-grid" x1="454.6" y1="310" x2="454.6" y2="20"/>
+<line class="dg-grid" x1="502.7" y1="310" x2="502.7" y2="20"/>
+<line class="dg-grid" x1="550.8" y1="310" x2="550.8" y2="20"/>
+<line class="dg-grid" x1="70" y1="290.7" x2="570" y2="290.7"/>
+<line class="dg-grid" x1="70" y1="242.3" x2="570" y2="242.3"/>
+<line class="dg-grid" x1="70" y1="194" x2="570" y2="194"/>
+<line class="dg-grid" x1="70" y1="145.7" x2="570" y2="145.7"/>
+<line class="dg-grid" x1="70" y1="97.3" x2="570" y2="97.3"/>
+<line class="dg-grid" x1="70" y1="49" x2="570" y2="49"/>
+<line class="dg-axis" x1="70" y1="242.3" x2="570" y2="242.3"/>
+<line class="dg-axis" x1="358.5" y1="310" x2="358.5" y2="20"/>
+<line class="dg-v0" x1="392.1" y1="310" x2="247.9" y2="20" stroke-dasharray="5 4"/>
+<line class="dg-plot-3" x1="502.7" y1="49" x2="118.1" y2="242.3" stroke-dasharray="5 4"/>
+<polyline class="dg-plot-3" points="319.3,141.2 314.9,132.2 305.9,136.7"/>
+<line class="dg-v1" x1="358.5" y1="242.3" x2="502.7" y2="49" marker-end="url(#dg-m-householder-h1)"/>
+<line class="dg-v2" x1="358.5" y1="242.3" x2="118.1" y2="242.3" marker-end="url(#dg-m-householder-h2)"/>
+<circle class="dg-dot" cx="310.4" cy="145.7" r="4"/>
+<text class="dg-tick" x="70" y="256.3" text-anchor="middle">-6</text>
+<text class="dg-tick" x="118.1" y="256.3" text-anchor="middle">-5</text>
+<text class="dg-tick" x="166.2" y="256.3" text-anchor="middle">-4</text>
+<text class="dg-tick" x="214.2" y="256.3" text-anchor="middle">-3</text>
+<text class="dg-tick" x="262.3" y="256.3" text-anchor="middle">-2</text>
+<text class="dg-tick" x="310.4" y="256.3" text-anchor="middle">-1</text>
+<text class="dg-tick" x="406.5" y="256.3" text-anchor="middle">1</text>
+<text class="dg-tick" x="454.6" y="256.3" text-anchor="middle">2</text>
+<text class="dg-tick" x="502.7" y="256.3" text-anchor="middle">3</text>
+<text class="dg-tick" x="550.8" y="256.3" text-anchor="middle">4</text>
+<text class="dg-tick" x="352.5" y="294.7" text-anchor="end">-1</text>
+<text class="dg-tick" x="352.5" y="198" text-anchor="end">1</text>
+<text class="dg-tick" x="352.5" y="149.7" text-anchor="end">2</text>
+<text class="dg-tick" x="352.5" y="101.3" text-anchor="end">3</text>
+<text class="dg-tick" x="352.5" y="53" text-anchor="end">4</text>
+<text class="dg-c1" x="494.7" y="41" text-anchor="end">a = (3, 4)</text>
+<text class="dg-c2" x="118.1" y="212.3" text-anchor="middle">Ha = (−5, 0)</text>
+<text class="dg-n" x="239.9" y="26" text-anchor="end">mirror (⟂ v)</text>
+<text class="dg-c3" x="296.4" y="139.7" text-anchor="end">midpoint (−1, 2)</text>
+<text class="dg-s" x="320" y="334" text-anchor="middle">v = a + ‖a‖e₁ = (8, 4) points from Ha to a. H flips the v part and keeps the mirror part.</text>
+<text class="dg-s" x="320" y="354" text-anchor="middle">Lengths are kept: ‖Ha‖ = ‖a‖ = 5.</text>
+</svg>
+</div>
+<figcaption>A Householder reflection mirrors a onto the first axis. Applied to each column in turn, it builds QR one column at a time.</figcaption>
+</figure>
+<!-- diagram:m-householder:end -->
+    <h3>QR from a sequence of reflections</h3>
+    <p>For an \(m \times n\) matrix, reflection \(H_1\) zeros column 1 below the diagonal. \(H_2\) does the same to column 2, but only touches rows 2 to \(m\), so it does not undo column 1. After \(n\) steps the matrix is upper triangular:</p>
+    <p>\[ H_n \cdots H_2 H_1\, A = \begin{bmatrix} R \\ 0 \end{bmatrix}, \qquad Q = H_1 H_2 \cdots H_n \ \text{(first } n \text{ columns)} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(H_k\)</dt><dd>the reflection that clears column \(k\) below the diagonal; it leaves rows above \(k\) alone</dd></div>
+      <div><dt>\(R\)</dt><dd>the \(n \times n\) upper triangular result</dd></div>
+      <div><dt>\(0\)</dt><dd>\(m - n\) rows of zeros below \(R\)</dd></div>
+      <div><dt>\(Q\)</dt><dd>the product of the reflections (each is its own inverse); libraries usually keep just the vectors \(\mathbf{v}_k\) instead of forming \(Q\)</dd></div>
+    </dl>
+    <p><strong>Worked: least squares with two reflections.</strong> Fit \(A\mathbf{x} \approx \mathbf{b}\) with \(A = \begin{bmatrix} 2 &amp; 3 \\ 1 &amp; 4 \\ 2 &amp; -2 \end{bmatrix}\) and \(\mathbf{b} = (3, 7, 1)\).</p>
+    <ol>
+      <li><strong>Reflection 1.</strong> Column 1 is \((2, 1, 2)\), length 3, so \(\mathbf{v}_1 = (5, 1, 2)\) and \(\mathbf{v}_1^\top\mathbf{v}_1 = 30\). Apply \(H_1\mathbf{x} = \mathbf{x} - \tfrac{2\,\mathbf{v}_1^\top\mathbf{x}}{30}\mathbf{v}_1\) to each column and to \(\mathbf{b}\):
+        <ul>
+          <li>column 1 becomes \((-3, 0, 0)\);</li>
+          <li>column 2: \(\mathbf{v}_1^\top(3, 4, -2) = 15\), so it becomes \((3, 4, -2) - (5, 1, 2) = (-2, 3, -4)\);</li>
+          <li>\(\mathbf{b}\): \(\mathbf{v}_1^\top\mathbf{b} = 24\), so it becomes \((3, 7, 1) - 1.6\,(5, 1, 2) = (-5, 5.4, -2.2)\).</li>
+        </ul>
+      </li>
+      <li><strong>Reflection 2</strong> works on rows 2 and 3 only. The part of column 2 there is \((3, -4)\), length 5: the 2D example with one sign changed. \(\mathbf{v}_2 = (8, -4)\), \(\mathbf{v}_2^\top\mathbf{v}_2 = 80\). It sends \((3, -4)\) to \((-5, 0)\). For \(\mathbf{b}\)'s part \((5.4, -2.2)\): \(\mathbf{v}_2^\top(5.4, -2.2) = 52\), so it becomes \((5.4, -2.2) - 1.3\,(8, -4) = (-5, 3)\).</li>
+      <li><strong>Read off.</strong> \(R = \begin{bmatrix} -3 &amp; -2 \\ 0 &amp; -5 \end{bmatrix}\) and \(Q^\top\mathbf{b} = (-5, -5, 3)\). Back substitution on the first two rows: \(-5x_2 = -5\) so \(x_2 = 1\); \(-3x_1 - 2 = -5\) so \(x_1 = 1\).</li>
+      <li><strong>The leftover.</strong> The third entry, 3, is the length of the residual \(\mathbf{b} - A\hat{\mathbf{x}} = (3, 7, 1) - (5, 5, 0) = (-2, 2, 1)\), and indeed \(\sqrt{4 + 4 + 1} = 3\). QR hands you the size of the fitting error without extra work.</li>
+    </ol>
+    <p>The minus signs in \(R\) are normal: Householder QR often gives negative diagonals, and NumPy's <code>qr</code> agrees here. Flip the sign of a column of \(Q\) and the matching row of \(R\) to make them positive; the product is unchanged.</p>
+    <p><strong>Cost.</strong> Householder QR takes about \(2mn^2 - \tfrac{2}{3}n^3\) FLOPs: for a square matrix \(\tfrac{4}{3}n^3\), twice the cost of LU. You pay double for perfect stability and for working on non-square matrices.</p>
+    <p><strong>Givens rotations</strong> are the other tool: a 2 by 2 rotation that zeros <em>one</em> entry at a time. They cost more on dense matrices, but they shine when only a few entries need clearing, such as sparse matrices or updating a QR after adding one new row of data.</p>
+  </section>
+
+  <section id="orthogonality-loss">
+    <h2>8. Gram-Schmidt or Householder? Losing Orthogonality</h2>
+    <p>In exact math, Gram-Schmidt and Householder give the same \(Q\) (up to signs). With rounding they do not. One way to measure the damage is how far \(Q^\top Q\) is from the identity:</p>
+    <p>\[ \text{loss of orthogonality} = \|Q^\top Q - I\|_2 \approx \begin{cases} u\,\kappa(A)^2 &amp; \text{classical GS, CholeskyQR} \\ u\,\kappa(A) &amp; \text{modified GS} \\ u &amp; \text{Householder, CholeskyQR2} \end{cases} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\|\cdot\|_2\)</dt><dd>the spectral norm: the largest stretch of a matrix (its biggest singular value, from the <a href="math-svd-low-rank.html#norms">SVD page</a>)</dd></div>
+      <div><dt>\(Q^\top Q - I\)</dt><dd>zero for a perfectly orthonormal \(Q\); its size shows how much the columns lean on each other</dd></div>
+      <div><dt>GS</dt><dd>Gram-Schmidt: classical (subtract all projections computed from the original column) or modified (subtract them one at a time from the updated column)</dd></div>
+      <div><dt>\(u\)</dt><dd>the unit roundoff, about \(1.1 \times 10^{-16}\) in float64</dd></div>
+      <div><dt>\(\kappa(A)\)</dt><dd>the condition number of \(A\): biggest singular value over smallest</dd></div>
+      <div><dt>\(\approx\)</dt><dd>"grows like": these are the typical sizes, up to modest factors (the classical Gram-Schmidt bound holds while \(u\,\kappa^2\) is below 1)</dd></div>
+    </dl>
+    <p>We measured it. A 1000 by 20 matrix with condition number \(10^8\), in float64 (the code is in section 15):</p>
+    <!-- diagram:m-orth-loss:start -->
+<figure class="diagram" id="fig-m-orth-loss">
+<div class="dg-scroll">
+<svg viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="dg-m-orth-loss-t dg-m-orth-loss-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-orth-loss-t">How far each method&#x27;s Q is from orthonormal, for a matrix with condition number 10⁸</title>
+<desc id="dg-m-orth-loss-d">Bar chart on a log scale of the loss of orthogonality, the spectral norm of QᵀQ − I, for a 1000 by 20 matrix with condition number 10⁸, computed in float64. Classical Gram-Schmidt: 0.31. CholeskyQR: 0.078. Modified Gram-Schmidt: 4.7 × 10⁻⁹. CholeskyQR2: 9.0 × 10⁻¹⁶. Householder QR: 7.9 × 10⁻¹⁶. Smaller is better; 10⁻¹⁶ is the best float64 can do.</desc>
+<defs>
+<marker id="dg-m-orth-loss-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-orth-loss-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-orth-loss-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-orth-loss-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="110" y1="40" x2="650" y2="40"/>
+<line class="dg-grid" x1="110" y1="92.5" x2="650" y2="92.5"/>
+<line class="dg-grid" x1="110" y1="145" x2="650" y2="145"/>
+<line class="dg-grid" x1="110" y1="197.5" x2="650" y2="197.5"/>
+<line class="dg-grid" x1="110" y1="250" x2="650" y2="250"/>
+<rect class="dg-fill-3" x="128" y="46.7" width="70" height="203.3" rx="3"/>
+<rect class="dg-fill-3" x="232" y="54.5" width="70" height="195.5" rx="3"/>
+<rect class="dg-fill-2" x="336" y="149.3" width="70" height="100.7" rx="3"/>
+<rect class="dg-fill-1" x="440" y="237.5" width="70" height="12.5" rx="3"/>
+<rect class="dg-fill-1" x="544" y="238.2" width="70" height="11.8" rx="3"/>
+<line class="dg-axis" x1="110" y1="250" x2="650" y2="250"/>
+<text class="dg-tick" x="100" y="44" text-anchor="end">1</text>
+<text class="dg-tick" x="100" y="96.5" text-anchor="end">10⁻⁴</text>
+<text class="dg-tick" x="100" y="149" text-anchor="end">10⁻⁸</text>
+<text class="dg-tick" x="100" y="201.5" text-anchor="end">10⁻¹²</text>
+<text class="dg-tick" x="100" y="254" text-anchor="end">10⁻¹⁶</text>
+<text class="dg-n" x="163" y="38.7" text-anchor="middle">0.31</text>
+<text class="dg-s" x="163" y="270" text-anchor="middle">classical GS</text>
+<text class="dg-n" x="267" y="46.5" text-anchor="middle">0.078</text>
+<text class="dg-s" x="267" y="270" text-anchor="middle">CholeskyQR</text>
+<text class="dg-n" x="371" y="141.3" text-anchor="middle">4.7e−9</text>
+<text class="dg-s" x="371" y="270" text-anchor="middle">modified GS</text>
+<text class="dg-n" x="475" y="229.5" text-anchor="middle">9.0e−16</text>
+<text class="dg-s" x="475" y="270" text-anchor="middle">CholeskyQR2</text>
+<text class="dg-n" x="579" y="230.2" text-anchor="middle">7.9e−16</text>
+<text class="dg-s" x="579" y="270" text-anchor="middle">Householder</text>
+<text class="dg-s" x="340" y="300" text-anchor="middle">‖QᵀQ − I‖ for a 1000 × 20 matrix with condition number 10⁸, float64, log scale.</text>
+<text class="dg-s" x="340" y="322" text-anchor="middle">Short bars are good. Methods that square the condition number lose the most.</text>
+</svg>
+</div>
+<figcaption>Householder QR and CholeskyQR2 keep Q orthonormal to full precision; classical Gram-Schmidt and one-pass CholeskyQR do not.</figcaption>
+</figure>
+<!-- diagram:m-orth-loss:end -->
+    <table>
+      <thead><tr><th>Condition number</th><th>Classical GS</th><th>Modified GS</th><th>Householder</th><th>CholeskyQR</th><th>CholeskyQR2</th></tr></thead>
+      <tbody>
+        <tr><td>\(10^2\)</td><td>\(1.6 \times 10^{-13}\)</td><td>\(1.0 \times 10^{-14}\)</td><td>\(9.1 \times 10^{-16}\)</td><td>\(3.0 \times 10^{-13}\)</td><td>\(1.1 \times 10^{-15}\)</td></tr>
+        <tr><td>\(10^4\)</td><td>\(2.6 \times 10^{-9}\)</td><td>\(9.0 \times 10^{-13}\)</td><td>\(9.2 \times 10^{-16}\)</td><td>\(2.2 \times 10^{-9}\)</td><td>\(9.1 \times 10^{-16}\)</td></tr>
+        <tr><td>\(10^6\)</td><td>\(9.3 \times 10^{-5}\)</td><td>\(3.9 \times 10^{-11}\)</td><td>\(9.0 \times 10^{-16}\)</td><td>\(8.8 \times 10^{-6}\)</td><td>\(9.0 \times 10^{-16}\)</td></tr>
+        <tr><td>\(10^8\)</td><td>0.31</td><td>\(4.7 \times 10^{-9}\)</td><td>\(7.9 \times 10^{-16}\)</td><td>0.078</td><td>\(9.0 \times 10^{-16}\)</td></tr>
+        <tr><td>\(10^{10}\)</td><td>4.7 (useless)</td><td>\(7.7 \times 10^{-7}\)</td><td>\(7.1 \times 10^{-16}\)</td><td>fails</td><td>fails</td></tr>
+      </tbody>
+    </table>
+    <p>Read the table row by row. Each factor of 100 in \(\kappa\) costs classical Gram-Schmidt about four digits (it goes like \(\kappa^2\)), modified Gram-Schmidt about two (like \(\kappa\)), and Householder nothing. CholeskyQR, which section 12 uses, behaves like classical Gram-Schmidt for the same reason the normal equations do: it works with \(A^\top A\), whose condition number is \(\kappa^2\). Running it twice (CholeskyQR2) repairs that, until \(\kappa^2\) gets so close to \(1/u\) that the first pass cannot even finish. Householder never cares. This is why <code>numpy.linalg.qr</code>, <code>torch.linalg.qr</code> and LAPACK all use Householder.</p>
+  </section>
+
+  <section id="cholesky">
+    <h2>9. Cholesky as an Algorithm</h2>
+    <p>The <a href="math-symmetric-positive-definite.html#cholesky">positive definite page</a> derived \(A = LL^\top\), gave the column-by-column recipe and factored \(B = \begin{bmatrix} 4 &amp; 2 &amp; 2 \\ 2 &amp; 5 &amp; 3 \\ 2 &amp; 3 &amp; 6 \end{bmatrix}\) by hand into \(L = \begin{bmatrix} 2 &amp; 0 &amp; 0 \\ 1 &amp; 2 &amp; 0 \\ 1 &amp; 1 &amp; 2 \end{bmatrix}\). Here we connect it to LU, see why it never needs pivoting, and count its cost.</p>
+    <h3>Cholesky is symmetric LU</h3>
+    <p>Run plain LU on \(B\). Column 1: multipliers \(2/4 = \tfrac{1}{2}\) twice, leaving rows \((0, 4, 2)\) and \((0, 2, 5)\). Column 2: multiplier \(2/4 = \tfrac{1}{2}\), leaving \((0, 0, 4)\). So</p>
+    <p>\[ B = \underbrace{\begin{bmatrix} 1 &amp; 0 &amp; 0 \\ \tfrac{1}{2} &amp; 1 &amp; 0 \\ \tfrac{1}{2} &amp; \tfrac{1}{2} &amp; 1 \end{bmatrix}}_{L_1} \underbrace{\begin{bmatrix} 4 &amp; 2 &amp; 2 \\ 0 &amp; 4 &amp; 2 \\ 0 &amp; 0 &amp; 4 \end{bmatrix}}_{U = D L_1^\top}, \qquad B = L_1 D L_1^\top = \big(L_1 D^{1/2}\big)\big(L_1 D^{1/2}\big)^\top \]</p>
+    <dl class="math-legend">
+      <div><dt>\(L_1\)</dt><dd>the unit lower triangular factor from LU</dd></div>
+      <div><dt>\(D\)</dt><dd>the diagonal matrix of pivots, here \(\operatorname{diag}(4, 4, 4)\)</dd></div>
+      <div><dt>\(U = DL_1^\top\)</dt><dd>for a symmetric matrix, each row of \(U\) is its pivot times the matching column of \(L_1\): row 2 is \(4 \times (0, 1, \tfrac{1}{2})\)</dd></div>
+      <div><dt>\(L_1 D L_1^\top\)</dt><dd>the \(LDL^\top\) factorization; it works for any symmetric matrix whose pivots are non-zero</dd></div>
+      <div><dt>\(D^{1/2}\)</dt><dd>the diagonal of square roots of the pivots, which exist when every pivot is positive, that is, when \(B\) is positive definite</dd></div>
+    </dl>
+    <p>With \(D^{1/2} = \operatorname{diag}(2, 2, 2)\), the Cholesky factor is \(L_1 D^{1/2} = 2L_1\), which is exactly the \(L\) from the positive definite page. So Cholesky is LU that uses the symmetry: \(U\) is just \(L^\top\) rescaled, and there is no need to compute or store it.</p>
+    <h3>Why Cholesky needs no pivoting</h3>
+    <p>Row \(i\) of \(A = LL^\top\), read on the diagonal, says:</p>
+    <p>\[ a_{ii} = \ell_{i1}^2 + \ell_{i2}^2 + \cdots + \ell_{ii}^2 \quad\Longrightarrow\quad |\ell_{ij}| \le \sqrt{a_{ii}} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(a_{ii}\)</dt><dd>diagonal entry \(i\) of the SPD matrix \(A\); it is always positive</dd></div>
+      <div><dt>\(\ell_{ij}\)</dt><dd>the entries in row \(i\) of \(L\) (zero for \(j &gt; i\))</dd></div>
+      <div><dt>\(\Longrightarrow\)</dt><dd>"so": a sum of squares bounds each of its terms</dd></div>
+    </dl>
+    <p>Every entry of \(L\) is bounded by the matrix's own diagonal, so nothing can grow, whatever order you go in. That is the whole stability story: Cholesky on an SPD matrix is backward stable with no row swaps. (A related variant, <strong>pivoted Cholesky</strong>, does reorder, but to pick the <em>most important</em> columns first, not for safety; section 13 uses it.)</p>
+    <h3>Cost and failure</h3>
+    <ul>
+      <li><strong>Cost:</strong> about \(\tfrac{1}{3}n^3\) FLOPs, half of LU, because only one triangle is computed. It also needs half the memory.</li>
+      <li><strong>It is the SPD test.</strong> The recipe meets a square root of a zero or negative number exactly when the matrix is not positive definite. <code>np.linalg.cholesky</code> then raises <code>LinAlgError</code>, and <code>torch.linalg.cholesky_ex</code> returns an error code instead of raising, which is handy inside training loops.</li>
+      <li><strong>Nearly singular means trouble in floating point.</strong> A matrix can be PD in exact math and still fail in float32 if its smallest eigenvalue is below rounding level. Example: an RBF kernel on the points 0, \(10^{-4}\) and 1. The first two points are so close that their kernel entry \(e^{-0.5 \times 10^{-8}} = 0.999999995\) rounds to exactly 1 in float32, the two rows become equal, and Cholesky fails. Adding a <strong>jitter</strong> of \(10^{-6}\) to the diagonal (the eigenvalue shift from the <a href="math-symmetric-positive-definite.html#psd">semidefinite section</a>) makes it succeed. GPyTorch and similar libraries retry with growing jitter for exactly this reason.</li>
+    </ul>
+  </section>
+
+  <section id="which">
+    <h2>10. Which Factorization When</h2>
+    <table>
+      <thead><tr><th>You have</th><th>Use</th><th>Cost (square, \(n \times n\))</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>A general square system, many right-hand sides</td><td>LU with partial pivoting</td><td>\(\tfrac{2}{3}n^3\)</td><td>Cheapest general method; stable in practice</td></tr>
+        <tr><td>A symmetric positive definite matrix (covariance, kernel, Gram matrix plus ridge, Hessian of a convex loss)</td><td>Cholesky</td><td>\(\tfrac{1}{3}n^3\)</td><td>Half the work, no pivoting, doubles as a PD test</td></tr>
+        <tr><td>A symmetric matrix that may be indefinite</td><td>\(LDL^\top\) with symmetric pivoting</td><td>\(\tfrac{1}{3}n^3\)</td><td>Keeps the symmetry without needing positive pivots</td></tr>
+        <tr><td>A tall least-squares problem, \(m \gg n\)</td><td>Householder QR</td><td>\(2mn^2\)</td><td>Never squares the condition number</td></tr>
+        <tr><td>An orthonormal basis for some columns</td><td>Householder QR (or CholeskyQR2 on GPUs when well conditioned)</td><td>\(2mn^2\)</td><td>Orthonormal to full precision</td></tr>
+        <tr><td>Rank-deficient or very ill-conditioned data</td><td>QR with column pivoting, or the SVD</td><td>a few times \(mn^2\)</td><td>Shows the numerical rank; the <a href="math-svd-low-rank.html#pseudo-inverse">pseudo-inverse</a> handles it cleanly</td></tr>
+        <tr><td>Only the top directions of a huge matrix</td><td>Randomized methods (section 13)</td><td>about \(mnk\)</td><td>Touch the data only a few times</td></tr>
+      </tbody>
+    </table>
+    <p>A good default for least squares in ML code is a library call that uses QR or the SVD under the hood (<code>np.linalg.lstsq</code>, <code>torch.linalg.lstsq</code>), never <code>inv(X.T @ X) @ X.T @ y</code>.</p>
+  </section>
+
+  <section id="ml">
+    <h2>11. Where They Show Up in ML</h2>
+    <h3>Least squares that does not lose digits</h3>
+    <p>Linear regression, the last layer of a linear probe, and many closed-form fits solve \(\min_{\mathbf{w}}\|X\mathbf{w} - \mathbf{y}\|^2\). The normal equations \(X^\top X\mathbf{w} = X^\top\mathbf{y}\) square the condition number (shown on the <a href="math-orthogonality-projections.html#why-qr">projections page</a>); QR solves \(R\mathbf{w} = Q^\top\mathbf{y}\) and does not. With ridge, \((X^\top X + \lambda I)\mathbf{w} = X^\top\mathbf{y}\) is SPD and Cholesky is fine, because \(\lambda\) keeps the condition number in check. In libraries: <code>np.linalg.lstsq</code> and scikit-learn's <code>LinearRegression</code> use an SVD-based LAPACK routine, and <code>torch.linalg.lstsq</code> uses QR-based drivers (<code>gelsy</code> on CPU by default, <code>gels</code> on GPU).</p>
+    <h3>Sampling from a multivariate Gaussian</h3>
+    <p>To draw from \(\mathcal{N}(\boldsymbol{\mu}, \Sigma)\), draw independent standard normals \(\mathbf{z}\) and map them with the Cholesky factor of \(\Sigma\). Why it works:</p>
+    <p>\[ \mathbf{x} = \boldsymbol{\mu} + L\mathbf{z}, \qquad \operatorname{Cov}(\mathbf{x}) = \mathbb{E}\big[L\mathbf{z}\,(L\mathbf{z})^\top\big] = L\,\mathbb{E}[\mathbf{z}\mathbf{z}^\top]\,L^\top = L\,I\,L^\top = \Sigma \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{z}\)</dt><dd>a vector of independent standard normal numbers: mean 0, variance 1, no correlation</dd></div>
+      <div><dt>\(L\)</dt><dd>the Cholesky factor, \(\Sigma = LL^\top\)</dd></div>
+      <div><dt>\(\boldsymbol{\mu}\)</dt><dd>the mean we want</dd></div>
+      <div><dt>\(\operatorname{Cov}(\mathbf{x})\)</dt><dd>the covariance matrix of \(\mathbf{x}\): the average of \((\mathbf{x} - \boldsymbol{\mu})(\mathbf{x} - \boldsymbol{\mu})^\top\)</dd></div>
+      <div><dt>\(\mathbb{E}[\cdot]\)</dt><dd>the expected value (average over all draws); constants such as \(L\) move outside it</dd></div>
+      <div><dt>\(\mathbb{E}[\mathbf{z}\mathbf{z}^\top] = I\)</dt><dd>independent entries with variance 1 have the identity as covariance</dd></div>
+    </dl>
+    <p>Any matrix with \(MM^\top = \Sigma\) would work (for example from the eigenvalues), but Cholesky is the cheapest to compute and the triangular shape makes \(L\mathbf{z}\) cheap too. With \(\Sigma = \begin{bmatrix} 4 &amp; 2 \\ 2 &amp; 5 \end{bmatrix}\) the positive definite page found \(L = \begin{bmatrix} 2 &amp; 0 \\ 1 &amp; 2 \end{bmatrix}\); here is what it does to the whole cloud of draws:</p>
+    <!-- diagram:m-chol-sampling:start -->
+<figure class="diagram" id="fig-m-chol-sampling">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="dg-m-chol-sampling-t dg-m-chol-sampling-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-chol-sampling-t">Sampling a correlated Gaussian with the Cholesky factor</title>
+<desc id="dg-m-chol-sampling-d">Left: standard normal draws z live around a circle of radius 1; one draw z = (1, −1) is marked. Right: x = Lz with L = [2 0; 1 2], the Cholesky factor of Σ = [4 2; 2 5]. The circle becomes the tilted ellipse of all points one standard deviation from the mean, and the marked draw lands at Lz = (2, −1).</desc>
+<defs>
+<marker id="dg-m-chol-sampling-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-chol-sampling-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-chol-sampling-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-chol-sampling-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="68.8" y1="270" x2="68.8" y2="40"/>
+<line class="dg-grid" x1="116.9" y1="270" x2="116.9" y2="40"/>
+<line class="dg-grid" x1="165" y1="270" x2="165" y2="40"/>
+<line class="dg-grid" x1="213.1" y1="270" x2="213.1" y2="40"/>
+<line class="dg-grid" x1="261.2" y1="270" x2="261.2" y2="40"/>
+<line class="dg-grid" x1="40" y1="250.8" x2="290" y2="250.8"/>
+<line class="dg-grid" x1="40" y1="202.9" x2="290" y2="202.9"/>
+<line class="dg-grid" x1="40" y1="155" x2="290" y2="155"/>
+<line class="dg-grid" x1="40" y1="107.1" x2="290" y2="107.1"/>
+<line class="dg-grid" x1="40" y1="59.2" x2="290" y2="59.2"/>
+<line class="dg-axis" x1="40" y1="155" x2="290" y2="155"/>
+<line class="dg-axis" x1="165" y1="270" x2="165" y2="40"/>
+<line class="dg-grid" x1="446.7" y1="270" x2="446.7" y2="40"/>
+<line class="dg-grid" x1="491.1" y1="270" x2="491.1" y2="40"/>
+<line class="dg-grid" x1="535.6" y1="270" x2="535.6" y2="40"/>
+<line class="dg-grid" x1="580" y1="270" x2="580" y2="40"/>
+<line class="dg-grid" x1="624.4" y1="270" x2="624.4" y2="40"/>
+<line class="dg-grid" x1="668.9" y1="270" x2="668.9" y2="40"/>
+<line class="dg-grid" x1="713.3" y1="270" x2="713.3" y2="40"/>
+<line class="dg-grid" x1="420" y1="259.5" x2="740" y2="259.5"/>
+<line class="dg-grid" x1="420" y1="224.7" x2="740" y2="224.7"/>
+<line class="dg-grid" x1="420" y1="189.8" x2="740" y2="189.8"/>
+<line class="dg-grid" x1="420" y1="155" x2="740" y2="155"/>
+<line class="dg-grid" x1="420" y1="120.2" x2="740" y2="120.2"/>
+<line class="dg-grid" x1="420" y1="85.3" x2="740" y2="85.3"/>
+<line class="dg-grid" x1="420" y1="50.5" x2="740" y2="50.5"/>
+<line class="dg-axis" x1="420" y1="155" x2="740" y2="155"/>
+<line class="dg-axis" x1="580" y1="270" x2="580" y2="40"/>
+<polyline class="dg-plot-2" points="213.1,155 213,152.5 212.8,150 212.5,147.5 212,145 211.4,142.6 210.7,140.2 209.9,137.8 208.9,135.5 207.8,133.2 206.6,131 205.3,128.9 203.9,126.8 202.4,124.8 200.7,122.9 199,121.1 197.2,119.4 195.3,117.8 193.3,116.2 191.2,114.8 189,113.5 186.8,112.3 184.6,111.2 182.2,110.3 179.9,109.4 177.4,108.7 175,108.1 172.5,107.7 170,107.3 167.5,107.1 165,107.1 162.5,107.1 160,107.3 157.5,107.7 155,108.1 152.6,108.7 150.1,109.4 147.8,110.3 145.4,111.2 143.2,112.3 141,113.5 138.8,114.8 136.7,116.2 134.7,117.8 132.8,119.4 131,121.1 129.3,122.9 127.6,124.8 126.1,126.8 124.7,128.9 123.4,131 122.2,133.2 121.1,135.5 120.1,137.8 119.3,140.2 118.6,142.6 118,145 117.5,147.5 117.2,150 117,152.5 116.9,155 117,157.5 117.2,160 117.5,162.5 118,165 118.6,167.4 119.3,169.8 120.1,172.2 121.1,174.5 122.2,176.8 123.4,179 124.7,181.1 126.1,183.2 127.6,185.2 129.3,187.1 131,188.9 132.8,190.6 134.7,192.2 136.7,193.8 138.8,195.2 141,196.5 143.2,197.7 145.4,198.8 147.8,199.7 150.1,200.6 152.6,201.3 155,201.9 157.5,202.3 160,202.7 162.5,202.9 165,202.9 167.5,202.9 170,202.7 172.5,202.3 175,201.9 177.4,201.3 179.9,200.6 182.2,199.7 184.6,198.8 186.8,197.7 189,196.5 191.2,195.2 193.3,193.8 195.3,192.2 197.2,190.6 199,188.9 200.7,187.1 202.4,185.2 203.9,183.2 205.3,181.1 206.6,179 207.8,176.8 208.9,174.5 209.9,172.2 210.7,169.8 211.4,167.4 212,165 212.5,162.5 212.8,160 213,157.5 213.1,155"/>
+<polyline class="dg-plot" points="668.9,120.2 668.8,116.6 668.4,113.1 667.8,109.7 666.9,106.4 665.9,103.3 664.5,100.3 663,97.5 661.2,94.8 659.2,92.3 657,90 654.5,87.8 651.9,85.8 649.1,84.1 646.1,82.5 642.9,81.1 639.5,79.9 635.9,78.9 632.2,78.1 628.4,77.6 624.4,77.2 620.4,77.1 616.2,77.2 611.9,77.4 607.5,77.9 603,78.7 598.5,79.6 593.9,80.7 589.3,82 584.7,83.6 580,85.3 575.3,87.2 570.7,89.3 566.1,91.6 561.5,94.1 557,96.7 552.5,99.5 548.1,102.4 543.8,105.5 539.6,108.7 535.6,112.1 531.6,115.5 527.8,119.1 524.1,122.8 520.5,126.5 517.1,130.4 513.9,134.3 510.9,138.2 508.1,142.2 505.5,146.3 503,150.3 500.8,154.4 498.8,158.5 497,162.6 495.5,166.6 494.1,170.6 493.1,174.6 492.2,178.5 491.6,182.4 491.2,186.2 491.1,189.8 491.2,193.4 491.6,196.9 492.2,200.3 493.1,203.6 494.1,206.7 495.5,209.7 497,212.5 498.8,215.2 500.8,217.7 503,220 505.5,222.2 508.1,224.2 510.9,225.9 513.9,227.5 517.1,228.9 520.5,230.1 524.1,231.1 527.8,231.9 531.6,232.4 535.6,232.8 539.6,232.9 543.8,232.8 548.1,232.6 552.5,232.1 557,231.3 561.5,230.4 566.1,229.3 570.7,228 575.3,226.4 580,224.7 584.7,222.8 589.3,220.7 593.9,218.4 598.5,215.9 603,213.3 607.5,210.5 611.9,207.6 616.2,204.5 620.4,201.3 624.4,197.9 628.4,194.5 632.2,190.9 635.9,187.2 639.5,183.5 642.9,179.6 646.1,175.7 649.1,171.8 651.9,167.8 654.5,163.7 657,159.7 659.2,155.6 661.2,151.5 663,147.4 664.5,143.4 665.9,139.4 666.9,135.4 667.8,131.5 668.4,127.6 668.8,123.8 668.9,120.2"/>
+<line class="dg-v0" x1="316" y1="155" x2="380" y2="155" marker-end="url(#dg-m-chol-sampling-h0)"/>
+<circle class="dg-dot-1" cx="213.1" cy="202.9" r="5"/>
+<circle class="dg-dot-1" cx="668.9" cy="189.8" r="5"/>
+<text class="dg-tick" x="68.8" y="169" text-anchor="middle">-2</text>
+<text class="dg-tick" x="116.9" y="169" text-anchor="middle">-1</text>
+<text class="dg-tick" x="213.1" y="169" text-anchor="middle">1</text>
+<text class="dg-tick" x="261.2" y="169" text-anchor="middle">2</text>
+<text class="dg-tick" x="159" y="254.8" text-anchor="end">-2</text>
+<text class="dg-tick" x="159" y="206.9" text-anchor="end">-1</text>
+<text class="dg-tick" x="159" y="111.1" text-anchor="end">1</text>
+<text class="dg-tick" x="159" y="63.2" text-anchor="end">2</text>
+<text class="dg-c1" x="221.1" y="218.9" text-anchor="start">z = (1, −1)</text>
+<text class="dg-t" x="165" y="24" text-anchor="middle">z: independent, variance 1</text>
+<text class="dg-n" x="348" y="140" text-anchor="middle">x = Lz</text>
+<text class="dg-tick" x="446.7" y="169" text-anchor="middle">-3</text>
+<text class="dg-tick" x="491.1" y="169" text-anchor="middle">-2</text>
+<text class="dg-tick" x="535.6" y="169" text-anchor="middle">-1</text>
+<text class="dg-tick" x="624.4" y="169" text-anchor="middle">1</text>
+<text class="dg-tick" x="668.9" y="169" text-anchor="middle">2</text>
+<text class="dg-tick" x="713.3" y="169" text-anchor="middle">3</text>
+<text class="dg-tick" x="574" y="263.5" text-anchor="end">-3</text>
+<text class="dg-tick" x="574" y="228.7" text-anchor="end">-2</text>
+<text class="dg-tick" x="574" y="193.8" text-anchor="end">-1</text>
+<text class="dg-tick" x="574" y="124.2" text-anchor="end">1</text>
+<text class="dg-tick" x="574" y="89.3" text-anchor="end">2</text>
+<text class="dg-tick" x="574" y="54.5" text-anchor="end">3</text>
+<text class="dg-c1" x="668.9" y="211.8" text-anchor="middle">Lz = (2, −1)</text>
+<text class="dg-t" x="580" y="24" text-anchor="middle">x: covariance LLᵀ = Σ</text>
+<text class="dg-s" x="380" y="306" text-anchor="middle">L = [2 0; 1 2] turns the unit circle into the 1-standard-deviation ellipse of Σ = [4 2; 2 5].</text>
+<text class="dg-s" x="380" y="328" text-anchor="middle">Add the mean μ at the end: x = μ + Lz.</text>
+</svg>
+</div>
+<figcaption>Multiply independent standard normal draws by the Cholesky factor: the circle of draws becomes the ellipse of the target covariance.</figcaption>
+</figure>
+<!-- diagram:m-chol-sampling:end -->
+    <p>The same trick draws whole random functions from a Gaussian process: factor the kernel matrix on a grid of inputs (plus jitter), multiply by \(\mathbf{z}\), and each draw is one smooth curve. The reparameterization trick in VAEs with full covariances uses \(\boldsymbol{\mu} + L\mathbf{z}\) so gradients can flow through \(L\).</p>
+    <h3>Gaussian process regression, worked</h3>
+    <p>A Gaussian process predicts a new value from noisy training values \(\mathbf{y}\) using a kernel \(k\) that says how similar two inputs are. The standard algorithm (Rasmussen and Williams, <a href="https://gaussianprocess.org/gpml/" rel="noopener noreferrer">Algorithm 2.1</a>) is all Cholesky and triangular solves:</p>
+    <p>\[ \begin{gathered} K + \sigma^2 I = LL^\top, \qquad \boldsymbol{\alpha} = L^{-\top}\big(L^{-1}\mathbf{y}\big), \qquad \bar{f}_* = \mathbf{k}_*^\top\boldsymbol{\alpha} \\ \mathbf{v} = L^{-1}\mathbf{k}_*, \qquad \operatorname{Var}(f_*) = k_{**} - \mathbf{v}^\top\mathbf{v} \end{gathered} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(K\)</dt><dd>the kernel matrix of the training inputs, \(K_{ij} = k(\mathbf{x}_i, \mathbf{x}_j)\); it is PSD</dd></div>
+      <div><dt>\(\sigma^2\)</dt><dd>the noise variance of the observations; adding it to the diagonal makes the matrix PD</dd></div>
+      <div><dt>\(L^{-1}\mathbf{y}\), \(L^{-\top}(\cdot)\)</dt><dd>a forward solve with \(L\), then a back solve with \(L^\top\); nothing is inverted</dd></div>
+      <div><dt>\(\boldsymbol{\alpha}\)</dt><dd>the weights \((K + \sigma^2 I)^{-1}\mathbf{y}\), one per training point</dd></div>
+      <div><dt>\(\mathbf{k}_*\)</dt><dd>the kernel between the new input and each training input</dd></div>
+      <div><dt>\(\bar{f}_*\)</dt><dd>the predicted mean at the new input</dd></div>
+      <div><dt>\(k_{**}\)</dt><dd>the kernel of the new input with itself (the prior variance)</dd></div>
+      <div><dt>\(\operatorname{Var}(f_*)\)</dt><dd>how unsure the prediction is: the prior variance minus what the training data explains</dd></div>
+    </dl>
+    <p><strong>Numbers.</strong> Two training points with kernel values \(k(\mathbf{x}_1, \mathbf{x}_1) = k(\mathbf{x}_2, \mathbf{x}_2) = 0.8\) and \(k(\mathbf{x}_1, \mathbf{x}_2) = 0.6\), noise \(\sigma^2 = 0.2\), targets \(\mathbf{y} = (1, 0.2)\). A new input has \(\mathbf{k}_* = (0.5, 0.3)\) and \(k_{**} = 0.8\).</p>
+    <ol>
+      <li>\(K + \sigma^2 I = \begin{bmatrix} 1 &amp; 0.6 \\ 0.6 &amp; 1 \end{bmatrix}\). Cholesky: \(\ell_{11} = 1\), \(\ell_{21} = 0.6\), \(\ell_{22} = \sqrt{1 - 0.36} = 0.8\).</li>
+      <li>Forward solve \(L\mathbf{c} = \mathbf{y}\): \(c_1 = 1\), \(c_2 = (0.2 - 0.6)/0.8 = -0.5\). Back solve \(L^\top\boldsymbol{\alpha} = \mathbf{c}\): \(\alpha_2 = -0.5/0.8 = -0.625\), \(\alpha_1 = 1 - 0.6(-0.625) = 1.375\).</li>
+      <li>Mean: \(\bar{f}_* = 0.5(1.375) + 0.3(-0.625) = 0.6875 - 0.1875 = 0.5\).</li>
+      <li>Variance: \(L\mathbf{v} = \mathbf{k}_*\) gives \(v_1 = 0.5\), \(v_2 = (0.3 - 0.6 \times 0.5)/0.8 = 0\). So \(\operatorname{Var}(f_*) = 0.8 - 0.25 = 0.55\).</li>
+    </ol>
+    <p>To tune the kernel, GPs maximize the log marginal likelihood, and Cholesky gives its determinant term for free:</p>
+    <p>\[ \log p(\mathbf{y}) = -\tfrac{1}{2}\,\mathbf{y}^\top\boldsymbol{\alpha} - \sum_{i=1}^{n}\log\ell_{ii} - \tfrac{n}{2}\log 2\pi \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\log p(\mathbf{y})\)</dt><dd>how likely the training targets are under the model; higher is a better fit</dd></div>
+      <div><dt>\(\mathbf{y}^\top\boldsymbol{\alpha}\)</dt><dd>the data-fit term, \(\mathbf{y}^\top(K + \sigma^2 I)^{-1}\mathbf{y}\)</dd></div>
+      <div><dt>\(\sum_i \log\ell_{ii}\)</dt><dd>half the log-determinant of \(K + \sigma^2 I\): a penalty for overly flexible kernels</dd></div>
+      <div><dt>\(n\)</dt><dd>the number of training points</dd></div>
+    </dl>
+    <p>Here: \(\mathbf{y}^\top\boldsymbol{\alpha} = 1.375 - 0.125 = 1.25\), \(\sum\log\ell_{ii} = \log 1 + \log 0.8 = -0.223\), so \(\log p(\mathbf{y}) = -0.625 + 0.223 - 1.838 = -2.240\). The catch is cost: Cholesky of an \(n \times n\) kernel is \(\tfrac{1}{3}n^3\), so exact GPs stop at tens of thousands of points. Section 13 shows one way around that.</p>
+    <h3>Normalizing flows: LU makes a determinant cheap</h3>
+    <p>A normalizing flow needs \(\log|\det W|\) of every layer to compute exact likelihoods. Glow (Kingma and Dhariwal, <a href="https://arxiv.org/abs/1807.03039" rel="noopener noreferrer">2018</a>) learns its \(c \times c\) mixing matrix directly in LU form:</p>
+    <p>\[ W = P\,L\,\big(U + \operatorname{diag}(\mathbf{s})\big), \qquad \log|\det W| = \sum_{i=1}^{c}\log|s_i| \]</p>
+    <dl class="math-legend">
+      <div><dt>\(W\)</dt><dd>the learned \(c \times c\) matrix that mixes the \(c\) channels at every pixel (a 1 by 1 convolution)</dd></div>
+      <div><dt>\(P\)</dt><dd>a fixed random permutation, chosen once at the start</dd></div>
+      <div><dt>\(L\)</dt><dd>learned, lower triangular with 1s on the diagonal</dd></div>
+      <div><dt>\(U\)</dt><dd>learned, upper triangular with zeros on the diagonal</dd></div>
+      <div><dt>\(\operatorname{diag}(\mathbf{s})\)</dt><dd>the learned diagonal of pivots \(s_1, \dots, s_c\)</dd></div>
+      <div><dt>\(|\det W|\)</dt><dd>the volume change of the layer; its log enters the likelihood</dd></div>
+    </dl>
+    <p>Because \(\det P = \pm 1\) and \(\det L = 1\), the log-determinant is a simple sum, costing \(c\) operations instead of about \(c^3\) for a fresh factorization at every step.</p>
+    <h3>More places</h3>
+    <ul>
+      <li><strong>Orthogonal initialization.</strong> <code>torch.nn.init.orthogonal_</code> takes the QR of a random Gaussian matrix and multiplies each column of \(Q\) by the sign of the matching diagonal entry of \(R\), so the result is a uniformly random orthogonal matrix. Orthogonal weights keep signal sizes steady through deep linear layers and RNNs.</li>
+      <li><strong>Newton and natural-gradient steps</strong> solve \(H\mathbf{d} = -\nabla f\) with a damped, PD curvature matrix; Cholesky is the solver (see <a href="math-symmetric-positive-definite.html#ml">where PD matrices show up</a>). K-FAC factors small per-layer curvature blocks instead of one giant matrix.</li>
+      <li><strong>Log-likelihoods and Mahalanobis distances</strong> of Gaussians use \(\log\det\Sigma = 2\sum\log\ell_{ii}\) and one triangular solve, never \(\Sigma^{-1}\).</li>
+      <li><strong>Kalman filters and Bayesian linear regression</strong> update covariances with Cholesky or QR forms ("square-root filters") that stay PSD under rounding.</li>
+      <li><strong>Orthonormal bases inside algorithms:</strong> randomized SVD and <a href="math-pca.html#scale">randomized PCA</a> call QR to orthonormalize their random sketches; <a href="math-eigenvalues-eigenvectors.html#power-iteration">block power iteration</a> calls QR every step so the vectors do not all collapse onto the top direction.</li>
+    </ul>
+  </section>
+
+  <section id="optimizers">
+    <h2>12. Orthogonalizing Optimizer Updates: CholeskyQR and Dion <span class="chip chip-trend">trending</span></h2>
+    <p>The <a href="math-orthogonality-projections.html#muon">Muon section</a> of the projections page showed a 2024-2025 idea: replace a weight matrix's update by an orthogonalized version of it, with all its stretch factors set to 1. Muon does this with Newton-Schulz iterations, which use only matrix multiplications. That is great on one GPU, but in large training runs each weight matrix is split (<strong>sharded</strong>) across many GPUs, and Newton-Schulz needs the whole matrix in each multiplication.</p>
+    <h3>Dion: a low-rank orthonormal update built with QR</h3>
+    <p><strong>Dion</strong> (Ahn et al., Microsoft Research, <a href="https://arxiv.org/abs/2504.05295" rel="noopener noreferrer">arXiv April 2025, revised September 2025</a>, code at <a href="https://github.com/microsoft/dion" rel="noopener noreferrer">microsoft/dion</a>) asks for less: an orthonormal update of rank \(r\), found by <em>one</em> step of power iteration per training step, warm-started from the previous step. One step (simplified, for one \(m \times n\) weight matrix):</p>
+    <p>\[ \begin{gathered} P = M V_{\text{old}}, \qquad U = \operatorname{orth}(P), \qquad W = M^\top U \\ V_{\text{new}} = \operatorname{colnorm}(W), \qquad \Delta X = -\eta\,\sqrt{m/n}\;U V_{\text{new}}^\top \end{gathered} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(M\)</dt><dd>the momentum matrix (\(m \times n\)): a running sum of recent gradients</dd></div>
+      <div><dt>\(V_{\text{old}}\)</dt><dd>an \(n \times r\) matrix kept from the previous step; \(r\) is the chosen rank, much smaller than \(m\) and \(n\)</dd></div>
+      <div><dt>\(P\)</dt><dd>\(m \times r\): one power-iteration step, pointing toward the top \(r\) directions of \(M\)</dd></div>
+      <div><dt>\(\operatorname{orth}(P)\)</dt><dd>orthonormalize the \(r\) columns: the \(Q\) of a QR factorization (or a CholeskyQR variant, below)</dd></div>
+      <div><dt>\(W\)</dt><dd>\(n \times r\): the matching right-side directions of \(M\)</dd></div>
+      <div><dt>\(\operatorname{colnorm}\)</dt><dd>scale each column to length 1</dd></div>
+      <div><dt>\(\Delta X\)</dt><dd>the change to the weight matrix: a rank-\(r\) matrix whose non-zero stretch factors are all close to 1</dd></div>
+      <div><dt>\(\eta,\ \sqrt{m/n}\)</dt><dd>the learning rate, and a shape-based scale that helps learning rates carry over between model sizes</dd></div>
+    </dl>
+    <p>Two more details make it work. <strong>Error feedback:</strong> the part of \(M\) that the rank-\(r\) update did not use stays in the momentum (Dion subtracts only a fraction of \(UW^\top\) from \(M\)), so it can be used later. And <strong>the QR is cheap</strong>, because \(P\) is tall and thin (\(m \times r\)). The paper reports Dion keeping Muon's benefits on language models from 160M to 3B parameters while cutting wall-clock time at scale.</p>
+    <h3>CholeskyQR: QR from one matrix product</h3>
+    <p>When \(P\) is sharded by rows across GPUs, Householder QR needs many rounds of communication. <strong>CholeskyQR</strong> needs one. It uses the fact that if \(P = QR\), then \(P^\top P = R^\top Q^\top Q R = R^\top R\), which is a Cholesky factorization:</p>
+    <p>\[ P^\top P = R^\top R \ \ (\text{Cholesky}), \qquad Q = P R^{-1}, \qquad \kappa(P^\top P) = \kappa(P)^2 \]</p>
+    <dl class="math-legend">
+      <div><dt>\(P^\top P\)</dt><dd>the small \(r \times r\) Gram matrix of the columns; with \(P\) split by rows, each GPU computes its own piece and one sum combines them</dd></div>
+      <div><dt>\(R^\top R\)</dt><dd>the Cholesky factorization of that Gram matrix, with \(R = L^\top\) upper triangular</dd></div>
+      <div><dt>\(Q = PR^{-1}\)</dt><dd>one triangular solve, done on each GPU's rows separately</dd></div>
+      <div><dt>\(\kappa(P)^2\)</dt><dd>the catch: the Gram matrix squares the condition number, like the normal equations</dd></div>
+    </dl>
+    <p><strong>Worked.</strong> \(P = \begin{bmatrix} 3 &amp; 0 \\ 4 &amp; 5 \\ 0 &amp; 4 \end{bmatrix}\). Then \(P^\top P = \begin{bmatrix} 25 &amp; 20 \\ 20 &amp; 41 \end{bmatrix}\). Cholesky: \(r_{11} = 5\), \(r_{12} = 20/5 = 4\), \(r_{22} = \sqrt{41 - 16} = 5\), so \(R = \begin{bmatrix} 5 &amp; 4 \\ 0 &amp; 5 \end{bmatrix}\). Then \(\mathbf{q}_1 = \mathbf{p}_1/5 = (0.6, 0.8, 0)\) and \(\mathbf{q}_2 = (\mathbf{p}_2 - 4\mathbf{q}_1)/5 = (-2.4, 1.8, 4)/5 = (-0.48, 0.36, 0.8)\). Check: \(\mathbf{q}_1 \cdot \mathbf{q}_2 = -0.288 + 0.288 = 0\) and \(\|\mathbf{q}_2\|^2 = 0.2304 + 0.1296 + 0.64 = 1\).</p>
+    <p>Section 8's table shows the price of \(\kappa^2\): at \(\kappa = 10^8\), one pass of CholeskyQR leaves \(\|Q^\top Q - I\| \approx 0.08\). Two standard fixes:</p>
+    <ul>
+      <li><strong>CholeskyQR2:</strong> run it again on the \(Q\) you got. The second input is already nearly orthonormal (\(\kappa \approx 1\)), so the second pass is accurate. It works while \(\kappa(P)\) is below about \(1/\sqrt{u}\) (roughly \(10^8\) in float64, only about \(4{,}000\) in float32).</li>
+      <li><strong>Randomized CholeskyQR:</strong> first multiply \(P\) by a small random matrix \(S\) (a "sketch", section 13), take a QR of the small \(SP\) to get \(R_1\), and form \(B = PR_1^{-1}\), which is well conditioned with high probability. Then CholeskyQR on \(B\) is safe. Dion's distributed version does exactly this, with a sketch of about \(1.25r\) rows.</li>
+    </ul>
+    <p><strong>When to use what.</strong> Muon's Newton-Schulz returns the full orthogonalized matrix and needs only matrix multiplications, so it suits weights that fit on one device. Dion returns a low-rank orthonormal update and suits sharded weights at large scale. Both are young. Muon has already trained very large models (Kimi K2 used a Muon variant, see the projections page), while Dion's paper reports results up to 3B parameters, so check newer comparisons before choosing.</p>
+  </section>
+
+  <section id="randomized">
+    <h2>13. Randomized Factorizations: Sketching and RPCholesky <span class="chip chip-trend">trending</span></h2>
+    <p>Classic factorizations read every entry of the matrix many times. When the matrix is huge (millions of rows) or expensive to even write down (a kernel matrix over a million points), randomized methods first make a small random summary, a <strong>sketch</strong>, and factor that instead. Two families matter most for ML.</p>
+    <h3>Sketch-and-precondition least squares</h3>
+    <p>For a tall least-squares problem with \(m \gg n\), multiply \(A\) by a random \(s \times m\) matrix \(S\) with \(s\) a small multiple of \(n\). The sketch \(SA\) is tiny, its QR is cheap, and its \(R\) almost "undoes" the conditioning of \(A\):</p>
+    <p>\[ SA = Q_s R_s, \qquad \kappa\big(A R_s^{-1}\big) \approx \frac{1 + \sqrt{n/s}}{1 - \sqrt{n/s}} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(A\)</dt><dd>the tall \(m \times n\) data matrix</dd></div>
+      <div><dt>\(S\)</dt><dd>a random \(s \times m\) sketching matrix, for example Gaussian entries scaled by \(1/\sqrt{s}\), or faster structured or sparse versions</dd></div>
+      <div><dt>\(s\)</dt><dd>the sketch size: a few times \(n\), far smaller than \(m\)</dd></div>
+      <div><dt>\(Q_s R_s\)</dt><dd>a Householder QR of the small \(s \times n\) matrix \(SA\); only \(R_s\) is kept</dd></div>
+      <div><dt>\(AR_s^{-1}\)</dt><dd>the preconditioned matrix; never formed, only multiplied by vectors</dd></div>
+      <div><dt>\(\kappa(\cdot) \approx\)</dt><dd>the typical condition number for a Gaussian sketch: it depends on \(n/s\) only, not on how badly conditioned \(A\) was</dd></div>
+    </dl>
+    <p>We checked it: a \(20{,}000 \times 50\) matrix with \(\kappa(A) = 10^8\) and a Gaussian sketch with \(s = 200\) rows gave \(\kappa(AR_s^{-1}) = 2.85\); the formula predicts \(3\) for \(n/s = 1/4\). An iterative solver such as LSQR then converges in a few dozen steps regardless of \(\kappa(A)\), and the total cost can drop well below Householder's \(2mn^2\) when \(m\) is large. Blendenpik (2010) and LSRN (2014) made this practical.</p>
+    <p><strong>The 2023 to 2024 twist: stability.</strong> Meier, Nakatsukasa, Townsend and Webb (<a href="https://arxiv.org/abs/2302.07202" rel="noopener noreferrer">February 2023</a>) showed that the most common version, started from \(\mathbf{x} = \mathbf{0}\), is <em>not</em> numerically stable for ill-conditioned problems: it can be much less accurate than plain QR. Epperly (<a href="https://arxiv.org/abs/2311.04362" rel="noopener noreferrer">November 2023</a>, published in SIAM's matrix journal in 2024) proved that a related method, iterative sketching, is forward stable when implemented carefully. Epperly, Meier and Nakatsukasa (<a href="https://arxiv.org/abs/2406.03468" rel="noopener noreferrer">June 2024</a>) then gave two fast methods, FOSSILS and sketch-and-precondition with iterative refinement (SPIR), that are backward stable, as accurate as Householder QR. The practical lesson: start from the cheap "sketch-and-solve" answer, not from zero, and add one refinement step.</p>
+    <h3>RPCholesky: low-rank kernels from a few columns</h3>
+    <p>A kernel matrix for \(N\) points has \(N^2\) entries; at \(N = 10^6\) you cannot even store it. A <strong>partial Cholesky</strong> runs the Cholesky recipe for only \(k\) columns. It gives \(K \approx FF^\top\) with \(F\) of size \(N \times k\), using only \(k\) columns of \(K\) (a <strong>Nyström approximation</strong>). The question is which columns, the <strong>pivots</strong>, to pick. Randomly pivoted Cholesky (Chen, Epperly, Tropp and Webber, <a href="https://arxiv.org/abs/2207.06503" rel="noopener noreferrer">arXiv 2022</a>, published in Communications on Pure and Applied Mathematics in 2025) picks each next pivot at random, in proportion to what is still unexplained:</p>
+    <p>\[ \Pr(\text{next pivot} = j) = \frac{d_j}{\sum_{i=1}^{N} d_i}, \qquad d_j = \big(K - FF^\top\big)_{jj} \]</p>
+    <dl class="math-legend">
+      <div><dt>\(F\)</dt><dd>the columns of the partial Cholesky factor found so far (\(N \times i\) after \(i\) steps)</dd></div>
+      <div><dt>\(K - FF^\top\)</dt><dd>the residual: the part of the kernel matrix not yet captured</dd></div>
+      <div><dt>\(d_j\)</dt><dd>its diagonal entry \(j\): how badly point \(j\) is still explained; it starts as \(K_{jj}\) and only shrinks</dd></div>
+      <div><dt>\(\Pr(\cdot)\)</dt><dd>the probability of choosing point \(j\) as the next pivot</dd></div>
+      <div><dt>\(\sum_i d_i\)</dt><dd>the trace of the residual, the total error left; it makes the probabilities add up to 1</dd></div>
+    </dl>
+    <p><strong>Worked, 3 points.</strong> \(K = \begin{bmatrix} 1 &amp; 0.9 &amp; 0.1 \\ 0.9 &amp; 1 &amp; 0.1 \\ 0.1 &amp; 0.1 &amp; 1 \end{bmatrix}\): points 1 and 2 are near copies, point 3 is different. All diagonals are 1, so the first pivot is uniform; say it is point 1. Its column scaled by \(1/\sqrt{K_{11}}\) is \(\mathbf{f}_1 = (1, 0.9, 0.1)\), and the residual diagonal becomes \(\mathbf{d} = (1 - 1,\ 1 - 0.81,\ 1 - 0.01) = (0, 0.19, 0.99)\). Now point 3 is chosen with probability \(0.99/1.18 \approx 84\%\), and point 2 only 16%. If point 3 is picked, the leftover error (the trace of the residual) is 0.19; if point 2 is picked, it is 0.99. The best possible rank-2 error, from the eigenvalues, is 0.10. Random sampling by residual size explores new regions like uniform sampling does, but rarely wastes a pivot on a near-copy, and unlike always taking the biggest \(d_j\) it is not thrown off by a few odd points.</p>
+    <p>RPCholesky needs only \((k + 1)N\) kernel evaluations and about \(k^2N\) other operations, and the paper proves its approximations are close to the best possible. A new analysis (Epperly, <a href="https://arxiv.org/abs/2608.20633" rel="noopener noreferrer">August 2026</a>) tightened the bound to nearly the best rate any partial Cholesky method can reach; its abstract credits most of the argument to an AI model, a sign of how research math is starting to be done. Use it to speed up kernel ridge regression, Gaussian processes and spectral clustering on large data; skip it when \(N\) is small enough for an exact Cholesky.</p>
+  </section>
+
+  <section id="low-precision">
+    <h2>14. Low Precision: Half-Precision Factors and Iterative Refinement <span class="chip chip-trend">trending</span></h2>
+    <p>Deep learning moved to 16-bit and 8-bit numbers because matrix multiplications in those formats are many times faster on GPUs. Can factorizations move too? Only partly. A factorization computed with unit roundoff \(u\) gives an answer whose relative error is roughly \(\kappa(A)\,u\):</p>
+    <table>
+      <thead><tr><th>Format</th><th>Mantissa bits</th><th>Unit roundoff \(u\)</th><th>Useful for \(\kappa(A)\) up to about</th></tr></thead>
+      <tbody>
+        <tr><td>float64</td><td>53</td><td>\(1.1 \times 10^{-16}\)</td><td>\(10^{15}\)</td></tr>
+        <tr><td>float32</td><td>24</td><td>\(6.0 \times 10^{-8}\)</td><td>\(10^{6}\)</td></tr>
+        <tr><td>float16</td><td>11</td><td>\(4.9 \times 10^{-4}\)</td><td>\(10^{2}\) to \(10^{3}\)</td></tr>
+        <tr><td>bfloat16</td><td>8</td><td>\(3.9 \times 10^{-3}\)</td><td>about \(10^{2}\)</td></tr>
+        <tr><td>FP8 (E4M3)</td><td>4</td><td>\(6.25 \times 10^{-2}\)</td><td>barely above 1</td></tr>
+      </tbody>
+    </table>
+    <p>Mantissa bits count the hidden leading 1, and \(u = 2^{-\text{bits}}\). Covariances, kernels and curvature matrices in ML routinely have \(\kappa\) of \(10^4\) or more, so a Cholesky in bfloat16 often fails outright or returns noise. That is why <code>torch.linalg.cholesky</code>, <code>qr</code> and <code>solve</code> accept float32 and float64 (and complex) but not half precision, and why code that trains in bfloat16 casts small matrices to float32 before factoring them. Muon's Newton-Schulz is the exception that proves the rule: it uses only matrix multiplications, no divisions by tiny pivots, so it runs stably in bfloat16.</p>
+    <h3>Iterative refinement: fast factors, accurate answers</h3>
+    <p>You can still use fast low-precision hardware for the expensive \(n^3\) part and fix the answer cheaply afterwards:</p>
+    <p>\[ \mathbf{r}_k = \mathbf{b} - A\mathbf{x}_k, \qquad \text{solve } A\,\mathbf{d}_k = \mathbf{r}_k \text{ with the low-precision factors}, \qquad \mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{d}_k \]</p>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{x}_k\)</dt><dd>the current answer; \(\mathbf{x}_0\) comes from the low-precision LU or Cholesky</dd></div>
+      <div><dt>\(\mathbf{r}_k\)</dt><dd>the residual, how far \(A\mathbf{x}_k\) is from \(\mathbf{b}\); computed in high precision (it costs only \(2n^2\))</dd></div>
+      <div><dt>\(\mathbf{d}_k\)</dt><dd>the correction, found with two triangular solves using the factors you already have</dd></div>
+      <div><dt>convergence</dt><dd>each step multiplies the error by about \(\kappa(A)\,u_f\), where \(u_f\) is the unit roundoff of the factorization; it works when that is below 1</dd></div>
+    </dl>
+    <p><strong>We ran it.</strong> A \(100 \times 100\) matrix with \(\kappa = 100\). LU in float16 (every operation rounded to float16), residuals in float64. Here \(\kappa\,u_f \approx 100 \times 4.9 \times 10^{-4} \approx 0.05\), so each step should gain over a digit:</p>
+    <table>
+      <thead><tr><th>Step</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody>
+        <tr><td>Relative error</td><td>\(2.4 \times 10^{-2}\)</td><td>\(4.5 \times 10^{-4}\)</td><td>\(9.6 \times 10^{-6}\)</td><td>\(1.2 \times 10^{-7}\)</td><td>\(1.7 \times 10^{-9}\)</td><td>\(3.3 \times 10^{-11}\)</td></tr>
+      </tbody>
+    </table>
+    <p>The float16 factors alone give 2 correct digits. After 3 cheap refinement steps the answer beats a full float32 solve (\(2.4 \times 10^{-7}\)), and it keeps improving toward float64 accuracy. Carson and Higham (<a href="https://doi.org/10.1137/17M1140819" rel="noopener noreferrer">2018</a>) analysed this with three precisions, and Haidar, Tomov, Dongarra and Higham (<a href="https://doi.org/10.1109/SC.2018.00050" rel="noopener noreferrer">SC18</a>) reported up to 4 times speedups using GPU tensor cores. The HPL-MxP benchmark ranks supercomputers by exactly this: a low-precision LU refined to float64 accuracy.</p>
+    <h3>The other direction: emulating float64 with integer tensor cores</h3>
+    <p>New AI GPUs spend their chip area on low-precision units, and their native float64 speed is modest. NVIDIA's cuBLAS in CUDA 13.0 Update 2 (<a href="https://developer.nvidia.com/blog/unlocking-tensor-core-performance-with-floating-point-emulation-in-cublas/" rel="noopener noreferrer">October 2025</a>) added an opt-in float64 matrix multiplication that runs on Blackwell's INT8 tensor cores using the <strong>Ozaki scheme</strong>: split each number into a few small integer slices, multiply the slices exactly, and add the partial products back up. An automatic check picks enough slices to match float64 accuracy, or falls back to native float64 when it cannot. Ozaki Scheme II (Ozaki, Uchino and Imamura, <a href="https://arxiv.org/abs/2504.08009" rel="noopener noreferrer">April 2025</a>) reduces the number of products with the Chinese remainder theorem. Because blocked LU, QR and Cholesky spend almost all their FLOPs in matrix multiplications (section 5), factorizations built on these routines can inherit the speedup without giving up accuracy. This is still new, so measure on your own problems.</p>
+  </section>
+
+  <section id="code">
+    <h2>15. In Code</h2>
+    <pre><code class="language-python">import numpy as np
+import scipy.linalg as sl
+
+A = np.array([[1., 1, 1], [2, 1, -1], [1, -1, 2]])
+
+# LU with partial pivoting: factor once, solve many times
+lu, piv = sl.lu_factor(A)
+print(sl.lu_solve((lu, piv), [6., 1, 5]))     # [1. 2. 3.]
+print(sl.lu_solve((lu, piv), [3., 0, 4]))     # [0.714 0.429 1.857] = (5/7, 3/7, 13/7)
+P, L, U = sl.lu(A)                            # A = P @ L @ U (P here is the transpose of the page's P)
+print(np.prod(np.diag(U)) * np.linalg.det(P)) # -7.0
+
+# Householder QR and least squares
+X = np.array([[2., 3], [1, 4], [2, -2]]); y = np.array([3., 7, 1])
+Q, R = np.linalg.qr(X)                        # R = [[-3 -2] [0 -5]]
+w = sl.solve_triangular(R, Q.T @ y)           # [1. 1.]
+print(w, np.linalg.lstsq(X, y, rcond=None)[0])
+
+# Cholesky solve, log-determinant and Gaussian sampling
+B = np.array([[4., 2, 2], [2, 5, 3], [2, 3, 6]])
+c = sl.cho_factor(B, lower=True)
+x = sl.cho_solve(c, np.ones(3))
+logdet = 2 * np.log(np.diag(c[0])).sum()      # log 64
+Ls = np.linalg.cholesky(np.array([[4., 2], [2, 5]]))
+draws = Ls @ np.random.default_rng(0).standard_normal((2, 100_000))
+print(np.cov(draws).round(1))                 # close to [[4 2] [2 5]]
+
+# Gaussian process prediction (Rasmussen and Williams, Algorithm 2.1)
+Ky = np.array([[1., .6], [.6, 1.]]); yy = np.array([1., .2]); ks = np.array([.5, .3])
+Lg = np.linalg.cholesky(Ky)
+alpha = sl.solve_triangular(Lg.T, sl.solve_triangular(Lg, yy, lower=True))
+v = sl.solve_triangular(Lg, ks, lower=True)
+print(ks @ alpha, 0.8 - v @ v)                # 0.5 0.55
+
+# loss of orthogonality (section 8)
+def cholesky_qr(P):
+    R = np.linalg.cholesky(P.T @ P).T
+    return sl.solve_triangular(R, P.T, trans='T').T   # Q = P R^-1
+rng = np.random.default_rng(0)
+Uq, _ = np.linalg.qr(rng.standard_normal((1000, 20)))
+Vq, _ = np.linalg.qr(rng.standard_normal((20, 20)))
+M = Uq @ np.diag(np.logspace(0, -8, 20)) @ Vq.T     # condition number 1e8
+for name, Qm in [("householder", np.linalg.qr(M)[0]), ("cholqr", cholesky_qr(M)),
+                 ("cholqr2", cholesky_qr(cholesky_qr(M)))]:
+    print(name, np.linalg.norm(Qm.T @ Qm - np.eye(20), 2))
+
+# PyTorch: same ideas, on the GPU, float32/float64 only
+# import torch
+# L, info = torch.linalg.cholesky_ex(K)          # info != 0 means "not PD", no exception
+# Q, R = torch.linalg.qr(W)                      # Householder
+# torch.nn.init.orthogonal_(layer.weight)        # QR of a Gaussian matrix, sign-fixed</code></pre>
+  </section>
+
+  <section id="mistakes">
+    <h2>16. Common Mistakes</h2>
+    <ul>
+      <li><strong>Inverting to solve.</strong> <code>inv(A) @ b</code> costs about three times a factorization and is less accurate. Use <code>solve</code>, <code>lu_solve</code> or <code>cho_solve</code>.</li>
+      <li><strong>Refactoring inside a loop.</strong> If \(A\) stays the same and only \(\mathbf{b}\) changes, factor once outside the loop and reuse it: \(n^2\) per solve instead of \(n^3\).</li>
+      <li><strong>Normal equations for regression.</strong> <code>inv(X.T @ X) @ X.T @ y</code> squares the condition number. Use QR or <code>lstsq</code>, or add ridge regularization and then Cholesky.</li>
+      <li><strong>Forgetting the permutation.</strong> <code>scipy.linalg.lu</code> returns three matrices with \(A = PLU\); dropping \(P\) gives a wrong \(L\). When you take a determinant, include \(\det P = \pm 1\).</li>
+      <li><strong>Using classical Gram-Schmidt in production.</strong> It loses orthogonality like \(\kappa^2\). Use Householder (<code>np.linalg.qr</code>), or at least modified Gram-Schmidt run twice.</li>
+      <li><strong>Calling Cholesky on a matrix that is only PSD, or PD only in exact math.</strong> Add a small jitter to the diagonal, factor in float64, or use a pivoted or eigenvalue-based method.</li>
+      <li><strong>Factoring in bfloat16 or float16 because the model trains in it.</strong> Cast small matrices to float32 or float64 first; use low precision only with iterative refinement.</li>
+      <li><strong>Reading the signs of \(Q\) and \(R\) as meaningful.</strong> A column of \(Q\) and the matching row of \(R\) can both flip sign; the product is the same.</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>17. Practice Problems</h2>
+    <h3>Problem 1: LU by hand</h3>
+    <p>Factor \(A = \begin{bmatrix} 2 &amp; 1 \\ 6 &amp; 8 \end{bmatrix}\) as \(LU\) without pivoting, find \(\det A\), and solve \(A\mathbf{x} = (3, 19)\) with the factors.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>The multiplier is \(6/2 = 3\): row 2 becomes \((6, 8) - 3(2, 1) = (0, 5)\). So \(L = \begin{bmatrix} 1 &amp; 0 \\ 3 &amp; 1 \end{bmatrix}\), \(U = \begin{bmatrix} 2 &amp; 1 \\ 0 &amp; 5 \end{bmatrix}\), and \(\det A = 2 \cdot 5 = 10\). Forward: \(y_1 = 3\), \(y_2 = 19 - 9 = 10\). Back: \(x_2 = 10/5 = 2\), \(x_1 = (3 - 2)/2 = 0.5\). Check: \(2(0.5) + 2 = 3\) and \(6(0.5) + 8(2) = 19\).</p>
+    </details>
+    <h3>Problem 2: partial pivoting</h3>
+    <p>Compute \(PA = LU\) with partial pivoting for \(A = \begin{bmatrix} 1 &amp; 4 \\ 3 &amp; 2 \end{bmatrix}\) and use it to get \(\det A\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>The biggest entry in column 1 is 3, so swap: \(P = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{bmatrix}\), \(PA = \begin{bmatrix} 3 &amp; 2 \\ 1 &amp; 4 \end{bmatrix}\). Multiplier \(1/3\); the new row 2 is \((1, 4) - \tfrac{1}{3}(3, 2) = (0, \tfrac{10}{3})\). So \(L = \begin{bmatrix} 1 &amp; 0 \\ \tfrac{1}{3} &amp; 1 \end{bmatrix}\), \(U = \begin{bmatrix} 3 &amp; 2 \\ 0 &amp; \tfrac{10}{3} \end{bmatrix}\). One swap means \(\det P = -1\), so \(\det A = -(3 \cdot \tfrac{10}{3}) = -10\). Check: \(1 \cdot 2 - 4 \cdot 3 = -10\).</p>
+    </details>
+    <h3>Problem 3: a Householder reflection</h3>
+    <p>Find the Householder vector \(\mathbf{v}\) that sends \(\mathbf{a} = (0, -3, 4)\) onto the first axis (take \(\operatorname{sign}(0) = +1\)), and compute \(H\mathbf{a}\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\|\mathbf{a}\| = 5\), so \(\mathbf{v} = (0 + 5, -3, 4) = (5, -3, 4)\) and \(\mathbf{v}^\top\mathbf{v} = 50\). \(\mathbf{v}^\top\mathbf{a} = 0 + 9 + 16 = 25\), so \(H\mathbf{a} = \mathbf{a} - 2 \cdot \tfrac{25}{50}\mathbf{v} = \mathbf{a} - \mathbf{v} = (-5, 0, 0)\). The length is still 5.</p>
+    </details>
+    <h3>Problem 4: Cholesky from LU</h3>
+    <p>Run LU on \(A = \begin{bmatrix} 4 &amp; -2 \\ -2 &amp; 10 \end{bmatrix}\), write it as \(L_1DL_1^\top\), and turn that into the Cholesky factor.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Multiplier \(-2/4 = -\tfrac{1}{2}\); row 2 becomes \((-2, 10) + \tfrac{1}{2}(4, -2) = (0, 9)\). So \(L_1 = \begin{bmatrix} 1 &amp; 0 \\ -\tfrac{1}{2} &amp; 1 \end{bmatrix}\), \(D = \operatorname{diag}(4, 9)\), and \(L = L_1D^{1/2} = \begin{bmatrix} 2 &amp; 0 \\ -1 &amp; 3 \end{bmatrix}\). Check: \(LL^\top = \begin{bmatrix} 4 &amp; -2 \\ -2 &amp; 1 + 9 \end{bmatrix}\).</p>
+    </details>
+    <h3>Problem 5: sampling a Gaussian</h3>
+    <p>\(\Sigma = \begin{bmatrix} 9 &amp; 3 \\ 3 &amp; 5 \end{bmatrix}\) and \(\boldsymbol{\mu} = (1, 2)\). Turn the standard normal draw \(\mathbf{z} = (1, 1)\) into a draw from \(\mathcal{N}(\boldsymbol{\mu}, \Sigma)\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Cholesky: \(\ell_{11} = 3\), \(\ell_{21} = 3/3 = 1\), \(\ell_{22} = \sqrt{5 - 1} = 2\). \(L\mathbf{z} = (3, 1 + 2) = (3, 3)\), so \(\mathbf{x} = (1 + 3, 2 + 3) = (4, 5)\).</p>
+    </details>
+    <h3>Problem 6: CholeskyQR</h3>
+    <p>Orthonormalize the columns of \(P = \begin{bmatrix} 1 &amp; 1 \\ 0 &amp; 1 \\ 1 &amp; 1 \end{bmatrix}\) with CholeskyQR.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(P^\top P = \begin{bmatrix} 2 &amp; 2 \\ 2 &amp; 3 \end{bmatrix}\). Cholesky: \(r_{11} = \sqrt{2}\), \(r_{12} = 2/\sqrt{2} = \sqrt{2}\), \(r_{22} = \sqrt{3 - 2} = 1\). Then \(\mathbf{q}_1 = \mathbf{p}_1/\sqrt{2} = (1, 0, 1)/\sqrt{2}\) and \(\mathbf{q}_2 = (\mathbf{p}_2 - \sqrt{2}\,\mathbf{q}_1)/1 = (1, 1, 1) - (1, 0, 1) = (0, 1, 0)\). They are perpendicular and have length 1.</p>
+    </details>
+    <h3>Problem 7: count the cost</h3>
+    <p>You must solve \(A\mathbf{x} = \mathbf{b}\) for 100 different right-hand sides, with \(A\) a \(2000 \times 2000\) SPD matrix. Roughly how many FLOPs do Cholesky, LU and "invert, then multiply" take?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Each solve with triangular factors is about \(2n^2 = 8 \times 10^6\), so 100 solves are \(8 \times 10^8\) in every case. Cholesky: \(\tfrac{1}{3}n^3 \approx 2.7 \times 10^9\), total about \(3.5 \times 10^9\). LU: \(\tfrac{2}{3}n^3 \approx 5.3 \times 10^9\), total about \(6.1 \times 10^9\). Inverse: about \(2n^3 = 1.6 \times 10^{10}\), plus 100 matrix-vector products of \(2n^2\) each, total about \(1.7 \times 10^{10}\), and the least accurate of the three.</p>
+    </details>
+    <h3>Problem 8: will refinement converge?</h3>
+    <p>A system has \(\kappa(A) = 1000\). Will iterative refinement converge if the LU is computed in bfloat16? In float16?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>The rule is \(\kappa\,u_f &lt; 1\). bfloat16: \(1000 \times 3.9 \times 10^{-3} \approx 3.9\), above 1, so it will not converge (it may diverge). float16: \(1000 \times 4.9 \times 10^{-4} \approx 0.49\), below 1, so it converges, but slowly: about \(\log_{10}(1/0.49) \approx 0.3\) digits per step. A float32 factorization would be the better choice here.</p>
+    </details>
+  </section>
+
+  <section id="cheat-sheet">
+    <h2>18. Cheat Sheet</h2>
+    <table>
+      <thead><tr><th>Idea</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Triangular solve</td><td>forward or back substitution, about \(n^2\) FLOPs</td></tr>
+        <tr><td>LU</td><td>\(PA = LU\); multipliers in \(L\), \(|\ell_{ij}| \le 1\) with partial pivoting; \(\tfrac{2}{3}n^3\)</td></tr>
+        <tr><td>Determinant</td><td>\(\det A = \det P \cdot \prod u_{ii}\); use \(\sum\log|u_{ii}|\) for the log</td></tr>
+        <tr><td>Householder</td><td>\(H = I - 2\mathbf{v}\mathbf{v}^\top/\mathbf{v}^\top\mathbf{v}\), \(\mathbf{v} = \mathbf{a} + \operatorname{sign}(a_1)\|\mathbf{a}\|\mathbf{e}_1\)</td></tr>
+        <tr><td>QR</td><td>\(H_n \cdots H_1 A = R\); \(2mn^2 - \tfrac{2}{3}n^3\); least squares: \(R\hat{\mathbf{x}} = Q^\top\mathbf{b}\)</td></tr>
+        <tr><td>Orthogonality loss</td><td>classical GS and CholeskyQR \(\sim u\kappa^2\), modified GS \(\sim u\kappa\), Householder and CholeskyQR2 \(\sim u\)</td></tr>
+        <tr><td>Cholesky</td><td>\(A = LL^\top = L_1DL_1^\top\); \(\tfrac{1}{3}n^3\); no pivoting; fails if not PD</td></tr>
+        <tr><td>Gaussian sample</td><td>\(\mathbf{x} = \boldsymbol{\mu} + L\mathbf{z}\), \(\log\det\Sigma = 2\sum\log\ell_{ii}\)</td></tr>
+        <tr><td>GP regression</td><td>\(\boldsymbol{\alpha} = L^{-\top}L^{-1}\mathbf{y}\), mean \(\mathbf{k}_*^\top\boldsymbol{\alpha}\), variance \(k_{**} - \|L^{-1}\mathbf{k}_*\|^2\)</td></tr>
+        <tr><td>CholeskyQR</td><td>\(P^\top P = R^\top R\), \(Q = PR^{-1}\); run twice, or sketch first</td></tr>
+        <tr><td>Sketching</td><td>\(SA = Q_sR_s\) makes \(AR_s^{-1}\) well conditioned; start from sketch-and-solve, refine once</td></tr>
+        <tr><td>RPCholesky</td><td>pick pivot \(j\) with probability \(\propto\) residual diagonal \(d_j\)</td></tr>
+        <tr><td>Low precision</td><td>error \(\approx \kappa u\); factor in fp16 only with iterative refinement and \(\kappa u_f &lt; 1\)</td></tr>
+      </tbody>
+    </table>
+    <p class="refer-link"><small>Sources: <a href="https://math.mit.edu/~gs/linearalgebra/" rel="noopener noreferrer">Strang, Introduction to Linear Algebra</a> &middot; <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" rel="noopener noreferrer">MIT 18.06 Linear Algebra</a> &middot; <a href="https://people.maths.ox.ac.uk/trefethen/text.html" rel="noopener noreferrer">Trefethen and Bau, Numerical Linear Algebra</a> &middot; <a href="https://epubs.siam.org/doi/book/10.1137/1.9780898718027" rel="noopener noreferrer">Higham, Accuracy and Stability of Numerical Algorithms</a> &middot; <a href="https://gaussianprocess.org/gpml/" rel="noopener noreferrer">Rasmussen and Williams, Gaussian Processes for Machine Learning</a> &middot; <a href="https://arxiv.org/abs/1807.03039" rel="noopener noreferrer">Kingma and Dhariwal, Glow (2018)</a> &middot; <a href="https://arxiv.org/abs/2504.05295" rel="noopener noreferrer">Ahn et al., Dion (2025)</a> &middot; <a href="https://arxiv.org/abs/2302.07202" rel="noopener noreferrer">Meier et al., sketch-and-precondition stability (2023)</a> &middot; <a href="https://arxiv.org/abs/2311.04362" rel="noopener noreferrer">Epperly, iterative sketching (2023)</a> &middot; <a href="https://arxiv.org/abs/2406.03468" rel="noopener noreferrer">Epperly, Meier and Nakatsukasa, FOSSILS and SPIR (2024)</a> &middot; <a href="https://arxiv.org/abs/2207.06503" rel="noopener noreferrer">Chen, Epperly, Tropp and Webber, RPCholesky (2022, CPAM 2025)</a> &middot; <a href="https://arxiv.org/abs/2608.20633" rel="noopener noreferrer">Epperly, new RPCholesky analysis (2026)</a> &middot; <a href="https://doi.org/10.1137/17M1140819" rel="noopener noreferrer">Carson and Higham, iterative refinement in three precisions (2018)</a> &middot; <a href="https://doi.org/10.1109/SC.2018.00050" rel="noopener noreferrer">Haidar et al., tensor-core iterative refinement (SC18)</a> &middot; <a href="https://developer.nvidia.com/blog/unlocking-tensor-core-performance-with-floating-point-emulation-in-cublas/" rel="noopener noreferrer">NVIDIA, floating-point emulation in cuBLAS (2025)</a> &middot; <a href="https://arxiv.org/abs/2504.08009" rel="noopener noreferrer">Ozaki, Uchino and Imamura, Ozaki Scheme II (2025)</a> &middot; <a href="https://docs.pytorch.org/docs/stable/generated/torch.linalg.lstsq.html" rel="noopener noreferrer">PyTorch torch.linalg.lstsq documentation</a></small></p>
+  </section>
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="math-pca.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">PCA From Scratch</span></a>
+    <a class="prev-next-next" href="math-tensors-einsum-broadcasting.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Tensors, Einsum &amp; Broadcasting</span></a>
+    <p class="prev-next-step">Page 12 of 13 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="math-linear-systems.html">Linear Systems &amp; Gaussian Elimination</a> &middot; <a href="math-orthogonality-projections.html">Orthogonality, Projections &amp; Least Squares</a> &middot; <a href="math-symmetric-positive-definite.html">Symmetric &amp; Positive Definite Matrices</a> &middot; <a href="../../../Interactive Labs/linear-systems.html">Linear systems lab</a> &middot; <a href="../../../roadmaps/ml-engineer.html">ML Engineer roadmap</a> &middot; <a href="../../../roadmaps/ai-engineer.html">AI Engineer roadmap</a></p>
+    <p><a href="../math-for-ml-learn.html">Back to Math for ML &amp; DL Learn</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../../index.html"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../../roadmaps/index.html">Roadmaps</a></li>
+      <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/search.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <title>Einsum and Broadcasting Lab: Shapes, Loops and Contraction Cost | Interactive Labs</title>
+  <meta name="description" content="Interactive einsum and broadcasting lab. Type an einsum and input shapes to see kept and summed indices, the output shape, the equivalent loops, FLOPs and the cheapest contraction order, with a worked example in small integers. Line up two shapes to see why they broadcast or fail.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/labs.css">
+  <style>
+    .eb-table { border-collapse: collapse; font-size: 0.92rem; width: 100%; }
+    .eb-table th, .eb-table td { padding: 0.4rem 0.6rem; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .eb-table thead th { background: var(--bg-soft); }
+    .eb-table tr.eb-best td { background: color-mix(in srgb, var(--dg-accent) 14%, transparent); font-weight: 600; }
+    .eb-align td { font-family: var(--font-mono); text-align: center; min-width: 4.2rem; }
+    .eb-align td.eb-pad { opacity: 0.5; font-style: italic; }
+    .eb-align tr.eb-res td { font-weight: 700; color: var(--accent); }
+    .eb-align td.eb-x { color: var(--bad); }
+    .eb-align td.eb-why { font-family: var(--font-sans, inherit); font-size: 0.8rem; color: var(--text-muted); }
+    .eb-code { margin: 0; overflow-x: auto; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-soft); }
+    .eb-code code { display: block; white-space: pre; background: none; border: 0; padding: 0; font-size: 0.85rem; color: var(--text); }
+    .lab input.eb-bad { border-color: var(--bad); }
+    .eb-error { color: var(--bad); font-weight: 600; }
+    .eb-tensors { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: flex-start; }
+    .eb-tensor { min-width: 0; max-width: 100%; overflow-x: auto; }
+    .eb-tlabel { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; font-family: var(--font-mono); }
+    .eb-slice { font-size: 0.75rem; font-family: var(--font-mono); margin-top: 0.3rem; }
+    .eb-mat { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.95rem; margin: 0.15rem 0; }
+    .eb-mat td { padding: 0.3rem 0.55rem; text-align: right; min-width: 2.2rem; border: 1px solid var(--border); background: var(--bg-soft); }
+  </style>
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <script defer src="../assets/katex/katex.min.js"></script>
+  <script defer src="../assets/katex/auto-render.min.js"></script>
+  <script defer src="../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Interactive%20Labs/einsum-broadcasting.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Einsum and Broadcasting Lab: Shapes, Loops and Contraction Cost | Interactive Labs">
+  <meta property="og:description" content="Interactive einsum and broadcasting lab. Type an einsum and input shapes to see kept and summed indices, the output shape, the equivalent loops, FLOPs and the cheapest contraction order, with a worked example in small integers. Line up two shapes to see why they broadcast or fail.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Interactive%20Labs/einsum-broadcasting.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Einsum and Broadcasting Lab: Shapes, Loops and Contraction Cost | Interactive Labs">
+  <meta name="twitter:description" content="Interactive einsum and broadcasting lab. Type an einsum and input shapes to see kept and summed indices, the output shape, the equivalent loops, FLOPs and the cheapest contraction order, with a worked example in small integers. Line up two shapes to see why they broadcast or fail.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","headline":"Einsum & Broadcasting Lab","name":"Einsum and Broadcasting Lab: Shapes, Loops and Contraction Cost | Interactive Labs","description":"Interactive einsum and broadcasting lab. Type an einsum and input shapes to see kept and summed indices, the output shape, the equivalent loops, FLOPs and the cheapest contraction order, with a worked example in small integers. Line up two shapes to see why they broadcast or fail.","url":"https://engineering.msaqlain.com/Interactive%20Labs/einsum-broadcasting.html","mainEntityOfPage":"https://engineering.msaqlain.com/Interactive%20Labs/einsum-broadcasting.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"},"learningResourceType":"Interactive lab","isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Labs","item":"https://engineering.msaqlain.com/Interactive%20Labs/index.html"},{"@type":"ListItem","position":3,"name":"Einsum & Broadcasting","item":"https://engineering.msaqlain.com/Interactive%20Labs/einsum-broadcasting.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="lab-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html" aria-label="Engineering Knowledge Base home"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../Math-for-ML/math-for-ml.html">Math for ML</a>
+      <a href="../interview-guide/index.html">Interview Guide</a>
+      <a href="../roadmaps/index.html">Roadmaps</a>
+      <a href="../Interactive Labs/index.html" aria-current="true">Labs</a>
+      <a href="../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../index.html">Home</a> &rsaquo; <a href="index.html">Labs</a> &rsaquo; Einsum &amp; Broadcasting</p>
+  </nav>
+  <h1>Einsum &amp; Broadcasting Lab</h1>
+  <p>Type an einsum and the shapes of its inputs, and see which indices are kept and which are summed, the output shape, the plain loops it stands for, what it costs, and the cheapest order to contract three or four inputs. Small cases are computed with real numbers you can check by hand. Switch to broadcasting to line up two shapes axis by axis and see exactly why they work or fail.</p>
+</header>
+
+<main>
+  <div class="lab" id="eb-lab">
+    <div class="lab-controls">
+      <div class="lab-panel">
+        <h2>Mode</h2>
+        <div class="seg" id="eb-mode" role="group" aria-label="Mode">
+          <button type="button" data-m="einsum" class="active" aria-pressed="true">Einsum</button>
+          <button type="button" data-m="bcast" aria-pressed="false">Broadcasting</button>
+        </div>
+      </div>
+      <div class="lab-panel" id="eb-ein-controls">
+        <h2>Einsum</h2>
+        <label class="field"><span>Equation</span>
+          <input type="text" id="eb-eq" value="ij,jk->ik" spellcheck="false" autocomplete="off" aria-describedby="eb-eq-help">
+          <small id="eb-eq-help">Letters name axes. Inputs are separated by commas, the output comes after <code>-&gt;</code>. Leave out <code>-&gt;</code> to let NumPy's implicit rule pick the output.</small>
+        </label>
+        <label class="field"><span>Input shapes</span>
+          <input type="text" id="eb-shapes" value="2x3, 3x2" spellcheck="false" autocomplete="off" aria-describedby="eb-shapes-help">
+          <small id="eb-shapes-help">One shape per input, separated by commas, sizes joined by x. Example: <code>2x3, 3x4</code>.</small>
+        </label>
+        <div class="field">
+          <span class="field-label">Try these</span>
+          <div class="seg" id="eb-presets">
+            <button type="button" data-p="matmul">matmul</button>
+            <button type="button" data-p="dot">dot</button>
+            <button type="button" data-p="outer">outer</button>
+            <button type="button" data-p="trace">trace</button>
+            <button type="button" data-p="colsum">column sums</button>
+            <button type="button" data-p="bmm">batched matmul</button>
+            <button type="button" data-p="quad">quadratic form</button>
+            <button type="button" data-p="linear">nn.Linear</button>
+            <button type="button" data-p="attn">attention scores</button>
+            <button type="button" data-p="gqa">GQA scores</button>
+            <button type="button" data-p="chain">A B v</button>
+            <button type="button" data-p="mla">MLA absorb</button>
+            <button type="button" data-p="bad">size mismatch</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="lab-btn" id="eb-new">New random numbers</button>
+        </div>
+      </div>
+      <div class="lab-panel" id="eb-bc-controls" hidden>
+        <h2>Broadcasting</h2>
+        <label class="field"><span>Shape of A</span>
+          <input type="text" id="eb-a" value="3x1" spellcheck="false" autocomplete="off">
+        </label>
+        <label class="field"><span>Shape of B</span>
+          <input type="text" id="eb-b" value="1x4" spellcheck="false" autocomplete="off">
+          <small>Sizes joined by x. A single number is a vector. Type <code>()</code> for a scalar.</small>
+        </label>
+        <div class="field">
+          <span class="field-label">Try these</span>
+          <div class="seg" id="eb-bpresets">
+            <button type="button" data-a="3x1" data-b="1x4">column + row</button>
+            <button type="button" data-a="8x2048x4096" data-b="4096">bias on (B, T, C)</button>
+            <button type="button" data-a="8x1x6x1" data-b="7x1x5">NumPy docs example</button>
+            <button type="button" data-a="2x3" data-b="2">row means, no keepdims</button>
+            <button type="button" data-a="2x3" data-b="2x1">row means, keepdims</button>
+            <button type="button" data-a="64" data-b="64x1">(B,) minus (B, 1)</button>
+            <button type="button" data-a="2x4x1x16x128" data-b="2x4x4x16x128">GQA: K against Q</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div id="eb-ein-out">
+        <div class="lab-panel">
+          <h2>Result</h2>
+          <p class="explain eb-error" id="eb-error" role="alert" hidden></p>
+          <div class="stats" id="eb-stats" aria-live="polite"></div>
+          <p class="explain" id="eb-summary" aria-live="polite"></p>
+        </div>
+        <div class="lab-panel">
+          <h2>Indices</h2>
+          <div class="lab-table-wrap"><table class="eb-table" id="eb-indices"></table></div>
+        </div>
+        <div class="lab-panel">
+          <h2>The loops it stands for</h2>
+          <pre class="eb-code" id="eb-loops"><code></code></pre>
+        </div>
+        <div class="lab-panel" id="eb-order-panel">
+          <h2>Contraction order and cost</h2>
+          <p class="explain" id="eb-order-note"></p>
+          <div class="lab-table-wrap"><table class="eb-table" id="eb-order"></table></div>
+        </div>
+        <div class="lab-panel" id="eb-example-panel">
+          <h2>Worked example with small integers</h2>
+          <div id="eb-example"></div>
+        </div>
+      </div>
+      <div id="eb-bc-out" hidden>
+        <div class="lab-panel">
+          <h2>Line the shapes up on the right</h2>
+          <div class="lab-table-wrap"><table class="eb-table eb-align" id="eb-align"></table></div>
+          <div class="stats" id="eb-bstats" aria-live="polite"></div>
+          <p class="explain" id="eb-bexplain" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="lab-notes" id="how-it-works">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Every letter is a loop.</strong> The lab gives each distinct letter a size, taken from the input shapes. Letters in the output become output axes. Letters that appear in the inputs but not in the output are summed. A letter that is in the output but in only one input is looped over without summing (a batch index when it is in several inputs).</li>
+      <li><strong>Sizes must agree.</strong> A letter used in two places must have the same size in both. A letter repeated inside one input (like <code>ii</code>) walks the diagonal, so those two axes must have equal size too.</li>
+      <li><strong>Cost.</strong> Done as one big loop, an einsum with \(n\) inputs does about \(n\) operations for each combination of all letters. Libraries instead contract two inputs at a time; each pairwise step costs about \(2 \prod n_\ell\) over the letters of the two inputs. For three or four inputs the lab tries every pairwise order and highlights the cheapest.</li>
+      <li><strong>Implicit output.</strong> Without <code>-&gt;</code>, NumPy keeps the letters that appear exactly once, in alphabetical order, so <code>ij,jk</code> means <code>ij,jk-&gt;ik</code> and <code>ii</code> means the trace.</li>
+      <li><strong>Broadcasting</strong> pads the shorter shape with 1s on the left, then compares sizes axis by axis: equal sizes match, a size 1 is stretched (stride 0, nothing copied), and anything else is an error.</li>
+    </ol>
+    <h2>Things to try</h2>
+    <ul>
+      <li>Load "matmul" and check the worked example by hand: each output entry is a row of the first input dotted with a column of the second.</li>
+      <li>Load "A B v". The lab compares \((AB)\mathbf{v}\) with \(A(B\mathbf{v})\). Change the shapes to <code>4096x4096, 4096x4096, 4096</code> and see the ratio grow to about 2,000.</li>
+      <li>Load "MLA absorb" and compare expanding the keys first with absorbing \(W^{UK}\) into the query first: the cheap order is about \(D = 128\) times cheaper.</li>
+      <li>Load "trace" and change the shape to <code>3x4</code>: a repeated letter needs equal sizes.</li>
+      <li>In broadcasting, load "(B,) minus (B, 1)". It works, and that is the problem: the result is a \(64 \times 64\) matrix, not 64 differences.</li>
+      <li>Load "row means, no keepdims", then "row means, keepdims", and see why <code>keepdim=True</code> fixes it.</li>
+    </ul>
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html">Tensors, Einsum &amp; Broadcasting: the full guide</a></li>
+      <li><a href="../Math-for-ML/learn/Linear-Algebra/math-matrices-linear-maps.html">Matrices, Matrix Multiplication &amp; Linear Maps</a></li>
+      <li><a href="attention.html">Lab: Self-Attention, Step by Step</a></li>
+      <li><a href="llm-memory.html">Lab: Will This LLM Fit on My GPU? (KV cache shapes)</a></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmtN(x) {
+    if (!isFinite(x)) return '∞';
+    if (x < 1e6) return Math.round(x).toLocaleString('en-US');
+    var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e);
+    return m.toFixed(2) + ' × 10' + sup(e);
+  }
+  function sup(n) { var d = '⁰¹²³⁴⁵⁶⁷⁸⁹'; return String(n).split('').map(function (c) { return c === '-' ? '⁻' : d[+c]; }).join(''); }
+  function prod(a) { return a.reduce(function (p, x) { return p * x; }, 1); }
+  function shapeStr(s) { return '(' + s.join(', ') + (s.length === 1 ? ',' : '') + ')'; }
+
+  function parseShape(t) {
+    t = t.trim();
+    if (t === '()' || t === '') return [];
+    var parts = t.replace(/[()\[\]\s]/g, '').split(/[x×*]/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (!/^\d+$/.test(parts[i])) return null;
+      var v = parseInt(parts[i], 10);
+      if (v < 1 || v > 1e9) return null;
+      out.push(v);
+    }
+    return out;
+  }
+
+  // ---------- einsum ----------
+  var PRESETS = {
+    matmul: ['ij,jk->ik', '2x3, 3x2'],
+    dot: ['i,i->', '4, 4'],
+    outer: ['i,j->ij', '3, 4'],
+    trace: ['ii->', '3x3'],
+    colsum: ['ij->j', '2x3'],
+    bmm: ['bij,bjk->bik', '2x2x3, 2x3x2'],
+    quad: ['i,ij,j->', '2, 2x2, 2'],
+    linear: ['btc,oc->bto', '8x2048x4096, 14336x4096'],
+    attn: ['bhqd,bhkd->bhqk', '1x32x4096x128, 1x32x4096x128'],
+    gqa: ['bgrqd,bgkd->bgrqk', '1x8x4x4096x128, 1x8x4096x128'],
+    chain: ['ij,jk,k->i', '1000x1000, 1000x1000, 1000'],
+    mla: ['hd,hdc,sc->hs', '128x128, 128x128x512, 32768x512'],
+    bad: ['ij,jk->ik', '2x3, 4x2']
+  };
+
+  function parseEq(eq, shapes) {
+    eq = eq.replace(/\s+/g, '');
+    if (!eq) return { err: 'Type an equation, such as ij,jk->ik.' };
+    if (eq.indexOf('.') >= 0) return { err: 'This lab does not support the ... (ellipsis) form. Name every axis with a letter.' };
+    var parts = eq.split('->');
+    if (parts.length > 2) return { err: 'Use -> only once.' };
+    var ins = parts[0].split(',');
+    for (var i = 0; i < ins.length; i++) {
+      if (!/^[a-zA-Z]*$/.test(ins[i])) return { err: 'Input ' + (i + 1) + ' ("' + ins[i] + '") must contain only letters.' };
+    }
+    var counts = {};
+    ins.join('').split('').forEach(function (c) { counts[c] = (counts[c] || 0) + 1; });
+    var out;
+    if (parts.length === 2) {
+      out = parts[1];
+      if (!/^[a-zA-Z]*$/.test(out)) return { err: 'The output must contain only letters.' };
+      var seen = {};
+      for (var k = 0; k < out.length; k++) {
+        if (seen[out[k]]) return { err: 'The output repeats the letter ' + out[k] + '. Each output letter can appear once.' };
+        seen[out[k]] = 1;
+        if (!counts[out[k]]) return { err: 'The output letter ' + out[k] + ' does not appear in any input, so its size is unknown.' };
+      }
+    } else {
+      out = Object.keys(counts).filter(function (c) { return counts[c] === 1; }).sort().join('');
+    }
+    if (shapes.length !== ins.length) return { err: 'The equation has ' + ins.length + ' input(s) but you gave ' + shapes.length + ' shape(s).' };
+    var size = {}, where = {};
+    for (i = 0; i < ins.length; i++) {
+      var s = shapes[i];
+      if (!s) return { err: 'Shape ' + (i + 1) + ' is not valid. Use whole numbers joined by x, like 2x3.' };
+      if (s.length !== ins[i].length) return { err: 'Input ' + (i + 1) + ' is "' + ins[i] + '" (' + ins[i].length + ' axes) but its shape ' + shapeStr(s) + ' has ' + s.length + ' axes.' };
+      for (k = 0; k < s.length; k++) {
+        var c = ins[i][k];
+        (where[c] = where[c] || []).push(i);
+        if (size[c] === undefined) size[c] = s[k];
+        else if (size[c] !== s[k]) return { err: 'The letter ' + c + ' has size ' + size[c] + ' in one place and ' + s[k] + ' in input ' + (i + 1) + '. A letter must have one size everywhere.' };
+      }
+    }
+    var letters = [];
+    ins.join('').split('').forEach(function (c) { if (letters.indexOf(c) < 0) letters.push(c); });
+    return { ins: ins, out: out, size: size, letters: letters, where: where, shapes: shapes, implicit: parts.length === 1 };
+  }
+
+  function pairCost(a, b, keep, size) {
+    var u = a.slice(); b.forEach(function (c) { if (u.indexOf(c) < 0) u.push(c); });
+    var res = u.filter(function (c) { return keep.indexOf(c) >= 0; });
+    return { cost: 2 * prod(u.map(function (c) { return size[c]; })), res: res };
+  }
+
+  function orders(P) {
+    var n = P.ins.length, results = [];
+    function rec(terms, steps, total) {
+      if (terms.length === 1) { results.push({ steps: steps, total: total }); return; }
+      for (var i = 0; i < terms.length; i++) for (var j = i + 1; j < terms.length; j++) {
+        var rest = terms.filter(function (_, k) { return k !== i && k !== j; });
+        var keep = P.out.split('');
+        rest.forEach(function (t) { t.idx.forEach(function (c) { if (keep.indexOf(c) < 0) keep.push(c); }); });
+        var x = terms[i], y = terms[j];
+        if (y.first < x.first) { var tmp = x; x = y; y = tmp; }
+        var pc = pairCost(x.idx, y.idx, keep, P.size);
+        var name = '(' + x.name + ' · ' + y.name + ')';
+        rec(rest.concat([{ idx: pc.res, name: name, first: x.first }]), steps.concat([{ a: x.name, b: y.name, res: pc.res.join(''), cost: pc.cost }]), total + pc.cost);
+      }
+    }
+    var names = n <= 4 ? ['A', 'B', 'C', 'D'] : [];
+    rec(P.ins.map(function (s, i) { return { idx: uniq(s.split('')), name: names[i], first: i }; }), [], 0);
+    // de-duplicate by the final expression name
+    var seen = {}, out = [];
+    results.forEach(function (r) { var key = r.steps.map(function (s) { return s.a + s.b; }).join('|'); if (!seen[key]) { seen[key] = 1; out.push(r); } });
+    out.sort(function (x, y) { return x.total - y.total; });
+    return out;
+  }
+  function uniq(a) { var o = []; a.forEach(function (c) { if (o.indexOf(c) < 0) o.push(c); }); return o; }
+
+  var seed = 7;
+  function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  function randInts(n) { var a = []; for (var i = 0; i < n; i++) a.push(Math.floor(rnd() * 7) - 3); return a; }
+
+  function compute(P, data) {
+    var outShape = P.out.split('').map(function (c) { return P.size[c]; });
+    var res = new Array(prod(outShape)).fill(0);
+    var L = P.letters, n = L.length, idx = new Array(n).fill(0), pos = {};
+    L.forEach(function (c, i) { pos[c] = i; });
+    var total = prod(L.map(function (c) { return P.size[c]; }));
+    function flat(sub, shape) { var o = 0; for (var k = 0; k < sub.length; k++) o = o * shape[k] + idx[pos[sub[k]]]; return o; }
+    for (var it = 0; it < total; it++) {
+      var r = it;
+      for (var k = n - 1; k >= 0; k--) { idx[k] = r % P.size[L[k]]; r = Math.floor(r / P.size[L[k]]); }
+      var p = 1;
+      for (var t = 0; t < P.ins.length; t++) p *= data[t][flat(P.ins[t], P.shapes[t])];
+      res[flat(P.out, outShape)] += p;
+    }
+    return { shape: outShape, vals: res };
+  }
+
+  function tensorHTML(vals, shape, label) {
+    var h = '<div class="eb-tensor"><div class="eb-tlabel">' + esc(label) + ' <span class="muted">' + shapeStr(shape) + '</span></div>';
+    if (shape.length === 0) return h + '<table class="eb-mat"><tr><td>' + vals[0] + '</td></tr></table></div>';
+    if (shape.length === 1) return h + '<table class="eb-mat"><tr>' + vals.map(function (v) { return '<td>' + v + '</td>'; }).join('') + '</tr></table></div>';
+    var R = shape[shape.length - 2], C = shape[shape.length - 1], lead = shape.slice(0, -2), nSl = prod(lead);
+    for (var s = 0; s < nSl; s++) {
+      var li = [], r = s;
+      for (var k = lead.length - 1; k >= 0; k--) { li.unshift(r % lead[k]); r = Math.floor(r / lead[k]); }
+      if (lead.length) h += '<div class="eb-slice muted">[' + li.concat([':', ':']).join(', ') + ']</div>';
+      h += '<table class="eb-mat">';
+      for (var i = 0; i < R; i++) {
+        h += '<tr>';
+        for (var j = 0; j < C; j++) h += '<td>' + vals[s * R * C + i * C + j] + '</td>';
+        h += '</tr>';
+      }
+      h += '</table>';
+    }
+    return h + '</div>';
+  }
+
+  var lastKey = '', data = null;
+  function renderEinsum() {
+    var shapes = el('eb-shapes').value.split(',').map(parseShape);
+    if (el('eb-shapes').value.trim() === '') shapes = [];
+    var P = parseEq(el('eb-eq').value, shapes);
+    var err = el('eb-error');
+    var panels = ['eb-indices', 'eb-loops', 'eb-order-panel', 'eb-example-panel'];
+    if (P.err) {
+      err.hidden = false; err.textContent = P.err;
+      el('eb-stats').innerHTML = ''; el('eb-summary').textContent = '';
+      el('eb-indices').innerHTML = ''; el('eb-loops').firstChild.textContent = '';
+      el('eb-order-panel').hidden = true; el('eb-example-panel').hidden = true;
+      el('eb-eq').classList.add('eb-bad');
+      return;
+    }
+    err.hidden = true; el('eb-eq').classList.remove('eb-bad');
+    var outShape = P.out.split('').map(function (c) { return P.size[c]; });
+    var summed = P.letters.filter(function (c) { return P.out.indexOf(c) < 0; });
+    var iters = prod(P.letters.map(function (c) { return P.size[c]; }));
+    var nOps = P.ins.length;
+    el('eb-stats').innerHTML =
+      '<div class="stat"><b>' + esc(shapeStr(outShape)) + '</b><span>output shape</span></div>' +
+      '<div class="stat"><b>' + fmtN(prod(outShape)) + '</b><span>output entries</span></div>' +
+      '<div class="stat"><b>' + fmtN(iters * Math.max(nOps, 1)) + '</b><span>FLOPs as one loop (' + fmtN(iters) + ' iterations)</span></div>';
+    var full = P.ins.join(',') + '->' + P.out;
+    el('eb-summary').innerHTML = (P.implicit ? 'Implicit output: this means <code>' + esc(full) + '</code>. ' : '') +
+      (summed.length ? 'Summed away: <b>' + summed.join(', ') + '</b>. ' : 'Nothing is summed: every letter is kept, so this only rearranges or multiplies entries. ') +
+      (P.out.length ? 'Kept, in order: <b>' + P.out.split('').join(', ') + '</b>.' : 'The output is a single number (a scalar).');
+
+    var rows = '<thead><tr><th>Letter</th><th>Size</th><th>Appears in</th><th>Role</th></tr></thead><tbody>';
+    P.letters.forEach(function (c) {
+      var w = P.where[c], inputs = uniq(w), inOut = P.out.indexOf(c) >= 0;
+      var role = !inOut ? 'summed (contracted)' : inputs.length > 1 ? 'kept, shared: a batch index' : 'kept (free)';
+      var diag = w.length > inputs.length ? ' · repeated inside one input: walks the diagonal' : '';
+      rows += '<tr><td class="mono">' + c + '</td><td class="mono">' + P.size[c] + '</td><td>' + inputs.map(function (i) { return 'input ' + (i + 1); }).join(', ') + (inOut ? ', output' : '') + '</td><td>' + role + diag + '</td></tr>';
+    });
+    el('eb-indices').innerHTML = rows + '</tbody>';
+
+    var names = ['A', 'B', 'C', 'D', 'E', 'F'];
+    var code = 'out = zeros' + shapeStr(outShape) + '\n', ind = '';
+    P.letters.forEach(function (c) { code += ind + 'for ' + c + ' in range(' + P.size[c] + '):' + (P.out.indexOf(c) < 0 ? '      # summed' : '') + '\n'; ind += '    '; });
+    var term = P.ins.map(function (s, i) { return (names[i] || 'X' + i) + (s.length ? '[' + s.split('').join(', ') + ']' : ''); }).join(' * ');
+    code += ind + 'out' + (P.out.length ? '[' + P.out.split('').join(', ') + ']' : '') + ' += ' + term;
+    el('eb-loops').firstChild.textContent = code;
+
+    var op = el('eb-order-panel');
+    if (nOps >= 2 && nOps <= 4) {
+      op.hidden = false;
+      var ords = orders(P);
+      var left = null;
+      ords.forEach(function (o) { var nm = o.steps.map(function (s) { return s.a + s.b; }).join('|'); if (nm === leftKey(nOps)) left = o; });
+      el('eb-order-note').innerHTML = nOps === 2
+        ? 'Two inputs give one pairwise contraction. Its cost is 2 × the product of the sizes of all its letters.'
+        : 'Each row is one order of pairwise contractions (A, B, C, D are the inputs in order). The cheapest is highlighted. ' +
+          (left ? 'Plain left to right, which <code>torch.einsum</code> uses without opt_einsum, costs ' + fmtN(left.total) + ' FLOPs; the best order costs ' + fmtN(ords[0].total) + (left.total > ords[0].total ? ' (' + fmtN(left.total / ords[0].total) + ' times less).' : ', the same.') : '') +
+          (ords[ords.length - 1].total > ords[0].total ? ' The most expensive order costs ' + fmtN(ords[ords.length - 1].total) + ' FLOPs, ' + fmtN(ords[ords.length - 1].total / ords[0].total) + ' times the best.' : '');
+      var t = '<thead><tr><th>Order</th><th>Steps (result letters)</th><th>FLOPs</th></tr></thead><tbody>';
+      ords.slice(0, 15).forEach(function (o, i) {
+        var expr = o.steps.length ? o.steps[o.steps.length - 1].a + ' · ' + o.steps[o.steps.length - 1].b : '';
+        t += '<tr' + (i === 0 ? ' class="eb-best"' : '') + '><td class="mono">' + esc(expr.replace(/^\((.*)\)$/, '$1')) + '</td><td class="mono">' +
+          o.steps.map(function (s) { return esc(s.a + ' · ' + s.b) + ' → ' + (s.res || 'scalar'); }).join('<br>') + '</td><td class="mono">' + fmtN(o.total) + (i === 0 ? ' (best)' : '') + '</td></tr>';
+      });
+      el('eb-order').innerHTML = t + '</tbody>';
+    } else op.hidden = true;
+
+    var ex = el('eb-example-panel');
+    var small = iters <= 20000 && prod(outShape) <= 64 && shapes.every(function (s) { return prod(s) <= 64; });
+    if (small) {
+      ex.hidden = false;
+      var key = P.ins.join(',') + '|' + shapes.map(shapeStr).join('|');
+      if (key !== lastKey || !data) { data = shapes.map(function (s) { return randInts(prod(s)); }); lastKey = key; }
+      var r = compute(P, data);
+      var h = '<div class="eb-tensors">';
+      shapes.forEach(function (s, i) { h += tensorHTML(data[i], s, (names[i] || 'X' + i) + ' = "' + P.ins[i] + '"'); });
+      h += tensorHTML(r.vals, r.shape, 'result = "' + P.out + '"') + '</div>';
+      h += '<p class="explain">' + exampleNote(P, r) + '</p>';
+      el('eb-example').innerHTML = h;
+    } else {
+      ex.hidden = false;
+      el('eb-example').innerHTML = '<p class="explain">These shapes are too big to print. Use small sizes (at most 64 entries per tensor) to see real numbers.</p>';
+    }
+  }
+  function leftKey(n) { return n === 3 ? 'AB|(A · B)C' : n === 4 ? 'AB|(A · B)C|((A · B) · C)D' : 'AB'; }
+  function exampleNote(P, r) {
+    var first = P.out.split('').map(function () { return 0; });
+    var summed = P.letters.filter(function (c) { return P.out.indexOf(c) < 0; });
+    if (!summed.length) return 'No letter is summed, so each output entry is a single product of input entries.';
+    if (!P.out) return 'The output is one number. Check it by hand: add the ' + (P.ins.length === 1 ? 'entries' : 'products') + ' over every value of ' + summed.join(', ') + '. You should get ' + r.vals[0] + '.';
+    return 'Check one entry by hand: for output index (' + first.join(', ') + '), fix ' + P.out.split('').join(', ') + ' = 0 and ' +
+      'add the products over every value of ' + summed.join(', ') + '. You should get ' + r.vals[0] + '.';
+  }
+
+  // ---------- broadcasting ----------
+  function renderBcast() {
+    var A = parseShape(el('eb-a').value), B = parseShape(el('eb-b').value);
+    el('eb-a').classList.toggle('eb-bad', !A); el('eb-b').classList.toggle('eb-bad', !B);
+    if (!A || !B) {
+      el('eb-align').innerHTML = ''; el('eb-bstats').innerHTML = '';
+      el('eb-bexplain').textContent = 'Type each shape as whole numbers joined by x, like 3x1 or 8x2048x4096.';
+      return;
+    }
+    var k = Math.max(A.length, B.length);
+    var Ap = new Array(k - A.length).fill(null).concat(A), Bp = new Array(k - B.length).fill(null).concat(B);
+    var R = [], status = [], ok = true, bad = -1;
+    for (var m = 0; m < k; m++) {
+      var a = Ap[m] === null ? 1 : Ap[m], b = Bp[m] === null ? 1 : Bp[m];
+      if (a === b) { R.push(a); status.push(Ap[m] === null || Bp[m] === null ? 'padded 1 matches 1' : 'equal'); }
+      else if (a === 1) { R.push(b); status.push('A stretched (stride 0)'); }
+      else if (b === 1) { R.push(a); status.push('B stretched (stride 0)'); }
+      else { R.push('✗'); status.push('error: ' + a + ' vs ' + b); ok = false; if (bad < 0) bad = m; }
+    }
+    function cell(v) { return v === null ? '<td class="eb-pad">1</td>' : '<td>' + v + '</td>'; }
+    var h = '<thead><tr><th></th>' + R.map(function (_, i) { return '<th>axis ' + i + '</th>'; }).join('') + '</tr></thead><tbody>';
+    h += '<tr><th>A ' + esc(shapeStr(A)) + '</th>' + Ap.map(cell).join('') + '</tr>';
+    h += '<tr><th>B ' + esc(shapeStr(B)) + '</th>' + Bp.map(cell).join('') + '</tr>';
+    h += '<tr class="eb-res"><th>result</th>' + R.map(function (v, i) { return '<td class="' + (v === '✗' ? 'eb-x' : '') + '">' + v + '</td>'; }).join('') + '</tr>';
+    h += '<tr><th>why</th>' + status.map(function (s) { return '<td class="eb-why">' + esc(s) + '</td>'; }).join('') + '</tr></tbody>';
+    el('eb-align').innerHTML = h;
+    if (ok) {
+      var n = prod(R), big = Math.max(prod(A), prod(B));
+      el('eb-bstats').innerHTML = '<div class="stat good"><b>' + esc(shapeStr(R)) + '</b><span>result shape</span></div>' +
+        '<div class="stat"><b>' + fmtN(n) + '</b><span>result entries</span></div>' +
+        '<div class="stat"><b>' + fmtN(prod(A)) + ' + ' + fmtN(prod(B)) + '</b><span>entries actually stored in A and B</span></div>';
+      var warn = '';
+      if (n > big) warn = ' Note: the result is bigger than both inputs (' + fmtN(n) + ' entries). That is right for an outer sum, and a bug if you expected an elementwise result, as in the (B,) minus (B, 1) case.';
+      el('eb-bexplain').textContent = 'These shapes broadcast.' + (A.length !== B.length ? ' Pale 1s were padded on the left of the shorter shape.' : '') + ' Each stretched axis reuses the same stored numbers, so nothing is copied until the result is written.' + warn;
+    } else {
+      el('eb-bstats').innerHTML = '<div class="stat bad"><b>error</b><span>shapes do not broadcast</span></div>';
+      el('eb-bexplain').textContent = 'Axis ' + bad + ' has sizes ' + (Ap[bad]) + ' and ' + (Bp[bad]) + ': they differ and neither is 1. ' +
+        'Fix it by adding a size-1 axis where you mean "the same for every entry", for example b[:, None] or keepdim=True in the reduction that made b.';
+    }
+  }
+
+  // ---------- wiring ----------
+  function setMode(m) {
+    Array.prototype.forEach.call(el('eb-mode').querySelectorAll('button'), function (b) {
+      var on = b.getAttribute('data-m') === m; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var e = m === 'einsum';
+    el('eb-ein-controls').hidden = !e; el('eb-ein-out').hidden = !e;
+    el('eb-bc-controls').hidden = e; el('eb-bc-out').hidden = e;
+    if (e) renderEinsum(); else renderBcast();
+  }
+  el('eb-mode').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) setMode(b.getAttribute('data-m')); });
+  el('eb-presets').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var p = PRESETS[b.getAttribute('data-p')]; el('eb-eq').value = p[0]; el('eb-shapes').value = p[1]; renderEinsum();
+  });
+  el('eb-bpresets').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    el('eb-a').value = b.getAttribute('data-a'); el('eb-b').value = b.getAttribute('data-b'); renderBcast();
+  });
+  ['eb-eq', 'eb-shapes'].forEach(function (id) { el(id).addEventListener('input', renderEinsum); });
+  ['eb-a', 'eb-b'].forEach(function (id) { el(id).addEventListener('input', renderBcast); });
+  el('eb-new').addEventListener('click', function () { data = null; renderEinsum(); });
+  setMode('einsum');
+})();
+</script>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../roadmaps/index.html">Roadmaps</a></li>
+      <li><a href="../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/search.js" defer></script>
+</body>
+</html>
