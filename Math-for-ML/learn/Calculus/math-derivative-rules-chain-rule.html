@@ -476,7 +476,7 @@
       <li>\(\frac{\partial z}{\partial b} = 1\), so \(\frac{\partial L}{\partial b} = -0.1774\).</li>
     </ol>
     <p><strong>Check.</strong> A central difference on \(w\) with \(h = 10^{-6}\) gives \(-0.354894\), and PyTorch's autograd gives \(-0.3549\) and \(-0.1774\). Both gradients are negative, so a gradient descent step <em>increases</em> \(w\) and \(b\), pushing \(a\) up toward the target 1. With \(\eta = 1\): \(w = 0.855\), \(b = -0.323\), and the new loss is \(0.040\), less than a third of the old one.</p>
-    <p>Notice the reuse: \(\frac{\partial L}{\partial z}\) was computed once and then used for both \(w\) and \(b\). In a real network, each layer receives "the gradient with respect to my output", multiplies by its local derivatives, and passes "the gradient with respect to my input" to the layer before. With vectors and matrices instead of single numbers, the same steps become matrix products (the <a href="../../math-for-ml.html#syllabus">backpropagation by hand</a> page later in this part does a full two-layer network).</p>
+    <p>Notice the reuse: \(\frac{\partial L}{\partial z}\) was computed once and then used for both \(w\) and \(b\). In a real network, each layer receives "the gradient with respect to my output", multiplies by its local derivatives, and passes "the gradient with respect to my input" to the layer before. With vectors and matrices instead of single numbers, the same steps become matrix products (the <a href="math-backpropagation-by-hand.html">backpropagation by hand</a> page does a full two-layer network, and the <a href="../../../Interactive Labs/backprop.html">Backprop Lab</a> lets you step through it).</p>
   </section>
 
   <section id="residual">
@@ -642,7 +642,7 @@ print(t.grad)                                  # tensor(9.5367e-07) = 0.25**10</
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="math-limits-derivatives.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Limits, Continuity &amp; Derivatives</span></a>
     <a class="prev-next-next" href="math-partial-derivatives-gradients.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Partial Derivatives &amp; Gradients</span></a>
-    <p class="prev-next-step">Page 15 of 18 in the suggested reading order</p>
+    <p class="prev-next-step">Page 15 of 20 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 

@@ -83,6 +83,8 @@
       <li><a href="Calculus/math-partial-derivatives-gradients.html">Partial Derivatives &amp; Gradients</a>: many inputs, the steepest direction and gradient descent</li>
       <li><a href="Calculus/math-jacobians-hessians.html">Jacobians &amp; Hessians</a>: all the first derivatives of a layer, and all the second derivatives of a loss</li>
       <li><a href="Calculus/math-taylor-series.html">Taylor Series</a>: copy a function with a line or a parabola, and get Newton's method</li>
+      <li><a href="Calculus/math-matrix-calculus.html">Matrix Calculus</a>: gradients of whole matrices, with shapes, from linear layers to attention</li>
+      <li><a href="Calculus/math-backpropagation-by-hand.html">Backpropagation by Hand</a>: a two-layer network, every forward and backward number worked</li>
     </ol>
   </section>
 
@@ -120,8 +122,10 @@
       <li><a href="Calculus/math-partial-derivatives-gradients.html"><strong>Partial Derivatives &amp; Gradients</strong></a>: contour lines, partial derivatives as slices, the gradient vector, directional derivatives and steepest ascent, tangent planes, the multivariable chain rule, gradients of MSE, logistic regression and softmax cross-entropy, gradient descent and the 2 over lambda max limit, saddle points, steepest descent under other norms (sign descent, Lion, Muon) <span class="chip chip-trend">trending</span></li>
       <li><a href="Calculus/math-jacobians-hessians.html"><strong>Jacobians &amp; Hessians</strong></a>: the Jacobian matrix and its shape rule, the best linear map, the Jacobian determinant and volume, layer and softmax Jacobians, the chain rule as a product of Jacobians, JVPs and VJPs (forward and reverse mode), the Hessian, the second-derivative test, loss Hessians and sharpness, Gauss-Newton and the Fisher, Hessian-vector products and Hutchinson's trace estimate, with MeanFlow's JVP and Jacobian sparse autoencoders as 2025 examples</li>
       <li><a href="Calculus/math-taylor-series.html"><strong>Taylor Series: Linear &amp; Quadratic Approximation</strong></a>: tangent lines and parabolas, the full series and the five series to know, remainders and the radius of convergence, finite differences and their errors, the multivariable second-order model, the best step size on a quadratic, Newton's method, Gauss-Newton and Levenberg-Marquardt, KL and the Fisher, GRPO's k3 estimator, OBS and GPTQ saliency, then full Gauss-Newton for LLMs, TaylorSeer caching and Taylor linear attention</li>
+      <li><a href="Calculus/math-matrix-calculus.html"><strong>Matrix Calculus: Gradients of Common Expressions</strong></a>: the shape rule and layout conventions, index notation, differentials and the trace trick, a table of must-know gradients, linear-layer gradients and why they are low rank, LoRA's gradients, gradients of einsums, broadcasting, softmax with cross-entropy, the RMSNorm gradient, the full attention backward pass with FlashAttention's trick and FlashAttention-4 (2026), log det and inverses for Gaussians, and checking any gradient</li>
+      <li><a href="Calculus/math-backpropagation-by-hand.html"><strong>Backpropagation by Hand</strong></a>: forward, save, backward; a two-layer ReLU network with softmax cross-entropy worked number by number, a finite-difference check, one gradient step, the batch form, gates (add, multiply, max, copy), residual connections, the 6N rule, activation memory and checkpointing, splitting the backward pass in zero-bubble pipelines and DeepSeek-V3's DualPipe, and Cut Cross-Entropy</li>
     </ul>
-    <p>Next: matrix calculus. See the <a href="../math-for-ml.html#syllabus">syllabus</a>.</p>
+    <p>Next: automatic differentiation (forward and reverse mode). See the <a href="../math-for-ml.html#syllabus">syllabus</a>.</p>
   </section>
 
   <section>
@@ -134,6 +138,7 @@
       <li><a href="../../Interactive Labs/einsum-broadcasting.html"><strong>Einsum &amp; Broadcasting lab</strong></a>: type an einsum and shapes to see the loops, the output shape, the cost and the cheapest contraction order, then line up two shapes to see why they broadcast</li>
       <li><a href="../../Interactive Labs/gradient-descent.html"><strong>Gradient Descent Playground</strong></a>: click a start point on a loss surface and watch gradient descent, momentum, sign descent and Adam walk downhill, with the curvature and the stable learning-rate limit</li>
       <li><a href="../../Interactive Labs/taylor-newton.html"><strong>Taylor &amp; Newton lab</strong></a>: raise the order of a Taylor polynomial and watch it hug the curve or fly apart past the radius of convergence, then race Newton's method against gradient descent and fix a bad start with damping</li>
+      <li><a href="../../Interactive Labs/backprop.html"><strong>Backprop lab</strong></a>: step through the forward and backward pass of a small network one operation at a time, edit any weight or input, and check every gradient against a finite difference</li>
     </ul>
   </section>
 

@@ -457,9 +457,19 @@ window.EKB_ROADMAPS["research-engineer"] = {
      "type": "lab",
      "href": "Interactive Labs/taylor-newton.html",
      "title": "Taylor & Newton Lab"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-matrix-calculus.html",
+     "title": "Matrix Calculus: Gradients of Common Expressions"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html",
+     "title": "Backpropagation by Hand"
     }
    ],
-   "gap": "Math for ML Part 2 continues: matrix calculus, backpropagation in full, automatic differentiation"
+   "gap": "Math for ML Part 2 continues: automatic differentiation"
   },
   "probability-stats": {
    "title": "Probability and statistics",
@@ -664,6 +674,16 @@ window.EKB_ROADMAPS["research-engineer"] = {
      "type": "external",
      "href": "https://karpathy.ai/zero-to-hero.html",
      "title": "Neural Networks: Zero to Hero (Andrej Karpathy)"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html",
+     "title": "Backpropagation by Hand"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/backprop.html",
+     "title": "Backprop Lab"
     }
    ]
   },

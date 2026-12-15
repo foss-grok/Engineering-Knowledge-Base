@@ -368,6 +368,7 @@
     </ul>
     <p>The rule of thumb: <strong>few inputs, many outputs: forward mode. Many inputs, one output: reverse mode.</strong> A loss has one output and billions of inputs (the weights), so training uses reverse mode. Both cost a small constant times one forward pass, and neither ever builds a full Jacobian. A layer only needs to know how to compute \(J\mathbf{v}\) or \(\mathbf{u}^\top J\) for its own Jacobian, which for the layers above is a matrix product, an element-wise product, or \(\mathbf{p} \odot (\mathbf{u} - (\mathbf{u} \cdot \mathbf{p})\mathbf{1})\) for softmax.</p>
     <p>That last formula is the softmax VJP: \(\mathbf{u}^\top(\operatorname{diag}(\mathbf{p}) - \mathbf{p}\mathbf{p}^\top)\). Here \(\odot\) is element-wise multiplication and \(\mathbf{1}\) is the all-ones vector. It costs \(O(m)\) instead of the \(O(m^2)\) of building \(J\), which matters for a vocabulary of 150,000 tokens.</p>
+    <p>For the VJPs of whole layers with matrix inputs (linear layers, softmax with cross-entropy, RMSNorm and attention), see <a href="math-matrix-calculus.html">matrix calculus for ML</a>, which writes each one with its shapes. <a href="math-backpropagation-by-hand.html">Backpropagation by hand</a> then chains them through a full network with numbers.</p>
     <p><strong>Worked.</strong> For \(\mathbf{f}(x, y) = (x^2 y, 5x + \sin y)\) at \((1, 0)\), the JVP with \(\mathbf{v} = (1, 0)\) is \(J\mathbf{v} = (0, 5)\), column 1 of \(J\). The VJP with \(\mathbf{u} = (1, 0)\) is \(\mathbf{u}^\top J = (0, 1)\), row 1 of \(J\). A JVP picks out a combination of columns, a VJP a combination of rows.</p>
     <h3>JVPs in one-step generative models <span class="chip chip-trend">trending</span></h3>
     <p>Forward mode is having a moment. <strong>MeanFlow</strong> (Geng, Deng, Bai, Kolter and He, May 2025, NeurIPS 2025) trains an image generator that needs only one network evaluation per sample. Flow matching learns an instantaneous velocity \(v\) and must integrate it over many steps. MeanFlow instead learns the <em>average</em> velocity \(u(\mathbf{z}_t, r, t)\) between times \(r\) and \(t\), and differentiates its definition to get a training target:</p>
@@ -749,7 +750,7 @@ print(torch.einsum('bi,ij,bj->b', V, H, V).mean(), H.trace())   # 11.0588 vs 11.
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="math-partial-derivatives-gradients.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Partial Derivatives &amp; Gradients</span></a>
     <a class="prev-next-next" href="math-taylor-series.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Taylor Series</span></a>
-    <p class="prev-next-step">Page 17 of 18 in the suggested reading order</p>
+    <p class="prev-next-step">Page 17 of 20 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 

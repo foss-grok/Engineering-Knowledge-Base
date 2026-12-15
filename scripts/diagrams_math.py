@@ -2351,6 +2351,199 @@ def taylorseer_fig():
     return f, TS, "Reusing a cached feature ignores how it moves. A Taylor forecast from the last full steps follows the trend."
 
 
+MC = CA + "math-matrix-calculus.html"
+BP = CA + "math-backpropagation-by-hand.html"
+
+
+def mc_linear_shapes():
+    f = Figure("m-mc-linear-shapes", 760, 400, "The gradients of a linear layer, built from shapes",
+               "Top row: the weight gradient. X transpose, of shape d_in by B, times the upstream gradient G, of shape B by d_out, gives "
+               "dL/dW, of shape d_in by d_out, the same shape as W. The batch size B is summed away. Bottom row: the input gradient. "
+               "G, of shape B by d_out, times W transpose, of shape d_out by d_in, gives dL/dX, of shape B by d_in, the same shape as X.")
+    u = 24
+
+    def mat(x, y, w, h, cls, label, lcls="dg-t"):
+        f.rect(x, y, w * u, h * u, cls, rx=2)
+        f.text(x + w * u / 2, y - 12, label, lcls)
+
+    # row 1: X^T G = dW
+    y1 = 62
+    mat(40, y1, 2, 4, "dg-fill-0", "Xᵀ: dᵢₙ × B")
+    f.text(146, y1 + 2 * u + 6, "×", "dg-t", px=18)
+    mat(176, y1, 3, 2, "dg-fill-2", "G: B × dₒᵤₜ", "dg-c2")
+    f.text(290, y1 + 2 * u + 6, "=", "dg-t", px=20)
+    mat(326, y1, 3, 4, "dg-fill-1", "∂L/∂W: dᵢₙ × dₒᵤₜ", "dg-c1")
+    f.text(440, y1 + 22, "weight gradient", "dg-n", "start")
+    f.text(440, y1 + 44, "B, the batch, is summed away", "dg-s", "start")
+    f.text(440, y1 + 64, "a sum of B outer products xₙgₙᵀ,", "dg-s", "start")
+    f.text(440, y1 + 84, "so its rank is at most B", "dg-s", "start")
+    # row 2: G W^T = dX
+    y2 = 250
+    mat(40, y2, 3, 2, "dg-fill-2", "G: B × dₒᵤₜ", "dg-c2")
+    f.text(146, y2 + u + 6, "×", "dg-t", px=18)
+    mat(176, y2, 4, 3, "dg-fill-0", "Wᵀ: dₒᵤₜ × dᵢₙ")
+    f.text(314, y2 + u + 6, "=", "dg-t", px=20)
+    mat(346, y2, 4, 2, "dg-fill-3", "∂L/∂X: B × dᵢₙ", "dg-c3")
+    f.text(470, y2 + 18, "input gradient", "dg-n", "start")
+    f.text(470, y2 + 40, "passed to the layer below", "dg-s", "start")
+    f.text(470, y2 + 60, "dₒᵤₜ is summed away", "dg-s", "start")
+    f.text(380, 382, "Each result has the shape of the thing it is the gradient of. Only one product of X, G and W fits each shape.", "dg-s")
+    return f, MC, "Shapes decide the formulas: the weight gradient must look like W and the input gradient must look like X."
+
+
+def mc_einsum_grad():
+    d = Diagram("m-mc-einsum-grad", 760, 380, "The gradient of an einsum is an einsum with two index strings swapped",
+                "Forward: A with indices i j and B with indices j k combine into C with indices i k, summing over j. Backward for A: the "
+                "upstream gradient dC with indices i k and B with indices j k combine into dA with indices i j, summing over k. A's "
+                "string and C's string trade places. In matrix form dA equals dC times B transpose.")
+    d.group(14, 14, 732, 156, 'FORWARD: einsum("ij,jk->ik", A, B)')
+    d.box("a", 40, 48, 170, 52, "A", ["indices ij"])
+    d.box("b", 40, 108, 170, 52, "B", ["indices jk"])
+    d.box("c", 520, 76, 200, 56, "C = AB", ["indices ik (j summed)"], cls="dg-hl")
+    d.arrow("a", "c", offb=-12)
+    d.arrow("b", "c", offb=12)
+    d.group(14, 186, 732, 156, 'BACKWARD for A: einsum("ik,jk->ij", dC, B)')
+    d.box("dc", 40, 220, 170, 52, "dC", ["indices ik (upstream)"], cls="dg-hl")
+    d.box("b2", 40, 280, 170, 52, "B", ["indices jk"])
+    d.box("da", 520, 248, 200, 56, "dA = dC Bᵀ", ["indices ij (k summed)"], cls="dg-hl-2")
+    d.arrow("dc", "da", offb=-12)
+    d.arrow("b2", "da", offb=12)
+    d.note(380, 366, "Rule: to get the gradient of one input, swap its index string with the output's and feed in the upstream gradient.")
+    return d, MC, "A's string (ij) and the output's string (ik) trade places. The same rule gives dB with einsum(\"ij,ik->jk\", A, dC)."
+
+
+def mc_attn_bwd():
+    d = Diagram("m-mc-attn-bwd", 760, 400, "The attention backward pass, step by step",
+                "Forward, left to right: Q and K make the scores S = Q K transpose over root d, softmax makes P, and P times V makes "
+                "the output O. Backward, right to left: from dO we get dV = P transpose dO and dP = dO V transpose. The softmax rule "
+                "turns dP into dS = P times (dP minus D), with D the row-wise dot product of dO and O. Then dQ = dS K over root d and "
+                "dK = dS transpose Q over root d.")
+    d.group(14, 14, 732, 120, "FORWARD (save O and one number per row)")
+    d.box("qk", 30, 52, 120, 56, "Q, K, V", ["n × d each"])
+    d.box("s", 196, 52, 150, 56, "S = QKᵀ/√d", ["n × n scores"], cls="dg-hl")
+    d.box("p", 392, 52, 150, 56, "P = softmax(S)", ["n × n weights"], cls="dg-hl")
+    d.box("o", 588, 52, 140, 56, "O = PV", ["n × d output"], cls="dg-hl")
+    d.arrow("qk", "s")
+    d.arrow("s", "p")
+    d.arrow("p", "o")
+    d.group(14, 150, 732, 214, "BACKWARD (recompute S and P in blocks)")
+    d.box("do", 588, 186, 140, 56, "dO", ["upstream, n × d"])
+    d.box("dv", 588, 292, 140, 56, "dV = Pᵀ dO", ["n × d"], cls="dg-hl-2")
+    d.box("dp", 380, 186, 160, 56, "dP = dO Vᵀ", ["n × n"], cls="dg-hl-2")
+    d.box("ds", 150, 186, 190, 56, "dS = P ⊙ (dP − D)", ["softmax rule"], cls="dg-hl-2")
+    d.box("dq", 30, 292, 170, 56, "dQ = dS K / √d", ["n × d"], cls="dg-hl-2")
+    d.box("dk", 240, 292, 170, 56, "dK = dSᵀ Q / √d", ["n × d"], cls="dg-hl-2")
+    d.arrow("do", "dv", fa="b", fb="t")
+    d.arrow("do", "dp", fa="l", fb="r")
+    d.arrow("dp", "ds", fa="l", fb="r")
+    d.arrow("ds", "dq", fa="b", fb="t", offa=-60, offb=0, pts=[(185, 242), (185, 267), (115, 267), (115, 292)])
+    d.arrow("ds", "dk", fa="b", fb="t", offa=60, offb=0, pts=[(305, 242), (305, 267), (325, 267), (325, 292)])
+    d.note(500, 280, "D = rowsum(dO ⊙ O)")
+    d.note(500, 298, "no n × n matrix stored")
+    d.note(380, 388, "Backward runs five n × n matrix products (S, dP, dV, dQ, dK) against two in the forward pass: about 2.5 times the FLOPs.")
+    return d, MC, "Two matrix-product rules and one softmax rule give every attention gradient. FlashAttention computes them block by block."
+
+
+def bp_network():
+    d = Diagram("m-bp-network", 760, 250, "Forward and backward pass through the two-layer network",
+                "Four boxes left to right. z1 = W1 x + b1 equals (1, 1, -0.5), and its gradient is (-0.41, 1.64, 0). h = ReLU(z1) equals "
+                "(1, 1, 0), and the gradient arriving at it is (-0.41, 1.64, -2.45). z2 = W2 h + b2 equals (0, 1.5), with gradient p minus "
+                "y = (-0.82, 0.82). The loss box has p = (0.18, 0.82) and L = 1.7014. Values flow right in the forward pass; gradients "
+                "flow left in the backward pass.")
+    d.box("z1", 12, 40, 172, 104, "z₁ = W₁x + b₁", ["= (1, 1, −0.5)", "∂L/∂z₁ =", "(−0.41, 1.64, 0)"], cls="dg-hl")
+    d.box("h", 210, 40, 184, 104, "h = ReLU(z₁)", ["= (1, 1, 0)", "∂L/∂h =", "(−0.41, 1.64, −2.45)"], cls="dg-hl")
+    d.box("z2", 420, 40, 166, 104, "z₂ = W₂h + b₂", ["= (0, 1.5)", "∂L/∂z₂ = p − y", "= (−0.82, 0.82)"], cls="dg-hl")
+    d.box("L", 612, 40, 136, 104, "L = −ln p₁", ["p = (0.18, 0.82)", "L = 1.7014", "∂L/∂L = 1"], cls="dg-hl-2")
+    d.arrow("z1", "h")
+    d.arrow("h", "z2")
+    d.arrow("z2", "L")
+    d.note(380, 24, "input x = (1, 2), correct class 1", cls="dg-n")
+    d.note(380, 176, "Forward (left to right): compute each value and save x, the ReLU mask and h.")
+    d.note(380, 200, "Backward (right to left): ∂L/∂W₂ = (p − y) hᵀ, ∂L/∂h = W₂ᵀ(p − y), mask, ∂L/∂W₁ = (∂L/∂z₁) xᵀ.")
+    d.note(380, 224, "The ReLU blocks unit 3: its −2.45 never reaches z₁, and row 3 of ∂L/∂W₁ is zero.")
+    return d, BP, "Each box shows its forward value (top) and the gradient the backward pass computes for it (bottom)."
+
+
+def bp_gates():
+    d = Diagram("m-bp-gates", 760, 400, "How four basic operations route the upstream gradient g",
+                "Four panels. Add: z = x + y, and both x and y receive g. Multiply: z = x times y; x receives g times y and y receives "
+                "g times x. Max: z = max(x, y) with x = 3 and y = 1; x, the larger, receives g and y receives 0. Copy: x is used by two "
+                "operations that send back g1 and g2; x receives g1 + g2.")
+    def panel(x0, y0, label, a, b, gate, flip=False):
+        d.group(x0, y0, 360, 168, label)
+        if not flip:
+            d.box(a[0], x0 + 18, y0 + 38, 150, 56, a[1], [a[2]])
+            d.box(b[0], x0 + 18, y0 + 102, 150, 56, b[1], [b[2]])
+            d.box(gate[0], x0 + 200, y0 + 68, 144, 58, gate[1], [gate[2]], cls="dg-hl")
+            d.arrow(a[0], gate[0], offb=-12)
+            d.arrow(b[0], gate[0], offb=12)
+        else:
+            d.box(gate[0], x0 + 18, y0 + 68, 150, 58, gate[1], [gate[2]], cls="dg-hl")
+            d.box(a[0], x0 + 200, y0 + 38, 144, 56, a[1], [a[2]])
+            d.box(b[0], x0 + 200, y0 + 102, 144, 56, b[1], [b[2]])
+            d.arrow(gate[0], a[0], offa=-12)
+            d.arrow(gate[0], b[0], offa=12)
+    panel(14, 14, "ADD DISTRIBUTES", ("ax", "x", "gets g"), ("ay", "y", "gets g"), ("ag", "z = x + y", "receives g"))
+    panel(386, 14, "MULTIPLY SWAPS", ("mx", "x", "gets g · y"), ("my", "y", "gets g · x"), ("mg", "z = x · y", "receives g"))
+    panel(14, 198, "MAX ROUTES", ("xx", "x = 3", "gets g"), ("xy", "y = 1", "gets 0"), ("xg", "z = max(x, y)", "receives g"))
+    panel(386, 198, "COPY SUMS", ("c1", "f(x)", "sends back g₁"), ("c2", "k(x)", "sends back g₂"), ("cx", "x", "gets g₁ + g₂"), flip=True)
+    d.note(380, 390, "Arrows show the forward pass. In the backward pass the gradients travel the other way and follow these rules.")
+    return d, BP, "Add copies the gradient, multiply swaps in the other input, max picks the winner, and a value used twice adds its gradients."
+
+
+def bp_memory():
+    f = Figure("m-bp-memory", 740, 360, "Activation memory during one training step, with and without checkpointing",
+               "Memory over time for a 16-layer network. Without checkpointing, memory rises from 0 to 16 layers' worth during the "
+               "forward pass and falls back to 0 during the backward pass, which takes twice as long. With a checkpoint every 4 layers, "
+               "the forward pass keeps only 4 checkpoints. The backward pass rebuilds one 4-layer segment at a time, so memory goes up "
+               "and down in four teeth and never passes 8, but the step takes longer because of the extra forward work.")
+    a = f.axes((70, 30, 620, 240), (0, 64), (0, 17))
+    for v in (4, 8, 12, 16):
+        f.line(a.px(0, v), a.px(64, v), "dg-grid", guard=False, z=0)
+        X, Y = a.px(0, v)
+        f.text(X - 8, Y + 4, str(v), "dg-tick", anchor="end", check=False, tick=True)
+    f.line(a.px(0, 0), a.px(64, 0), "dg-axis", guard=False, z=0)
+    f.line(a.px(0, 0), a.px(0, 17), "dg-axis", guard=False, z=0)
+    plain = [(0, 0), (16, 16), (48, 0)]
+    f.polyline([a.px(*p) for p in plain], "dg-plot")
+    ck = [(0, 0), (16, 4)]
+    m, t = 4, 16
+    for s in range(4):
+        ck += [(t + 4, m + 4), (t + 12, m)]
+        t += 12
+        m -= 1
+        ck.append((t, m))
+    f.polyline([a.px(*p) for p in ck], "dg-plot-2")
+    f.line(a.px(16, 0), a.px(16, 17), "dg-grid", guard=False, z=0)
+    a.label((8, 15.5), "forward", "dg-s")
+    a.label((40, 15.5), "backward", "dg-s")
+    a.label((17.5, 16.2), "no checkpoints: peak 16", "dg-c1", "start")
+    a.label((47, 9.6), "checkpoint every 4 layers:", "dg-c2", "start")
+    a.label((47, 8.4), "peak 8, more compute", "dg-c2", "start")
+    f.text(380, 300, "time in one training step (forward 1 unit per layer, backward 2)", "dg-n")
+    f.text(30, 18, "activation memory (layers' worth)", "dg-n", "start")
+    f.text(370, 336, "Memory peaks when the backward pass starts. Checkpointing lowers the peak by recomputing segments.", "dg-s")
+    return f, BP, "Saved activations pile up during the forward pass and are freed in reverse. Checkpointing halves the peak here at the cost of recomputing."
+
+
+def bp_bw_split():
+    d = Diagram("m-bp-bw-split", 760, 260, "A linear layer's backward pass splits into B and W",
+                "The upstream gradient G feeds two separate products. B computes the input gradient G W, which the layer below (or the "
+                "previous pipeline stage) needs right away, so it is sent immediately. W computes the weight gradient G transpose X, which "
+                "only the optimizer needs at the end of the step, so it can run later, inside an idle bubble.")
+    d.box("g", 16, 92, 150, 60, "G = ∂L/∂Y", ["upstream gradient"])
+    d.box("b", 250, 28, 240, 68, "B: ∂L/∂X = G W", ["input gradient", "needed now"], cls="dg-hl")
+    d.box("w", 250, 150, 240, 68, "W: ∂L/∂W = Gᵀ X", ["weight gradient", "needed only by the optimizer"], cls="dg-hl-2")
+    d.box("send", 570, 34, 176, 56, "send upstream", ["previous stage starts"])
+    d.box("later", 570, 156, 176, 56, "run later", ["fills a pipeline bubble"])
+    d.arrow("g", "b", fa="r", fb="l")
+    d.arrow("g", "w", fa="r", fb="l")
+    d.arrow("b", "send")
+    d.arrow("w", "later", dash=True)
+    d.note(380, 246, "Zero Bubble pipelines (ICLR 2024) and DeepSeek-V3's DualPipe (2024) schedule B and W separately.")
+    return d, BP, "Only B is on the critical path. Deferring W lets pipeline schedules fill idle time with useful work."
+
+
 DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             vec_arrow, vec_add, norm_balls, dot_proj, cos_cases,
             matmul_shapes, lin_map, rotation, order_matters,
@@ -2365,7 +2558,9 @@ DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             product_rule_fig, chain_graph, act_derivs, vanishing_fig, backprop_1d,
             contour_gradient, partial_slice, directional_fig, chain_paths, gd_2d, norm_steepest,
             jac_layout, jac_local, jvp_vjp, hess_critical, gauss_newton,
-            taylor_orders, taylor_radius, newton_steps, quad_lr, taylorseer_fig]
+            taylor_orders, taylor_radius, newton_steps, quad_lr, taylorseer_fig,
+            mc_linear_shapes, mc_einsum_grad, mc_attn_bwd,
+            bp_network, bp_gates, bp_memory, bp_bw_split]
 
 
 def main():

@@ -225,7 +225,7 @@
     </table></div>
     <p>The last row has six axes: layers, keys-or-values, batch, KV heads, tokens and head dimension. Its numel is \(32 \cdot 2 \cdot 1 \cdot 8 \cdot 8192 \cdot 128 = 536{,}870{,}912\) numbers, which at 2 bytes each is exactly 1 GiB. That is how the <a href="../../../Interactive Labs/llm-memory.html">LLM memory lab</a> computes KV cache size: multiply the shape.</p>
     <h3>Is a tensor "more" than an array?</h3>
-    <p>In physics and pure math, a tensor is a multilinear map whose entries change in a fixed way when you change the basis. In ML, "tensor" just means a multi-dimensional array, and nobody changes bases. Everything on this page uses the ML meaning. The idea that carries over is <em>multilinearity</em>: einsum expressions are linear in each input separately, which is why their gradients are einsums too (Part 2 shows this).</p>
+    <p>In physics and pure math, a tensor is a multilinear map whose entries change in a fixed way when you change the basis. In ML, "tensor" just means a multi-dimensional array, and nobody changes bases. Everything on this page uses the ML meaning. The idea that carries over is <em>multilinearity</em>: einsum expressions are linear in each input separately, which is why their gradients are einsums too (<a href="../Calculus/math-matrix-calculus.html#einsum">Matrix Calculus</a> shows this).</p>
   </section>
 
   <section id="memory">
@@ -908,7 +908,7 @@ print(path)                                # ['einsum_path', (1, 2), (0, 1)]: co
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="math-lu-qr-cholesky.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">LU, QR &amp; Cholesky Decompositions</span></a>
     <a class="prev-next-next" href="../Calculus/math-limits-derivatives.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Limits, Continuity &amp; Derivatives</span></a>
-    <p class="prev-next-step">Page 13 of 18 in the suggested reading order</p>
+    <p class="prev-next-step">Page 13 of 20 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 
