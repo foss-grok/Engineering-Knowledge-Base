@@ -610,9 +610,17 @@
           "type": "external",
           "href": "https://mml-book.github.io/",
           "title": "Mathematics for Machine Learning (free book), chapter 5"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Calculus/math-matrix-calculus.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html"
         }
       ],
-      "gap": "Math for ML Part 2 continues: matrix calculus, backpropagation in full, integrals and expectations"
+      "gap": "Math for ML Part 2 continues: automatic differentiation, integrals and expectations"
     },
     "probability": {
       "title": "Probability and statistics",
@@ -963,6 +971,14 @@
           "type": "external",
           "href": "https://d2l.ai/",
           "title": "Dive into Deep Learning (free book)"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/backprop.html"
         }
       ]
     },

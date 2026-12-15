@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <title>MLOps Engineer Roadmap 2026: From Zero to Running ML and LLM Systems in Production | Roadmaps</title>
+  <meta name="description" content="A free, interactive MLOps engineer roadmap from zero: Python, Linux, networking and SQL, enough ML and LLM basics, Docker, Kubernetes and GPUs, cloud, Terraform, CI/CD and GitOps, data pipelines and feature stores, experiment tracking, ML pipelines, evaluation gates and model registries, model and LLM serving, inference gateways, monitoring, drift, incidents, cost, supply chain security and guardrails. Then LLMOps, ML platform, GPU infrastructure and data platform tracks. Progress saves in your browser.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/roadmap.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="canonical" href="https://engineering.msaqlain.com/roadmaps/mlops-engineer.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MLOps Engineer Roadmap 2026: From Zero to Running ML and LLM Systems in Production | Roadmaps">
+  <meta property="og:description" content="A free, interactive MLOps engineer roadmap from zero: Python, Linux, networking and SQL, enough ML and LLM basics, Docker, Kubernetes and GPUs, cloud, Terraform, CI/CD and GitOps, data pipelines and feature stores, experiment tracking, ML pipelines, evaluation gates and model registries, model and LLM serving, inference gateways, monitoring, drift, incidents, cost, supply chain security and guardrails. Then LLMOps, ML platform, GPU infrastructure and data platform tracks. Progress saves in your browser.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/roadmaps/mlops-engineer.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MLOps Engineer Roadmap 2026: From Zero to Running ML and LLM Systems in Production | Roadmaps">
+  <meta name="twitter:description" content="A free, interactive MLOps engineer roadmap from zero: Python, Linux, networking and SQL, enough ML and LLM basics, Docker, Kubernetes and GPUs, cloud, Terraform, CI/CD and GitOps, data pipelines and feature stores, experiment tracking, ML pipelines, evaluation gates and model registries, model and LLM serving, inference gateways, monitoring, drift, incidents, cost, supply chain security and guardrails. Then LLMOps, ML platform, GPU infrastructure and data platform tracks. Progress saves in your browser.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","headline":"MLOps Engineer Roadmap","name":"MLOps Engineer Roadmap 2026: From Zero to Running ML and LLM Systems in Production | Roadmaps","description":"A free, interactive MLOps engineer roadmap from zero: Python, Linux, networking and SQL, enough ML and LLM basics, Docker, Kubernetes and GPUs, cloud, Terraform, CI/CD and GitOps, data pipelines and feature stores, experiment tracking, ML pipelines, evaluation gates and model registries, model and LLM serving, inference gateways, monitoring, drift, incidents, cost, supply chain security and guardrails. Then LLMOps, ML platform, GPU infrastructure and data platform tracks. Progress saves in your browser.","url":"https://engineering.msaqlain.com/roadmaps/mlops-engineer.html","mainEntityOfPage":"https://engineering.msaqlain.com/roadmaps/mlops-engineer.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"},"learningResourceType":"Learning roadmap","isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Roadmaps","item":"https://engineering.msaqlain.com/roadmaps/index.html"},{"@type":"ListItem","position":3,"name":"MLOps Engineer","item":"https://engineering.msaqlain.com/roadmaps/mlops-engineer.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="roadmap-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html" aria-label="Engineering Knowledge Base home"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../Math-for-ML/math-for-ml.html">Math for ML</a>
+      <a href="../interview-guide/index.html">Interview Guide</a>
+      <a href="../roadmaps/index.html" aria-current="true">Roadmaps</a>
+      <a href="../Interactive Labs/index.html">Labs</a>
+      <a href="../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../index.html">Home</a> &rsaquo; <a href="index.html">Roadmaps</a> &rsaquo; MLOps Engineer</p>
+  </nav>
+  <h1>MLOps Engineer Roadmap</h1>
+  <p>A path from writing your first Python script to being the engineer who keeps machine learning and LLM systems running in production: pipelines that retrain models, gates that stop bad ones, servers that stay fast and cheap, and dashboards that catch drift before users do. Follow the stages from top to bottom. Click any topic to see what it is, why it matters, what to learn, how long it takes and where to learn it. Tick topics as you finish them; your progress stays in this browser.</p>
+</header>
+
+<main class="wide">
+
+  <section id="how-to-use">
+    <h2>How to Use This Roadmap</h2>
+    <ul class="rm-howto">
+      <li><span class="rm-badge rm-badge-core">Core</span> Learn this. Almost every MLOps engineer job expects it.</li>
+      <li><span class="rm-badge rm-badge-recommended">Recommended</span> Learn it soon. Many teams ask for it.</li>
+      <li><span class="rm-badge rm-badge-optional">Optional</span> Learn it when your team or interests need it.</li>
+      <li><span class="rm-badge rm-badge-trend">Trending</span> New in 2025 and 2026 and showing up in job posts now.</li>
+    </ul>
+    <p>Times assume about 10 hours of study a week. You do not need to finish a stage before peeking at the next one: the arrows show the usual order, and each topic lists what to learn first. A good plan is to do every <strong>core</strong> topic on the main path, build one end-to-end project that retrains, gates, deploys and monitors a model from Git, then pick one specialization at the bottom. The core topics add up to about a year to a year and a half at 10 hours a week; people coming from backend, DevOps or data engineering jobs can skip much of the first stages.</p>
+    <p>Keyboard: press Tab to reach the topics, the arrow keys to move between them, Enter to open one, and Escape to close it.</p>
+  </section>
+
+  <section id="roadmap">
+    <h2>The Roadmap</h2>
+    <div class="rm-app" data-roadmap="mlops-engineer" data-root="../">
+      <p class="rm-nojs">The interactive roadmap needs JavaScript. Every topic is also listed in full below.</p>
+    </div>
+  </section>
+
+  <section id="all-topics">
+    <h2>Every Topic as a List</h2>
+    <p>The same roadmap as plain text, in reading order: for reading on paper, for screen readers, and for searching the page.</p>
+    <details class="rm-list" open>
+      <summary>Show all topics with what to learn and links</summary>
+<!-- roadmap:list:start -->
+<div class="rm-list-body">
+<section class="rm-list-group" id="list-start">
+  <h3>Stage 1: Software and Linux basics</h3>
+  <p>Write Python people can run, use Git and the shell, understand networks, databases and the operating system. Up to about 23 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-python">
+    <h4>Python for automation</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">6 to 8 weeks</span></p>
+    <p><strong>What it is.</strong> Python is the language of both machine learning code and most MLOps tooling. Here it means writing scripts, small services and tests that other people can run.</p>
+    <p><strong>Why it matters.</strong> MLOps engineers glue together training code, pipelines and cloud APIs. Python is asked for in almost every MLOps post.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Functions, modules and packages</li><li>Virtual environments and dependency pinning</li><li>Reading config from files and environment variables</li><li>Calling HTTP APIs</li><li>Writing tests with pytest</li><li>Logging instead of print</li></ul>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://docs.python.org/3/tutorial/" rel="noopener noreferrer">The official Python tutorial</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://docs.pytest.org/en/stable/getting-started.html" rel="noopener noreferrer">pytest: get started</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-io-models-event-loops.html">I/O Models &amp; Event Loops</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-git">
+    <h4>Git and code review</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Git records every change to code and config. Code review is how a team checks a change before it ships.</p>
+    <p><strong>Why it matters.</strong> In MLOps, pipelines, infrastructure and even prompts live in Git, and every deploy starts from a commit.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Commits, branches and merges</li><li>Pull requests and review</li><li>Rebasing and resolving conflicts</li><li>Tags and release branches</li><li>.gitignore and large files</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python">Python for automation</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://git-scm.com/book/en/v2" rel="noopener noreferrer">Pro Git (free book)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#ci">CI/CD and MLOps: continuous integration</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-linux">
+    <h4>Linux and the shell</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Linux runs almost every server, container and GPU machine. The shell is how you inspect and fix them.</p>
+    <p><strong>Why it matters.</strong> When a training job hangs or a disk fills up, you debug it from a terminal on a Linux box.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Files, permissions and users</li><li>Processes, signals and systemd</li><li>Pipes, grep, awk and jq</li><li>Disk, memory and CPU tools</li><li>SSH and tmux</li><li>Bash scripts that fail safely</li></ul>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-processes-threads-scheduling.html">Processes, Threads &amp; CPU Scheduling</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-file-systems-io.html">File Systems &amp; Disk I/O</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-virtual-memory-paging.html">Virtual Memory &amp; Paging</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-disk-full.html">Scenario: The Disk Is Full</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://missing.csail.mit.edu/" rel="noopener noreferrer">The Missing Semester of Your CS Education (MIT)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-networking">
+    <h4>Networking basics</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> How machines find and talk to each other: IP addresses, DNS, TCP, HTTP, TLS and load balancers.</p>
+    <p><strong>Why it matters.</strong> Most production incidents in model serving are network problems: timeouts, DNS, certificates or a bad load balancer rule.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>IP addresses, subnets and ports</li><li>DNS and HTTP</li><li>TCP and timeouts</li><li>TLS certificates</li><li>Load balancers and reverse proxies</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-linux">Linux and the shell</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Computer-Networks/cn-ip-addressing-subnetting-routing.html">IP Addressing, Subnetting &amp; Routing</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Computer-Networks/cn-dns-http.html">DNS &amp; HTTP: From a Name to a Web Page</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Computer-Networks/cn-tls-https-certificates.html">TLS, HTTPS &amp; Certificates</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Computer-Networks/cn-load-balancing-reverse-proxies.html">Load Balancing &amp; Reverse Proxies</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Interactive Labs/subnet-calculator.html">Subnet Calculator, Bit by Bit</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-service-cannot-reach-database.html">Scenario: A Service Cannot Reach Its Database</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-sql">
+    <h4>SQL and databases</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> SQL is how you ask questions of tables. Databases also store run metadata, features and predictions.</p>
+    <p><strong>Why it matters.</strong> Training data, labels and monitoring metrics usually come out of a SQL warehouse, and MLflow and Airflow keep their state in a database.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>SELECT, WHERE, GROUP BY and joins</li><li>Window functions</li><li>Indexes and query plans</li><li>Transactions and locks</li><li>Schema design</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python">Python for automation</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Databases/dbms-sql-aggregation-window-functions.html">SQL Aggregation, GROUP BY &amp; Window Functions</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Databases/dbms-joins-execution.html">SQL Joins &amp; How the Database Executes Them</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Databases/dbms-indexing-btrees-query-plans.html">Indexing, B+ Trees &amp; Query Plans</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Databases/dbms-transactions-isolation-mvcc.html">Transactions, Isolation Levels &amp; MVCC</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-database-lock-waits.html">Scenario: Requests Stuck on Database Locks</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-os-internals">
+    <h4>How the operating system works</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> What happens under your process: scheduling, virtual memory, caches, file systems and system calls.</p>
+    <p><strong>Why it matters.</strong> OOM kills, slow data loaders and noisy neighbours on a GPU node are all operating system problems in disguise.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Processes, threads and scheduling</li><li>Virtual memory and paging</li><li>CPU caches</li><li>File systems and I/O</li><li>System calls</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-linux">Linux and the shell</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-virtual-memory-paging.html">Virtual Memory &amp; Paging</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-cpu-caches-memory-hierarchy.html">CPU Caches &amp; the Memory Hierarchy</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-system-calls.html">System Calls &amp; the Kernel Boundary</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-memory-allocation-gc.html">Memory Allocation &amp; Garbage Collection</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Interactive Labs/cpu-scheduling.html">CPU Scheduling Simulator</a> <span class="rm-link-kind">(interactive labs)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-agentic-coding">
+    <h4>Coding with AI agents</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">1 week</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Using coding agents to write scripts, Terraform, Kubernetes manifests and pipeline code, and reviewing what they produce.</p>
+    <p><strong>Why it matters.</strong> Agents write a lot of infrastructure code now. The skill is giving them clear tasks and catching their mistakes before they reach production.</p>
+    <p><strong>What is new.</strong> Coding agents now write much of the glue code and infrastructure config in a typical team, so reviewing their diffs and limiting what they may run has become a daily skill in 2025 and 2026.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Writing small, testable tasks for an agent</li><li>Reviewing generated infrastructure diffs</li><li>Letting agents run checks, not deploys</li><li>Keeping secrets out of prompts</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-git">Git and code review</a>, <a href="#topic-python">Python for automation</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Agents-and-Protocols/ai-engineering-agents.html">AI Agents and Tool Use</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Agents-and-Protocols/ai-engineering-mcp.html">Model Context Protocol (MCP)</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-ml">
+  <h3>Stage 2: Enough machine learning</h3>
+  <p>Understand the models you run: training, metrics, PyTorch and LLMs. Up to about 11 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-ml-basics">
+    <h4>Machine learning basics</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">4 weeks</span></p>
+    <p><strong>What it is.</strong> Supervised learning, training and test splits, overfitting, common models and how a model turns features into predictions.</p>
+    <p><strong>Why it matters.</strong> You do not need to invent models, but you must understand what data scientists hand you and why a model breaks.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Train, validation and test splits</li><li>Linear and logistic regression</li><li>Trees and gradient boosting</li><li>Overfitting and regularization</li><li>Data leakage</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python">Python for automation</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-classical-ml.html">Classical Machine Learning from Zero</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-trees-ensembles.html">Decision Trees, Random Forests &amp; Gradient Boosting</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/classic-ml.html">Classic ML Refresher for AI Engineers</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-ml-metrics">
+    <h4>Model metrics and evaluation</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Accuracy, precision, recall, AUC, calibration and regression errors, and how to compare two models fairly.</p>
+    <p><strong>Why it matters.</strong> Every promotion gate and every monitoring alert is a metric with a threshold. You set those thresholds.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Precision, recall and F1</li><li>ROC and PR curves</li><li>Calibration</li><li>Offline versus online metrics</li><li>Slices and fairness checks</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-basics">Machine learning basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-metrics.html">LLM Metrics and Observability: Complete Reference</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html">LLM Evaluation: Complete Reference</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-pytorch">
+    <h4>PyTorch and training loops</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> How a neural network is trained in PyTorch: tensors, the model, the loss, the optimizer, checkpoints and data loaders.</p>
+    <p><strong>Why it matters.</strong> Most training jobs you package and schedule are PyTorch. Knowing the loop tells you where memory, time and failures come from.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Tensors and devices</li><li>The training loop</li><li>Saving and loading checkpoints</li><li>DataLoader workers</li><li>Mixed precision at a high level</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-basics">Machine learning basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html">Backpropagation by Hand</a> <span class="rm-link-kind">(math for ml pages)</span></li><li><a href="../Interactive Labs/backprop.html">Backprop Lab</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="https://docs.pytorch.org/tutorials/beginner/basics/intro.html" rel="noopener noreferrer">PyTorch: learn the basics</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-llm-basics">
+    <h4>How LLMs work</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Tokens, transformers, context windows, sampling and the difference between pretraining, fine-tuning and prompting.</p>
+    <p><strong>Why it matters.</strong> LLM services are now a large part of what MLOps teams run, and their costs and failure modes come straight from how they work.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Tokens and tokenizers</li><li>Transformers and attention at a high level</li><li>Context windows and the KV cache</li><li>Sampling settings</li><li>Fine-tuning versus prompting versus RAG</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-pytorch">PyTorch and training loops</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-llms.html">Large Language Models: A Deep Dive</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-tokenization.html">Tokenization</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Interactive Labs/llm-memory.html">Will This LLM Fit on My GPU?</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="../interview-guide/ai-engineer/llm-fundamentals.html">LLM Fundamentals</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-containers">
+  <h3>Stage 3: Containers and Kubernetes</h3>
+  <p>Package everything as images and run it on Kubernetes, including GPUs. Up to about 12 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-docker">
+    <h4>Docker and containers</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> A container packs code, libraries and settings into one image that runs the same everywhere.</p>
+    <p><strong>Why it matters.</strong> Every training job and model server ships as a container image. Image size and build time decide how fast you can deploy.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Dockerfiles, layers and caching</li><li>Multi-stage builds and small images</li><li>CUDA base images</li><li>Docker Compose for local stacks</li><li>Image registries and tags</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-linux">Linux and the shell</a>, <a href="#topic-python">Python for automation</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Docker/docker-fundamentals.html">Docker Fundamentals</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Docker/docker-advanced.html">Advanced Docker</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Docker/containers-under-the-hood.html">How Containers Really Work</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Docker/docker-compose.html">Docker Compose</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/cheatsheets/docker-cli-cheatsheet.html">Docker CLI Cheat Sheet</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-k8s-core">
+    <h4>Kubernetes core</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">4 weeks</span></p>
+    <p><strong>What it is.</strong> Kubernetes runs containers across many machines. You describe what you want in YAML and controllers keep it that way.</p>
+    <p><strong>Why it matters.</strong> Kubernetes is the most common platform for training jobs and model servers, and nearly every MLOps post names it.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Pods, Deployments and Services</li><li>The control plane and controllers</li><li>ConfigMaps and Secrets</li><li>Jobs and CronJobs</li><li>Volumes and storage</li><li>kubectl for debugging</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-docker">Docker and containers</a>, <a href="#topic-networking">Networking basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-architecture.html">Kubernetes Architecture</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-workloads.html">Kubernetes Workloads</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-networking.html">Kubernetes Networking &amp; Services</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-storage.html">Kubernetes Storage</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/cheatsheets/kubectl-cheatsheet.html">kubectl Cheat Sheet</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-k8s-ops">
+    <h4>Probes, autoscaling and rollouts</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Health checks tell Kubernetes when a pod is ready, autoscalers add and remove pods, and rollout strategies replace versions safely.</p>
+    <p><strong>Why it matters.</strong> Model servers load slowly and use a lot of memory, so wrong probes and autoscaling settings cause most serving outages.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Liveness, readiness and startup probes</li><li>Requests and limits</li><li>Horizontal Pod Autoscaler</li><li>Rolling updates and rollbacks</li><li>PodDisruptionBudgets</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-k8s-core">Kubernetes core</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-autoscaling-probes-rollouts.html">Autoscaling, Probes &amp; Rollouts</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-troubleshooting.html">Debugging Pods: Pending, CrashLoopBackOff, ImagePullBackOff</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-pod-oomkilled-memory-leak.html">Scenario: A Pod Keeps Getting OOMKilled</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-errors-during-deploys.html">Scenario: Errors During Every Deploy</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-helm">
+    <h4>Helm, operators and CRDs</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Helm packages a set of Kubernetes manifests as one versioned chart. Operators and custom resources teach Kubernetes new kinds of objects, such as a training job.</p>
+    <p><strong>Why it matters.</strong> Kubeflow, KServe, Ray and most ML tools install as charts and operators. You will read and debug their CRDs.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Charts, values and releases</li><li>Templating without surprises</li><li>Custom resource definitions</li><li>How an operator reconciles</li><li>Installing ML operators</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-k8s-core">Kubernetes core</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-helm-observability.html">Helm &amp; Observability</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-operators-crds.html">Operators &amp; Custom Resources</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/cheatsheets/yaml-recipes-cheatsheet.html">YAML Recipes Cheat Sheet</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-k8s-gpu">
+    <h4>GPUs on Kubernetes</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> How Kubernetes finds, shares and schedules GPUs: device plugins, the GPU Operator, node labels, sharing and gang scheduling.</p>
+    <p><strong>Why it matters.</strong> GPUs are the most expensive thing in the cluster. Idle or badly packed GPUs are the biggest waste an MLOps team can fix.</p>
+    <p><strong>What is new.</strong> Dynamic Resource Allocation became stable in Kubernetes 1.34 (August 2025), giving a standard way to claim and share GPUs and other devices.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Device plugins and the GPU Operator</li><li>Requesting GPUs and node selection</li><li>MIG and time-slicing</li><li>Gang scheduling for multi-node jobs</li><li>Dynamic Resource Allocation (DRA)</li><li>GPU metrics with DCGM</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-k8s-core">Kubernetes core</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html">GPU Scheduling on Kubernetes</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html#dra">GPUs on Kubernetes: Dynamic Resource Allocation</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html#sharing">GPUs on Kubernetes: sharing GPUs</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-scheduling.html">Scheduling: Taints, Affinity, Spreading &amp; Priority</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-infra">
+  <h3>Stage 4: Cloud, infrastructure as code and CI/CD</h3>
+  <p>Build cloud infrastructure from code and ship every change through a pipeline. Up to about 11 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-cloud">
+    <h4>Cloud basics</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Compute, storage, networking and identity on AWS, Google Cloud or Azure, plus their managed ML services.</p>
+    <p><strong>Why it matters.</strong> Most MLOps work runs in a cloud account. You need to know where costs, permissions and limits come from.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Virtual machines and GPU instance types</li><li>Object storage</li><li>VPCs and private networking</li><li>IAM roles and least privilege</li><li>Managed Kubernetes (EKS, GKE, AKS)</li><li>Managed ML platforms</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-linux">Linux and the shell</a>, <a href="#topic-networking">Networking basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html" rel="noopener noreferrer">What is Amazon SageMaker AI?</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://cloud.google.com/vertex-ai/docs/start/introduction-unified-platform" rel="noopener noreferrer">Introduction to Vertex AI</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning" rel="noopener noreferrer">What is Azure Machine Learning?</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-iac">
+    <h4>Infrastructure as code</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> Describing clusters, buckets, networks and permissions in code (Terraform or Pulumi) so they can be reviewed, repeated and rolled back.</p>
+    <p><strong>Why it matters.</strong> MLOps posts ask for Terraform almost as often as for Kubernetes. Clicking in a console does not scale or audit.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Declarative versus imperative</li><li>Terraform plan and apply</li><li>State and locking</li><li>Modules</li><li>Drift and imports</li><li>Running IaC in CI</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-cloud">Cloud basics</a>, <a href="#topic-git">Git and code review</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-infrastructure-as-code.html">Infrastructure as Code</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/devops-infrastructure-as-code.html#state">Infrastructure as code: state</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/devops-infrastructure-as-code.html#ci">Infrastructure as code: in CI</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-cicd">
+    <h4>CI/CD for ML</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Continuous integration runs tests on every change. Continuous delivery builds, checks and ships it. For ML, the pipeline also tests data and models.</p>
+    <p><strong>Why it matters.</strong> A good pipeline is the difference between shipping a model in an hour and shipping it in a month.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>GitHub Actions or GitLab CI</li><li>Unit, integration and data tests</li><li>Building and scanning images</li><li>Environments and approvals</li><li>Model checks inside CI</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-git">Git and code review</a>, <a href="#topic-docker">Docker and containers</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#ci">CI/CD and MLOps: continuous integration</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#cd">CI/CD and MLOps: continuous delivery</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#releases">CI/CD and MLOps: releases</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.github.com/en/actions" rel="noopener noreferrer">GitHub Actions documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-gitops">
+    <h4>GitOps</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Git holds the wanted state of every cluster, and a controller such as Argo CD or Flux keeps the cluster in sync with it.</p>
+    <p><strong>Why it matters.</strong> GitOps gives an audit trail and one-click rollbacks for model servers and pipelines. Argo CD is named in many 2026 MLOps posts.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Pull-based deployment</li><li>Argo CD applications</li><li>Environments as folders or branches</li><li>Promotion by pull request</li><li>Handling secrets in GitOps</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-cicd">CI/CD for ML</a>, <a href="#topic-helm">Helm, operators and CRDs</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#cd">CI/CD and MLOps: continuous delivery</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://argo-cd.readthedocs.io/en/stable/" rel="noopener noreferrer">Argo CD documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-secrets">
+    <h4>Secrets and access</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 week</span></p>
+    <p><strong>What it is.</strong> Keeping API keys, database passwords and cloud credentials out of code, and giving each job only the access it needs.</p>
+    <p><strong>Why it matters.</strong> A leaked key for a model provider or cloud account can cost real money within hours.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Kubernetes Secrets and their limits</li><li>External secret stores</li><li>Workload identity instead of static keys</li><li>Rotation</li><li>Least privilege</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-k8s-core">Kubernetes core</a>, <a href="#topic-cloud">Cloud basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#secrets">CI/CD and MLOps: secrets</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/devops-infrastructure-as-code.html#secrets">Infrastructure as code: secrets</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-config-security.html">Config, Secrets &amp; Security</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-data">
+  <h3>Stage 5: Data and features</h3>
+  <p>Move, version and validate the data models learn from, and serve the same features everywhere. Up to about 9 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-data-pipelines">
+    <h4>Data pipelines and orchestration</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Scheduled jobs that pull, clean and join data into training sets, with retries, backfills and dependencies between steps.</p>
+    <p><strong>Why it matters.</strong> Most model problems start as data problems. Airflow-style orchestration is a standard part of MLOps work.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>DAGs, tasks and schedules</li><li>Idempotent tasks and backfills</li><li>Batch file formats such as Parquet</li><li>Partitioning</li><li>Retries and alerts</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-python">Python for automation</a>, <a href="#topic-sql">SQL and databases</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#reproducible">MLOps: reproducible data and runs</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html" rel="noopener noreferrer">Airflow tutorial: fundamentals</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://parquet.apache.org/docs/" rel="noopener noreferrer">Apache Parquet documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-data-versioning">
+    <h4>Data versioning and lineage</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Recording exactly which data snapshot trained which model, and where each table came from.</p>
+    <p><strong>Why it matters.</strong> Without data versions you cannot reproduce a model, explain a regression or answer an audit.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Immutable snapshots</li><li>DVC, lakeFS or table formats such as Delta and Iceberg</li><li>Lineage graphs</li><li>Linking data versions to runs</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-data-pipelines">Data pipelines and orchestration</a>, <a href="#topic-git">Git and code review</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#reproducible">MLOps: reproducible data and runs</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://dvc.org/doc" rel="noopener noreferrer">DVC documentation</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://iceberg.apache.org/docs/latest/" rel="noopener noreferrer">Apache Iceberg documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-data-quality">
+    <h4>Data validation</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Automatic checks on schemas, ranges, missing values and distributions before data reaches training or serving.</p>
+    <p><strong>Why it matters.</strong> A bad upstream change can silently ruin a model. Validation catches it at the pipeline step instead of in production.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Schema checks</li><li>Range and null checks</li><li>Distribution checks</li><li>Failing a pipeline safely</li><li>Data contracts with upstream teams</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-data-pipelines">Data pipelines and orchestration</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#skew">MLOps: training-serving skew</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.greatexpectations.io/docs/" rel="noopener noreferrer">Great Expectations documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-feature-stores">
+    <h4>Feature stores</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> A shared system that computes features once and serves the same values to training (offline) and to live predictions (online).</p>
+    <p><strong>Why it matters.</strong> Training-serving skew is one of the most common ways a good model fails in production. Feature stores exist to stop it.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Offline and online stores</li><li>Point-in-time correct joins</li><li>Materialization</li><li>Feature freshness</li><li>Feast as an open-source example</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-data-pipelines">Data pipelines and orchestration</a>, <a href="#topic-sql">SQL and databases</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#feature-store">MLOps: feature stores</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#point-in-time">MLOps: point-in-time joins</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.feast.dev/" rel="noopener noreferrer">Feast documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-lifecycle">
+  <h3>Stage 6: Training and the model lifecycle</h3>
+  <p>Track runs, automate retraining and promote only models that pass the gate. Up to about 11 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-tracking">
+    <h4>Experiment tracking</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Logging every training run: code version, data version, settings, metrics and output files, so runs can be compared and repeated.</p>
+    <p><strong>Why it matters.</strong> When someone asks which run made the production model, tracking is how you answer.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Runs, parameters and metrics</li><li>Artifacts and model files</li><li>Comparing runs</li><li>Self-hosting MLflow</li><li>Tracking LLM prompts and traces</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-pytorch">PyTorch and training loops</a>, <a href="#topic-git">Git and code review</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#tracking">MLOps: experiment tracking</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://mlflow.org/docs/latest/ml/" rel="noopener noreferrer">MLflow documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-ml-pipelines">
+    <h4>ML pipelines</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> A repeatable chain of steps (get data, validate, train, evaluate, register) that runs on a schedule or a trigger.</p>
+    <p><strong>Why it matters.</strong> Pipelines turn a notebook into something that can retrain itself. They are the core deliverable of most MLOps teams.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Steps, inputs and outputs</li><li>Kubeflow Pipelines, Airflow or Metaflow</li><li>Caching steps</li><li>Retraining triggers</li><li>Passing artifacts between steps</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-data-pipelines">Data pipelines and orchestration</a>, <a href="#topic-tracking">Experiment tracking</a>, <a href="#topic-k8s-core">Kubernetes core</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#mlops">CI/CD and MLOps: MLOps pipelines</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#kubernetes">MLOps: on Kubernetes</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://www.kubeflow.org/docs/components/pipelines/overview/" rel="noopener noreferrer">Kubeflow Pipelines overview</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-training-jobs">
+    <h4>Running training jobs</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 to 3 weeks</span></p>
+    <p><strong>What it is.</strong> Launching single-GPU and multi-node training on a cluster, with queues, checkpoints, retries and fair sharing between teams.</p>
+    <p><strong>Why it matters.</strong> Long jobs fail. Checkpointing and good scheduling decide whether a failure costs ten minutes or three days.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Kubernetes Jobs and training operators</li><li>Queues and quotas with Kueue</li><li>Ray for distributed Python</li><li>Checkpointing and resuming</li><li>Spot instances and preemption</li><li>Distributed training at a high level</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-k8s-gpu">GPUs on Kubernetes</a>, <a href="#topic-pytorch">PyTorch and training loops</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html#gang">GPUs on Kubernetes: gang scheduling</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Training-Pipeline/ai-engineering-distributed-training.html">Distributed Training</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://kueue.sigs.k8s.io/docs/overview/" rel="noopener noreferrer">Kueue overview</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://docs.ray.io/en/latest/ray-overview/index.html" rel="noopener noreferrer">Ray overview</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-eval-gates">
+    <h4>Evaluation gates</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Automatic checks a new model must pass before promotion: metrics against the current model, slices, latency and, for LLMs, eval suites.</p>
+    <p><strong>Why it matters.</strong> A gate turns &#x27;looks good to me&#x27; into a rule. It is what makes automatic retraining safe.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Champion versus challenger</li><li>Thresholds and slice checks</li><li>Latency and size budgets</li><li>LLM eval suites and judges</li><li>Human sign-off for risky changes</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-metrics">Model metrics and evaluation</a>, <a href="#topic-ml-pipelines">ML pipelines</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#gate">CI/CD and MLOps: the evaluation gate</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html">LLM Evaluation: Complete Reference</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/evaluation.html">Evaluating LLM Apps</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-registry">
+    <h4>Model registry and promotion</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 week</span></p>
+    <p><strong>What it is.</strong> A catalogue of approved model versions with stages or aliases (such as staging and production), owners and lineage.</p>
+    <p><strong>Why it matters.</strong> The registry is the handover point between training and serving, and the place you roll back from.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Registering versions</li><li>Aliases and stages</li><li>Promotion rules</li><li>Model cards and lineage</li><li>Rollback</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-tracking">Experiment tracking</a>, <a href="#topic-eval-gates">Evaluation gates</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#registry">MLOps: model registry</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#promotion">MLOps: promotion</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-serving">
+  <h3>Stage 7: Serving models</h3>
+  <p>Put classic models and LLMs behind fast, safe, cheap endpoints. Up to about 12 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-serving">
+    <h4>Model serving basics</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Putting a model behind an API: loading it once, batching requests, and meeting latency and throughput targets.</p>
+    <p><strong>Why it matters.</strong> Serving is where models meet users. Most MLOps on-call pages are about latency, errors or memory in model servers.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>REST and gRPC endpoints</li><li>Loading models and warm-up</li><li>Dynamic batching</li><li>CPU versus GPU serving</li><li>KServe, Triton or BentoML</li><li>Load testing</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-docker">Docker and containers</a>, <a href="#topic-k8s-ops">Probes, autoscaling and rollouts</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#serving">CI/CD and MLOps: serving</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-deployment.html">Deployment</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://kserve.github.io/website/latest/" rel="noopener noreferrer">KServe documentation</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://fastapi.tiangolo.com/tutorial/" rel="noopener noreferrer">FastAPI tutorial</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-releases">
+    <h4>Safe releases</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Shipping a new model gradually: shadow traffic, canary releases, blue/green switches and A/B tests, with fast rollback.</p>
+    <p><strong>Why it matters.</strong> A model can pass every offline test and still fail on real traffic. Gradual releases limit the damage.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Shadow deployments</li><li>Canary and blue/green</li><li>A/B tests and guardrail metrics</li><li>Feature flags</li><li>Automatic rollback</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-serving">Model serving basics</a>, <a href="#topic-registry">Model registry and promotion</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#releases">CI/CD and MLOps: releases</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-autoscaling-probes-rollouts.html">Autoscaling, Probes &amp; Rollouts</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-batch-inference">
+    <h4>Batch and streaming inference</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Scoring large tables on a schedule, or scoring events as they arrive from a stream, instead of answering live requests.</p>
+    <p><strong>Why it matters.</strong> Many business models (churn, fraud scores, recommendations) are cheaper and simpler as batch jobs.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Batch scoring jobs</li><li>Writing predictions back to tables</li><li>Streaming with Kafka at a high level</li><li>Choosing batch, streaming or online</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-serving">Model serving basics</a>, <a href="#topic-data-pipelines">Data pipelines and orchestration</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Safety-and-System-Design/ai-engineering-system-design.html">AI System Design</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://docs.ray.io/en/latest/data/batch_inference.html" rel="noopener noreferrer">Ray Data: batch inference</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-llm-serving">
+    <h4>LLM serving</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Serving large language models with engines such as vLLM: continuous batching, the KV cache, quantization and tokens per second.</p>
+    <p><strong>Why it matters.</strong> LLM serving costs dominate many AI budgets. Time to first token and throughput per GPU are standard MLOps metrics now.</p>
+    <p><strong>What is new.</strong> Senior MLOps posts in 2026 ask for tuning GPU use, autoscaling and cost for time to first token and throughput on vLLM, TGI or TensorRT-LLM (Valarian post, 2026).</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>vLLM, SGLang or TensorRT-LLM</li><li>Continuous batching and paged KV cache</li><li>Quantization</li><li>Prefix caching</li><li>Time to first token and tokens per second</li><li>Prefill and decode split</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-serving">Model serving basics</a>, <a href="#topic-llm-basics">How LLMs work</a>, <a href="#topic-k8s-gpu">GPUs on Kubernetes</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html">Inference Optimization</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html">Quantization Deep Dive</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html#inference">GPUs on Kubernetes: inference</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Interactive Labs/llm-memory.html">Will This LLM Fit on My GPU?</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="../interview-guide/ai-engineer/inference-serving.html">LLM Inference and Serving</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="https://docs.vllm.ai/en/stable/" rel="noopener noreferrer">vLLM documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-inference-gateway">
+    <h4>Inference gateways and model routing</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">1 to 2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> A gateway in front of many model servers that picks the best replica by queue length and cache contents, and routes requests between models and providers.</p>
+    <p><strong>Why it matters.</strong> Plain round-robin load balancing wastes GPUs for LLMs. Model gateways also handle rate limits, fallbacks and cost tracking.</p>
+    <p><strong>What is new.</strong> The Kubernetes Gateway API Inference Extension defines InferencePool as a service for model servers, and llm-d (v1.1.0, December 2026) builds cache-aware routing and prefill/decode disaggregation on it.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Why round-robin fails for LLMs</li><li>KV-cache-aware routing</li><li>Gateway API and InferencePool</li><li>Model gateways such as LiteLLM</li><li>Rate limits and fallbacks</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-llm-serving">LLM serving</a>, <a href="#topic-networking">Networking basics</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Computer-Networks/cn-load-balancing-reverse-proxies.html">Load Balancing &amp; Reverse Proxies</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Interactive Labs/load-balancing.html">Load Balancing Simulator</a> <span class="rm-link-kind">(interactive labs)</span></li><li><a href="https://gateway-api-inference-extension.sigs.k8s.io/" rel="noopener noreferrer">Gateway API Inference Extension</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://llm-d.ai/" rel="noopener noreferrer">llm-d: Kubernetes-native distributed inference</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://docs.litellm.ai/docs/" rel="noopener noreferrer">LiteLLM documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-observe">
+  <h3>Stage 8: Monitoring and reliability</h3>
+  <p>See problems early, respond calmly and keep costs under control. Up to about 10 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-observability">
+    <h4>Metrics, logs and traces</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Collecting service metrics, logs and request traces, and building dashboards and alerts from them.</p>
+    <p><strong>Why it matters.</strong> You cannot fix what you cannot see. Prometheus, Grafana and OpenTelemetry appear in most MLOps posts.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Latency, traffic, errors and saturation</li><li>Prometheus and Grafana</li><li>Structured logs</li><li>Distributed tracing with OpenTelemetry</li><li>Alerts that people trust</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-k8s-ops">Probes, autoscaling and rollouts</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-helm-observability.html">Helm &amp; Observability</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-slow-api-debugging.html">Scenario: Debugging a Slow API End to End</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://opentelemetry.io/docs/what-is-opentelemetry/" rel="noopener noreferrer">What is OpenTelemetry?</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-drift">
+    <h4>Model monitoring and drift</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Watching what a live model sees and predicts: input drift, prediction drift and, when labels arrive, real accuracy.</p>
+    <p><strong>Why it matters.</strong> Models get worse quietly as the world changes. Drift monitoring is how you find out before users do.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Data drift and concept drift</li><li>PSI and statistical tests</li><li>Delayed labels and proxy metrics</li><li>Per-slice monitoring</li><li>Retraining triggers</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-observability">Metrics, logs and traces</a>, <a href="#topic-ml-metrics">Model metrics and evaluation</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#monitoring">CI/CD and MLOps: monitoring</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-llmops-monitoring.html">LLMOps and Monitoring</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-incidents">
+    <h4>On-call and incident response</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Being on call: runbooks, triage, rollbacks, writing up what happened and fixing the cause.</p>
+    <p><strong>Why it matters.</strong> MLOps teams own production systems. Calm, repeatable incident handling is expected in every senior post.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Runbooks</li><li>Triage: is it the model, the data or the platform?</li><li>Rolling back models and configs</li><li>Blameless post-mortems</li><li>SLOs and error budgets</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-observability">Metrics, logs and traces</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-errors-during-deploys.html">Scenario: Errors During Every Deploy</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-retry-storm.html">Scenario: A Retry Storm Takes the Service Down</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-pod-oomkilled-memory-leak.html">Scenario: A Pod Keeps Getting OOMKilled</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://sre.google/sre-book/table-of-contents/" rel="noopener noreferrer">Site Reliability Engineering (Google, free book)</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-llm-observability">
+    <h4>LLM tracing and evaluation in production</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Tracing every LLM call, retrieval and tool call in a request, scoring outputs for quality and safety, and tracking cost per request.</p>
+    <p><strong>Why it matters.</strong> LLM apps fail in new ways (wrong answers, loops, cost spikes) that plain service metrics do not show.</p>
+    <p><strong>What is new.</strong> MLflow 3 (June 2025) added production tracing for GenAI built on OpenTelemetry, and 2026 MLOps posts ask for trace-level observability of agent steps and tools such as Langfuse and LangSmith.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Traces for prompts, completions and tool calls</li><li>Token usage and cost per request</li><li>Online evals and judges</li><li>Feedback loops</li><li>Langfuse, LangSmith or MLflow tracing</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-observability">Metrics, logs and traces</a>, <a href="#topic-llm-serving">LLM serving</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-llmops-monitoring.html">LLMOps and Monitoring</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Frameworks/ai-engineering-frameworks-langfuse.html">Langfuse</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/llmops-guardrails-security.html">LLMOps, Guardrails, Safety and Security</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="https://mlflow.org/docs/latest/genai/tracing/" rel="noopener noreferrer">MLflow tracing for GenAI</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-cost">
+    <h4>Cost and capacity</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">1 to 2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Knowing what each model, job and team costs, and right-sizing GPUs, autoscaling and token budgets.</p>
+    <p><strong>Why it matters.</strong> GPU and token bills grow fast. FinOps for AI is now listed as a plus in LLMOps posts.</p>
+    <p><strong>What is new.</strong> LLMOps posts in 2026 list FinOps for AI and cost per call as part of the job (WeQuel and Valarian posts, 2026).</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Cost per prediction and per token</li><li>GPU utilization and packing</li><li>Spot and reserved capacity</li><li>Scale to zero</li><li>Budgets and alerts</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-k8s-gpu">GPUs on Kubernetes</a>, <a href="#topic-observability">Metrics, logs and traces</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html#autoscaling">GPUs on Kubernetes: autoscaling</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html#monitoring">GPUs on Kubernetes: monitoring</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-quantization.html">Quantization Deep Dive</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-govern">
+  <h3>Stage 9: Security and governance</h3>
+  <p>Trust what you run, protect LLM apps and keep an audit trail. Up to about 5 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-recommended" id="topic-supply-chain">
+    <h4>Model and container supply chain</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">1 to 2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Making sure the images and model files you run are the ones you built: scanning, signing, provenance and safe file formats.</p>
+    <p><strong>Why it matters.</strong> Model files from hubs can carry malicious code (for example in pickle files), and signed artifacts let you prove where a model came from.</p>
+    <p><strong>What is new.</strong> OpenSSF released Model Signing v1.0 in April 2025, a library and CLI that signs and verifies models of any format with Sigstore.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Image scanning</li><li>SBOMs</li><li>Signing images and models with Sigstore</li><li>safetensors instead of pickle</li><li>Provenance and SLSA</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-docker">Docker and containers</a>, <a href="#topic-registry">Model registry and promotion</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Docker/docker-advanced.html">Advanced Docker</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://openssf.org/blog/2025/04/04/launch-of-model-signing-v1-0-openssf-ai-ml-working-group-secures-the-machine-learning-supply-chain/" rel="noopener noreferrer">OpenSSF: Model Signing v1.0 (April 2025)</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="https://slsa.dev/" rel="noopener noreferrer">SLSA: supply-chain levels for software artifacts</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-guardrails">
+    <h4>Guardrails and AI security</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">1 to 2 weeks</span></p>
+    <p><strong>What it is.</strong> Protecting LLM apps from prompt injection, data leaks and abuse with input and output checks, rate limits and PII masking.</p>
+    <p><strong>Why it matters.</strong> Security reviews now include LLM-specific risks, and MLOps teams run the guardrail services.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Prompt injection</li><li>PII detection and masking</li><li>Input and output filters</li><li>Rate limits and abuse controls</li><li>Red teaming</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-llm-serving">LLM serving</a>, <a href="#topic-secrets">Secrets and access</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Safety-and-System-Design/ai-engineering-safety.html">AI Safety</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/llmops-guardrails-security.html">LLMOps, Guardrails, Safety and Security</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="https://genai.owasp.org/llm-top-10/" rel="noopener noreferrer">OWASP Top 10 for LLM applications</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-governance">
+    <h4>Model governance</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">1 week</span></p>
+    <p><strong>What it is.</strong> Documentation, approvals, audit trails and access rules around models, especially in regulated fields.</p>
+    <p><strong>Why it matters.</strong> Banks, health care and public sector teams must show who approved a model, on what data, and how it is monitored.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Model cards</li><li>Approval workflows</li><li>Audit logs</li><li>Data retention and privacy</li><li>Regulation such as the EU AI Act at a high level</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-registry">Model registry and promotion</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#registry">MLOps: model registry</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://artificialintelligenceact.eu/high-level-summary/" rel="noopener noreferrer">EU AI Act: high-level summary</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-hired">
+  <h3>Stage 10: Show your work and get hired</h3>
+  <p>One end-to-end project and a prepared interview loop. Up to about 10 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-projects">
+    <h4>Projects that prove it</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">4 to 6 weeks</span></p>
+    <p><strong>What it is.</strong> One end-to-end project: a pipeline that retrains a model, gates it, registers it, deploys it with a canary and monitors it, all from Git.</p>
+    <p><strong>Why it matters.</strong> Hiring managers trust a working repo with infrastructure code and dashboards more than a list of tools.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Pipeline, registry and serving in one repo</li><li>Terraform or Helm for everything</li><li>A dashboard and an alert</li><li>A written runbook</li><li>A short design doc</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-releases">Safe releases</a>, <a href="#topic-drift">Model monitoring and drift</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../interview-guide/ai-engineer/project-deep-dive.html">The Project Deep Dive</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/devops-cicd-mlops.html#scenario">CI/CD and MLOps: an end-to-end scenario</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#scenario">MLOps: an end-to-end scenario</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-core" id="topic-interviews">
+    <h4>MLOps interviews</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 to 4 weeks</span></p>
+    <p><strong>What it is.</strong> Rounds usually cover coding, Kubernetes and Linux debugging, ML system design, a project deep dive and behaviour.</p>
+    <p><strong>Why it matters.</strong> Practising each round type is the fastest way to turn skills into an offer.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Python and scripting rounds</li><li>Debugging scenarios</li><li>ML system design</li><li>Project deep dive</li><li>Behavioural stories</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-projects">Projects that prove it</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../interview-guide/ai-engineer/system-design.html">GenAI System Design</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../interview-guide/ai-engineer/inference-serving.html">LLM Inference and Serving</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../interview-guide/ai-engineer/behavioral.html">Behavioral Rounds</a> <span class="rm-link-kind">(interview guide)</span></li><li><a href="../CS-Fundamentals/learn/Scenarios/scenario-slow-api-debugging.html">Scenario: Debugging a Slow API End to End</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-llmops">
+  <h3>Specialization: LLMOps</h3>
+  <p>Run shared LLM, RAG and agent services for other teams. Up to about 8 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-llmops-1">
+    <h4>LLM apps in production</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Running RAG and agent apps: vector databases, embedding updates, MCP servers and agent runtimes.</p>
+    <p><strong>Why it matters.</strong> Many MLOps roles have become LLMOps roles that run shared AI services for other teams.</p>
+    <p><strong>What is new.</strong> 2026 LLMOps posts ask engineers to operate model gateways, MCP servers, vector databases and agent runtimes as shared services (WeQuel and Valarian posts, 2026).</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Vector databases and index updates</li><li>Embedding refresh pipelines</li><li>Agent runtimes and state</li><li>MCP servers</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-llm-serving">LLM serving</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-rag.html">Retrieval-Augmented Generation (RAG)</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-vector-databases.html">Vector Databases</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Agents-and-Protocols/ai-engineering-mcp.html">Model Context Protocol (MCP)</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/rag.html">RAG End to End</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-llmops-2">
+    <h4>CI/CD for prompts, agents and evals</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Versioning prompts and agent configs like code, and running eval regression tests on every change.</p>
+    <p><strong>Why it matters.</strong> A one-word prompt change can break an app. Teams now gate prompt and agent changes the way they gate code.</p>
+    <p><strong>What is new.</strong> 2026 LLMOps posts ask for CI/CD for prompts, agents and evaluations with versioning and regression tests (WeQuel, Valarian).</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Prompt and config versioning</li><li>Eval datasets as tests</li><li>Regression thresholds</li><li>Canary releases for prompts</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-llmops-1">LLM apps in production</a>, <a href="#topic-eval-gates">Evaluation gates</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html">LLM Evaluation: Complete Reference</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Prompting-and-Retrieval/ai-engineering-prompt-engineering.html">Prompt Engineering</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/evaluation.html">Evaluating LLM Apps</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-llmops-3">
+    <h4>Fine-tuning pipelines</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Automating LoRA and full fine-tuning runs: data prep, training, evaluation and deploying adapters.</p>
+    <p><strong>Why it matters.</strong> Teams that fine-tune open-weight models need repeatable pipelines, not one-off notebooks.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Dataset preparation</li><li>LoRA adapters</li><li>Serving many adapters</li><li>Evaluating fine-tunes</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-llmops-2">CI/CD for prompts, agents and evals</a>, <a href="#topic-training-jobs">Running training jobs</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Training-Pipeline/ai-engineering-fine-tuning.html">Fine-Tuning</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../AI Engineer/learn/Training-Pipeline/ai-engineering-post-training.html">Post-Training and Alignment</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../interview-guide/ai-engineer/post-training.html">Fine-Tuning and Post-Training</a> <span class="rm-link-kind">(interview guide)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-platform">
+  <h3>Specialization: ML platform engineering</h3>
+  <p>Build the self-serve platform other ML teams use. Up to about 9 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-platform-1">
+    <h4>ML platform foundations</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Building shared tools other teams use: job runners, registries, serving templates and golden paths.</p>
+    <p><strong>Why it matters.</strong> Platform teams multiply the speed of every model team. It is a common senior MLOps path.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Self-serve training jobs</li><li>Templates and golden paths</li><li>Multi-tenancy and quotas</li><li>Developer experience</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-ml-pipelines">ML pipelines</a>, <a href="#topic-helm">Helm, operators and CRDs</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/mlops-tracking-registry-feature-stores.html#kubernetes">MLOps: on Kubernetes</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-operators-crds.html">Operators &amp; Custom Resources</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-config-security.html">Config, Secrets &amp; Security</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-platform-2">
+    <h4>Building operators and controllers</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Writing your own Kubernetes controllers in Go or Python so the platform can manage new ML objects.</p>
+    <p><strong>Why it matters.</strong> Custom controllers let platform teams turn a long runbook into one YAML object.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>The reconcile loop</li><li>Kubebuilder or kopf</li><li>Status and conditions</li><li>Testing controllers</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-platform-1">ML platform foundations</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-operators-crds.html">Operators &amp; Custom Resources</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://book.kubebuilder.io/" rel="noopener noreferrer">The Kubebuilder book</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-platform-3">
+    <h4>Multi-cluster and hybrid platforms</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Running ML workloads across several clusters, clouds or on-prem and air-gapped sites.</p>
+    <p><strong>Why it matters.</strong> Regulated customers and GPU shortages push teams to spread work across many clusters.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Fleet management</li><li>Multi-cluster scheduling</li><li>Air-gapped installs</li><li>Disaster recovery</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-platform-2">Building operators and controllers</a>, <a href="#topic-gitops">GitOps</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/DevOps/devops-infrastructure-as-code.html#modules">Infrastructure as code: modules</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Databases/dbms-replication-sharding-cap.html">Replication, Sharding &amp; the CAP Theorem</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-gpu">
+  <h3>Specialization: GPU infrastructure</h3>
+  <p>Keep large GPU fleets healthy, shared and fast. Up to about 8 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-core" id="topic-gpu-1">
+    <h4>GPU cluster operations</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-core">Core</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Keeping a GPU fleet healthy: drivers, health checks, failing GPUs, fast networks and storage for training.</p>
+    <p><strong>Why it matters.</strong> Large training runs lose days to a single bad node. GPU operations is a growing, well-paid niche.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Drivers and CUDA versions</li><li>DCGM health checks and XID errors</li><li>InfiniBand and RDMA basics</li><li>Fast storage for checkpoints</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-k8s-gpu">GPUs on Kubernetes</a>, <a href="#topic-training-jobs">Running training jobs</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html#debugging">GPUs on Kubernetes: debugging</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html#monitoring">GPUs on Kubernetes: monitoring</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-file-systems-io.html">File Systems &amp; Disk I/O</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-recommended" id="topic-gpu-2">
+    <h4>Scheduling and sharing at scale</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Queues, priorities, preemption and topology-aware placement so many teams share GPUs fairly.</p>
+    <p><strong>Why it matters.</strong> Good scheduling can raise GPU utilization a lot without buying more hardware.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Kueue and fair sharing</li><li>Priorities and preemption</li><li>Topology-aware placement</li><li>DRA device classes</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-gpu-1">GPU cluster operations</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html#placement">GPUs on Kubernetes: placement</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-gpu-scheduling.html#dra">GPUs on Kubernetes: Dynamic Resource Allocation</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="../Docker-Kubernetes/learn/Kubernetes/kubernetes-scheduling.html">Scheduling: Taints, Affinity, Spreading &amp; Priority</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://kueue.sigs.k8s.io/docs/overview/" rel="noopener noreferrer">Kueue overview</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-gpu-3">
+    <h4>Distributed inference at scale</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">3 weeks</span> <span class="rm-badge rm-badge-trend">Trending</span></p>
+    <p><strong>What it is.</strong> Serving very large models across many GPUs and nodes: tensor parallelism, disaggregated prefill and decode, and shared KV caches.</p>
+    <p><strong>Why it matters.</strong> The largest open-weight models do not fit on one GPU, and splitting prefill from decode raises throughput.</p>
+    <p><strong>What is new.</strong> llm-d (v1.1.0, December 2026) packages prefill/decode disaggregation and KV-cache-aware routing for Kubernetes.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Tensor and pipeline parallel serving</li><li>Prefill/decode disaggregation</li><li>KV cache offload and sharing</li><li>Cache-aware routing</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-gpu-2">Scheduling and sharing at scale</a>, <a href="#topic-inference-gateway">Inference gateways and model routing</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-inference-optimization.html">Inference Optimization</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://llm-d.ai/" rel="noopener noreferrer">llm-d: Kubernetes-native distributed inference</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+<section class="rm-list-group" id="list-dataplat">
+  <h3>Specialization: Data and feature platforms</h3>
+  <p>Fresh, versioned data and labels for every model. Up to about 7 weeks at 10 hours a week if you do every topic.</p>
+  <article class="rm-list-item rm-recommended" id="topic-data-1">
+    <h4>Streaming data for ML</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-recommended">Recommended</span> <span class="rm-time">3 weeks</span></p>
+    <p><strong>What it is.</strong> Using event streams (Kafka and stream processors) to compute fresh features and score events in real time.</p>
+    <p><strong>Why it matters.</strong> Fraud, ads and recommendations need features that are seconds old, not a day old.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Topics, partitions and consumers</li><li>Stream processing basics</li><li>Exactly-once and late data</li><li>Streaming features</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-feature-stores">Feature stores</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../CS-Fundamentals/learn/Operating-Systems/os-io-models-event-loops.html">I/O Models &amp; Event Loops</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://kafka.apache.org/documentation/" rel="noopener noreferrer">Apache Kafka documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-data-2">
+    <h4>Lakehouse and table formats</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Open table formats such as Iceberg and Delta that add versions, schema changes and time travel to files in object storage.</p>
+    <p><strong>Why it matters.</strong> They make training data reproducible and cheap to store at scale.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Iceberg and Delta basics</li><li>Time travel and snapshots</li><li>Schema evolution</li><li>Compaction</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-data-versioning">Data versioning and lineage</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="https://iceberg.apache.org/docs/latest/" rel="noopener noreferrer">Apache Iceberg documentation</a> <span class="rm-link-kind">(outside resources)</span></li><li><a href="../CS-Fundamentals/learn/Databases/dbms-normalization-schema-design.html">Normalization &amp; Schema Design</a> <span class="rm-link-kind">(on this site)</span></li></ul>
+  </article>
+  <article class="rm-list-item rm-optional" id="topic-data-3">
+    <h4>Labeling and feedback loops</h4>
+    <p class="rm-list-meta"><span class="rm-badge rm-badge-optional">Optional</span> <span class="rm-time">2 weeks</span></p>
+    <p><strong>What it is.</strong> Collecting labels and user feedback from production and feeding them back into training sets.</p>
+    <p><strong>Why it matters.</strong> Fresh labels are what keep a model good over time, and LLMs can now help label data.</p>
+    <p><strong>What to learn:</strong></p>
+    <ul><li>Human labeling workflows</li><li>Active learning</li><li>LLM-assisted labeling with checks</li><li>Feedback logging</li></ul>
+    <p><strong>Learn first:</strong> <a href="#topic-data-quality">Data validation</a>, <a href="#topic-drift">Model monitoring and drift</a></p>
+    <p><strong>Learn it here:</strong></p>
+    <ul><li><a href="../AI Engineer/learn/Inference-Deployment-Operations/ai-engineering-evaluation.html">LLM Evaluation: Complete Reference</a> <span class="rm-link-kind">(on this site)</span></li><li><a href="https://labelstud.io/guide/" rel="noopener noreferrer">Label Studio documentation</a> <span class="rm-link-kind">(outside resources)</span></li></ul>
+  </article>
+</section>
+</div>
+<!-- roadmap:list:end -->
+    </details>
+  </section>
+
+  <section id="why-this-order">
+    <h2>Why This Order</h2>
+    <p>The main path follows what MLOps and LLMOps engineer posts asked for in 2026. Almost every post asks for strong Python, Docker and Kubernetes (EKS, GKE, AKS or bare metal), infrastructure as code with Terraform or Pulumi, and CI/CD with tools such as GitHub Actions, GitLab CI or Argo CD. Most add observability with Prometheus, Grafana and OpenTelemetry, model serving with engines such as vLLM, TGI or TensorRT-LLM, canary and blue/green releases, and GPU and cost management. LLM-focused posts add model gateways, vector databases, agent runtimes, CI/CD for prompts and evals, and trace-level monitoring of agent steps. So the map goes from software basics, to containers and infrastructure, to data and the model lifecycle, to serving, to running it all safely.</p>
+    <p>The MLOps path differs from the <a href="ml-engineer.html">ML Engineer roadmap</a> in where the depth goes. It needs only enough modelling to understand what data scientists hand over, and spends that time on infrastructure instead: Kubernetes operations, GPUs, infrastructure as code, GitOps, secrets, on-call work and cost. Compared with the <a href="ai-engineer.html">AI Engineer roadmap</a>, it builds and runs the platform under LLM apps rather than the apps themselves.</p>
+    <p>About a sixth of the topics are new skills marked <span class="rm-badge rm-badge-trend">Trending</span>: coding with agents, Dynamic Resource Allocation for GPUs, LLM serving tuned for time to first token, inference gateways and cache-aware routing, LLM tracing and online evals, cost per call (FinOps for AI), model signing, shared LLM and agent services, CI/CD for prompts and evals, and distributed inference with prefill/decode disaggregation. Each one sits inside the stage or specialization it belongs to.</p>
+    <p class="refer-link"><small>Sources: <a href="https://jobs.lever.co/valarian/924e389c-6cbd-40dc-a3e1-e7f2f4b930ec" rel="noopener noreferrer">Valarian, senior MLOps / LLMOps engineer (2026)</a> &middot; <a href="https://wequel.teamtailor.com/jobs/8775172-llmops-ai-platform-engineer" rel="noopener noreferrer">WeQuel, LLMOps / AI platform engineer (2026)</a> &middot; <a href="https://kubernetes.io/blog/2025/08/27/kubernetes-v1-34-release/" rel="noopener noreferrer">Kubernetes v1.34 release (August 2025)</a> &middot; <a href="https://mlflow.org/blog/mlflow-3-launch/" rel="noopener noreferrer">Announcing MLflow 3 (June 2025)</a> &middot; <a href="https://openssf.org/blog/2025/04/04/launch-of-model-signing-v1-0-openssf-ai-ml-working-group-secures-the-machine-learning-supply-chain/" rel="noopener noreferrer">OpenSSF Model Signing v1.0 (April 2025)</a> &middot; <a href="https://github.com/llm-d/llm-d/releases/tag/v1.1.0" rel="noopener noreferrer">llm-d v1.1.0 (December 2026)</a> &middot; <a href="https://gateway-api-inference-extension.sigs.k8s.io/" rel="noopener noreferrer">Gateway API Inference Extension</a></small></p>
+  </section>
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="index.html">All roadmaps</a> &middot; <a href="ml-engineer.html">ML Engineer Roadmap</a> &middot; <a href="ai-engineer.html">AI Engineer Roadmap</a> &middot; <a href="research-engineer.html">Research Engineer Roadmap</a> &middot; <a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; Kubernetes</a> &middot; <a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a> &middot; <a href="../interview-guide/ai-engineer/index.html">AI Engineer Interview Guide</a> &middot; <a href="../Interactive Labs/index.html">Interactive Labs</a></p>
+    <p><a href="index.html">Back to Roadmaps</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../roadmaps/index.html">Roadmaps</a></li>
+      <li><a href="../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="data/mlops-engineer.js"></script>
+<script src="../assets/roadmap.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/search.js" defer></script>
+</body>
+</html>

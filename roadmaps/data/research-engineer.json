@@ -434,9 +434,17 @@
     {
      "type": "lab",
      "href": "Interactive Labs/taylor-newton.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-matrix-calculus.html"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html"
     }
    ],
-   "gap": "Math for ML Part 2 continues: matrix calculus, backpropagation in full, automatic differentiation"
+   "gap": "Math for ML Part 2 continues: automatic differentiation"
   },
   "probability-stats": {
    "title": "Probability and statistics",
@@ -632,6 +640,14 @@
      "type": "external",
      "href": "https://karpathy.ai/zero-to-hero.html",
      "title": "Neural Networks: Zero to Hero (Andrej Karpathy)"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/backprop.html"
     }
    ]
   },

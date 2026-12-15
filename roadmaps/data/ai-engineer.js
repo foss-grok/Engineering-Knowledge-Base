@@ -642,9 +642,19 @@ window.EKB_ROADMAPS["ai-engineer"] = {
      "type": "external",
      "href": "https://mml-book.github.io/",
      "title": "Mathematics for Machine Learning (free book), chapter 5"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-matrix-calculus.html",
+     "title": "Matrix Calculus: Gradients of Common Expressions"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html",
+     "title": "Backpropagation by Hand"
     }
    ],
-   "gap": "Math for ML Part 2 continues: matrix calculus, backpropagation in full, integrals and expectations"
+   "gap": "Math for ML Part 2 continues: automatic differentiation, integrals and expectations"
   },
   "probability": {
    "title": "Probability and statistics",
@@ -1008,6 +1018,16 @@ window.EKB_ROADMAPS["ai-engineer"] = {
      "type": "external",
      "href": "https://d2l.ai/",
      "title": "Dive into Deep Learning (free book)"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html",
+     "title": "Backpropagation by Hand"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/backprop.html",
+     "title": "Backprop Lab"
     }
    ]
   },
