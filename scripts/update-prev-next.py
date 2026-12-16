@@ -111,6 +111,8 @@ TRACKS = {
         "Calculus/math-taylor-series.html",
         "Calculus/math-matrix-calculus.html",
         "Calculus/math-backpropagation-by-hand.html",
+        "Calculus/math-automatic-differentiation.html",
+        "Calculus/math-integrals-expectations.html",
     ]),
     "interview-guide/ai-engineer": ("index.html", [
         "classic-ml.html",

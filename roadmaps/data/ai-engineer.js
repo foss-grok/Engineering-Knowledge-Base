@@ -652,9 +652,23 @@ window.EKB_ROADMAPS["ai-engineer"] = {
      "type": "math",
      "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html",
      "title": "Backpropagation by Hand"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-automatic-differentiation.html",
+     "title": "Automatic Differentiation"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-integrals-expectations.html",
+     "title": "Integrals and Expectations"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/autodiff.html",
+     "title": "Autodiff Lab"
     }
-   ],
-   "gap": "Math for ML Part 2 continues: automatic differentiation, integrals and expectations"
+   ]
   },
   "probability": {
    "title": "Probability and statistics",
@@ -1028,6 +1042,16 @@ window.EKB_ROADMAPS["ai-engineer"] = {
      "type": "lab",
      "href": "Interactive Labs/backprop.html",
      "title": "Backprop Lab"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-automatic-differentiation.html",
+     "title": "Automatic Differentiation"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/autodiff.html",
+     "title": "Autodiff Lab"
     }
    ]
   },
@@ -1070,6 +1094,11 @@ window.EKB_ROADMAPS["ai-engineer"] = {
      "type": "interview",
      "href": "interview-guide/ai-engineer/ml-coding.html",
      "title": "ML Coding from Scratch"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-automatic-differentiation.html#frameworks",
+     "title": "Automatic Differentiation"
     }
    ]
   },

@@ -367,6 +367,7 @@
       <li><strong>Reverse mode (VJP)</strong> starts from the loss side with the row vector \(\mathbf{u}^\top = 1\): compute \(\mathbf{u}^\top J_3\), then \((\mathbf{u}^\top J_3) J_2\), then \((\ldots) J_1\). One pass gives the gradient with respect to all \(n\) inputs at once. This is backpropagation.</li>
     </ul>
     <p>The rule of thumb: <strong>few inputs, many outputs: forward mode. Many inputs, one output: reverse mode.</strong> A loss has one output and billions of inputs (the weights), so training uses reverse mode. Both cost a small constant times one forward pass, and neither ever builds a full Jacobian. A layer only needs to know how to compute \(J\mathbf{v}\) or \(\mathbf{u}^\top J\) for its own Jacobian, which for the layers above is a matrix product, an element-wise product, or \(\mathbf{p} \odot (\mathbf{u} - (\mathbf{u} \cdot \mathbf{p})\mathbf{1})\) for softmax.</p>
+    <p>The next guide, <a href="math-automatic-differentiation.html#which-mode">automatic differentiation</a>, turns this rule of thumb into working forward and reverse engines, counts their cost and memory, and shows how Hessian-vector products come from running one mode over the other.</p>
     <p>That last formula is the softmax VJP: \(\mathbf{u}^\top(\operatorname{diag}(\mathbf{p}) - \mathbf{p}\mathbf{p}^\top)\). Here \(\odot\) is element-wise multiplication and \(\mathbf{1}\) is the all-ones vector. It costs \(O(m)\) instead of the \(O(m^2)\) of building \(J\), which matters for a vocabulary of 150,000 tokens.</p>
     <p>For the VJPs of whole layers with matrix inputs (linear layers, softmax with cross-entropy, RMSNorm and attention), see <a href="math-matrix-calculus.html">matrix calculus for ML</a>, which writes each one with its shapes. <a href="math-backpropagation-by-hand.html">Backpropagation by hand</a> then chains them through a full network with numbers.</p>
     <p><strong>Worked.</strong> For \(\mathbf{f}(x, y) = (x^2 y, 5x + \sin y)\) at \((1, 0)\), the JVP with \(\mathbf{v} = (1, 0)\) is \(J\mathbf{v} = (0, 5)\), column 1 of \(J\). The VJP with \(\mathbf{u} = (1, 0)\) is \(\mathbf{u}^\top J = (0, 1)\), row 1 of \(J\). A JVP picks out a combination of columns, a VJP a combination of rows.</p>
@@ -750,7 +751,7 @@ print(torch.einsum('bi,ij,bj->b', V, H, V).mean(), H.trace())   # 11.0588 vs 11.
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="math-partial-derivatives-gradients.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Partial Derivatives &amp; Gradients</span></a>
     <a class="prev-next-next" href="math-taylor-series.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Taylor Series</span></a>
-    <p class="prev-next-step">Page 17 of 20 in the suggested reading order</p>
+    <p class="prev-next-step">Page 17 of 22 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 

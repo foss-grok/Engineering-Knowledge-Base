@@ -656,6 +656,8 @@ optimizer.step()
       <div><dt>\(Q^{\pi_\theta}(S_t, A_t)\)</dt><dd>how good that action was: it scales the push</dd></div>
     </dl>
 
+    <p>The math behind this estimator (why the log-derivative trick works, how noisy it is next to the reparameterization trick, and how importance sampling corrects for a rollout policy that differs from the trainer) is worked with numbers in <a href="../../../Math-for-ML/learn/Calculus/math-integrals-expectations.html#grad-of-expectation">Integrals &amp; Expectations</a>.</p>
+
     <div class="callout callout-derivation">
       <strong>Full derivation (policy gradient theorem, "log-derivative trick"):</strong>
       <ol>
