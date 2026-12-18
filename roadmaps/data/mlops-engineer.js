@@ -538,6 +538,11 @@ window.EKB_ROADMAPS["mlops-engineer"] = {
      "type": "external",
      "href": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
      "title": "PyTorch: learn the basics"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-automatic-differentiation.html#frameworks",
+     "title": "Automatic Differentiation"
     }
    ]
   },

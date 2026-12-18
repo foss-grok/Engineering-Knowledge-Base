@@ -138,7 +138,7 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/AI%20Engineer/learn/ai-engineering-learn.html</loc>
@@ -441,6 +441,10 @@
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
+    <loc>https://engineering.msaqlain.com/Interactive%20Labs/autodiff.html</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/backprop.html</loc>
     <lastmod>2026-12-15</lastmod>
   </url>
@@ -462,7 +466,7 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/index.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/linear-systems.html</loc>
@@ -494,103 +498,111 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/taylor-newton.html</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Interactive%20Labs/vectors-matrices.html</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
+    <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-automatic-differentiation.html</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-derivative-rules-chain-rule.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-integrals-expectations.html</loc>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-jacobians-hessians.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-limits-derivatives.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-matrix-calculus.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-partial-derivatives-gradients.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-taylor-series.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Foundations/math-notation-sets-functions.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-eigenvalues-eigenvectors.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-inverse-determinant.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-linear-systems.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-lu-qr-cholesky.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-matrices-linear-maps.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-orthogonality-projections.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-pca.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-span-basis-rank.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-svd-low-rank.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-symmetric-positive-definite.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-tensors-einsum-broadcasting.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/Linear-Algebra/math-vectors-norms-dot-product.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/interview-guide/ai-engineer/agents-mcp.html</loc>
@@ -658,22 +670,26 @@
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/roadmaps/ai-engineer.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://engineering.msaqlain.com/roadmaps/backend-devops-engineer.html</loc>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/roadmaps/index.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/roadmaps/ml-engineer.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/roadmaps/mlops-engineer.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://engineering.msaqlain.com/roadmaps/research-engineer.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
 </urlset>

@@ -2544,6 +2544,286 @@ def bp_bw_split():
     return d, BP, "Only B is on the critical path. Deferring W lets pipeline schedules fill idle time with useful work."
 
 
+# ───────────────────────── Part 2 (calculus): automatic differentiation, integrals and expectations ─────────────────────────
+
+AD = CA + "math-automatic-differentiation.html"
+IN = CA + "math-integrals-expectations.html"
+
+_AD_CENTERS = {"x1": 76, "x2": 236, "v1": 46, "v2": 152, "v3": 258, "v4": 96, "v5": 226}
+_AD_X = {"x1": (20, 130), "x2": (20, 130), "v1": (215, 160), "v2": (215, 160), "v3": (215, 160), "v4": (450, 160), "v5": (450, 160)}
+_AD_TITLES = {"x1": "input x₁", "x2": "input x₂", "v1": "v₁ = ln x₁", "v2": "v₂ = x₁ · x₂", "v3": "v₃ = sin x₂",
+              "v4": "v₄ = v₁ + v₂", "v5": "v₅ = v₄ − v₃"}
+_AD_EDGES = [("x1", "v1", "r", "l", -10, 0), ("x1", "v2", "r", "l", 10, -14), ("x2", "v2", "r", "l", -10, 14),
+             ("x2", "v3", "r", "l", 10, 0), ("v1", "v4", "r", "l", 0, -14), ("v2", "v4", "r", "l", 0, 14),
+             ("v3", "v5", "r", "l", 0, 0), ("v4", "v5", "b", "t", 0, 0)]
+
+
+def _ad_graph(name, title, desc, subs, h, reverse=False, hl_cls="dg-box", note=None):
+    d = Diagram(name, 760, 330, title, desc)
+    for k, sub in subs.items():
+        x, w = _AD_X[k]
+        d.box(k, x, _AD_CENTERS[k] - h / 2, w, h, _AD_TITLES[k], sub, cls=hl_cls if k not in ("v5",) else "dg-hl-2")
+    for a, b, fa, fb, oa, ob in _AD_EDGES:
+        if reverse:
+            d.arrow(b, a, fa=fb, fb=fa, offa=ob, offb=oa, hl=True)
+        else:
+            d.arrow(a, b, fa=fa, fb=fb, offa=oa, offb=ob)
+    for x, y, s, anc in (note or []):
+        d.note(x, y, s, anchor=anc)
+    return d
+
+
+def ad_trace():
+    subs = {"x1": ["= 2"], "x2": ["= 5"], "v1": ["= 0.6931"], "v2": ["= 10"], "v3": ["= −0.9589"], "v4": ["= 10.6931"],
+            "v5": ["= 11.6521 = f"]}
+    d = _ad_graph("m-ad-trace", "The example function as a graph of primitive operations",
+                  "Inputs x1 = 2 and x2 = 5 on the left. v1 = ln x1 = 0.6931, v2 = x1 times x2 = 10 and v3 = sin x2 = -0.9589 in the middle. "
+                  "v4 = v1 + v2 = 10.6931. v5 = v4 - v3 = 11.6521, which is the output f. Arrows show which values each operation reads.",
+                  subs, 60, note=[(380, 316, "Every value depends only on earlier ones, so the trace has no loops.", "middle")])
+    return d, AD, "The trace of f(x₁, x₂) = ln x₁ + x₁x₂ − sin x₂ at (2, 5). The two inputs are v₋₁ and v₀ in the tables above."
+
+
+def ad_forward():
+    subs = {"x1": ["= 2", "tangent 1"], "x2": ["= 5", "tangent 0"], "v1": ["= 0.6931", "tangent 0.5"], "v2": ["= 10", "tangent 5"],
+            "v3": ["= −0.9589", "tangent 0"], "v4": ["= 10.6931", "tangent 5.5"], "v5": ["= 11.6521", "tangent 5.5"]}
+    d = _ad_graph("m-ad-forward", "Forward mode: a tangent travels with every value",
+                  "The same graph with a tangent next to every value, seeded with x1 tangent 1 and x2 tangent 0. Tangents: v1 0.5, v2 5, "
+                  "v3 0, v4 5.5 and v5 5.5. The output tangent 5.5 is the derivative of f with respect to x1. Information flows left to right.",
+                  subs, 72, note=[(380, 316, "Left to right. One pass answers one question: how does f change if x₁ moves? (5.5)", "middle")])
+    return d, AD, "Forward mode with the seed (1, 0). A second pass with the seed (0, 1) would give the other partial derivative, 1.7163."
+
+
+def ad_reverse():
+    subs = {"x1": ["= 2", "adjoint 5.5"], "x2": ["= 5", "adjoint 1.7163"], "v1": ["= 0.6931", "adjoint 1"], "v2": ["= 10", "adjoint 1"],
+            "v3": ["= −0.9589", "adjoint −1"], "v4": ["= 10.6931", "adjoint 1"], "v5": ["= 11.6521", "adjoint 1"]}
+    d = _ad_graph("m-ad-reverse", "Reverse mode: an adjoint travels back from the output",
+                  "The same graph with an adjoint next to every value, starting with 1 at the output v5. Adjoints: v4 1, v3 -1, v2 1, v1 1, "
+                  "x2 1.7163 and x1 5.5. Arrows point from the output back to the inputs. One backward pass gives both partial derivatives.",
+                  subs, 72, reverse=True, note=[(380, 316, "Right to left. One pass gives both partial derivatives: 5.5 and 1.7163.", "middle")])
+    return d, AD, "Reverse mode starts with 1 at the output and walks the trace backwards. Inputs read twice (x₁ and x₂) add two contributions."
+
+
+def ad_modes():
+    f = Figure("m-ad-modes", 760, 330, "Forward mode fills in a Jacobian one column at a time, reverse mode one row at a time",
+               "Two grids of a Jacobian with 3 rows (outputs) and 5 columns (inputs). In the left grid one column is highlighted: a forward-mode "
+               "pass gives one column. In the right grid one row is highlighted: a reverse-mode pass gives one row. The full Jacobian takes "
+               "5 forward passes or 3 reverse passes.")
+    for gx, hi, cls, title in ((40, "col", "dg-fill-1", "Forward mode (JVP): one pass = one column"),
+                               (410, "row", "dg-fill-2", "Reverse mode (VJP): one pass = one row")):
+        f.text(gx + 150, 36, title, "dg-t")
+        for r in range(3):
+            for c in range(5):
+                on = (hi == "col" and c == 1) or (hi == "row" and r == 1)
+                f.rect(gx + c * 60, 60 + r * 46, 56, 42, cls if on else "dg-fill-0", rx=3)
+        f.text(gx + 150, 224, "5 inputs (columns)", "dg-s")
+    f.text(380, 262, "A function with n inputs and m outputs has an m × n Jacobian J.", "dg-n")
+    f.text(380, 286, "Full J: forward mode needs n = 5 passes, reverse mode needs m = 3 passes.", "dg-s")
+    f.text(380, 310, "A loss has m = 1 output, so reverse mode gets the whole gradient in one pass.", "dg-s")
+    return f, AD, "Pick the mode with fewer passes. Training has one output (the loss) and billions of inputs, so it uses reverse mode."
+
+
+def ad_fanout():
+    d = Diagram("m-ad-fanout", 760, 330, "A value that is read twice collects two adjoint contributions",
+                "The input x = 2 is read by a sine, giving v2 = 0.9093, and by a product, giving v3 = 1.8186. The product box has adjoint 1 "
+                "and sends x the contribution 0.9093 and sends the sine the adjoint 2. The sine sends x the contribution minus 0.8323. "
+                "The two contributions add to the adjoint of x: 0.0770.")
+    d.box("x", 14, 130, 240, 72, "v₁ = x = 2", ["adjoint = 0.9093 + (−0.8323)", "= 0.0770"], cls="dg-hl-2")
+    d.box("s", 310, 30, 160, 72, "v₂ = sin v₁", ["= 0.9093", "adjoint 2"])
+    d.box("m", 310, 230, 160, 72, "v₃ = v₁ · v₂", ["= 1.8186", "adjoint 1"])
+    d.arrow("x", "s", fa="r", fb="l")
+    d.arrow("x", "m", fa="r", fb="l")
+    d.arrow("s", "m", fa="b", fb="t")
+    d.note(500, 70, "Backward, adjoint of x:", anchor="start", cls="dg-n")
+    d.note(500, 112, "from the product: 1 · v₂ = 0.9093", anchor="start")
+    d.note(500, 134, "from the sine: 2 · cos 2 = −0.8323", anchor="start")
+    d.note(500, 170, "x is read twice, so the", anchor="start")
+    d.note(500, 190, "contributions add (+=):", anchor="start")
+    d.note(500, 214, "0.9093 − 0.8323 = 0.0770", anchor="start", cls="dg-n")
+    return d, AD, "This is the copy rule from the backprop page: when a value fans out in the forward pass, its gradients add in the backward pass."
+
+
+def ad_hvp():
+    d = Diagram("m-ad-hvp", 760, 200, "A Hessian-vector product is forward mode run on top of reverse mode",
+                "Three boxes left to right: the function f of theta, its gradient, and the Hessian-vector product H v. The first arrow is "
+                "labelled reverse mode, one backward pass. The second arrow is labelled forward mode seeded with v, one Jacobian-vector product "
+                "through the gradient program. The Hessian itself is never built.")
+    d.box("f", 20, 50, 130, 64, "f(θ)", ["a scalar loss"])
+    d.box("g", 320, 50, 140, 64, "∇f(θ)", ["the gradient"], cls="dg-hl")
+    d.box("h", 640, 50, 100, 64, "H v", ["a vector"], cls="dg-hl-2")
+    d.arrow("f", "g", label="reverse mode")
+    d.arrow("g", "h", label="forward mode, seed v")
+    d.note(380, 156, "Cost: about 2 to 3 gradients. Memory: about one gradient. The n × n matrix H is never built.")
+    d.note(380, 180, "Forward-over-reverse is what torch.func.hessian and jax.hessian use.")
+    return d, AD, "Differentiate the gradient program along one direction v and you get H v without ever forming H."
+
+
+def int_riemann():
+    f = Figure("m-int-riemann", 760, 340, "Left and right Riemann sums of x squared with four strips",
+               "Two panels of the curve y = x squared on 0 to 1. Left panel: four rectangles whose heights are measured at the left end of each "
+               "strip, all below the curve, with total area 0.21875. Right panel: four rectangles measured at the right end, all above the "
+               "curve, with total area 0.46875. The true area is 1/3.")
+    n = 4
+    for ox, kind, cls, label in ((40, "left", "dg-fill-1", "Left sum = 0.21875 (too small)"), (410, "right", "dg-fill-2", "Right sum = 0.46875 (too big)")):
+        a = f.axes((ox, 30, 300, 230), (-0.1, 1.15), (-0.12, 1.25))
+        a.grid(1, ticks=True)
+        for i in range(n):
+            x0, x1 = i / n, (i + 1) / n
+            h = (x0 if kind == "left" else x1) ** 2
+            if h > 0:
+                a.polygon([(x0, 0), (x1, 0), (x1, h), (x0, h)], cls)
+        a.curve(lambda x: x * x, 0, 1.08, "dg-plot")
+        f.text(ox + 150, 292, label, "dg-n")
+    f.text(380, 322, "True area = 1/3 = 0.3333. More strips close the gap: the error shrinks like 1/n.", "dg-s")
+    return f, IN, "Because x squared is increasing, the left rectangles fit under the curve and the right rectangles stick out over it."
+
+
+def int_ftc():
+    f = Figure("m-int-ftc", 760, 340, "The area function grows at a rate equal to the height of the curve",
+               "Left: a curve f and the area under it from 0 to x = 2, shaded, with a thin strip of width h at x = 2 whose area is about f of x "
+               "times h. Right: the area function A of x, which rises faster where f is taller; at x = 2 its slope equals f of 2, about 1.2.")
+    fn = lambda t: 1 + 0.6 * math.sin(1.4 * t)
+    A = lambda t: t + (0.6 / 1.4) * (1 - math.cos(1.4 * t))
+    a = f.axes((40, 24, 320, 230), (0, 3.2), (0, 2.1))
+    a.grid(1)
+    pts = [(0, 0)] + [(2 * i / 40, fn(2 * i / 40)) for i in range(41)] + [(2, 0)]
+    a.polygon(pts, "dg-fill-1")
+    a.polygon([(2, 0), (2.25, 0), (2.25, fn(2.25)), (2, fn(2))], "dg-fill-2")
+    a.curve(fn, 0, 3.1, "dg-plot")
+    a.label((0.55, 0.3), "area A(x)", "dg-c1", "middle")
+    a.label((2.5, 1.65), "strip: f(x)·h", "dg-c2", "middle")
+    b = f.axes((410, 24, 320, 230), (0, 3.2), (0, 4.4))
+    b.grid(1)
+    b.curve(A, 0, 3.1, "dg-plot-2")
+    s = fn(2)
+    b.seg((1.5, A(2) - 0.5 * s), (2.5, A(2) + 0.5 * s), "dg-v0", dash=False)
+    b.dot((2, A(2)), "dg-dot")
+    b.label((0.95, 3.7), "A(x) = area up to x", "dg-c2", "start")
+    b.label((2.1, 1.0), "slope at x = 2", "dg-s", "start")
+    b.label((2.1, 0.55), "is f(2) = 1.2", "dg-s", "start")
+    f.text(200, 286, "Left: the curve f and the area under it", "dg-s")
+    f.text(570, 286, "Right: A(x) climbs fastest where f is tall", "dg-s")
+    f.text(380, 320, "A thin strip has area about f(x)·h, so A grows by f(x) per unit of x. That is A′(x) = f(x).", "dg-n")
+    return f, IN, "Differentiating the area gives back the height of the curve: the Fundamental Theorem of Calculus, Part 1."
+
+
+def int_gauss():
+    f = Figure("m-int-gauss", 760, 330, "The normal density and the area within one, two and three standard deviations",
+               "The standard normal bell curve from -4 to 4. The area within 1 standard deviation of the mean is 0.6827, within 2 is 0.9545 "
+               "and within 3 is 0.9973. The total area under the whole curve is exactly 1.")
+    phi = lambda x: math.exp(-x * x / 2) / math.sqrt(2 * math.pi)
+    a = f.axes((60, 20, 640, 240), (-4, 4), (-0.06, 0.46))
+    a.grid(1)
+    for k, cls in ((3, "dg-fill-3"), (2, "dg-fill-2"), (1, "dg-fill-1")):
+        xs = [-k + 2 * k * i / 60 for i in range(61)]
+        a.polygon([(-k, 0)] + [(x, phi(x)) for x in xs] + [(k, 0)], cls)
+    a.curve(phi, -4, 4, "dg-plot", n=200)
+    a.label((0.15, 0.14), "68.27%", "dg-c1", "start")
+    a.label((-1.5, 0.025), "27.18%", "dg-c2", "middle")
+    a.label((1.5, 0.025), "27.18%", "dg-c2", "middle")
+    f.text(380, 292, "within 1σ: 0.6827     within 2σ: 0.9545     within 3σ: 0.9973", "dg-n")
+    f.text(380, 316, "Total area = 1. The constant 1/√(2π) is what makes it so (the Gaussian integral).", "dg-s")
+    return f, IN, "A probability is an area. The shaded bands add up as the range widens: 68%, 95% and 99.7% of the mass."
+
+
+def int_mc():
+    import random
+    rnd = random.Random(7)
+    pts = [(rnd.random(), rnd.random()) for _ in range(60)]
+    below = sum(1 for x, y in pts if y < x * x)
+    f = Figure("m-int-mc", 760, 340, "Monte Carlo: random points estimate an area, and the error shrinks like one over root N",
+               f"Left: 60 random points in the unit square and the curve y = x squared. {below} points fall under the curve, so the area estimate is "
+               f"{below}/60 = {below / 60:.3f}; the true area is 1/3. Right: a straight line on a log-log plot showing the standard error 0.298 / sqrt(N) "
+               "falling from 0.03 at 100 samples to 0.003 at 10,000 and 0.0003 at a million.")
+    a = f.axes((40, 24, 260, 260), (0, 1.0), (0, 1.0))
+    a.grid(1, ticks=False)
+    a.curve(lambda x: x * x, 0, 1, "dg-plot", guard=False)
+    for x, y in pts:
+        a.dot((x, y), "dg-dot-2" if y < x * x else "dg-dot-open", 3.5)
+    b = f.axes((400, 24, 320, 260), (1.5, 6.5), (-3.8, -1.0))
+    b.grid(1, ticks=False)
+    b.seg((2, math.log10(0.298 / 10)), (6, math.log10(0.298 / 1000)), "dg-plot-2", dash=False, guard=False)
+    for N, lab, dy in ((100, "N = 100: error 0.03", -14), (10000, "N = 10,000: error 0.003", -14), (1000000, "N = 10⁶: error 0.0003", -14)):
+        pt = (math.log10(N), math.log10(0.298 / math.sqrt(N)))
+        b.dot(pt, "dg-dot", 4.5)
+        b.label(pt, lab, "dg-n", "start" if N < 1000000 else "end", dx=10 if N < 1000000 else -10, dy=-12 if N < 1000000 else -12)
+    f.text(170, 306, f"{below} of 60 points are under the curve,", "dg-n")
+    f.text(170, 324, f"so the area estimate is {below}/60 = {below / 60:.3f}", "dg-n")
+    f.text(560, 306, "error ≈ σ/√N: 100× the samples", "dg-s")
+    f.text(560, 324, "for 10× less error. Open dots: above.", "dg-s")
+    return f, IN, "Monte Carlo trades certainty for generality: the error does not depend on the dimension, only on the number of samples."
+
+
+def int_grad_est():
+    d = Diagram("m-int-grad-est", 760, 330, "Two ways to take the gradient of an expectation",
+                "Top lane, the score-function estimator: parameters theta define a distribution, a sample x is drawn, and f of x is evaluated. "
+                "The gradient does not flow through the sample; it is the average of f(x) times the gradient of log p theta of x. Bottom lane, the "
+                "reparameterization estimator: noise epsilon with no parameters is turned into x = mu + sigma epsilon, then f of x is evaluated. "
+                "The gradient flows back through x to theta.")
+    d.group(14, 14, 732, 148, "SCORE FUNCTION: no gradient through the sample")
+    d.box("t1", 30, 52, 110, 64, "θ", ["parameters"])
+    d.box("s1", 230, 52, 170, 64, "sample x ∼ p_θ", ["random draw"])
+    d.box("f1", 490, 52, 130, 64, "f(x)", ["any value"], cls="dg-hl")
+    d.arrow("t1", "s1", label="defines p")
+    d.arrow("s1", "f1")
+    d.note(380, 146, "∇θ E[f] = E[ f(x) · ∇θ log p_θ(x) ]   works for discrete x and black-box f", anchor="middle")
+    d.group(14, 176, 732, 148, "REPARAMETERIZATION: gradient through the sample")
+    d.box("e2", 30, 214, 150, 64, "ε ∼ N(0, 1)", ["noise, no θ"])
+    d.box("x2", 260, 214, 180, 64, "x = μ + σ ε", ["θ = (μ, σ)"], cls="dg-hl-2")
+    d.box("f2", 520, 214, 130, 64, "f(x)", ["differentiable"], cls="dg-hl")
+    d.arrow("e2", "x2")
+    d.arrow("x2", "f2")
+    d.note(380, 308, "∇θ E[f] = E[ f′(x) · ∇θ x ]   needs differentiable f, lower variance", anchor="middle")
+    return d, IN, "For a normal x with mean mu and f(x) = x squared, both estimates average to 2 at mu = 1, but their variances are 30 and 4."
+
+
+def int_is():
+    f = Figure("m-int-is", 760, 340, "Importance sampling: draw from a proposal that covers the rare region",
+               "Two bell curves. The target p is a standard normal centred at 0. The proposal q is a normal centred at 3, so half of its mass "
+               "lies beyond x = 3, where p has only 0.00135 of its mass. A dashed vertical line marks x = 3. Samples from q are reweighted by "
+               "p over q to estimate the tail probability of p.")
+    p = lambda x: math.exp(-x * x / 2) / math.sqrt(2 * math.pi)
+    q = lambda x: p(x - 3)
+    a = f.axes((50, 20, 660, 240), (-3.5, 7), (-0.05, 0.46))
+    a.grid(1)
+    a.polygon([(3, 0)] + [(3 + 4 * i / 40, q(3 + 4 * i / 40)) for i in range(41)] + [(7, 0)], "dg-fill-2")
+    a.curve(p, -3.5, 7, "dg-plot", n=240)
+    a.curve(q, -3.5, 7, "dg-plot-2", n=240)
+    a.seg((3, -0.05), (3, 0.46), "dg-v0", dash=True, guard=False)
+    a.label((-1.2, 0.35), "p: target N(0, 1)", "dg-c1", "end", dx=-4)
+    a.label((4.3, 0.37), "q: proposal N(3, 1)", "dg-c2", "start", dx=8)
+    a.label((5.2, 0.23), "area of p beyond 3:", "dg-s", "start")
+    a.label((5.2, 0.2), "only 0.00135", "dg-s", "start")
+    f.text(380, 292, "Plain sampling from p: about 13 hits in 10,000. Sampling from q: about half land beyond 3.", "dg-n")
+    f.text(380, 316, "Each hit is weighted by p(x)/q(x) = e^(−3x + 4.5): the estimate is unbiased with about 218× less variance.", "dg-s")
+    return f, IN, "Shaded: the part of q beyond x = 3. The weights p/q correct for sampling from the wrong distribution."
+
+
+def int_euler():
+    f = Figure("m-int-euler", 760, 340, "Euler's method is a Riemann sum along the path",
+               "The exact solution of dz/dt = -z, z(0) = 1 is the curve e to the minus t, reaching 0.3679 at t = 1. Euler's method with 4 steps "
+               "is a staircase of straight segments ending at 0.3164. With 1 step it goes straight to 0, which is wrong. More steps get closer.")
+    a = f.axes((50, 24, 420, 260), (0, 1.0), (0, 1.1))
+    a.grid(1)
+    a.curve(lambda t: math.exp(-t), 0, 1, "dg-plot", n=100)
+    zs = [1.0]
+    for _ in range(4):
+        zs.append(zs[-1] * 0.75)
+    a.f.polyline([a.px(i / 4, z) for i, z in enumerate(zs)], "dg-plot-2")
+    for i, z in enumerate(zs):
+        a.dot((i / 4, z), "dg-dot-2", 4)
+    a.seg((0, 1), (1, 0), "dg-v0", dash=True)
+    X = 500
+    f.text(X, 56, "exact: e⁻¹ = 0.3679", "dg-c1", "start")
+    f.text(X, 92, "Euler, N = 4: 0.3164", "dg-c2", "start")
+    f.text(X, 128, "dashed, N = 1: 0", "dg-n", "start")
+    f.text(X, 170, "N = 2: 0.25", "dg-s", "start")
+    f.text(X, 190, "N = 10: 0.3487", "dg-s", "start")
+    f.text(X, 210, "N = 100: 0.3660", "dg-s", "start")
+    f.text(380, 322, "Each step is one rectangle of width Δt and costs one network evaluation. Error shrinks like 1/N.", "dg-s")
+    return f, IN, "Sampling a flow model with N steps is a left Riemann sum of the velocity with N rectangles."
+
+
+
 DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             vec_arrow, vec_add, norm_balls, dot_proj, cos_cases,
             matmul_shapes, lin_map, rotation, order_matters,
@@ -2560,7 +2840,9 @@ DIAGRAMS = [venn, fmap, plots_explog, plots_act, compose,
             jac_layout, jac_local, jvp_vjp, hess_critical, gauss_newton,
             taylor_orders, taylor_radius, newton_steps, quad_lr, taylorseer_fig,
             mc_linear_shapes, mc_einsum_grad, mc_attn_bwd,
-            bp_network, bp_gates, bp_memory, bp_bw_split]
+            bp_network, bp_gates, bp_memory, bp_bw_split,
+            ad_trace, ad_forward, ad_reverse, ad_modes, ad_fanout, ad_hvp,
+            int_riemann, int_ftc, int_gauss, int_mc, int_grad_est, int_is, int_euler]
 
 
 def main():

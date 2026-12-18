@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+  <title>Integrals and Expectations: Areas, Monte Carlo, Gradient Estimators and Importance Sampling | Math for ML &amp; DL</title>
+  <meta name="description" content="Integrals and expectations for machine learning from scratch: Riemann sums, the Fundamental Theorem of Calculus, substitution and integration by parts, the Gaussian integral, change of variables and the Jacobian, expectation and variance, Monte Carlo and its 1/sqrt(N) error, the score-function and reparameterization gradient estimators, importance sampling and effective sample size, training-inference mismatch in LLM reinforcement learning (2025 to 2026), Euler steps and MeanFlow as integrals in generative models, trapezoid, Simpson and Gauss quadrature.">
+  <link rel="stylesheet" href="../../../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-integrals-expectations.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Integrals and Expectations: Areas, Monte Carlo, Gradient Estimators and Importance Sampling | Math for ML &amp; DL">
+  <meta property="og:description" content="Integrals and expectations for machine learning from scratch: Riemann sums, the Fundamental Theorem of Calculus, substitution and integration by parts, the Gaussian integral, change of variables and the Jacobian, expectation and variance, Monte Carlo and its 1/sqrt(N) error, the score-function and reparameterization gradient estimators, importance sampling and effective sample size, training-inference mismatch in LLM reinforcement learning (2025 to 2026), Euler steps and MeanFlow as integrals in generative models, trapezoid, Simpson and Gauss quadrature.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-integrals-expectations.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Integrals and Expectations: Areas, Monte Carlo, Gradient Estimators and Importance Sampling | Math for ML &amp; DL">
+  <meta name="twitter:description" content="Integrals and expectations for machine learning from scratch: Riemann sums, the Fundamental Theorem of Calculus, substitution and integration by parts, the Gaussian integral, change of variables and the Jacobian, expectation and variance, Monte Carlo and its 1/sqrt(N) error, the score-function and reparameterization gradient estimators, importance sampling and effective sample size, training-inference mismatch in LLM reinforcement learning (2025 to 2026), Euler steps and MeanFlow as integrals in generative models, trapezoid, Simpson and Gauss quadrature.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Integrals and Expectations","name":"Integrals and Expectations: Areas, Monte Carlo, Gradient Estimators and Importance Sampling | Math for ML & DL","description":"Integrals and expectations for machine learning from scratch: Riemann sums, the Fundamental Theorem of Calculus, substitution and integration by parts, the Gaussian integral, change of variables and the Jacobian, expectation and variance, Monte Carlo and its 1/sqrt(N) error, the score-function and reparameterization gradient estimators, importance sampling and effective sample size, training-inference mismatch in LLM reinforcement learning (2025 to 2026), Euler steps and MeanFlow as integrals in generative models, trapezoid, Simpson and Gauss quadrature.","url":"https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-integrals-expectations.html","mainEntityOfPage":"https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-integrals-expectations.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"},{"@type":"ListItem","position":3,"name":"Learn","item":"https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html"},{"@type":"ListItem","position":4,"name":"Integrals and Expectations","item":"https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-integrals-expectations.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html" aria-current="true">Math for ML</a>
+      <a href="../../../interview-guide/index.html">Interview Guide</a>
+      <a href="../../../roadmaps/index.html">Roadmaps</a>
+      <a href="../../../Interactive Labs/index.html">Labs</a>
+      <a href="../../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../../index.html">Home</a> &rsaquo; <a href="../../math-for-ml.html">Math for ML &amp; DL</a> &rsaquo; <a href="../math-for-ml-learn.html">Learn</a> &rsaquo; Integrals and Expectations</p>
+  </nav>
+  <h1>Integrals and Expectations</h1>
+  <p>Derivatives say how fast something changes. Integrals say how much has piled up. This page finishes Part 2: it builds the integral from rectangles, links it to the derivative with the Fundamental Theorem of Calculus, and then turns to the form you will use most in machine learning, the <strong>expectation</strong>. You will see how to estimate an expectation by sampling (Monte Carlo), how to take its gradient (score function and reparameterization), how to reweight samples (importance sampling, the idea inside PPO, GRPO and the training-inference mismatch fixes of 2025 to 2026), and why a flow model that samples in N steps is just a Riemann sum. Every number is checked by code.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why This Matters</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#area">Area Under a Curve: Riemann Sums</a></li>
+    <li><a href="#properties">What the Integral Can Do</a></li>
+    <li><a href="#ftc">The Fundamental Theorem of Calculus</a></li>
+    <li><a href="#techniques">Antiderivatives and Two Techniques</a></li>
+    <li><a href="#improper">Infinite Ranges and the Gaussian Integral</a></li>
+    <li><a href="#multiple">Several Variables and Changing Variables</a></li>
+    <li><a href="#expectation">From Integrals to Expectations</a></li>
+    <li><a href="#monte-carlo">Monte Carlo: Estimating an Integral by Sampling</a></li>
+    <li><a href="#grad-of-expectation">The Gradient of an Expectation</a></li>
+    <li><a href="#importance">Importance Sampling: Reweighting Samples</a></li>
+    <li><a href="#ode">Integrals Inside Generative Models</a></li>
+    <li><a href="#quadrature">Better Rules: Trapezoid, Simpson and Gauss</a></li>
+    <li><a href="#code">In Code</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#practice">Practice Problems</a></li>
+    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  
+  <section id="why">
+    <h2>1. Why This Matters</h2>
+    <p>Calculus has two halves. Derivatives answer "how fast is this changing?". <strong>Integrals</strong> answer "how much has piled up?". Training a model uses derivatives all the time. But the <em>goal</em> of training is written with an integral. The loss you want to shrink is an average over all the data the world could produce, and an average over a continuous range is an integral. That average has a name: an <strong>expectation</strong>.</p>
+    <p>Integrals also hide in places you may not expect. The probability that a normal variable lands between two numbers is an area. The GELU activation is built from an integral. A diffusion or flow model makes an image by integrating a velocity from noise to data, and the number of sampling steps is the number of rectangles in a Riemann sum. The normalizing constant of a Gaussian, the change-of-variables rule behind normalizing flows and the importance weights in PPO, GRPO and off-policy RL all come from this page.</p>
+    <p>This page finishes Part 2 of the syllabus. It builds integrals from areas, connects them to derivatives with the Fundamental Theorem of Calculus, and then turns to the form you will use most in machine learning: <strong>expectations</strong> and how to <em>estimate them by sampling</em> (Monte Carlo), <em>differentiate them</em> (score function and reparameterization) and <em>reweight them</em> (importance sampling). Part 3 (probability) builds on these ideas.</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <ul>
+      <li><strong>Integral</strong>: the signed area between a curve and the horizontal axis. Area above the axis counts as positive, below as negative.</li>
+      <li><strong>Definite integral</strong> \(\int_a^b f(x)\,dx\): the area between \(x = a\) and \(x = b\). The result is a number.</li>
+      <li><strong>Antiderivative</strong> of \(f\): a function \(F\) whose derivative is \(f\). Also called the indefinite integral.</li>
+      <li><strong>Riemann sum</strong>: an approximation of an area by thin rectangles.</li>
+      <li><strong>Probability density</strong> \(p(x)\): a curve whose area between \(a\) and \(b\) is the probability of landing there. It is not itself a probability.</li>
+      <li><strong>Expectation</strong> \(\mathbb{E}[X]\): the probability-weighted average of a random variable. Also called the mean.</li>
+      <li><strong>Variance</strong> \(\operatorname{Var}(X)\): the expected squared distance from the mean.</li>
+      <li><strong>Monte Carlo</strong>: estimating an integral or expectation by averaging random samples.</li>
+      <li><strong>Estimator</strong>: a recipe that turns samples into an estimate. It is <strong>unbiased</strong> if its average over many repeats equals the true value.</li>
+      <li><strong>Importance sampling</strong>: estimating an expectation under one distribution using samples from another, and reweighting them.</li>
+    </ul>
+  </section>
+
+  <section id="area">
+    <h2>3. Area Under a Curve: Riemann Sums</h2>
+    <p>How would you find the area under \(f(x) = x^2\) between 0 and 1? There is no rectangle or triangle to use. The idea is old and simple: cut the interval into \(n\) strips of equal width \(\Delta x = (b - a)/n\), draw a rectangle on each strip, and add the rectangles up. A thinner strip fits the curve better.</p>
+    <div class="equation">\[ \int_a^b f(x)\,dx = \lim_{n\to\infty} \sum_{i=1}^{n} f(x_i^*)\,\Delta x, \qquad \Delta x = \frac{b - a}{n} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\int_a^b f(x)\,dx\)</dt><dd>the area under \(f\) from \(a\) to \(b\); the \(\int\) sign is a stretched "S" for "sum", and \(dx\) names the variable being summed over</dd></div>
+      <div><dt>\(n\)</dt><dd>the number of rectangles</dd></div>
+      <div><dt>\(\Delta x\)</dt><dd>the width of each rectangle</dd></div>
+      <div><dt>\(x_i^*\)</dt><dd>the point inside strip \(i\) where we measure the height: the left end, the right end or the middle</dd></div>
+      <div><dt>\(\sum_{i=1}^{n}\)</dt><dd>add up the terms for \(i = 1, 2, \ldots, n\)</dd></div>
+      <div><dt>\(\lim_{n\to\infty}\)</dt><dd>the value the sum approaches as the strips get infinitely thin</dd></div>
+    </dl>
+    <!-- diagram:m-int-riemann:start -->
+<figure class="diagram" id="fig-m-int-riemann">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="dg-m-int-riemann-t dg-m-int-riemann-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-int-riemann-t">Left and right Riemann sums of x squared with four strips</title>
+<desc id="dg-m-int-riemann-d">Two panels of the curve y = x squared on 0 to 1. Left panel: four rectangles whose heights are measured at the left end of each strip, all below the curve, with total area 0.21875. Right panel: four rectangles measured at the right end, all above the curve, with total area 0.46875. The true area is 1/3.</desc>
+<defs>
+<marker id="dg-m-int-riemann-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-riemann-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-riemann-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-riemann-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="64" y1="260" x2="64" y2="30"/>
+<line class="dg-grid" x1="304" y1="260" x2="304" y2="30"/>
+<line class="dg-grid" x1="40" y1="239.9" x2="340" y2="239.9"/>
+<line class="dg-grid" x1="40" y1="72" x2="340" y2="72"/>
+<line class="dg-axis" x1="40" y1="239.9" x2="340" y2="239.9"/>
+<line class="dg-axis" x1="64" y1="260" x2="64" y2="30"/>
+<line class="dg-grid" x1="434" y1="260" x2="434" y2="30"/>
+<line class="dg-grid" x1="674" y1="260" x2="674" y2="30"/>
+<line class="dg-grid" x1="410" y1="239.9" x2="710" y2="239.9"/>
+<line class="dg-grid" x1="410" y1="72" x2="710" y2="72"/>
+<line class="dg-axis" x1="410" y1="239.9" x2="710" y2="239.9"/>
+<line class="dg-axis" x1="434" y1="260" x2="434" y2="30"/>
+<polygon class="dg-fill-1" points="124,239.9 184,239.9 184,229.4 124,229.4"/>
+<polygon class="dg-fill-1" points="184,239.9 244,239.9 244,197.9 184,197.9"/>
+<polygon class="dg-fill-1" points="244,239.9 304,239.9 304,145.4 244,145.4"/>
+<polygon class="dg-fill-2" points="434,239.9 494,239.9 494,229.4 434,229.4"/>
+<polygon class="dg-fill-2" points="494,239.9 554,239.9 554,197.9 494,197.9"/>
+<polygon class="dg-fill-2" points="554,239.9 614,239.9 614,145.4 554,145.4"/>
+<polygon class="dg-fill-2" points="614,239.9 674,239.9 674,72 614,72"/>
+<polyline class="dg-plot" points="64,239.9 66.2,239.8 68.3,239.8 70.5,239.7 72.6,239.6 74.8,239.5 77,239.4 79.1,239.2 81.3,239 83.4,238.8 85.6,238.5 87.8,238.2 89.9,237.9 92.1,237.6 94.2,237.2 96.4,236.8 98.6,236.4 100.7,235.9 102.9,235.4 105,234.9 107.2,234.4 109.4,233.9 111.5,233.3 113.7,232.7 115.8,232 118,231.4 120.2,230.7 122.3,229.9 124.5,229.2 126.6,228.4 128.8,227.6 131,226.8 133.1,225.9 135.3,225 137.4,224.1 139.6,223.2 141.8,222.2 143.9,221.2 146.1,220.2 148.2,219.2 150.4,218.1 152.6,217 154.7,215.9 156.9,214.7 159,213.5 161.2,212.3 163.4,211.1 165.5,209.8 167.7,208.5 169.8,207.2 172,205.9 174.2,204.5 176.3,203.1 178.5,201.7 180.6,200.2 182.8,198.7 185,197.2 187.1,195.7 189.3,194.1 191.4,192.5 193.6,190.9 195.8,189.3 197.9,187.6 200.1,185.9 202.2,184.2 204.4,182.4 206.6,180.6 208.7,178.8 210.9,177 213,175.1 215.2,173.2 217.4,171.3 219.5,169.4 221.7,167.4 223.8,165.4 226,163.4 228.2,161.3 230.3,159.2 232.5,157.1 234.6,155 236.8,152.8 239,150.6 241.1,148.4 243.3,146.2 245.4,143.9 247.6,141.6 249.8,139.3 251.9,136.9 254.1,134.5 256.2,132.1 258.4,129.7 260.6,127.2 262.7,124.8 264.9,122.2 267,119.7 269.2,117.1 271.4,114.5 273.5,111.9 275.7,109.3 277.8,106.6 280,103.9 282.2,101.1 284.3,98.4 286.5,95.6 288.6,92.8 290.8,89.9 293,87.1 295.1,84.2 297.3,81.2 299.4,78.3 301.6,75.3 303.8,72.3 305.9,69.3 308.1,66.2 310.2,63.1 312.4,60 314.6,56.9 316.7,53.7 318.9,50.5 321,47.3 323.2,44"/>
+<polyline class="dg-plot" points="434,239.9 436.2,239.8 438.3,239.8 440.5,239.7 442.6,239.6 444.8,239.5 447,239.4 449.1,239.2 451.3,239 453.4,238.8 455.6,238.5 457.8,238.2 459.9,237.9 462.1,237.6 464.2,237.2 466.4,236.8 468.6,236.4 470.7,235.9 472.9,235.4 475,234.9 477.2,234.4 479.4,233.9 481.5,233.3 483.7,232.7 485.8,232 488,231.4 490.2,230.7 492.3,229.9 494.5,229.2 496.6,228.4 498.8,227.6 501,226.8 503.1,225.9 505.3,225 507.4,224.1 509.6,223.2 511.8,222.2 513.9,221.2 516.1,220.2 518.2,219.2 520.4,218.1 522.6,217 524.7,215.9 526.9,214.7 529,213.5 531.2,212.3 533.4,211.1 535.5,209.8 537.7,208.5 539.8,207.2 542,205.9 544.2,204.5 546.3,203.1 548.5,201.7 550.6,200.2 552.8,198.7 555,197.2 557.1,195.7 559.3,194.1 561.4,192.5 563.6,190.9 565.8,189.3 567.9,187.6 570.1,185.9 572.2,184.2 574.4,182.4 576.6,180.6 578.7,178.8 580.9,177 583,175.1 585.2,173.2 587.4,171.3 589.5,169.4 591.7,167.4 593.8,165.4 596,163.4 598.2,161.3 600.3,159.2 602.5,157.1 604.6,155 606.8,152.8 609,150.6 611.1,148.4 613.3,146.2 615.4,143.9 617.6,141.6 619.8,139.3 621.9,136.9 624.1,134.5 626.2,132.1 628.4,129.7 630.6,127.2 632.7,124.8 634.9,122.2 637,119.7 639.2,117.1 641.4,114.5 643.5,111.9 645.7,109.3 647.8,106.6 650,103.9 652.2,101.1 654.3,98.4 656.5,95.6 658.6,92.8 660.8,89.9 663,87.1 665.1,84.2 667.3,81.2 669.4,78.3 671.6,75.3 673.8,72.3 675.9,69.3 678.1,66.2 680.2,63.1 682.4,60 684.6,56.9 686.7,53.7 688.9,50.5 691,47.3 693.2,44"/>
+<text class="dg-tick" x="304" y="253.9" text-anchor="middle">1</text>
+<text class="dg-tick" x="58" y="76" text-anchor="end">1</text>
+<text class="dg-n" x="190" y="292" text-anchor="middle">Left sum = 0.21875 (too small)</text>
+<text class="dg-tick" x="674" y="253.9" text-anchor="middle">1</text>
+<text class="dg-tick" x="428" y="76" text-anchor="end">1</text>
+<text class="dg-n" x="560" y="292" text-anchor="middle">Right sum = 0.46875 (too big)</text>
+<text class="dg-s" x="380" y="322" text-anchor="middle">True area = 1/3 = 0.3333. More strips close the gap: the error shrinks like 1/n.</text>
+</svg>
+</div>
+<figcaption>Because x squared is increasing, the left rectangles fit under the curve and the right rectangles stick out over it.</figcaption>
+</figure>
+<!-- diagram:m-int-riemann:end -->
+    <p><strong>Worked.</strong> For \(f(x) = x^2\) on \([0, 1]\) with \(n = 4\), \(\Delta x = 0.25\). The left ends are 0, 0.25, 0.5, 0.75, so the left sum is \(0.25 \cdot (0 + 0.0625 + 0.25 + 0.5625) = 0.21875\). The right ends are 0.25, 0.5, 0.75, 1, so the right sum is \(0.25 \cdot (0.0625 + 0.25 + 0.5625 + 1) = 0.46875\). The midpoints give 0.328125. The true area is \(1/3 = 0.3333\). Here is how each rule improves with more strips:</p>
+    <table>
+      <thead><tr><th>\(n\)</th><th>Left sum</th><th>Right sum</th><th>Midpoint</th><th>Trapezoid</th></tr></thead>
+      <tbody>
+        <tr><td>4</td><td>0.21875</td><td>0.46875</td><td>0.32813</td><td>0.34375</td></tr>
+        <tr><td>8</td><td>0.27344</td><td>0.39844</td><td>0.33203</td><td>0.33594</td></tr>
+        <tr><td>16</td><td>0.30273</td><td>0.36523</td><td>0.33301</td><td>0.33398</td></tr>
+        <tr><td>100</td><td>0.32835</td><td>0.33835</td><td>0.33333</td><td>0.33335</td></tr>
+      </tbody>
+    </table>
+    <p>The left sum is always too small and the right sum too big, because \(x^2\) is increasing. Their error shrinks like \(1/n\) (doubling \(n\) halves it). The trapezoid rule, the average of left and right, and the midpoint rule are much better: their error shrinks like \(1/n^2\) (doubling \(n\) divides it by 4). Section 14 shows an even better rule.</p>
+  </section>
+
+  <section id="properties">
+    <h2>4. What the Integral Can Do</h2>
+    <p>Because an integral is a limit of sums, it inherits the properties of sums:</p>
+    <ul>
+      <li><strong>Linearity</strong>: \(\int (a f + b g)\,dx = a\int f\,dx + b\int g\,dx\). Constants come out, and sums split.</li>
+      <li><strong>Additivity over intervals</strong>: \(\int_a^c f = \int_a^b f + \int_b^c f\). You can cut an interval anywhere.</li>
+      <li><strong>Direction</strong>: swapping the limits flips the sign, \(\int_b^a f = -\int_a^b f\), and \(\int_a^a f = 0\).</li>
+      <li><strong>Order</strong>: if \(f \le g\) everywhere, then \(\int f \le \int g\). So \(\left|\int f\right| \le \int |f|\).</li>
+      <li><strong>Average value</strong>: the mean of \(f\) on \([a, b]\) is \(\frac{1}{b - a}\int_a^b f\,dx\). This one reappears as an expectation (section 9) and as MeanFlow's average velocity (section 13).</li>
+    </ul>
+    <p><strong>Worked.</strong> The average value of \(x^2\) on \([0, 1]\) is \(\frac{1}{1}\cdot\frac{1}{3} = \frac13\). Linearity: \(\int_0^1 (3x^2 + 2)\,dx = 3\cdot\frac13 + 2\cdot 1 = 3\).</p>
+  </section>
+
+  <section id="ftc">
+    <h2>5. The Fundamental Theorem of Calculus</h2>
+    <p>Computing every area with a limit of rectangles would be miserable. The Fundamental Theorem of Calculus (FTC) says that integration and differentiation undo each other, so we can find areas by reversing derivatives.</p>
+    <p><strong>Part 1: the area function.</strong> Let \(A(x) = \int_a^x f(t)\,dt\) be the area from a fixed start \(a\) up to a moving end \(x\). Push \(x\) forward by a tiny \(h\). The area grows by a thin strip of width \(h\) and height about \(f(x)\):</p>
+    <div class="equation">\[ A(x + h) - A(x) \approx f(x)\,h \quad\Longrightarrow\quad A'(x) = \frac{d}{dx}\int_a^x f(t)\,dt = f(x) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(A(x)\)</dt><dd>the area under \(f\) from the fixed start \(a\) to \(x\)</dd></div>
+      <div><dt>\(t\)</dt><dd>the dummy variable inside the integral (any name works)</dd></div>
+      <div><dt>\(h\)</dt><dd>a tiny step in \(x\)</dd></div>
+      <div><dt>\(f(x)\,h\)</dt><dd>the area of the thin strip: height times width</dd></div>
+      <div><dt>\(\approx\)</dt><dd>"about equal"; the gap shrinks faster than \(h\) as \(h \to 0\)</dd></div>
+      <div><dt>\(A'(x)\)</dt><dd>the rate at which the area grows, which equals the height \(f(x)\)</dd></div>
+    </dl>
+    <!-- diagram:m-int-ftc:start -->
+<figure class="diagram" id="fig-m-int-ftc">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="dg-m-int-ftc-t dg-m-int-ftc-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-int-ftc-t">The area function grows at a rate equal to the height of the curve</title>
+<desc id="dg-m-int-ftc-d">Left: a curve f and the area under it from 0 to x = 2, shaded, with a thin strip of width h at x = 2 whose area is about f of x times h. Right: the area function A of x, which rises faster where f is taller; at x = 2 its slope equals f of 2, about 1.2.</desc>
+<defs>
+<marker id="dg-m-int-ftc-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-ftc-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-ftc-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-ftc-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="40" y1="254" x2="40" y2="24"/>
+<line class="dg-grid" x1="140" y1="254" x2="140" y2="24"/>
+<line class="dg-grid" x1="240" y1="254" x2="240" y2="24"/>
+<line class="dg-grid" x1="340" y1="254" x2="340" y2="24"/>
+<line class="dg-grid" x1="40" y1="254" x2="360" y2="254"/>
+<line class="dg-grid" x1="40" y1="144.5" x2="360" y2="144.5"/>
+<line class="dg-grid" x1="40" y1="35" x2="360" y2="35"/>
+<line class="dg-axis" x1="40" y1="254" x2="360" y2="254"/>
+<line class="dg-axis" x1="40" y1="254" x2="40" y2="24"/>
+<line class="dg-grid" x1="410" y1="254" x2="410" y2="24"/>
+<line class="dg-grid" x1="510" y1="254" x2="510" y2="24"/>
+<line class="dg-grid" x1="610" y1="254" x2="610" y2="24"/>
+<line class="dg-grid" x1="710" y1="254" x2="710" y2="24"/>
+<line class="dg-grid" x1="410" y1="254" x2="730" y2="254"/>
+<line class="dg-grid" x1="410" y1="201.7" x2="730" y2="201.7"/>
+<line class="dg-grid" x1="410" y1="149.5" x2="730" y2="149.5"/>
+<line class="dg-grid" x1="410" y1="97.2" x2="730" y2="97.2"/>
+<line class="dg-grid" x1="410" y1="44.9" x2="730" y2="44.9"/>
+<line class="dg-axis" x1="410" y1="254" x2="730" y2="254"/>
+<line class="dg-axis" x1="410" y1="254" x2="410" y2="24"/>
+<polygon class="dg-fill-1" points="40,254 40,144.5 45,139.9 50,135.3 55,130.8 60,126.3 65,121.9 70,117.7 75,113.5 80,109.6 85,105.8 90,102.1 95,98.7 100,95.5 105,92.6 110,89.9 115,87.5 120,85.3 125,83.5 130,81.9 135,80.7 140,79.7 145,79.1 150,78.8 155,78.8 160,79.2 165,79.8 170,80.8 175,82.1 180,83.7 185,85.6 190,87.8 195,90.2 200,92.9 205,95.9 210,99.1 215,102.6 220,106.2 225,110 230,114 235,118.2 240,122.5 240,254"/>
+<polygon class="dg-fill-2" points="240,254 265,254 265,145 240,122.5"/>
+<line class="dg-v0" x1="560" y1="137.3" x2="660" y2="74.6"/>
+<polyline class="dg-plot" points="40,144.5 42.6,142.1 45.2,139.7 47.8,137.4 50.3,135 52.9,132.7 55.5,130.3 58.1,128 60.7,125.7 63.2,123.5 65.8,121.2 68.4,119 71,116.8 73.6,114.7 76.2,112.6 78.8,110.5 81.3,108.5 83.9,106.6 86.5,104.7 89.1,102.8 91.7,101 94.2,99.2 96.8,97.5 99.4,95.9 102,94.3 104.6,92.8 107.2,91.4 109.8,90 112.3,88.7 114.9,87.5 117.5,86.4 120.1,85.3 122.7,84.3 125.2,83.4 127.8,82.5 130.4,81.8 133,81.1 135.6,80.5 138.2,80 140.8,79.6 143.3,79.3 145.9,79 148.5,78.9 151.1,78.8 153.7,78.8 156.2,78.9 158.8,79 161.4,79.3 164,79.7 166.6,80.1 169.2,80.6 171.8,81.2 174.3,81.9 176.9,82.7 179.5,83.5 182.1,84.4 184.7,85.4 187.2,86.5 189.8,87.7 192.4,88.9 195,90.2 197.6,91.6 200.2,93 202.8,94.5 205.3,96.1 207.9,97.8 210.5,99.5 213.1,101.2 215.7,103 218.2,104.9 220.8,106.8 223.4,108.8 226,110.8 228.6,112.9 231.2,115 233.8,117.1 236.3,119.3 238.9,121.5 241.5,123.8 244.1,126 246.7,128.3 249.2,130.6 251.8,133 254.4,135.3 257,137.7 259.6,140 262.2,142.4 264.8,144.8 267.3,147.2 269.9,149.5 272.5,151.9 275.1,154.3 277.7,156.6 280.2,158.9 282.8,161.2 285.4,163.5 288,165.8 290.6,168 293.2,170.2 295.8,172.4 298.3,174.5 300.9,176.6 303.5,178.7 306.1,180.7 308.7,182.6 311.2,184.6 313.8,186.4 316.4,188.2 319,190 321.6,191.6 324.2,193.3 326.8,194.8 329.3,196.3 331.9,197.7 334.5,199.1 337.1,200.4 339.7,201.6 342.2,202.7 344.8,203.8 347.4,204.8 350,205.7"/>
+<polyline class="dg-plot-2" points="410,254 412.6,252.6 415.2,251.2 417.8,249.8 420.3,248.4 422.9,246.9 425.5,245.4 428.1,243.8 430.7,242.3 433.2,240.7 435.8,239 438.4,237.4 441,235.7 443.6,234 446.2,232.3 448.8,230.5 451.3,228.7 453.9,226.9 456.5,225.1 459.1,223.3 461.7,221.4 464.2,219.5 466.8,217.6 469.4,215.6 472,213.7 474.6,211.7 477.2,209.7 479.8,207.7 482.3,205.7 484.9,203.6 487.5,201.5 490.1,199.5 492.7,197.4 495.2,195.3 497.8,193.2 500.4,191.1 503,188.9 505.6,186.8 508.2,184.7 510.8,182.5 513.3,180.4 515.9,178.2 518.5,176 521.1,173.9 523.7,171.7 526.2,169.6 528.8,167.4 531.4,165.2 534,163.1 536.6,160.9 539.2,158.8 541.8,156.7 544.3,154.5 546.9,152.4 549.5,150.3 552.1,148.2 554.7,146.1 557.2,144.1 559.8,142 562.4,140 565,137.9 567.6,135.9 570.2,133.9 572.8,132 575.3,130 577.9,128.1 580.5,126.2 583.1,124.3 585.7,122.4 588.2,120.5 590.8,118.7 593.4,116.9 596,115.1 598.6,113.4 601.2,111.6 603.8,109.9 606.3,108.3 608.9,106.6 611.5,105 614.1,103.4 616.7,101.9 619.2,100.3 621.8,98.8 624.4,97.3 627,95.9 629.6,94.5 632.2,93.1 634.8,91.7 637.3,90.4 639.9,89.1 642.5,87.8 645.1,86.6 647.7,85.3 650.2,84.2 652.8,83 655.4,81.9 658,80.8 660.6,79.7 663.2,78.7 665.8,77.6 668.3,76.6 670.9,75.7 673.5,74.7 676.1,73.8 678.7,72.9 681.2,72.1 683.8,71.2 686.4,70.4 689,69.6 691.6,68.8 694.2,68 696.8,67.3 699.3,66.6 701.9,65.9 704.5,65.2 707.1,64.5 709.7,63.9 712.2,63.2 714.8,62.6 717.4,62 720,61.4"/>
+<circle class="dg-dot" cx="610" cy="105.9" r="4"/>
+<text class="dg-tick" x="140" y="268" text-anchor="middle">1</text>
+<text class="dg-tick" x="240" y="268" text-anchor="middle">2</text>
+<text class="dg-tick" x="340" y="268" text-anchor="middle">3</text>
+<text class="dg-tick" x="34" y="148.5" text-anchor="end">1</text>
+<text class="dg-tick" x="34" y="39" text-anchor="end">2</text>
+<text class="dg-c1" x="95" y="221.1" text-anchor="middle">area A(x)</text>
+<text class="dg-c2" x="290" y="73.3" text-anchor="middle">strip: f(x)·h</text>
+<text class="dg-tick" x="510" y="268" text-anchor="middle">1</text>
+<text class="dg-tick" x="610" y="268" text-anchor="middle">2</text>
+<text class="dg-tick" x="710" y="268" text-anchor="middle">3</text>
+<text class="dg-tick" x="404" y="205.7" text-anchor="end">1</text>
+<text class="dg-tick" x="404" y="153.5" text-anchor="end">2</text>
+<text class="dg-tick" x="404" y="101.2" text-anchor="end">3</text>
+<text class="dg-tick" x="404" y="48.9" text-anchor="end">4</text>
+<text class="dg-c2" x="505" y="60.6" text-anchor="start">A(x) = area up to x</text>
+<text class="dg-s" x="620" y="201.7" text-anchor="start">slope at x = 2</text>
+<text class="dg-s" x="620" y="225.2" text-anchor="start">is f(2) = 1.2</text>
+<text class="dg-s" x="200" y="286" text-anchor="middle">Left: the curve f and the area under it</text>
+<text class="dg-s" x="570" y="286" text-anchor="middle">Right: A(x) climbs fastest where f is tall</text>
+<text class="dg-n" x="380" y="320" text-anchor="middle">A thin strip has area about f(x)·h, so A grows by f(x) per unit of x. That is A′(x) = f(x).</text>
+</svg>
+</div>
+<figcaption>Differentiating the area gives back the height of the curve: the Fundamental Theorem of Calculus, Part 1.</figcaption>
+</figure>
+<!-- diagram:m-int-ftc:end -->
+    <p><strong>Part 2: evaluating an area.</strong> If \(F\) is any antiderivative of \(f\) (so \(F' = f\)), then \(A\) and \(F\) have the same derivative, so they differ by a constant, and that constant cancels in a difference:</p>
+    <div class="equation">\[ \int_a^b f(x)\,dx = F(b) - F(a) = \big[F(x)\big]_a^b \]</div>
+    <dl class="math-legend">
+      <div><dt>\(F\)</dt><dd>any antiderivative of \(f\), meaning \(F'(x) = f(x)\)</dd></div>
+      <div><dt>\(F(b) - F(a)\)</dt><dd>how much \(F\) rises from \(a\) to \(b\)</dd></div>
+      <div><dt>\(\big[F(x)\big]_a^b\)</dt><dd>shorthand for "evaluate \(F\) at \(b\), subtract \(F\) at \(a\)"</dd></div>
+    </dl>
+    <p>In words: the area under a rate of change is the total change. If \(f\) is a speed, the area is the distance travelled. This is why the area of a curve takes one line instead of a limit.</p>
+    <p><strong>Worked.</strong> The antiderivative of \(x^2\) is \(x^3/3\), so \(\int_0^1 x^2\,dx = 1/3 - 0 = 1/3\), matching the Riemann sums. More examples:</p>
+    <table>
+      <thead><tr><th>Integral</th><th>Antiderivative</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>\(\int_0^2 3x^2\,dx\)</td><td>\(x^3\)</td><td>\(8 - 0 = 8\)</td></tr>
+        <tr><td>\(\int_1^e \frac{1}{x}\,dx\)</td><td>\(\ln x\)</td><td>\(1 - 0 = 1\)</td></tr>
+        <tr><td>\(\int_0^\pi \sin x\,dx\)</td><td>\(-\cos x\)</td><td>\(1 + 1 = 2\)</td></tr>
+        <tr><td>\(\int_0^1 e^{2x}\,dx\)</td><td>\(e^{2x}/2\)</td><td>\((e^2 - 1)/2 = 3.1945\)</td></tr>
+      </tbody>
+    </table>
+    <p>Part 1 has a use you will meet again: if the upper limit is itself a function, the <a href="math-derivative-rules-chain-rule.html#chain">chain rule</a> applies. \(\frac{d}{dx}\int_0^{x^2} \sin t\,dt = \sin(x^2)\cdot 2x\).</p>
+  </section>
+
+  <section id="techniques">
+    <h2>6. Antiderivatives and Two Techniques</h2>
+    <p>Every derivative rule you know run backwards is an antiderivative rule. The ones that matter in machine learning:</p>
+    <table>
+      <thead><tr><th>\(f(x)\)</th><th>antiderivative \(F(x)\) (plus a constant)</th></tr></thead>
+      <tbody>
+        <tr><td>\(x^n\), \(n \ne -1\)</td><td>\(x^{n+1}/(n+1)\)</td></tr>
+        <tr><td>\(1/x\)</td><td>\(\ln|x|\)</td></tr>
+        <tr><td>\(e^{ax}\)</td><td>\(e^{ax}/a\)</td></tr>
+        <tr><td>\(\sin x\), \(\cos x\)</td><td>\(-\cos x\), \(\sin x\)</td></tr>
+        <tr><td>\(\frac{1}{1 + x^2}\)</td><td>\(\arctan x\)</td></tr>
+        <tr><td>\(\sigma(x) = \frac{1}{1 + e^{-x}}\) (sigmoid)</td><td>\(\ln(1 + e^{x})\) (softplus)</td></tr>
+        <tr><td>\(\tanh x\)</td><td>\(\ln\cosh x\)</td></tr>
+      </tbody>
+    </table>
+    <p>The sigmoid and softplus pair is useful: softplus is the smooth version of ReLU, and its derivative is the sigmoid. Not every function has an antiderivative you can write down. \(e^{-x^2}\) is the famous example. For those, we use the tricks in section 7 or sampling and better numerical rules (sections 10 and 14).</p>
+    <h3>Substitution: the chain rule backwards</h3>
+    <p>If the integrand looks like "a function of \(u(x)\) times \(u'(x)\)", rename \(u = u(x)\) and \(du = u'(x)\,dx\). <strong>Worked.</strong> \(\int_0^1 2x\,e^{x^2}\,dx\). Let \(u = x^2\), so \(du = 2x\,dx\). The limits become \(u = 0\) to \(u = 1\). The integral is \(\int_0^1 e^u\,du = e - 1 = 1.7183\).</p>
+    <h3>Integration by parts: the product rule backwards</h3>
+    <p>The product rule says \((uv)' = u'v + uv'\). Integrate both sides and rearrange:</p>
+    <div class="equation">\[ \int_a^b u\,v'\,dx = \big[u\,v\big]_a^b - \int_a^b u'\,v\,dx \]</div>
+    <dl class="math-legend">
+      <div><dt>\(u, v\)</dt><dd>two functions of \(x\); we pick \(u\) to be the part that gets simpler when differentiated</dd></div>
+      <div><dt>\(u', v'\)</dt><dd>their derivatives</dd></div>
+      <div><dt>\(\big[u\,v\big]_a^b\)</dt><dd>the boundary term: \(u v\) at \(b\) minus \(u v\) at \(a\)</dd></div>
+    </dl>
+    <p><strong>Worked.</strong> \(\int_0^1 x\,e^x\,dx\) with \(u = x\) and \(v' = e^x\), so \(u' = 1\) and \(v = e^x\). The result is \([x e^x]_0^1 - \int_0^1 e^x\,dx = e - (e - 1) = 1\). Integration by parts is how you prove that an exponential distribution with rate \(\lambda\) has mean \(1/\lambda\) (section 9), and it is the engine behind identities such as Stein's lemma.</p>
+    <h3>Moving a derivative inside an integral</h3>
+    <p>Training needs the derivative of an integral over the parameters, \(\frac{d}{d\theta}\int f(x, \theta)\,dx\). When \(f\) is smooth enough (and dominated by an integrable function, a technical condition), you may swap the two operations: \(\frac{d}{d\theta}\int f(x,\theta)\,dx = \int \frac{\partial f}{\partial\theta}\,dx\). This is called differentiating under the integral sign. It is why a gradient of an expectation can be moved inside the expectation, as in section 11.</p>
+  </section>
+
+  <section id="improper">
+    <h2>7. Infinite Ranges and the Gaussian Integral</h2>
+    <p>Many integrals in ML run over the whole real line. An integral with an infinite limit is a limit of ordinary ones: \(\int_0^\infty f\,dx = \lim_{b\to\infty}\int_0^b f\,dx\). If the limit exists, the integral <strong>converges</strong>. For example \(\int_0^\infty e^{-x}\,dx = \lim_{b\to\infty}(1 - e^{-b}) = 1\), but \(\int_1^\infty \frac{1}{x}\,dx\) does not converge (it grows like \(\ln b\)).</p>
+    <p>The most important such integral has no antiderivative in closed form, yet its value is exact:</p>
+    <div class="equation">\[ \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(e^{-x^2}\)</dt><dd>the bell-shaped Gaussian curve, with its peak 1 at \(x = 0\)</dd></div>
+      <div><dt>\(\int_{-\infty}^{\infty}\)</dt><dd>the area over the whole line</dd></div>
+      <div><dt>\(\sqrt{\pi}\)</dt><dd>the square root of pi, about 1.7725</dd></div>
+    </dl>
+    <p><strong>Why.</strong> Call the integral \(I\). Multiply two copies and treat them as an integral over the plane: \(I^2 = \iint e^{-(x^2 + y^2)}\,dx\,dy\). In polar coordinates (radius \(r\), angle \(\theta\)), \(x^2 + y^2 = r^2\) and a tiny patch of the plane has area \(r\,dr\,d\theta\). So \(I^2 = \int_0^{2\pi}\int_0^\infty e^{-r^2}\,r\,dr\,d\theta\). The inner integral is easy by substitution (\(u = r^2\)): \(\int_0^\infty e^{-r^2} r\,dr = \tfrac12\). The outer integral just multiplies by \(2\pi\). So \(I^2 = \pi\), and \(I = \sqrt\pi\). The extra factor \(r\) in the area of a patch is a <em>Jacobian determinant</em>, the topic of the next section.</p>
+    <p><strong>Where the normal density comes from.</strong> Let \(u = (x - \mu)/(\sigma\sqrt2)\), so \(dx = \sigma\sqrt2\,du\). Then \(\int_{-\infty}^\infty e^{-(x-\mu)^2/(2\sigma^2)}\,dx = \sigma\sqrt2\cdot\sqrt\pi = \sigma\sqrt{2\pi}\). That is why the normal density carries the constant \(\frac{1}{\sigma\sqrt{2\pi}}\): it makes the total area exactly 1.</p>
+    <!-- diagram:m-int-gauss:start -->
+<figure class="diagram" id="fig-m-int-gauss">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-m-int-gauss-t dg-m-int-gauss-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-int-gauss-t">The normal density and the area within one, two and three standard deviations</title>
+<desc id="dg-m-int-gauss-d">The standard normal bell curve from -4 to 4. The area within 1 standard deviation of the mean is 0.6827, within 2 is 0.9545 and within 3 is 0.9973. The total area under the whole curve is exactly 1.</desc>
+<defs>
+<marker id="dg-m-int-gauss-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-gauss-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-gauss-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-gauss-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="60" y1="260" x2="60" y2="20"/>
+<line class="dg-grid" x1="140" y1="260" x2="140" y2="20"/>
+<line class="dg-grid" x1="220" y1="260" x2="220" y2="20"/>
+<line class="dg-grid" x1="300" y1="260" x2="300" y2="20"/>
+<line class="dg-grid" x1="380" y1="260" x2="380" y2="20"/>
+<line class="dg-grid" x1="460" y1="260" x2="460" y2="20"/>
+<line class="dg-grid" x1="540" y1="260" x2="540" y2="20"/>
+<line class="dg-grid" x1="620" y1="260" x2="620" y2="20"/>
+<line class="dg-grid" x1="700" y1="260" x2="700" y2="20"/>
+<line class="dg-grid" x1="60" y1="232.3" x2="700" y2="232.3"/>
+<line class="dg-axis" x1="60" y1="232.3" x2="700" y2="232.3"/>
+<line class="dg-axis" x1="380" y1="260" x2="380" y2="20"/>
+<polygon class="dg-fill-3" points="140,232.3 140,230.3 148,229.6 156,228.7 164,227.5 172,226 180,224.2 188,222 196,219.2 204,215.9 212,212 220,207.4 228,202 236,195.9 244,188.9 252,181.1 260,172.5 268,163.2 276,153.2 284,142.7 292,131.8 300,120.6 308,109.5 316,98.6 324,88.2 332,78.5 340,69.8 348,62.3 356,56.3 364,51.8 372,49.1 380,48.2 388,49.1 396,51.8 404,56.3 412,62.3 420,69.8 428,78.5 436,88.2 444,98.6 452,109.5 460,120.6 468,131.8 476,142.7 484,153.2 492,163.2 500,172.5 508,181.1 516,188.9 524,195.9 532,202 540,207.4 548,212 556,215.9 564,219.2 572,222 580,224.2 588,226 596,227.5 604,228.7 612,229.6 620,230.3 620,232.3"/>
+<polygon class="dg-fill-2" points="220,232.3 220,207.4 225.3,203.9 230.7,200.1 236,195.9 241.3,191.3 246.7,186.4 252,181.1 257.3,175.5 262.7,169.5 268,163.2 273.3,156.6 278.7,149.8 284,142.7 289.3,135.4 294.7,128.1 300,120.6 305.3,113.2 310.7,105.8 316,98.6 321.3,91.6 326.7,84.9 332,78.5 337.3,72.6 342.7,67.2 348,62.3 353.3,58.1 358.7,54.6 364,51.8 369.3,49.8 374.7,48.6 380,48.2 385.3,48.6 390.7,49.8 396,51.8 401.3,54.6 406.7,58.1 412,62.3 417.3,67.2 422.7,72.6 428,78.5 433.3,84.9 438.7,91.6 444,98.6 449.3,105.8 454.7,113.2 460,120.6 465.3,128.1 470.7,135.4 476,142.7 481.3,149.8 486.7,156.6 492,163.2 497.3,169.5 502.7,175.5 508,181.1 513.3,186.4 518.7,191.3 524,195.9 529.3,200.1 534.7,203.9 540,207.4 540,232.3"/>
+<polygon class="dg-fill-1" points="300,232.3 300,120.6 302.7,116.9 305.3,113.2 308,109.5 310.7,105.8 313.3,102.2 316,98.6 318.7,95.1 321.3,91.6 324,88.2 326.7,84.9 329.3,81.6 332,78.5 334.7,75.5 337.3,72.6 340,69.8 342.7,67.2 345.3,64.7 348,62.3 350.7,60.2 353.3,58.1 356,56.3 358.7,54.6 361.3,53.1 364,51.8 366.7,50.7 369.3,49.8 372,49.1 374.7,48.6 377.3,48.3 380,48.2 382.7,48.3 385.3,48.6 388,49.1 390.7,49.8 393.3,50.7 396,51.8 398.7,53.1 401.3,54.6 404,56.3 406.7,58.1 409.3,60.2 412,62.3 414.7,64.7 417.3,67.2 420,69.8 422.7,72.6 425.3,75.5 428,78.5 430.7,81.6 433.3,84.9 436,88.2 438.7,91.6 441.3,95.1 444,98.6 446.7,102.2 449.3,105.8 452,109.5 454.7,113.2 457.3,116.9 460,120.6 460,232.3"/>
+<polyline class="dg-plot" points="60,232.2 63.2,232.2 66.4,232.2 69.6,232.2 72.8,232.2 76,232.2 79.2,232.2 82.4,232.1 85.6,232.1 88.8,232.1 92,232 95.2,232 98.4,231.9 101.6,231.9 104.8,231.8 108,231.7 111.2,231.7 114.4,231.6 117.6,231.5 120.8,231.3 124,231.2 127.2,231.1 130.4,230.9 133.6,230.7 136.8,230.5 140,230.3 143.2,230 146.4,229.7 149.6,229.4 152.8,229 156,228.7 159.2,228.2 162.4,227.8 165.6,227.2 168.8,226.7 172,226 175.2,225.4 178.4,224.6 181.6,223.8 184.8,222.9 188,222 191.2,220.9 194.4,219.8 197.6,218.6 200.8,217.3 204,215.9 207.2,214.4 210.4,212.8 213.6,211.1 216.8,209.3 220,207.4 223.2,205.3 226.4,203.2 229.6,200.9 232.8,198.4 236,195.9 239.2,193.2 242.4,190.4 245.6,187.4 248.8,184.3 252,181.1 255.2,177.8 258.4,174.3 261.6,170.7 264.8,167 268,163.2 271.2,159.3 274.4,155.3 277.6,151.1 280.8,147 284,142.7 287.2,138.4 290.4,134 293.6,129.5 296.8,125.1 300,120.6 303.2,116.2 306.4,111.7 309.6,107.3 312.8,102.9 316,98.6 319.2,94.4 322.4,90.2 325.6,86.2 328.8,82.3 332,78.5 335.2,74.9 338.4,71.5 341.6,68.2 344.8,65.2 348,62.3 351.2,59.7 354.4,57.4 357.6,55.3 360.8,53.4 364,51.8 367.2,50.5 370.4,49.5 373.6,48.8 376.8,48.3 380,48.2 383.2,48.3 386.4,48.8 389.6,49.5 392.8,50.5 396,51.8 399.2,53.4 402.4,55.3 405.6,57.4 408.8,59.7 412,62.3 415.2,65.2 418.4,68.2 421.6,71.5 424.8,74.9 428,78.5 431.2,82.3 434.4,86.2 437.6,90.2 440.8,94.4 444,98.6 447.2,102.9 450.4,107.3 453.6,111.7 456.8,116.2 460,120.6 463.2,125.1 466.4,129.5 469.6,134 472.8,138.4 476,142.7 479.2,147 482.4,151.1 485.6,155.3 488.8,159.3 492,163.2 495.2,167 498.4,170.7 501.6,174.3 504.8,177.8 508,181.1 511.2,184.3 514.4,187.4 517.6,190.4 520.8,193.2 524,195.9 527.2,198.4 530.4,200.9 533.6,203.2 536.8,205.3 540,207.4 543.2,209.3 546.4,211.1 549.6,212.8 552.8,214.4 556,215.9 559.2,217.3 562.4,218.6 565.6,219.8 568.8,220.9 572,222 575.2,222.9 578.4,223.8 581.6,224.6 584.8,225.4 588,226 591.2,226.7 594.4,227.2 597.6,227.8 600.8,228.2 604,228.7 607.2,229 610.4,229.4 613.6,229.7 616.8,230 620,230.3 623.2,230.5 626.4,230.7 629.6,230.9 632.8,231.1 636,231.2 639.2,231.3 642.4,231.5 645.6,231.6 648.8,231.7 652,231.7 655.2,231.8 658.4,231.9 661.6,231.9 664.8,232 668,232 671.2,232.1 674.4,232.1 677.6,232.1 680.8,232.2 684,232.2 687.2,232.2 690.4,232.2 693.6,232.2 696.8,232.2 700,232.2"/>
+<text class="dg-tick" x="60" y="246.3" text-anchor="middle">-4</text>
+<text class="dg-tick" x="140" y="246.3" text-anchor="middle">-3</text>
+<text class="dg-tick" x="220" y="246.3" text-anchor="middle">-2</text>
+<text class="dg-tick" x="300" y="246.3" text-anchor="middle">-1</text>
+<text class="dg-tick" x="460" y="246.3" text-anchor="middle">1</text>
+<text class="dg-tick" x="540" y="246.3" text-anchor="middle">2</text>
+<text class="dg-tick" x="620" y="246.3" text-anchor="middle">3</text>
+<text class="dg-tick" x="700" y="246.3" text-anchor="middle">4</text>
+<text class="dg-c1" x="392" y="167.7" text-anchor="start">68.27%</text>
+<text class="dg-c2" x="260" y="220.8" text-anchor="middle">27.18%</text>
+<text class="dg-c2" x="500" y="220.8" text-anchor="middle">27.18%</text>
+<text class="dg-n" x="380" y="292" text-anchor="middle">within 1σ: 0.6827     within 2σ: 0.9545     within 3σ: 0.9973</text>
+<text class="dg-s" x="380" y="316" text-anchor="middle">Total area = 1. The constant 1/√(2π) is what makes it so (the Gaussian integral).</text>
+</svg>
+</div>
+<figcaption>A probability is an area. The shaded bands add up as the range widens: 68%, 95% and 99.7% of the mass.</figcaption>
+</figure>
+<!-- diagram:m-int-gauss:end -->
+  </section>
+
+  <section id="multiple">
+    <h2>8. Several Variables and Changing Variables</h2>
+    <p>A <strong>double integral</strong> \(\iint f(x, y)\,dx\,dy\) is the volume under a surface. You compute it by integrating one variable at a time. For nice functions the order does not matter (Fubini's theorem). A product \(f(x)g(y)\) splits: \(\iint f(x)g(y)\,dx\,dy = \int f\,dx\cdot\int g\,dy\). We used this in the Gaussian trick. Expectations over many independent variables split the same way.</p>
+    <p><strong>Changing variables.</strong> In one variable, substitution rescales the width of every strip by \(|dx/du|\). In many variables, the rescaling is the absolute value of the <a href="math-jacobians-hessians.html#determinant">Jacobian determinant</a>:</p>
+    <div class="equation">\[ \int f(\mathbf{x})\,d\mathbf{x} = \int f\big(\mathbf{g}(\mathbf{u})\big)\,\big|\det J_{\mathbf{g}}(\mathbf{u})\big|\,d\mathbf{u}, \qquad \mathbf{x} = \mathbf{g}(\mathbf{u}) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{x}\)</dt><dd>the original variables</dd></div>
+      <div><dt>\(\mathbf{u}\)</dt><dd>the new variables</dd></div>
+      <div><dt>\(\mathbf{g}\)</dt><dd>the smooth, invertible map from new to old variables</dd></div>
+      <div><dt>\(J_{\mathbf{g}}(\mathbf{u})\)</dt><dd>the Jacobian matrix of \(\mathbf{g}\) at \(\mathbf{u}\)</dd></div>
+      <div><dt>\(\det\)</dt><dd>the determinant: how much \(\mathbf{g}\) stretches volume</dd></div>
+      <div><dt>\(|\cdot|\)</dt><dd>absolute value, because a volume is never negative</dd></div>
+    </dl>
+    <p>For polar coordinates \(x = r\cos\theta\), \(y = r\sin\theta\), the Jacobian determinant is \(r\), the factor we used above. The same rule transforms <em>probability densities</em>. If \(Y = aX + b\), then \(p_Y(y) = p_X\big((y - b)/a\big)/|a|\): the density is divided by the stretch factor, so the total area stays 1. For a general invertible map, \(\log p_Y(\mathbf{y}) = \log p_X(\mathbf{x}) - \log|\det J(\mathbf{x})|\). This is the training objective of <strong>normalizing flows</strong>, and it is why those models are built from layers whose Jacobian determinant is cheap.</p>
+    <p><strong>Worked.</strong> Let \(X\) be uniform on \([0, 1]\) (density 1) and \(Y = 3X + 2\). Then \(Y\) lives on \([2, 5]\) and its density is \(1/3\), because the interval became three times longer. The area is still \(3 \cdot \frac13 = 1\).</p>
+  </section>
+
+  <section id="expectation">
+    <h2>9. From Integrals to Expectations</h2>
+    <p>A <strong>probability density</strong> \(p(x)\) is a curve with two rules: it is never negative, and its total area is 1. The chance that the variable lands between \(a\) and \(b\) is the area under the curve there. A density is <em>not</em> a probability: it can be bigger than 1. (A variable uniform on \([0, 0.5]\) has density 2, and the area \(2 \times 0.5\) is still 1.) The area under any one point is zero.</p>
+    <p>The <strong>expectation</strong> is the average value, with each value weighted by how likely it is. For a variable with finitely many outcomes it is a sum. For a continuous variable the sum becomes an integral:</p>
+    <div class="equation">\[ \mathbb{E}[g(X)] = \sum_x g(x)\,p(x) \qquad\text{or}\qquad \mathbb{E}[g(X)] = \int_{-\infty}^{\infty} g(x)\,p(x)\,dx \]</div>
+    <dl class="math-legend">
+      <div><dt>\(X\)</dt><dd>a random variable: a quantity whose value is not known in advance</dd></div>
+      <div><dt>\(g\)</dt><dd>any function of \(X\); with \(g(x) = x\) we get the mean</dd></div>
+      <div><dt>\(p(x)\)</dt><dd>the probability of \(x\) (left, discrete) or its density (right, continuous)</dd></div>
+      <div><dt>\(\mathbb{E}[\cdot]\)</dt><dd>the expectation: the probability-weighted average</dd></div>
+      <div><dt>\(\sum_x\)</dt><dd>sum over every possible outcome \(x\)</dd></div>
+    </dl>
+    <p>The right formula is sometimes called the law of the unconscious statistician: to average \(g(X)\) you do not need the distribution of \(g(X)\), only the density of \(X\). Three properties do most of the work:</p>
+    <ul>
+      <li><strong>Linearity</strong>: \(\mathbb{E}[aX + bY] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y]\). This holds always, even when \(X\) and \(Y\) depend on each other. It follows from linearity of the integral.</li>
+      <li><strong>Variance</strong>: \(\operatorname{Var}(X) = \mathbb{E}[(X - \mathbb{E}[X])^2] = \mathbb{E}[X^2] - (\mathbb{E}[X])^2\).</li>
+      <li><strong>Scaling</strong>: \(\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)\). Adding a constant does not spread anything out.</li>
+    </ul>
+    <p><strong>Worked.</strong> Let \(X\) be uniform on \([0, 1]\), so \(p(x) = 1\) there. Then \(\mathbb{E}[X] = \int_0^1 x\,dx = \tfrac12\) and \(\mathbb{E}[X^2] = \int_0^1 x^2\,dx = \tfrac13\), so \(\operatorname{Var}(X) = \tfrac13 - \tfrac14 = \tfrac1{12}\). Check the linearity rule with \(Y = 2X + 1\): the mean is \(2\cdot\frac12 + 1 = 2\) and the variance is \(4\cdot\frac1{12} = \frac13\).</p>
+    <h3>The exponential and normal distributions</h3>
+    <p>The exponential distribution with rate \(\lambda\) has density \(p(x) = \lambda e^{-\lambda x}\) for \(x \ge 0\). Integration by parts gives the mean: \(\int_0^\infty x\,\lambda e^{-\lambda x}\,dx = [-x e^{-\lambda x}]_0^\infty + \int_0^\infty e^{-\lambda x}\,dx = 0 + \frac1\lambda\). Doing the same for \(\mathbb{E}[X^2]\) gives \(2/\lambda^2\), so the variance is \(1/\lambda^2\). The chance of waiting longer than \(t\) is \(\int_t^\infty \lambda e^{-\lambda x}dx = e^{-\lambda t}\). For \(\lambda = 2\) and \(t = 1\) that is \(e^{-2} = 0.1353\).</p>
+    <p>The normal distribution \(\mathcal{N}(\mu, \sigma^2)\) has mean \(\mu\) and variance \(\sigma^2\). The mean follows from symmetry, because the density is symmetric around \(\mu\). The chance of landing within one, two and three standard deviations of the mean is the area \(0.6827\), \(0.9545\) and \(0.9973\).</p>
+    <h3>Expectations are hidden all over machine learning</h3>
+    <ul>
+      <li><strong>The training objective.</strong> The loss you really want is \(\mathbb{E}_{(x, y)\sim\text{data}}[\ell(f_\theta(x), y)]\), the average loss over the data distribution. A minibatch average is a Monte Carlo estimate of it (section 10).</li>
+      <li><strong>Cross-entropy and KL.</strong> Cross-entropy is \(-\mathbb{E}_p[\log q]\) and KL divergence is \(\mathbb{E}_p[\log(p/q)]\). Part 5 builds on this.</li>
+      <li><strong>Attention.</strong> A softmax row is a probability distribution over positions, so an attention output \(\sum_j a_j\mathbf{v}_j\) is the expectation of the value vectors under that distribution.</li>
+      <li><strong>Dropout.</strong> Inverted dropout divides by the keep probability so that the <em>expected</em> activation is unchanged.</li>
+      <li><strong>Reinforcement learning.</strong> The objective is the expected return \(J(\theta) = \mathbb{E}_{\tau\sim\pi_\theta}[R(\tau)]\), an integral over all trajectories (see the <a href="../../../AI Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html#policy-gradient">policy gradient section</a>).</li>
+      <li><strong>GELU.</strong> The activation \(\operatorname{GELU}(x) = x\,\Phi(x)\), where \(\Phi(x) = \int_{-\infty}^x \varphi(t)\,dt\) is the area under the standard normal density \(\varphi\) up to \(x\). By the FTC its derivative is \(\Phi(x) + x\varphi(x)\). At \(x = 1\): \(\Phi(1) = 0.8413\), \(\varphi(1) = 0.2420\), so \(\operatorname{GELU}(1) = 0.8413\) and \(\operatorname{GELU}'(1) = 1.0833\).</li>
+    </ul>
+  </section>
+
+  <section id="monte-carlo">
+    <h2>10. Monte Carlo: Estimating an Integral by Sampling</h2>
+    <p>Most expectations in ML have no formula. The distribution is "all the text on the internet", or the integral has a million dimensions. The workaround is to <em>sample</em>. Draw \(N\) independent samples \(x_1, \ldots, x_N\) from \(p\), and average:</p>
+    <div class="equation">\[ \mathbb{E}_p[f(X)] \approx \hat\mu_N = \frac{1}{N}\sum_{i=1}^{N} f(x_i), \qquad \operatorname{Var}(\hat\mu_N) = \frac{\sigma^2}{N}, \qquad \text{error} \sim \frac{\sigma}{\sqrt N} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\hat\mu_N\)</dt><dd>the Monte Carlo estimate from \(N\) samples (the hat means "an estimate")</dd></div>
+      <div><dt>\(x_i\)</dt><dd>the \(i\)-th independent sample drawn from \(p\)</dd></div>
+      <div><dt>\(f\)</dt><dd>the function whose average we want</dd></div>
+      <div><dt>\(\sigma^2\)</dt><dd>the variance of a single value \(f(X)\)</dd></div>
+      <div><dt>\(\sigma/\sqrt N\)</dt><dd>the standard error: the typical size of the estimate's mistake</dd></div>
+    </dl>
+    <p>Why it works: each \(f(x_i)\) has mean \(\mathbb{E}[f(X)]\), so the average is <strong>unbiased</strong> by linearity. The variance of an average of \(N\) independent terms is \(\sigma^2/N\). So the standard error falls like \(1/\sqrt N\): to make the error 10 times smaller, you need 100 times more samples. The dimension of the space does not appear in the formula. A grid with 10 points per axis needs \(10^d\) points in \(d\) dimensions (a billion points for \(d = 9\)), while Monte Carlo needs the same \(N\) in any dimension. That is why sampling wins in high dimensions.</p>
+    <!-- diagram:m-int-mc:start -->
+<figure class="diagram" id="fig-m-int-mc">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="dg-m-int-mc-t dg-m-int-mc-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-int-mc-t">Monte Carlo: random points estimate an area, and the error shrinks like one over root N</title>
+<desc id="dg-m-int-mc-d">Left: 60 random points in the unit square and the curve y = x squared. 16 points fall under the curve, so the area estimate is 16/60 = 0.267; the true area is 1/3. Right: a straight line on a log-log plot showing the standard error 0.298 / sqrt(N) falling from 0.03 at 100 samples to 0.003 at 10,000 and 0.0003 at a million.</desc>
+<defs>
+<marker id="dg-m-int-mc-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-mc-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-mc-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-mc-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="40" y1="284" x2="40" y2="24"/>
+<line class="dg-grid" x1="300" y1="284" x2="300" y2="24"/>
+<line class="dg-grid" x1="40" y1="284" x2="300" y2="284"/>
+<line class="dg-grid" x1="40" y1="24" x2="300" y2="24"/>
+<line class="dg-axis" x1="40" y1="284" x2="300" y2="284"/>
+<line class="dg-axis" x1="40" y1="284" x2="40" y2="24"/>
+<line class="dg-grid" x1="432" y1="284" x2="432" y2="24"/>
+<line class="dg-grid" x1="496" y1="284" x2="496" y2="24"/>
+<line class="dg-grid" x1="560" y1="284" x2="560" y2="24"/>
+<line class="dg-grid" x1="624" y1="284" x2="624" y2="24"/>
+<line class="dg-grid" x1="688" y1="284" x2="688" y2="24"/>
+<line class="dg-grid" x1="400" y1="209.7" x2="720" y2="209.7"/>
+<line class="dg-grid" x1="400" y1="116.9" x2="720" y2="116.9"/>
+<line class="dg-grid" x1="400" y1="24" x2="720" y2="24"/>
+<line class="dg-plot-2" x1="432" y1="72.8" x2="688" y2="258.5"/>
+<polyline class="dg-plot" points="40,284 42.2,284 44.3,283.9 46.5,283.8 48.7,283.7 50.8,283.5 53,283.4 55.2,283.1 57.3,282.8 59.5,282.5 61.7,282.2 63.8,281.8 66,281.4 68.2,280.9 70.3,280.5 72.5,279.9 74.7,279.4 76.8,278.8 79,278.1 81.2,277.5 83.3,276.8 85.5,276 87.7,275.3 89.8,274.4 92,273.6 94.2,272.7 96.3,271.8 98.5,270.8 100.7,269.8 102.8,268.8 105,267.8 107.2,266.6 109.3,265.5 111.5,264.3 113.7,263.1 115.8,261.9 118,260.6 120.2,259.3 122.3,257.9 124.5,256.5 126.7,255.1 128.8,253.6 131,252.2 133.2,250.6 135.3,249 137.5,247.4 139.7,245.8 141.8,244.1 144,242.4 146.2,240.6 148.3,238.9 150.5,237 152.7,235.2 154.8,233.3 157,231.3 159.2,229.4 161.3,227.4 163.5,225.3 165.7,223.3 167.8,221.1 170,219 172.2,216.8 174.3,214.6 176.5,212.3 178.7,210 180.8,207.7 183,205.3 185.2,202.9 187.3,200.5 189.5,198 191.7,195.5 193.8,193 196,190.4 198.2,187.8 200.3,185.1 202.5,182.4 204.7,179.7 206.8,176.9 209,174.1 211.2,171.3 213.3,168.4 215.5,165.5 217.7,162.6 219.8,159.6 222,156.6 224.2,153.5 226.3,150.5 228.5,147.3 230.7,144.2 232.8,141 235,137.8 237.2,134.5 239.3,131.2 241.5,127.8 243.7,124.5 245.8,121 248,117.6 250.2,114.1 252.3,110.6 254.5,107 256.7,103.4 258.8,99.8 261,96.2 263.2,92.4 265.3,88.7 267.5,84.9 269.7,81.1 271.8,77.3 274,73.4 276.2,69.5 278.3,65.5 280.5,61.5 282.7,57.5 284.8,53.4 287,49.4 289.2,45.2 291.3,41 293.5,36.8 295.7,32.6 297.8,28.3 300,24"/>
+<circle class="dg-dot-open" cx="124.2" cy="244.8" r="3.5"/>
+<circle class="dg-dot-2" cx="209.2" cy="265.2" r="3.5"/>
+<circle class="dg-dot-open" cx="179.3" cy="188.9" r="3.5"/>
+<circle class="dg-dot-open" cx="55.1" cy="152.1" r="3.5"/>
+<circle class="dg-dot-open" cx="49.7" cy="171.3" r="3.5"/>
+<circle class="dg-dot-open" cx="58.2" cy="260.4" r="3.5"/>
+<circle class="dg-dot-open" cx="150.4" cy="69" r="3.5"/>
+<circle class="dg-dot-open" cx="72.2" cy="226" r="3.5"/>
+<circle class="dg-dot-open" cx="203.1" cy="37.6" r="3.5"/>
+<circle class="dg-dot-open" cx="190" cy="180.9" r="3.5"/>
+<circle class="dg-dot-2" cx="293.8" cy="271.9" r="3.5"/>
+<circle class="dg-dot-2" cx="263.2" cy="208.7" r="3.5"/>
+<circle class="dg-dot-open" cx="77.5" cy="253.4" r="3.5"/>
+<circle class="dg-dot-open" cx="120.2" cy="71.8" r="3.5"/>
+<circle class="dg-dot-open" cx="87" cy="132.8" r="3.5"/>
+<circle class="dg-dot-2" cx="206.1" cy="187.2" r="3.5"/>
+<circle class="dg-dot-2" cx="182.4" cy="267.7" r="3.5"/>
+<circle class="dg-dot-open" cx="55.5" cy="230.5" r="3.5"/>
+<circle class="dg-dot-2" cx="216.9" cy="172.8" r="3.5"/>
+<circle class="dg-dot-open" cx="121.7" cy="131.8" r="3.5"/>
+<circle class="dg-dot-open" cx="157.8" cy="206.1" r="3.5"/>
+<circle class="dg-dot-open" cx="246.5" cy="102.3" r="3.5"/>
+<circle class="dg-dot-open" cx="103.5" cy="134.6" r="3.5"/>
+<circle class="dg-dot-open" cx="176.6" cy="56.5" r="3.5"/>
+<circle class="dg-dot-2" cx="229.7" cy="209.1" r="3.5"/>
+<circle class="dg-dot-2" cx="294.8" cy="253.3" r="3.5"/>
+<circle class="dg-dot-open" cx="148.7" cy="87.1" r="3.5"/>
+<circle class="dg-dot-open" cx="79.5" cy="156.9" r="3.5"/>
+<circle class="dg-dot-open" cx="50.2" cy="110.3" r="3.5"/>
+<circle class="dg-dot-2" cx="238.8" cy="135" r="3.5"/>
+<circle class="dg-dot-2" cx="267.6" cy="202.4" r="3.5"/>
+<circle class="dg-dot-open" cx="220.8" cy="129.5" r="3.5"/>
+<circle class="dg-dot-open" cx="190.8" cy="165.4" r="3.5"/>
+<circle class="dg-dot-open" cx="258.4" cy="38.4" r="3.5"/>
+<circle class="dg-dot-open" cx="163.3" cy="111.3" r="3.5"/>
+<circle class="dg-dot-open" cx="55.8" cy="101.6" r="3.5"/>
+<circle class="dg-dot-open" cx="208.3" cy="25.8" r="3.5"/>
+<circle class="dg-dot-2" cx="253.7" cy="210" r="3.5"/>
+<circle class="dg-dot-open" cx="140.3" cy="110.2" r="3.5"/>
+<circle class="dg-dot-open" cx="45.9" cy="164" r="3.5"/>
+<circle class="dg-dot-open" cx="83.7" cy="253.6" r="3.5"/>
+<circle class="dg-dot-open" cx="55.3" cy="84.3" r="3.5"/>
+<circle class="dg-dot-open" cx="73.6" cy="219.6" r="3.5"/>
+<circle class="dg-dot-open" cx="141.6" cy="57.4" r="3.5"/>
+<circle class="dg-dot-open" cx="61" cy="167.2" r="3.5"/>
+<circle class="dg-dot-open" cx="182.9" cy="54.3" r="3.5"/>
+<circle class="dg-dot-open" cx="253" cy="59.4" r="3.5"/>
+<circle class="dg-dot-open" cx="112.4" cy="176" r="3.5"/>
+<circle class="dg-dot-open" cx="133.3" cy="54.1" r="3.5"/>
+<circle class="dg-dot-2" cx="289" cy="244.8" r="3.5"/>
+<circle class="dg-dot-open" cx="85.8" cy="223.7" r="3.5"/>
+<circle class="dg-dot-open" cx="100.7" cy="157.9" r="3.5"/>
+<circle class="dg-dot-2" cx="193.2" cy="215.7" r="3.5"/>
+<circle class="dg-dot-open" cx="41.1" cy="175.1" r="3.5"/>
+<circle class="dg-dot-open" cx="136" cy="136.8" r="3.5"/>
+<circle class="dg-dot-2" cx="287.8" cy="104.5" r="3.5"/>
+<circle class="dg-dot-open" cx="174" cy="123.4" r="3.5"/>
+<circle class="dg-dot-2" cx="215.8" cy="270" r="3.5"/>
+<circle class="dg-dot-2" cx="273.9" cy="81.2" r="3.5"/>
+<circle class="dg-dot-open" cx="267.4" cy="76.6" r="3.5"/>
+<circle class="dg-dot" cx="432" cy="72.8" r="4.5"/>
+<circle class="dg-dot" cx="560" cy="165.7" r="4.5"/>
+<circle class="dg-dot" cx="688" cy="258.5" r="4.5"/>
+<text class="dg-n" x="442" y="60.8" text-anchor="start">N = 100: error 0.03</text>
+<text class="dg-n" x="570" y="153.7" text-anchor="start">N = 10,000: error 0.003</text>
+<text class="dg-n" x="678" y="246.5" text-anchor="end">N = 10⁶: error 0.0003</text>
+<text class="dg-n" x="170" y="306" text-anchor="middle">16 of 60 points are under the curve,</text>
+<text class="dg-n" x="170" y="324" text-anchor="middle">so the area estimate is 16/60 = 0.267</text>
+<text class="dg-s" x="560" y="306" text-anchor="middle">error ≈ σ/√N: 100× the samples</text>
+<text class="dg-s" x="560" y="324" text-anchor="middle">for 10× less error. Open dots: above.</text>
+</svg>
+</div>
+<figcaption>Monte Carlo trades certainty for generality: the error does not depend on the dimension, only on the number of samples.</figcaption>
+</figure>
+<!-- diagram:m-int-mc:end -->
+    <p><strong>Worked.</strong> Estimate \(\int_0^1 x^2\,dx = \frac13\) by drawing \(x\) uniformly from \([0, 1]\) and averaging \(x^2\). One value of \(x^2\) has variance \(\mathbb{E}[x^4] - (\mathbb{E}[x^2])^2 = \frac15 - \frac19 = \frac{4}{45}\), so \(\sigma = 0.298\). With \(N = 100\) the standard error is \(0.298/10 = 0.030\). With \(N = 10{,}000\) it is 0.0030. With \(N = 10^6\) it is 0.0003. A real run with 10,000 samples gave 0.3330, within one standard error of 0.3333. The picture above counts the points of a "hit or miss" version: of 60 random points in the unit square, 20 fall under the curve, giving \(20/60 = 0.333\).</p>
+    <p>Monte Carlo is the reason minibatch training works. The gradient of the full-data loss is an expectation, and a minibatch gradient is an unbiased Monte Carlo estimate with error \(\sigma/\sqrt B\) for batch size \(B\). Doubling the batch size cuts the gradient noise by only \(\sqrt2\).</p>
+  </section>
+
+  <section id="grad-of-expectation">
+    <h2>11. The Gradient of an Expectation</h2>
+    <p>Training often means minimizing \(J(\theta) = \mathbb{E}_{x\sim p_\theta}[f(x)]\), where the <em>sampling distribution itself</em> depends on the parameters: a policy that picks actions, a VAE encoder, a stochastic layer. We cannot differentiate a sample, but we can differentiate the integral. There are two standard recipes, and both come from calculus you already know.</p>
+    <h3>Recipe 1: the score-function (log-derivative) estimator</h3>
+    <p>Move the gradient inside the integral (section 6), then use \(\nabla p = p\,\nabla\log p\), which is just the chain rule for \(\ln\):</p>
+    <div class="equation">\[ \nabla_\theta\,\mathbb{E}_{x\sim p_\theta}[f(x)] = \int f(x)\,\nabla_\theta p_\theta(x)\,dx = \mathbb{E}_{x\sim p_\theta}\big[f(x)\,\nabla_\theta\log p_\theta(x)\big] \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\theta\)</dt><dd>the parameters of the sampling distribution</dd></div>
+      <div><dt>\(p_\theta(x)\)</dt><dd>the density (or probability) of \(x\) under parameters \(\theta\)</dd></div>
+      <div><dt>\(f(x)\)</dt><dd>the value we want to be large or small (a reward or a loss); it need not be differentiable</dd></div>
+      <div><dt>\(\nabla_\theta\)</dt><dd>the gradient with respect to \(\theta\)</dd></div>
+      <div><dt>\(\nabla_\theta\log p_\theta(x)\)</dt><dd>the <em>score</em>: how the log-probability of \(x\) changes with \(\theta\)</dd></div>
+    </dl>
+    <p>The right-hand side is an expectation again, so we can estimate it by sampling: draw \(x\), compute \(f(x)\nabla\log p_\theta(x)\), average. This is the <strong>REINFORCE</strong> estimator. It needs nothing from \(f\) except its value, so it works for discrete choices and for rewards from a black box (a unit test, a human, a verifier). It is the basis of policy gradients, PPO and the GRPO family. A <strong>baseline</strong> reduces its noise: subtracting any constant \(b\) from \(f\) keeps the estimate unbiased, because \(\mathbb{E}[\nabla\log p_\theta] = \int\nabla p_\theta = \nabla\int p_\theta = \nabla 1 = 0\). GRPO's group-mean reward is such a baseline.</p>
+    <h3>Recipe 2: the reparameterization (pathwise) estimator</h3>
+    <p>If we can write a sample as a smooth function of the parameters and some parameter-free noise, \(x = g_\theta(\varepsilon)\) with \(\varepsilon \sim q\) fixed, then the parameters leave the expectation and we differentiate the function inside:</p>
+    <div class="equation">\[ \nabla_\theta\,\mathbb{E}_{\varepsilon\sim q}\big[f(g_\theta(\varepsilon))\big] = \mathbb{E}_{\varepsilon\sim q}\big[\nabla_x f\big(g_\theta(\varepsilon)\big)\,\nabla_\theta g_\theta(\varepsilon)\big] \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\varepsilon\)</dt><dd>noise drawn from a fixed distribution \(q\) that does not depend on \(\theta\), such as a standard normal</dd></div>
+      <div><dt>\(g_\theta\)</dt><dd>a smooth map from noise to a sample, for example \(g_\theta(\varepsilon) = \mu + \sigma\varepsilon\)</dd></div>
+      <div><dt>\(\nabla_x f\)</dt><dd>the gradient of \(f\) with respect to its input, so \(f\) must be differentiable</dd></div>
+      <div><dt>\(\nabla_\theta g_\theta\)</dt><dd>the Jacobian of the sample with respect to the parameters</dd></div>
+    </dl>
+    <p>This is the chain rule through the sampling step, and it is exactly what autodiff does if you write the sample as \(\mu + \sigma\varepsilon\). It is the "reparameterization trick" of VAEs, the way the noise is handled in diffusion training and soft actor-critic. It needs a differentiable \(f\) and a continuous distribution that can be written this way.</p>
+    <!-- diagram:m-int-grad-est:start -->
+<figure class="diagram" id="fig-m-int-grad-est">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-m-int-grad-est-t dg-m-int-grad-est-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-int-grad-est-t">Two ways to take the gradient of an expectation</title>
+<desc id="dg-m-int-grad-est-d">Top lane, the score-function estimator: parameters theta define a distribution, a sample x is drawn, and f of x is evaluated. The gradient does not flow through the sample; it is the average of f(x) times the gradient of log p theta of x. Bottom lane, the reparameterization estimator: noise epsilon with no parameters is turned into x = mu + sigma epsilon, then f of x is evaluated. The gradient flows back through x to theta.</desc>
+<defs>
+<marker id="dg-m-int-grad-est-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-grad-est-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-group" x="14" y="14" width="732" height="148" rx="14"/>
+<text class="dg-g" x="28" y="34">SCORE FUNCTION: no gradient through the sample</text>
+<rect class="dg-group" x="14" y="176" width="732" height="148" rx="14"/>
+<text class="dg-g" x="28" y="196">REPARAMETERIZATION: gradient through the sample</text>
+<rect class="dg-box" x="30" y="52" width="110" height="64" rx="10"/>
+<text class="dg-t" x="85" y="81" text-anchor="middle">θ</text>
+<text class="dg-s" x="85" y="99" text-anchor="middle">parameters</text>
+<rect class="dg-box" x="230" y="52" width="170" height="64" rx="10"/>
+<text class="dg-t" x="315" y="81" text-anchor="middle">sample x ∼ p_θ</text>
+<text class="dg-s" x="315" y="99" text-anchor="middle">random draw</text>
+<rect class="dg-hl" x="490" y="52" width="130" height="64" rx="10"/>
+<text class="dg-t" x="555" y="81" text-anchor="middle">f(x)</text>
+<text class="dg-s" x="555" y="99" text-anchor="middle">any value</text>
+<rect class="dg-box" x="30" y="214" width="150" height="64" rx="10"/>
+<text class="dg-t" x="105" y="243" text-anchor="middle">ε ∼ N(0, 1)</text>
+<text class="dg-s" x="105" y="261" text-anchor="middle">noise, no θ</text>
+<rect class="dg-hl-2" x="260" y="214" width="180" height="64" rx="10"/>
+<text class="dg-t" x="350" y="243" text-anchor="middle">x = μ + σ ε</text>
+<text class="dg-s" x="350" y="261" text-anchor="middle">θ = (μ, σ)</text>
+<rect class="dg-hl" x="520" y="214" width="130" height="64" rx="10"/>
+<text class="dg-t" x="585" y="243" text-anchor="middle">f(x)</text>
+<text class="dg-s" x="585" y="261" text-anchor="middle">differentiable</text>
+<path class="dg-a" d="M140,84 L230,84" marker-end="url(#dg-m-int-grad-est-h)"/>
+<rect class="dg-lbg" x="153.5" y="75" width="62.9" height="18" rx="5"/>
+<text class="dg-l" x="185" y="88" text-anchor="middle">defines p</text>
+<path class="dg-a" d="M400,84 L490,84" marker-end="url(#dg-m-int-grad-est-h)"/>
+<path class="dg-a" d="M180,246 L260,246" marker-end="url(#dg-m-int-grad-est-h)"/>
+<path class="dg-a" d="M440,246 L520,246" marker-end="url(#dg-m-int-grad-est-h)"/>
+<text class="dg-s" x="380" y="146" text-anchor="middle">∇θ E[f] = E[ f(x) · ∇θ log p_θ(x) ]   works for discrete x and black-box f</text>
+<text class="dg-s" x="380" y="308" text-anchor="middle">∇θ E[f] = E[ f′(x) · ∇θ x ]   needs differentiable f, lower variance</text>
+</svg>
+</div>
+<figcaption>For a normal x with mean mu and f(x) = x squared, both estimates average to 2 at mu = 1, but their variances are 30 and 4.</figcaption>
+</figure>
+<!-- diagram:m-int-grad-est:end -->
+    <p><strong>Worked.</strong> Let \(x \sim \mathcal{N}(\mu, 1)\) and \(f(x) = x^2\). The exact value is \(\mathbb{E}[x^2] = \mu^2 + 1\), so the true gradient is \(2\mu\), which is 2 at \(\mu = 1\). The score of a unit-variance normal is \(\nabla_\mu\log p = x - \mu\), so the score-function estimate from one sample is \(x^2(x - \mu)\). With \(x = \mu + \varepsilon\) this is \((1+\varepsilon)^2\varepsilon\), whose mean is \(\mathbb{E}[\varepsilon + 2\varepsilon^2 + \varepsilon^3] = 2\). The reparameterized estimate is \(2x = 2(1 + \varepsilon)\), whose mean is also 2. Both are unbiased. But their <em>variance</em> differs a lot: exact calculation gives variance 30 for the score estimate and 4 for the pathwise one. So the pathwise estimate needs about 7.5 times fewer samples for the same accuracy. A simulation with \(10^6\) samples gave means 2.01 and 2.00 and variances 30.1 and 4.0, matching the exact values. Rule of thumb: use the pathwise estimator when you can, and the score-function estimator (with a baseline) when you must.</p>
+  </section>
+
+  <section id="importance">
+    <h2>12. Importance Sampling: Reweighting Samples</h2>
+    <p>Sometimes the samples come from the wrong distribution. You have data from \(q\), but you want an average under \(p\). Or an event is so rare under \(p\) that plain sampling almost never sees it. Importance sampling fixes both with one line of algebra, multiply and divide by \(q\):</p>
+    <div class="equation">\[ \mathbb{E}_{x\sim p}[f(x)] = \int f(x)\,p(x)\,dx = \int f(x)\,\frac{p(x)}{q(x)}\,q(x)\,dx = \mathbb{E}_{x\sim q}\!\big[w(x)\,f(x)\big], \qquad w(x) = \frac{p(x)}{q(x)} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(p\)</dt><dd>the target distribution we want the average under</dd></div>
+      <div><dt>\(q\)</dt><dd>the proposal distribution we can actually sample from; it must be positive wherever \(f\,p\) is not zero</dd></div>
+      <div><dt>\(w(x)\)</dt><dd>the importance weight: how much more likely \(x\) is under \(p\) than under \(q\)</dd></div>
+      <div><dt>\(f\)</dt><dd>the function being averaged</dd></div>
+    </dl>
+    <p>So you sample \(x_i\sim q\) and average \(w(x_i)f(x_i)\). The weight corrects for having drawn too many or too few samples in each region. The cost is variance: if \(q\) puts little mass where \(p\) has much, a few huge weights dominate. The <strong>effective sample size</strong> \(\text{ESS} = (\sum_i w_i)^2/\sum_i w_i^2\) measures this. For weights \((1,1,1,1,6)\), \(\text{ESS} = 10^2/40 = 2.5\): five samples are worth only 2.5.</p>
+    <!-- diagram:m-int-is:start -->
+<figure class="diagram" id="fig-m-int-is">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="dg-m-int-is-t dg-m-int-is-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-int-is-t">Importance sampling: draw from a proposal that covers the rare region</title>
+<desc id="dg-m-int-is-d">Two bell curves. The target p is a standard normal centred at 0. The proposal q is a normal centred at 3, so half of its mass lies beyond x = 3, where p has only 0.00135 of its mass. A dashed vertical line marks x = 3. Samples from q are reweighted by p over q to estimate the tail probability of p.</desc>
+<defs>
+<marker id="dg-m-int-is-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-is-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-is-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-is-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="81.4" y1="260" x2="81.4" y2="20"/>
+<line class="dg-grid" x1="144.3" y1="260" x2="144.3" y2="20"/>
+<line class="dg-grid" x1="207.1" y1="260" x2="207.1" y2="20"/>
+<line class="dg-grid" x1="270" y1="260" x2="270" y2="20"/>
+<line class="dg-grid" x1="332.9" y1="260" x2="332.9" y2="20"/>
+<line class="dg-grid" x1="395.7" y1="260" x2="395.7" y2="20"/>
+<line class="dg-grid" x1="458.6" y1="260" x2="458.6" y2="20"/>
+<line class="dg-grid" x1="521.4" y1="260" x2="521.4" y2="20"/>
+<line class="dg-grid" x1="584.3" y1="260" x2="584.3" y2="20"/>
+<line class="dg-grid" x1="647.1" y1="260" x2="647.1" y2="20"/>
+<line class="dg-grid" x1="710" y1="260" x2="710" y2="20"/>
+<line class="dg-grid" x1="50" y1="236.5" x2="710" y2="236.5"/>
+<line class="dg-axis" x1="50" y1="236.5" x2="710" y2="236.5"/>
+<line class="dg-axis" x1="270" y1="260" x2="270" y2="20"/>
+<polygon class="dg-fill-2" points="458.6,236.5 458.6,48.7 464.9,49.7 471.1,52.5 477.4,57 483.7,63.2 490,70.8 496.3,79.7 502.6,89.5 508.9,100.1 515.1,111.3 521.4,122.6 527.7,134 534,145.1 540.3,155.8 546.6,166 552.9,175.5 559.1,184.3 565.4,192.2 571.7,199.3 578,205.6 584.3,211.1 590.6,215.8 596.9,219.8 603.1,223.1 609.4,225.9 615.7,228.2 622,230.1 628.3,231.6 634.6,232.7 640.9,233.7 647.1,234.4 653.4,234.9 659.7,235.3 666,235.7 672.3,235.9 678.6,236.1 684.9,236.2 691.1,236.3 697.4,236.3 703.7,236.4 710,236.4 710,236.5"/>
+<line class="dg-v0" x1="458.6" y1="260" x2="458.6" y2="20" stroke-dasharray="5 4"/>
+<polyline class="dg-plot" points="50,236.1 52.8,236 55.5,235.9 58.3,235.8 61,235.7 63.8,235.6 66.5,235.5 69.2,235.3 72,235.2 74.7,235 77.5,234.7 80.3,234.5 83,234.2 85.8,233.9 88.5,233.6 91.2,233.2 94,232.7 96.8,232.3 99.5,231.7 102.2,231.1 105,230.5 107.8,229.8 110.5,229 113.2,228.1 116,227.1 118.8,226.1 121.5,224.9 124.2,223.7 127,222.4 129.8,220.9 132.5,219.3 135.2,217.6 138,215.8 140.8,213.8 143.5,211.7 146.2,209.4 149,207 151.8,204.5 154.5,201.8 157.2,198.9 160,195.9 162.8,192.7 165.5,189.3 168.2,185.8 171,182.2 173.8,178.3 176.5,174.4 179.2,170.3 182,166 184.8,161.6 187.5,157.1 190.3,152.5 193,147.8 195.8,143 198.5,138.2 201.2,133.2 204,128.3 206.8,123.3 209.5,118.3 212.2,113.4 215,108.4 217.8,103.6 220.5,98.8 223.2,94.1 226,89.5 228.8,85.1 231.5,80.8 234.2,76.8 237,72.9 239.7,69.3 242.5,65.9 245.2,62.7 248,59.9 250.8,57.3 253.5,55.1 256.2,53.2 259,51.6 261.8,50.3 264.5,49.5 267.2,48.9 270,48.7 272.8,48.9 275.5,49.5 278.2,50.3 281,51.6 283.8,53.2 286.5,55.1 289.2,57.3 292,59.9 294.8,62.7 297.5,65.9 300.2,69.3 303,72.9 305.8,76.8 308.5,80.8 311.2,85.1 314,89.5 316.8,94.1 319.5,98.8 322.2,103.6 325,108.4 327.8,113.4 330.5,118.3 333.2,123.3 336,128.3 338.8,133.2 341.5,138.2 344.2,143 347,147.8 349.8,152.5 352.5,157.1 355.2,161.6 358,166 360.8,170.3 363.5,174.4 366.2,178.3 369,182.2 371.8,185.8 374.5,189.3 377.2,192.7 380,195.9 382.8,198.9 385.5,201.8 388.2,204.5 391,207 393.8,209.4 396.5,211.7 399.2,213.8 402,215.8 404.8,217.6 407.5,219.3 410.3,220.9 413,222.4 415.7,223.7 418.5,224.9 421.2,226.1 424,227.1 426.8,228.1 429.5,229 432.2,229.8 435,230.5 437.8,231.1 440.5,231.7 443.2,232.3 446,232.7 448.8,233.2 451.5,233.6 454.3,233.9 457,234.2 459.8,234.5 462.5,234.7 465.2,235 468,235.2 470.7,235.3 473.5,235.5 476.2,235.6 479,235.7 481.8,235.8 484.5,235.9 487.2,236 490,236.1 492.8,236.1 495.5,236.2 498.2,236.2 501,236.3 503.8,236.3 506.5,236.3 509.3,236.3 512,236.4 514.8,236.4 517.5,236.4 520.2,236.4 523,236.4 525.8,236.4 528.5,236.4 531.2,236.4 534,236.4 536.8,236.4 539.5,236.5 542.2,236.5 545,236.5 547.8,236.5 550.5,236.5 553.2,236.5 556,236.5 558.8,236.5 561.5,236.5 564.2,236.5 567,236.5 569.8,236.5 572.5,236.5 575.2,236.5 578,236.5 580.8,236.5 583.5,236.5 586.2,236.5 589,236.5 591.8,236.5 594.5,236.5 597.2,236.5 600,236.5 602.7,236.5 605.5,236.5 608.2,236.5 611,236.5 613.8,236.5 616.5,236.5 619.2,236.5 622,236.5 624.8,236.5 627.5,236.5 630.2,236.5 633,236.5 635.8,236.5 638.5,236.5 641.2,236.5 644,236.5 646.8,236.5 649.5,236.5 652.3,236.5 655,236.5 657.8,236.5 660.5,236.5 663.2,236.5 666,236.5 668.8,236.5 671.5,236.5 674.2,236.5 677,236.5 679.8,236.5 682.5,236.5 685.2,236.5 688,236.5 690.8,236.5 693.5,236.5 696.2,236.5 699,236.5 701.8,236.5 704.5,236.5 707.2,236.5 710,236.5"/>
+<polyline class="dg-plot-2" points="50,236.5 52.8,236.5 55.5,236.5 58.3,236.5 61,236.5 63.8,236.5 66.5,236.5 69.2,236.5 72,236.5 74.7,236.5 77.5,236.5 80.3,236.5 83,236.5 85.8,236.5 88.5,236.5 91.2,236.5 94,236.5 96.8,236.5 99.5,236.5 102.2,236.5 105,236.5 107.8,236.5 110.5,236.5 113.2,236.5 116,236.5 118.8,236.5 121.5,236.5 124.2,236.5 127,236.5 129.8,236.5 132.5,236.5 135.2,236.5 138,236.5 140.8,236.5 143.5,236.5 146.2,236.5 149,236.5 151.8,236.5 154.5,236.5 157.2,236.5 160,236.5 162.8,236.5 165.5,236.5 168.2,236.5 171,236.5 173.8,236.5 176.5,236.5 179.2,236.5 182,236.5 184.8,236.5 187.5,236.5 190.3,236.4 193,236.4 195.8,236.4 198.5,236.4 201.2,236.4 204,236.4 206.8,236.4 209.5,236.4 212.2,236.4 215,236.4 217.8,236.3 220.5,236.3 223.2,236.3 226,236.3 228.8,236.2 231.5,236.2 234.2,236.1 237,236.1 239.7,236 242.5,236 245.2,235.9 248,235.8 250.8,235.7 253.5,235.6 256.2,235.4 259,235.3 261.8,235.1 264.5,234.9 267.2,234.6 270,234.4 272.8,234.1 275.5,233.8 278.2,233.4 281,233 283.8,232.5 286.5,232 289.2,231.5 292,230.9 294.8,230.2 297.5,229.4 300.2,228.6 303,227.7 305.8,226.7 308.5,225.6 311.2,224.4 314,223.1 316.8,221.7 319.5,220.2 322.2,218.6 325,216.8 327.8,214.9 330.5,212.9 333.2,210.7 336,208.4 338.8,206 341.5,203.3 344.2,200.6 347,197.6 349.8,194.5 352.5,191.3 355.2,187.8 358,184.3 360.8,180.5 363.5,176.7 366.2,172.6 369,168.5 371.8,164.1 374.5,159.7 377.2,155.2 380,150.5 382.8,145.8 385.5,140.9 388.2,136.1 391,131.1 393.8,126.2 396.5,121.2 399.2,116.2 402,111.3 404.8,106.3 407.5,101.5 410.3,96.8 413,92.1 415.7,87.6 418.5,83.3 421.2,79.1 424,75.1 426.8,71.3 429.5,67.8 432.2,64.5 435,61.5 437.8,58.8 440.5,56.3 443.2,54.2 446,52.5 448.8,51 451.5,49.9 454.3,49.2 457,48.8 459.8,48.8 462.5,49.1 465.2,49.8 468,50.8 470.7,52.2 473.5,54 476.2,56 479,58.4 481.8,61.1 484.5,64 487.2,67.3 490,70.8 492.8,74.5 495.5,78.5 498.2,82.6 501,87 503.8,91.5 506.5,96.1 509.3,100.8 512,105.7 514.8,110.6 517.5,115.5 520.2,120.5 523,125.4 525.8,130.4 528.5,135.4 531.2,140.3 534,145.1 536.8,149.8 539.5,154.5 542.2,159.1 545,163.5 547.8,167.8 550.5,172 553.2,176.1 556,180 558.8,183.7 561.5,187.3 564.2,190.8 567,194.1 569.8,197.2 572.5,200.1 575.2,202.9 578,205.6 580.8,208.1 583.5,210.4 586.2,212.6 589,214.7 591.8,216.6 594.5,218.4 597.2,220 600,221.5 602.7,222.9 605.5,224.3 608.2,225.4 611,226.5 613.8,227.6 616.5,228.5 619.2,229.3 622,230.1 624.8,230.8 627.5,231.4 630.2,232 633,232.5 635.8,232.9 638.5,233.3 641.2,233.7 644,234.1 646.8,234.3 649.5,234.6 652.3,234.8 655,235 657.8,235.2 660.5,235.4 663.2,235.5 666,235.7 668.8,235.8 671.5,235.9 674.2,235.9 677,236 679.8,236.1 682.5,236.1 685.2,236.2 688,236.2 690.8,236.3 693.5,236.3 696.2,236.3 699,236.3 701.8,236.4 704.5,236.4 707.2,236.4 710,236.4"/>
+<text class="dg-tick" x="81.4" y="250.5" text-anchor="middle">-3</text>
+<text class="dg-tick" x="144.3" y="250.5" text-anchor="middle">-2</text>
+<text class="dg-tick" x="207.1" y="250.5" text-anchor="middle">-1</text>
+<text class="dg-tick" x="332.9" y="250.5" text-anchor="middle">1</text>
+<text class="dg-tick" x="395.7" y="250.5" text-anchor="middle">2</text>
+<text class="dg-tick" x="458.6" y="250.5" text-anchor="middle">3</text>
+<text class="dg-tick" x="521.4" y="250.5" text-anchor="middle">4</text>
+<text class="dg-tick" x="584.3" y="250.5" text-anchor="middle">5</text>
+<text class="dg-tick" x="647.1" y="250.5" text-anchor="middle">6</text>
+<text class="dg-tick" x="710" y="250.5" text-anchor="middle">7</text>
+<text class="dg-c1" x="190.6" y="71.8" text-anchor="end">p: target N(0, 1)</text>
+<text class="dg-c2" x="548.3" y="62.4" text-anchor="start">q: proposal N(3, 1)</text>
+<text class="dg-s" x="596.9" y="128.2" text-anchor="start">area of p beyond 3:</text>
+<text class="dg-s" x="596.9" y="142.4" text-anchor="start">only 0.00135</text>
+<text class="dg-n" x="380" y="292" text-anchor="middle">Plain sampling from p: about 13 hits in 10,000. Sampling from q: about half land beyond 3.</text>
+<text class="dg-s" x="380" y="316" text-anchor="middle">Each hit is weighted by p(x)/q(x) = e^(−3x + 4.5): the estimate is unbiased with about 218× less variance.</text>
+</svg>
+</div>
+<figcaption>Shaded: the part of q beyond x = 3. The weights p/q correct for sampling from the wrong distribution.</figcaption>
+</figure>
+<!-- diagram:m-int-is:end -->
+    <p><strong>Worked: a rare event.</strong> What is \(P(X > 3)\) for a standard normal? The exact value is 0.00135. With \(N = 10{,}000\) plain samples you expect only 13.5 hits, so the estimate is noisy (relative error about 27%). Now sample from \(q = \mathcal{N}(3, 1)\), which puts half its mass in the tail. The weight is \(w(x) = p/q = e^{-x^2/2}/e^{-(x-3)^2/2} = e^{-3x + 4.5}\). Averaging \(\mathbb{1}[x > 3]\,w(x)\) over the same 10,000 samples has a relative error of about 2%. Exact variance calculation shows plain sampling would need about 218 times more samples to match.</p>
+    <h3>Importance weights in RL for language models</h3>
+    <p>PPO's ratio \(r = \pi_\theta(a|s)/\pi_{\text{old}}(a|s)\) is an importance weight: it lets you reuse samples collected by the old policy to estimate the objective of the new one, and clipping caps \(w\) so the variance stays bounded. GRPO and its variants (see the <a href="../../../AI Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html#rl-llms">RL for LLMs section</a>) keep the same ratio at token or sequence level.</p>
+    <h3>Training-inference mismatch <span class="chip chip-trend">trending</span></h3>
+    <p>Modern RL pipelines sample with a fast inference engine such as vLLM and compute gradients with a different trainer such as FSDP. The two use different kernels and often different precision, so the sampler's probabilities differ slightly from the trainer's, even for identical weights. The data is therefore a little off-policy, and an importance weight \(\rho = \pi_{\text{trainer}}/\pi_{\text{sampler}}\) is the fix. Yingru Li's analysis (17 September 2025) and the verl project's rollout-correction documentation describe the options, and the difference between them is the variance story of this section:</p>
+    <ul>
+      <li><strong>Token-level truncated IS (TIS)</strong> weights each token by \(\min(\rho_t, C)\) with a cap \(C\) (commonly 2 to 5). It is cheap, but biased, and it can still collapse in long multi-turn tool use.</li>
+      <li><strong>Sequence-level</strong> weighting multiplies the ratios of all tokens, \(\rho = \prod_t\rho_t\), which is the correct importance weight for a whole sequence. The product has <em>exponential</em> variance: a tiny mismatch of 5% per token over 200 tokens gives a weight of \(1.05^{200} \approx 17{,}000\) (and \(0.95^{200} \approx 3.5\times10^{-5}\)). So the sequence-level methods <strong>truncate</strong> the weight (Seq-TIS) or <strong>reject</strong> sequences above a threshold (Seq-MIS, "masked" importance sampling).</li>
+    </ul>
+    <p>A December 2026 preprint on "Refresh or Reweight?" (arXiv 2612.02058) adds that reweighting alone repairs one failure and exposes another. That is the usual importance-sampling tradeoff of bias against variance, now at the center of how frontier labs run RL.</p>
+  </section>
+
+  <section id="ode">
+    <h2>13. Integrals Inside Generative Models <span class="chip chip-trend">trending</span></h2>
+    <p>A flow or diffusion model generates a sample by solving an ordinary differential equation (ODE): a velocity field \(v(\mathbf{z}, t)\) tells each point how fast to move, and you travel from noise at \(t = 1\) to data at \(t = 0\). By the FTC, the end point is the start point plus an integral of the velocity along the path:</p>
+    <div class="equation">\[ \mathbf{z}_0 = \mathbf{z}_1 + \int_{1}^{0} v(\mathbf{z}_\tau, \tau)\,d\tau \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{z}_1\)</dt><dd>the starting point at time 1: pure noise</dd></div>
+      <div><dt>\(\mathbf{z}_0\)</dt><dd>the end point at time 0: the generated sample</dd></div>
+      <div><dt>\(v\)</dt><dd>the learned velocity field (the model's output)</dd></div>
+      <div><dt>\(\mathbf{z}_\tau\)</dt><dd>the point on the path at time \(\tau\)</dd></div>
+      <div><dt>\(\int_1^0 \cdots d\tau\)</dt><dd>the total change accumulated while time runs backwards from 1 to 0</dd></div>
+    </dl>
+    <p>You cannot do this integral exactly, so you take steps. The simplest rule, <strong>Euler's method</strong>, is a Riemann sum along the path: \(\mathbf{z}_{k+1} = \mathbf{z}_k + \Delta t\,v(\mathbf{z}_k, t_k)\). Each step is one rectangle, and each rectangle costs one forward pass of the network. So "number of function evaluations" (NFE) means "number of rectangles". The error of Euler shrinks like \(1/N\), just like the left Riemann sum. Better solvers use the ideas of section 14 (Heun's method is the trapezoid rule) to need fewer steps.</p>
+    <!-- diagram:m-int-euler:start -->
+<figure class="diagram" id="fig-m-int-euler">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="dg-m-int-euler-t dg-m-int-euler-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-int-euler-t">Euler&#x27;s method is a Riemann sum along the path</title>
+<desc id="dg-m-int-euler-d">The exact solution of dz/dt = -z, z(0) = 1 is the curve e to the minus t, reaching 0.3679 at t = 1. Euler&#x27;s method with 4 steps is a staircase of straight segments ending at 0.3164. With 1 step it goes straight to 0, which is wrong. More steps get closer.</desc>
+<defs>
+<marker id="dg-m-int-euler-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-euler-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-euler-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-int-euler-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<line class="dg-grid" x1="50" y1="284" x2="50" y2="24"/>
+<line class="dg-grid" x1="470" y1="284" x2="470" y2="24"/>
+<line class="dg-grid" x1="50" y1="284" x2="470" y2="284"/>
+<line class="dg-grid" x1="50" y1="47.6" x2="470" y2="47.6"/>
+<line class="dg-axis" x1="50" y1="284" x2="470" y2="284"/>
+<line class="dg-axis" x1="50" y1="284" x2="50" y2="24"/>
+<line class="dg-v0" x1="50" y1="47.6" x2="470" y2="284" stroke-dasharray="5 4"/>
+<polyline class="dg-plot" points="50,47.6 54.2,50 58.4,52.3 62.6,54.6 66.8,56.9 71,59.2 75.2,61.4 79.4,63.6 83.6,65.8 87.8,68 92,70.1 96.2,72.3 100.4,74.4 104.6,76.5 108.8,78.5 113,80.6 117.2,82.6 121.4,84.6 125.6,86.6 129.8,88.5 134,90.5 138.2,92.4 142.4,94.3 146.6,96.2 150.8,98.1 155,99.9 159.2,101.8 163.4,103.6 167.6,105.4 171.8,107.1 176,108.9 180.2,110.6 184.4,112.4 188.6,114.1 192.8,115.8 197,117.4 201.2,119.1 205.4,120.7 209.6,122.4 213.8,124 218,125.6 222.2,127.1 226.4,128.7 230.6,130.2 234.8,131.8 239,133.3 243.2,134.8 247.4,136.3 251.6,137.7 255.8,139.2 260,140.6 264.2,142.1 268.4,143.5 272.6,144.9 276.8,146.3 281,147.6 285.2,149 289.4,150.3 293.6,151.7 297.8,153 302,154.3 306.2,155.6 310.4,156.8 314.6,158.1 318.8,159.4 323,160.6 327.2,161.8 331.4,163.1 335.6,164.3 339.8,165.4 344,166.6 348.2,167.8 352.4,168.9 356.6,170.1 360.8,171.2 365,172.3 369.2,173.5 373.4,174.6 377.6,175.6 381.8,176.7 386,177.8 390.2,178.9 394.4,179.9 398.6,180.9 402.8,182 407,183 411.2,184 415.4,185 419.6,186 423.8,186.9 428,187.9 432.2,188.9 436.4,189.8 440.6,190.7 444.8,191.7 449,192.6 453.2,193.5 457.4,194.4 461.6,195.3 465.8,196.2 470,197"/>
+<polyline class="dg-plot-2" points="50,47.6 155,106.7 260,151 365,184.3 470,209.2"/>
+<circle class="dg-dot-2" cx="50" cy="47.6" r="4"/>
+<circle class="dg-dot-2" cx="155" cy="106.7" r="4"/>
+<circle class="dg-dot-2" cx="260" cy="151" r="4"/>
+<circle class="dg-dot-2" cx="365" cy="184.3" r="4"/>
+<circle class="dg-dot-2" cx="470" cy="209.2" r="4"/>
+<text class="dg-tick" x="470" y="298" text-anchor="middle">1</text>
+<text class="dg-tick" x="44" y="51.6" text-anchor="end">1</text>
+<text class="dg-c1" x="500" y="56" text-anchor="start">exact: e⁻¹ = 0.3679</text>
+<text class="dg-c2" x="500" y="92" text-anchor="start">Euler, N = 4: 0.3164</text>
+<text class="dg-n" x="500" y="128" text-anchor="start">dashed, N = 1: 0</text>
+<text class="dg-s" x="500" y="170" text-anchor="start">N = 2: 0.25</text>
+<text class="dg-s" x="500" y="190" text-anchor="start">N = 10: 0.3487</text>
+<text class="dg-s" x="500" y="210" text-anchor="start">N = 100: 0.3660</text>
+<text class="dg-s" x="380" y="322" text-anchor="middle">Each step is one rectangle of width Δt and costs one network evaluation. Error shrinks like 1/N.</text>
+</svg>
+</div>
+<figcaption>Sampling a flow model with N steps is a left Riemann sum of the velocity with N rectangles.</figcaption>
+</figure>
+<!-- diagram:m-int-euler:end -->
+    <p><strong>Worked.</strong> Take the toy ODE \(dz/dt = -z\) with \(z(0) = 1\), whose exact answer at \(t = 1\) is \(e^{-1} = 0.3679\). Euler with \(N\) steps gives \((1 - 1/N)^N\): 0 for \(N = 1\), 0.25 for \(N = 2\), 0.3164 for \(N = 4\), 0.3487 for \(N = 10\) and 0.3660 for \(N = 100\). Slow, steady convergence, as for a left Riemann sum. If the velocity were <em>constant</em> along the path (a straight path), even one rectangle would be exact. That is the idea of <strong>rectified flow</strong>: train the model so that paths are as straight as possible.</p>
+    <h3>MeanFlow: learn the average of the integral</h3>
+    <p>Section 4 said that the average value of a function is its integral divided by the interval length. <strong>MeanFlow</strong> (Geng, Deng, Bai, Kolter and He; May 2025, NeurIPS 2025) trains a network to output exactly this average velocity over an interval from \(r\) to \(t\):</p>
+    <div class="equation">\[ u(\mathbf{z}_t, r, t) = \frac{1}{t - r}\int_r^t v(\mathbf{z}_\tau, \tau)\,d\tau \quad\Longrightarrow\quad u + (t - r)\,\frac{d u}{d t} = v(\mathbf{z}_t, t) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(u\)</dt><dd>the average velocity over the interval from \(r\) to \(t\)</dd></div>
+      <div><dt>\(r, t\)</dt><dd>the start and end times of the interval</dd></div>
+      <div><dt>\(v\)</dt><dd>the instantaneous velocity of the flow</dd></div>
+      <div><dt>\(\mathbf{z}_\tau\)</dt><dd>the point on the flow path at time \(\tau\)</dd></div>
+      <div><dt>\(du/dt\)</dt><dd>the total derivative of \(u\) along the path, with \(r\) held fixed</dd></div>
+    </dl>
+    <p>The right-hand identity comes straight from the FTC. Multiply by \(t - r\) to get \((t - r)u = \int_r^t v\,d\tau\). Differentiate both sides with respect to \(t\): the left side uses the product rule, \(u + (t - r)\,du/dt\), and the right side is the FTC Part 1 result, \(v(\mathbf{z}_t, t)\). This identity gives a training target that needs no integral. Computing \(du/dt\) needs a Jacobian-vector product, which is why <a href="math-automatic-differentiation.html">forward-mode AD</a> and the <a href="math-jacobians-hessians.html#jvp-vjp">JVP</a> matter here. At sampling time one step is exact if \(u\) is exact: \(\mathbf{z}_0 = \mathbf{z}_1 - u(\mathbf{z}_1, 0, 1)\), a single rectangle whose height is the true average. Few-step sampling is a lively area in 2026. For example, FACM (ICLR 2026) reports ImageNet FID 1.32 with 2 network evaluations and 1.70 with 1, and several CVPR 2026 papers distill video models to a handful of steps. Always check that results on image benchmarks hold on your data before trusting them.</p>
+  </section>
+
+  <section id="quadrature">
+    <h2>14. Better Rules: Trapezoid, Simpson and Gauss</h2>
+    <p>When the integrand is smooth and the dimension is low, deterministic rules beat Monte Carlo by a wide margin. The trapezoid rule replaces rectangles by trapezoids, and <strong>Simpson's rule</strong> fits a parabola through each pair of strips:</p>
+    <div class="equation">\[ T_n = \Delta x\Big[\tfrac12 f_0 + f_1 + \cdots + f_{n-1} + \tfrac12 f_n\Big], \qquad S_n = \frac{\Delta x}{3}\big[f_0 + 4f_1 + 2f_2 + 4f_3 + \cdots + 4f_{n-1} + f_n\big] \]</div>
+    <dl class="math-legend">
+      <div><dt>\(T_n, S_n\)</dt><dd>the trapezoid and Simpson estimates with \(n\) strips (\(n\) even for Simpson)</dd></div>
+      <div><dt>\(\Delta x\)</dt><dd>the strip width \((b - a)/n\)</dd></div>
+      <div><dt>\(f_k\)</dt><dd>the value \(f(a + k\,\Delta x)\) at the \(k\)-th grid point</dd></div>
+      <div><dt>\(1, 4, 2, 4, \ldots, 4, 1\)</dt><dd>Simpson's weights: ends 1, odd points 4, even interior points 2</dd></div>
+    </dl>
+    <p>The errors are \(O(\Delta x^2)\) for the trapezoid and \(O(\Delta x^4)\) for Simpson. <strong>Worked</strong> on \(\int_0^\pi \sin x\,dx = 2\):</p>
+    <table>
+      <thead><tr><th>\(n\)</th><th>Trapezoid</th><th>Trapezoid error</th><th>Simpson</th><th>Simpson error</th></tr></thead>
+      <tbody>
+        <tr><td>4</td><td>1.8961</td><td>0.1039</td><td>2.0046</td><td>\(-0.0046\)</td></tr>
+        <tr><td>8</td><td>1.9742</td><td>0.0258</td><td>2.0003</td><td>\(-0.00027\)</td></tr>
+        <tr><td>16</td><td>1.9936</td><td>0.0064</td><td>2.00002</td><td>\(-0.00002\)</td></tr>
+      </tbody>
+    </table>
+    <p>Doubling \(n\) divides the trapezoid error by 4 and Simpson's by about 16, as the orders predict.</p>
+    <p><strong>Gauss quadrature</strong> goes further by also choosing <em>where</em> to put the points. For expectations under a normal distribution the right points are the roots of Hermite polynomials (Gauss-Hermite quadrature). The two-point rule for \(\mathcal{N}(0, 1)\) is \(\mathbb{E}[f(X)] \approx \tfrac12[f(-1) + f(1)]\). It is exact for every polynomial up to degree 3: for \(f = x^2\) it gives \(\tfrac12(1 + 1) = 1\), the true variance. For \(f = x^4\) it also gives 1, but the truth is 3, so it fails at degree 4. With \(n\) points the rule is exact up to degree \(2n - 1\). Variational inference and Bayesian layers use such rules when the latent space has only a few dimensions. In high dimensions, quadrature costs \(n^d\), and Monte Carlo takes over.</p>
+  </section>
+
+  <section id="code">
+    <h2>15. In Code</h2>
+    <pre><code class="language-python">import numpy as np, math
+
+f = lambda x: x**2
+for n in (4, 8, 16):                                   # Riemann sums of x**2 on [0, 1]
+    h = 1 / n; x = np.arange(n) * h
+    left, right, mid = h*f(x).sum(), h*f(x + h).sum(), h*f(x + h/2).sum()
+    print(n, left, right, mid, (left + right) / 2)
+# 4 0.21875 0.46875 0.328125 0.34375
+# 8 0.2734375 0.3984375 0.33203125 0.3359375
+# 16 0.302734375 0.365234375 0.3330078125 0.333984375
+
+n = 4; h = math.pi / n; y = np.sin(np.arange(n + 1) * h)          # trapezoid and Simpson for sin on [0, pi]
+trap = h * (y.sum() - (y[0] + y[-1]) / 2)
+simp = h / 3 * (y[0] + y[-1] + 4*y[1:-1:2].sum() + 2*y[2:-1:2].sum())
+print(round(trap, 4), round(simp, 4))                             # 1.8961 2.0046
+
+rng = np.random.default_rng(0)                                    # Monte Carlo for the integral of x**2
+u = rng.random(10_000); print(round((u**2).mean(), 4), round((u**2).std() / 100, 4))   # 0.333 0.003
+
+mu = 1.0; eps = rng.standard_normal(1_000_000); x = mu + eps      # gradient of E[x**2] wrt mu is 2*mu = 2
+score, path = x**2 * (x - mu), 2 * x
+print(score.mean().round(2), score.var().round(1), path.mean().round(2), path.var().round(1))   # 2.01 30.1 2.0 4.0
+
+q = rng.standard_normal(10_000) + 3                               # importance sampling for P(X > 3), X standard normal
+est = (q &gt; 3) * np.exp(-3*q + 4.5)
+print(est.mean().round(5), (est.std() / 100).round(5))            # 0.00133 2e-05  (exact 0.00135)</code></pre>
+    <p>All outputs above were produced by running this code (NumPy 2, Python 3.13). The seed fixes the random numbers, so you will see the same digits. The exact variances 30 and 4 and the importance-sampling variance ratio of 218 were checked by symbolic and numerical integration.</p>
+  </section>
+
+  <section id="mistakes">
+    <h2>16. Common Mistakes</h2>
+    <ul>
+      <li><strong>Forgetting the Jacobian when changing variables.</strong> Substituting \(x = g(u)\) without the factor \(|g'(u)|\) (or \(|\det J|\)) gives the wrong area, and a density that no longer integrates to 1.</li>
+      <li><strong>Treating a density as a probability.</strong> \(p(x)\) can exceed 1. Only the area under it is a probability.</li>
+      <li><strong>Mixing up the limits.</strong> Swapping \(a\) and \(b\) flips the sign. Substitution also changes the limits, so change them or convert back.</li>
+      <li><strong>Dropping the constant of integration, or adding it to a definite integral.</strong> It belongs to indefinite integrals only and cancels in \(F(b) - F(a)\).</li>
+      <li><strong>Expecting \(\mathbb{E}[g(X)] = g(\mathbb{E}[X])\).</strong> This is false unless \(g\) is linear. For \(X\) uniform on \([0, 1]\), \(\mathbb{E}[X^2] = \frac13\) but \((\mathbb{E}[X])^2 = \frac14\). The gap is the variance.</li>
+      <li><strong>Using a score-function estimate without a baseline.</strong> It is unbiased but its variance can be many times larger than the pathwise one (30 versus 4 in section 11).</li>
+      <li><strong>Reparameterizing a discrete choice.</strong> You cannot write a sample from a categorical distribution as a smooth function of its probabilities. Use the score-function estimator, or a relaxation such as Gumbel-softmax.</li>
+      <li><strong>Importance sampling with a narrow proposal.</strong> If \(q\) is much thinner than \(p\) anywhere, the weights explode and the estimate looks fine until one huge weight appears. Always check the effective sample size.</li>
+      <li><strong>Multiplying per-token ratios without a cap.</strong> A product over a long sequence has exponential variance (section 12).</li>
+      <li><strong>Using Monte Carlo for a smooth low-dimensional integral.</strong> Simpson with 16 strips beat 10,000 random samples above. Match the method to the dimension.</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>17. Practice Problems</h2>
+    <h3>Problem 1: Riemann sums</h3>
+    <p>For \(f(x) = x\) on \([0, 2]\) with \(n = 4\) strips, compute the left sum, the right sum and the midpoint sum. Compare with the exact area.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\Delta x = 0.5\). Left: \(0.5(0 + 0.5 + 1 + 1.5) = 1.5\). Right: \(0.5(0.5 + 1 + 1.5 + 2) = 2.5\). Midpoint: \(0.5(0.25 + 0.75 + 1.25 + 1.75) = 2\). The exact area is \(\tfrac12\cdot2\cdot2 = 2\). The midpoint rule is exact for straight lines, and the left and right errors are \(\mp 0.5\).</p>
+    </details>
+    <h3>Problem 2: the FTC</h3>
+    <p>Compute \(\int_0^3 (2x + 1)\,dx\) with an antiderivative. Then find \(\frac{d}{dx}\int_0^{x^2}\sin t\,dt\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>An antiderivative is \(x^2 + x\), so the integral is \(9 + 3 - 0 = 12\). For the second part, FTC Part 1 gives \(\sin(x^2)\) and the chain rule adds the factor \(2x\): the answer is \(2x\sin(x^2)\).</p>
+    </details>
+    <h3>Problem 3: substitution</h3>
+    <p>Compute \(\int_0^1 3x^2 e^{x^3}\,dx\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Let \(u = x^3\), \(du = 3x^2\,dx\); the limits stay 0 to 1. The integral is \(\int_0^1 e^u\,du = e - 1 = 1.7183\).</p>
+    </details>
+    <h3>Problem 4: a density</h3>
+    <p>A variable has density \(p(x) = c\,x\) on \([0, 2]\) and 0 elsewhere. Find \(c\), the mean and \(P(X > 1)\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>The area must be 1: \(\int_0^2 c x\,dx = 2c = 1\), so \(c = \tfrac12\). The mean is \(\int_0^2 x\cdot\tfrac{x}{2}\,dx = \tfrac{1}{2}\cdot\tfrac{8}{3} = \tfrac43\). And \(P(X > 1) = \int_1^2 \tfrac{x}{2}\,dx = \tfrac14(4 - 1) = \tfrac34\).</p>
+    </details>
+    <h3>Problem 5: exponential waiting time</h3>
+    <p>Requests arrive so that the wait between them is exponential with rate \(\lambda = 2\) per second. Give the mean wait, the variance, and the chance of waiting more than 1 second.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Mean \(1/\lambda = 0.5\) s. Variance \(1/\lambda^2 = 0.25\). \(P(X > 1) = e^{-\lambda\cdot1} = e^{-2} = 0.1353\).</p>
+    </details>
+    <h3>Problem 6: sample size</h3>
+    <p>A single value \(f(X)\) has standard deviation 0.3. How many Monte Carlo samples give a standard error of 0.0003?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\sigma/\sqrt N = 0.0003\) gives \(\sqrt N = 1000\), so \(N = 10^6\). Ten times less error costs a hundred times more samples.</p>
+    </details>
+    <h3>Problem 7: two gradient estimators</h3>
+    <p>Let \(x\sim\mathcal{N}(\mu, 1)\) and \(f(x) = x\). The true gradient of \(\mathbb{E}[f]\) with respect to \(\mu\) is 1. Show that the score-function estimator \(x(x - \mu)\) has mean 1 and variance \(\mu^2 + 2\), and that the pathwise estimator has variance 0.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Write \(x = \mu + \varepsilon\). The score estimate is \((\mu + \varepsilon)\varepsilon = \mu\varepsilon + \varepsilon^2\), with mean \(0 + 1 = 1\). Its second moment is \(\mathbb{E}[\mu^2\varepsilon^2 + 2\mu\varepsilon^3 + \varepsilon^4] = \mu^2 + 3\), so the variance is \(\mu^2 + 3 - 1 = \mu^2 + 2\). The pathwise estimate is \(\partial x/\partial\mu = 1\) for every sample: always exactly right, variance 0.</p>
+    </details>
+    <h3>Problem 8: importance weights</h3>
+    <p>The proposal \(q\) is uniform on \(\{1, 2, 3, 4\}\) and the target is \(p = (0.1, 0.2, 0.3, 0.4)\). Compute the weights and show that \(\mathbb{E}_q[w\,x] = \mathbb{E}_p[x]\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(w = p/q = (0.4, 0.8, 1.2, 1.6)\). Then \(\mathbb{E}_q[wx] = \tfrac14(0.4 + 1.6 + 3.6 + 6.4) = 3.0\), and \(\mathbb{E}_p[x] = 0.1 + 0.4 + 0.9 + 1.6 = 3.0\). The weight cancels the \(\tfrac14\) exactly.</p>
+    </details>
+    <h3>Problem 9: effective sample size</h3>
+    <p>Five samples have importance weights \((1, 1, 1, 1, 6)\). What is the effective sample size? What does it say?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\text{ESS} = (\sum w)^2/\sum w^2 = 100/40 = 2.5\). One sample carries 60% of the total weight, so the five samples are worth only about two and a half. Weights that uneven are a warning to use a better proposal or to truncate the weights.</p>
+    </details>
+    <h3>Problem 10: compounding ratios</h3>
+    <p>A sampler and a trainer disagree by a factor of 1.02 on every token. What is the sequence-level importance weight over 500 tokens, and what does that say about the method?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(1.02^{500} = e^{500\ln 1.02} = e^{9.90} \approx 20{,}000\). A tiny per-token mismatch becomes a huge weight, so raw sequence-level importance sampling has enormous variance. This is why practical methods cap the weight, reject sequences with extreme weights or use token-level ratios and accept some bias.</p>
+    </details>
+    <h3>Problem 11: Euler's method</h3>
+    <p>Apply Euler's method with 2 steps to \(dz/dt = -z\) from \(z(0) = 1\) to \(t = 1\). Why does it miss \(e^{-1}\)?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>With \(\Delta t = 0.5\): \(z_1 = 1 + 0.5\cdot(-1) = 0.5\) and \(z_2 = 0.5 + 0.5\cdot(-0.5) = 0.25\). The exact value is 0.3679. Each step uses the slope at the start of the step, like a left Riemann sum, but the true slope is flattening, so Euler overshoots the drop.</p>
+    </details>
+  </section>
+
+  <section id="cheat-sheet">
+    <h2>18. Cheat Sheet</h2>
+    <table>
+      <thead><tr><th>Idea</th><th>Formula or fact</th></tr></thead>
+      <tbody>
+        <tr><td>Definite integral</td><td>signed area; limit of Riemann sums \(\sum f(x_i^*)\Delta x\)</td></tr>
+        <tr><td>FTC</td><td>\(\frac{d}{dx}\int_a^x f = f(x)\); \(\int_a^b f = F(b) - F(a)\)</td></tr>
+        <tr><td>Substitution, by parts</td><td>chain rule backwards; \(\int u v' = [uv] - \int u'v\)</td></tr>
+        <tr><td>Gaussian integral</td><td>\(\int e^{-x^2}dx = \sqrt\pi\); normal density constant \(1/(\sigma\sqrt{2\pi})\)</td></tr>
+        <tr><td>Change of variables</td><td>multiply by \(|\det J|\); flows: \(\log p_Y = \log p_X - \log|\det J|\)</td></tr>
+        <tr><td>Expectation</td><td>\(\mathbb{E}[g(X)] = \int g\,p\,dx\); linear; \(\operatorname{Var} = \mathbb{E}[X^2] - \mathbb{E}[X]^2\)</td></tr>
+        <tr><td>Monte Carlo</td><td>average samples; unbiased; error \(\sigma/\sqrt N\), any dimension</td></tr>
+        <tr><td>Score-function gradient</td><td>\(\mathbb{E}[f\,\nabla\log p_\theta]\); any \(f\); high variance; use a baseline</td></tr>
+        <tr><td>Reparameterization</td><td>\(x = g_\theta(\varepsilon)\), then \(\mathbb{E}[\nabla f\,\nabla g]\); needs differentiable \(f\); lower variance</td></tr>
+        <tr><td>Importance sampling</td><td>\(\mathbb{E}_p[f] = \mathbb{E}_q[(p/q)f]\); check ESS \(= (\sum w)^2/\sum w^2\)</td></tr>
+        <tr><td>Long-sequence ratios</td><td>product of token ratios grows exponentially; truncate (TIS) or mask (MIS)</td></tr>
+        <tr><td>Euler for flows</td><td>one rectangle per network call; error \(\propto 1/N\); straight paths make 1 step exact</td></tr>
+        <tr><td>MeanFlow</td><td>\(u = \frac{1}{t-r}\int_r^t v\); training target \(u = v - (t-r)\,du/dt\)</td></tr>
+        <tr><td>Quadrature orders</td><td>trapezoid \(O(\Delta x^2)\); Simpson \(O(\Delta x^4)\); Gauss with \(n\) points is exact to degree \(2n - 1\)</td></tr>
+      </tbody>
+    </table>
+    <p>Symbols in the table: \(F\) is an antiderivative of \(f\), \(J\) is a Jacobian matrix, \(p\) and \(q\) are densities, \(w = p/q\), \(\theta\) are the sampling distribution's parameters, \(\varepsilon\) is parameter-free noise, \(N\) is the number of samples or steps, \(u\) is MeanFlow's average velocity and \(v\) the instantaneous velocity.</p>
+    <p class="refer-link"><small>Sources: <a href="https://openstax.org/books/calculus-volume-1/pages/5-introduction" rel="noopener noreferrer">OpenStax, Calculus Volume 1, chapter 5 (integration)</a> &middot; <a href="https://mml-book.github.io/" rel="noopener noreferrer">Deisenroth, Faisal and Ong, Mathematics for Machine Learning (2020)</a> &middot; <a href="https://arxiv.org/abs/1906.10652" rel="noopener noreferrer">Mohamed et al., Monte Carlo Gradient Estimation in Machine Learning (JMLR 2020)</a> &middot; <a href="https://artowen.su.domains/mc/" rel="noopener noreferrer">Owen, Monte Carlo theory, methods and examples</a> &middot; <a href="https://arxiv.org/abs/1312.6114" rel="noopener noreferrer">Kingma and Welling, Auto-Encoding Variational Bayes (2013)</a> &middot; <a href="https://arxiv.org/abs/2505.13447" rel="noopener noreferrer">Geng et al., Mean Flows for One-step Generative Modeling (NeurIPS 2025)</a> &middot; <a href="https://richardli.xyz/post/rl-collapse-training-inference/" rel="noopener noreferrer">Li, When Speed Kills Stability: RL collapse from the training-inference mismatch (17 Sep 2025)</a> &middot; <a href="https://github.com/verl-project/verl/blob/main/docs/algo/rollout_corr.md" rel="noopener noreferrer">verl rollout correction docs</a> &middot; <a href="https://doi.org/10.48550/arxiv.2612.02058" rel="noopener noreferrer">Refresh or Reweight? Two Kinds of Training-Inference Mismatch in LLM RL (arXiv 2612.02058, 1 Dec 2026)</a> &middot; <a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/0d0dac08f4199f0c348dd2feace0305a-Paper-Conference.pdf" rel="noopener noreferrer">FACM, ICLR 2026</a></small></p>
+  </section>
+
+
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="math-automatic-differentiation.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Automatic Differentiation</span></a>
+    <p class="prev-next-step">Page 22 of 22 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="math-automatic-differentiation.html">Automatic Differentiation</a> &middot; <a href="math-jacobians-hessians.html">Jacobians &amp; Hessians</a> &middot; <a href="math-taylor-series.html">Taylor Series</a> &middot; <a href="math-partial-derivatives-gradients.html">Partial Derivatives &amp; Gradients</a> &middot; <a href="../../../Interactive Labs/sampling.html">Sampling lab</a> &middot; <a href="../../../Interactive Labs/autodiff.html">Autodiff lab</a> &middot; <a href="../../../AI Engineer/learn/Training-Pipeline/ai-engineering-reinforcement-learning.html">Reinforcement Learning</a> &middot; <a href="../../../AI Engineer/learn/Foundations-and-Architecture/ai-engineering-decoding-sampling.html">Decoding &amp; Sampling</a></p>
+    <p><a href="../math-for-ml-learn.html">Back to Math for ML &amp; DL Learn</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../../index.html"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../../roadmaps/index.html">Roadmaps</a></li>
+      <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/search.js" defer></script>
+</body>
+</html>

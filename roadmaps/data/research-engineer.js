@@ -467,9 +467,23 @@ window.EKB_ROADMAPS["research-engineer"] = {
      "type": "math",
      "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html",
      "title": "Backpropagation by Hand"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-automatic-differentiation.html",
+     "title": "Automatic Differentiation"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-integrals-expectations.html",
+     "title": "Integrals and Expectations"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/autodiff.html",
+     "title": "Autodiff Lab"
     }
-   ],
-   "gap": "Math for ML Part 2 continues: automatic differentiation"
+   ]
   },
   "probability-stats": {
    "title": "Probability and statistics",
@@ -684,6 +698,16 @@ window.EKB_ROADMAPS["research-engineer"] = {
      "type": "lab",
      "href": "Interactive Labs/backprop.html",
      "title": "Backprop Lab"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-automatic-differentiation.html",
+     "title": "Automatic Differentiation"
+    },
+    {
+     "type": "lab",
+     "href": "Interactive Labs/autodiff.html",
+     "title": "Autodiff Lab"
     }
    ]
   },
@@ -729,6 +753,11 @@ window.EKB_ROADMAPS["research-engineer"] = {
      "type": "external",
      "href": "https://docs.pytorch.org/tutorials/",
      "title": "PyTorch tutorials"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-automatic-differentiation.html#frameworks",
+     "title": "Automatic Differentiation"
     }
    ]
   },
@@ -1525,6 +1554,11 @@ window.EKB_ROADMAPS["research-engineer"] = {
      "type": "math",
      "href": "Math-for-ML/learn/Calculus/math-taylor-series.html#ml",
      "title": "Why the k3 KL estimator behaves well (Taylor)"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-integrals-expectations.html#importance",
+     "title": "Integrals and Expectations"
     }
    ],
    "trending": "DeepSeek-R1 (January 2025) made GRPO the default; DAPO, Dr. GRPO, GSPO and CISPO followed during 2025."
@@ -2174,6 +2208,11 @@ window.EKB_ROADMAPS["research-engineer"] = {
      "type": "external",
      "href": "https://arxiv.org/abs/2210.02747",
      "title": "Flow Matching for Generative Modeling (2022)"
+    },
+    {
+     "type": "math",
+     "href": "Math-for-ML/learn/Calculus/math-integrals-expectations.html#ode",
+     "title": "Integrals and Expectations"
     }
    ],
    "trending": "One-step generators (MeanFlow, NeurIPS 2025) and training-free caching (TaylorSeer, ICCV 2025) cut sampling cost.",

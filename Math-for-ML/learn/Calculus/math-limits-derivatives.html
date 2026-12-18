@@ -572,7 +572,7 @@
     </table></div>
     <p>The sweet spot balances the two errors: about \(h \approx \sqrt{\varepsilon} \approx 10^{-8}\) for the forward difference and \(h \approx \sqrt[3]{\varepsilon} \approx 6 \times 10^{-6}\) for the central one, in float64. In float32 (\(\varepsilon \approx 1.2 \times 10^{-7}\)) the best you can get is about 4 correct digits, and at \(h = 10^{-8}\) the computer cannot even tell \(1 + h\) from 1, so the "derivative" comes out as 0.</p>
     <p><strong>bfloat16, the format most models now train in, is far worse.</strong> It keeps only 8 significant bits (\(\varepsilon = 2^{-7} \approx 0.0078\)). In bfloat16, \(1 + 0.001\) rounds to exactly 1, so a forward difference with \(h = 0.001\) returns 0; with \(h = 0.01\) it returns 1.56 instead of 2.72 (both measured with PyTorch). The rule that follows: <strong>gradient checks always run in float64</strong>. PyTorch's <code>torch.autograd.gradcheck</code> expects double-precision inputs and uses a central difference with default step <code>eps=1e-6</code> and tolerances <code>atol=1e-5</code>, <code>rtol=1e-3</code> (PyTorch 2.x).</p>
-    <p><strong>When to use numerical derivatives:</strong> to test hand-written or custom gradients, and for black-box functions you cannot differentiate. <strong>When not to:</strong> to train. A network with \(n\) weights needs \(n\) or \(2n\) extra evaluations per step, against roughly one extra pass for backpropagation (<a href="../../math-for-ml.html#syllabus">automatic differentiation</a>, later in this part).</p>
+    <p><strong>When to use numerical derivatives:</strong> to test hand-written or custom gradients, and for black-box functions you cannot differentiate. <strong>When not to:</strong> to train. A network with \(n\) weights needs \(n\) or \(2n\) extra evaluations per step, against roughly one extra pass for backpropagation (<a href="math-automatic-differentiation.html">automatic differentiation</a>).</p>
   </section>
 
   <section id="gd-1d">
@@ -822,7 +822,7 @@ print(gradcheck(lambda z: (z**3 - 3*z).sum(), (inp,)))   # True</code></pre>
   <nav class="prev-next" aria-label="Reading order">
     <a class="prev-next-prev" href="../Linear-Algebra/math-tensors-einsum-broadcasting.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Tensors, Einsum &amp; Broadcasting</span></a>
     <a class="prev-next-next" href="math-derivative-rules-chain-rule.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Derivative Rules &amp; the Chain Rule</span></a>
-    <p class="prev-next-step">Page 14 of 20 in the suggested reading order</p>
+    <p class="prev-next-step">Page 14 of 22 in the suggested reading order</p>
   </nav>
   <!-- prev-next:end -->
 

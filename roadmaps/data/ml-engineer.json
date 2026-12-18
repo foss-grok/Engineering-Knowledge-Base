@@ -633,9 +633,20 @@
         {
           "type": "math",
           "href": "Math-for-ML/learn/Calculus/math-backpropagation-by-hand.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Calculus/math-automatic-differentiation.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Calculus/math-integrals-expectations.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/autodiff.html"
         }
-      ],
-      "gap": "Math for ML Part 2 continues: automatic differentiation, integrals and expectations"
+      ]
     },
     "probability": {
       "title": "Probability",
@@ -1164,6 +1175,14 @@
         {
           "type": "lab",
           "href": "Interactive Labs/backprop.html"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Calculus/math-automatic-differentiation.html"
+        },
+        {
+          "type": "lab",
+          "href": "Interactive Labs/autodiff.html"
         }
       ]
     },
@@ -1206,6 +1225,10 @@
           "type": "external",
           "href": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
           "title": "Learn the basics (PyTorch tutorials)"
+        },
+        {
+          "type": "math",
+          "href": "Math-for-ML/learn/Calculus/math-automatic-differentiation.html#frameworks"
         }
       ]
     },

@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+  <title>Automatic Differentiation: Forward Mode, Reverse Mode and How Backprop Really Works | Math for ML &amp; DL</title>
+  <meta name="description" content="Automatic differentiation from scratch: why it is neither symbolic nor numeric, a program as a trace of primitives, forward mode with tangents and dual numbers, reverse mode with adjoints, the Jacobian view (JVP versus VJP and which mode to pick), cost and tape memory, working forward and reverse engines in Python, Hessian-vector products by forward-over-reverse, custom derivative rules and the NaN trap, implicit differentiation, forward gradients, and what changed in PyTorch 2.13 to 2.15 and JAX 0.11 to 0.12 in 2026.">
+  <link rel="stylesheet" href="../../../styles.css">
+  <!-- layout:head:start -->
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('ekb-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="../../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+  <script defer src="../../../assets/katex/katex.min.js"></script>
+  <script defer src="../../../assets/katex/auto-render.min.js"></script>
+  <script defer src="../../../assets/math.js"></script>
+  <link rel="canonical" href="https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-automatic-differentiation.html">
+  <meta property="og:site_name" content="Engineering Knowledge Base">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Automatic Differentiation: Forward Mode, Reverse Mode and How Backprop Really Works | Math for ML &amp; DL">
+  <meta property="og:description" content="Automatic differentiation from scratch: why it is neither symbolic nor numeric, a program as a trace of primitives, forward mode with tangents and dual numbers, reverse mode with adjoints, the Jacobian view (JVP versus VJP and which mode to pick), cost and tape memory, working forward and reverse engines in Python, Hessian-vector products by forward-over-reverse, custom derivative rules and the NaN trap, implicit differentiation, forward gradients, and what changed in PyTorch 2.13 to 2.15 and JAX 0.11 to 0.12 in 2026.">
+  <meta property="og:url" content="https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-automatic-differentiation.html">
+  <meta property="og:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Automatic Differentiation: Forward Mode, Reverse Mode and How Backprop Really Works | Math for ML &amp; DL">
+  <meta name="twitter:description" content="Automatic differentiation from scratch: why it is neither symbolic nor numeric, a program as a trace of primitives, forward mode with tangents and dual numbers, reverse mode with adjoints, the Jacobian view (JVP versus VJP and which mode to pick), cost and tape memory, working forward and reverse engines in Python, Hessian-vector products by forward-over-reverse, custom derivative rules and the NaN trap, implicit differentiation, forward gradients, and what changed in PyTorch 2.13 to 2.15 and JAX 0.11 to 0.12 in 2026.">
+  <meta name="twitter:image" content="https://engineering.msaqlain.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Automatic Differentiation","name":"Automatic Differentiation: Forward Mode, Reverse Mode and How Backprop Really Works | Math for ML & DL","description":"Automatic differentiation from scratch: why it is neither symbolic nor numeric, a program as a trace of primitives, forward mode with tangents and dual numbers, reverse mode with adjoints, the Jacobian view (JVP versus VJP and which mode to pick), cost and tape memory, working forward and reverse engines in Python, Hessian-vector products by forward-over-reverse, custom derivative rules and the NaN trap, implicit differentiation, forward gradients, and what changed in PyTorch 2.13 to 2.15 and JAX 0.11 to 0.12 in 2026.","url":"https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-automatic-differentiation.html","mainEntityOfPage":"https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-automatic-differentiation.html","inLanguage":"en","image":"https://engineering.msaqlain.com/assets/og-image.png","author":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"publisher":{"@type":"Person","name":"Mohammed Saqlain","url":"https://github.com/saqlain2204"},"isPartOf":{"@type":"WebSite","name":"Engineering Knowledge Base","url":"https://engineering.msaqlain.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://engineering.msaqlain.com/"},{"@type":"ListItem","position":2,"name":"Math for ML & DL","item":"https://engineering.msaqlain.com/Math-for-ML/math-for-ml.html"},{"@type":"ListItem","position":3,"name":"Learn","item":"https://engineering.msaqlain.com/Math-for-ML/learn/math-for-ml-learn.html"},{"@type":"ListItem","position":4,"name":"Automatic Differentiation","item":"https://engineering.msaqlain.com/Math-for-ML/learn/Calculus/math-automatic-differentiation.html"}]}]}</script>
+  <!-- layout:head:end -->
+</head>
+<body class="learn-page">
+<!-- layout:topbar:start -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../../../index.html" aria-label="Engineering Knowledge Base home"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+    <button class="icon-btn topbar-menu" type="button" aria-expanded="false" aria-controls="topbar-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="topbar-nav" id="topbar-nav" aria-label="Main">
+      <a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a>
+      <a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a>
+      <a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a>
+      <a href="../../../Graph ML/graph-ml.html">Graph ML</a>
+      <a href="../../../Math-for-ML/math-for-ml.html" aria-current="true">Math for ML</a>
+      <a href="../../../interview-guide/index.html">Interview Guide</a>
+      <a href="../../../roadmaps/index.html">Roadmaps</a>
+      <a href="../../../Interactive Labs/index.html">Labs</a>
+      <a href="../../../AI Engineer/research/research-hub.html">Research</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div>
+<!-- layout:topbar:end -->
+
+<header>
+  <nav aria-label="Breadcrumb">
+    <p><a href="../../../index.html">Home</a> &rsaquo; <a href="../../math-for-ml.html">Math for ML &amp; DL</a> &rsaquo; <a href="../math-for-ml-learn.html">Learn</a> &rsaquo; Automatic Differentiation</p>
+  </nav>
+  <h1>Automatic Differentiation</h1>
+  <p>Automatic differentiation (AD) is the machine inside <code>loss.backward()</code>. It differentiates your actual program, exactly, by applying the chain rule to one small operation at a time. There are only two ways to run it: <strong>forward mode</strong>, which carries a tangent along with every value, and <strong>reverse mode</strong>, which carries an adjoint back from the output. Backpropagation is reverse mode. This page works one example by hand in both modes, shows why the cost depends on the shape of the Jacobian, builds a working engine of each kind in a few lines of Python, and then covers Hessian-vector products, custom derivative rules, implicit layers, forward gradients and the 2026 changes in PyTorch and JAX.</p>
+</header>
+
+<nav class="article-toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why This Matters</a></li>
+    <li><a href="#words">Words You Need</a></li>
+    <li><a href="#three-ways">Three Ways to Get a Derivative</a></li>
+    <li><a href="#trace">A Program Is a List of Primitives</a></li>
+    <li><a href="#forward">Forward Mode: Carry a Tangent Along</a></li>
+    <li><a href="#reverse">Reverse Mode: Carry an Adjoint Back</a></li>
+    <li><a href="#which-mode">Which Mode? The Jacobian View</a></li>
+    <li><a href="#cost">What It Costs: Time and Memory</a></li>
+    <li><a href="#engine">Build Both Engines in Python</a></li>
+    <li><a href="#higher-order">Higher Orders: Hessian-Vector Products</a></li>
+    <li><a href="#custom-rules">When AD Needs Help: Custom Rules</a></li>
+    <li><a href="#forward-gradients">Gradients Without Backprop? Forward Gradients</a></li>
+    <li><a href="#frameworks">AD in the 2026 Frameworks</a></li>
+    <li><a href="#debugging">Checking and Debugging AD</a></li>
+    <li><a href="#code">In PyTorch and JAX</a></li>
+    <li><a href="#mistakes">Common Mistakes</a></li>
+    <li><a href="#practice">Practice Problems</a></li>
+    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<main class="article">
+
+  
+  <section id="why">
+    <h2>1. Why This Matters</h2>
+    <p>Every time you call <code>loss.backward()</code> or <code>jax.grad</code>, a program called an <strong>automatic differentiation</strong> (AD) system runs. It takes the exact code you wrote for the forward pass and turns it into code that computes the derivative. It does not guess, and it does not use a formula you typed in. It follows the <a href="math-derivative-rules-chain-rule.html#chain">chain rule</a> through your program, one tiny operation at a time.</p>
+    <p>The <a href="math-backpropagation-by-hand.html">previous page</a> did this by hand for one small network. This page shows the general machine behind it. You will see that there are exactly two ways to run the chain rule, <strong>forward mode</strong> and <strong>reverse mode</strong>, and that backpropagation is just reverse mode. You will build a working forward-mode engine in 12 lines and a reverse-mode engine in 40, and then you will know what <code>torch.func.jvp</code>, <code>torch.func.vjp</code>, <code>jax.jvp</code> and <code>jax.vjp</code> really do.</p>
+    <p>This matters in practice. Hessian-vector products, one-step generative models like MeanFlow, sharpness measures, meta-learning and implicit layers all need more than a plain <code>backward()</code>. Interviewers ask "why is backprop reverse mode?" and "what is the cost of a Hessian-vector product?". After this page you can answer both and say why.</p>
+  </section>
+
+  <section id="words">
+    <h2>2. Words You Need</h2>
+    <ul>
+      <li><strong>Primitive</strong>: a small operation whose derivative we know by heart: add, multiply, \(\exp\), \(\ln\), \(\sin\), a matrix product, a ReLU.</li>
+      <li><strong>Trace</strong> (or Wengert list): your program written as a flat list of primitives, one result per line. Each line is called an <em>intermediate variable</em>.</li>
+      <li><strong>Primal</strong>: an ordinary value from the forward computation.</li>
+      <li><strong>Tangent</strong> \(\dot v\): how fast the variable \(v\) changes when we nudge the input along a chosen direction. Forward mode carries tangents.</li>
+      <li><strong>Adjoint</strong> (or cotangent) \(\bar v\): how fast the final output changes when we nudge \(v\). Reverse mode carries adjoints. On the backprop page the adjoint was called the "upstream gradient".</li>
+      <li><strong>JVP</strong> (Jacobian-vector product): \(J\mathbf{v}\), what forward mode computes.</li>
+      <li><strong>VJP</strong> (vector-Jacobian product): \(\mathbf{u}^\top J\), what reverse mode computes.</li>
+      <li><strong>Tape</strong>: the saved record of the forward pass that reverse mode needs. PyTorch calls it the autograd graph.</li>
+      <li><strong>Dual number</strong>: a number of the form \(a + b\varepsilon\), where \(\varepsilon\) is a symbol with \(\varepsilon^2 = 0\). It carries a value and a tangent together.</li>
+    </ul>
+  </section>
+
+  <section id="three-ways">
+    <h2>3. Three Ways to Get a Derivative</h2>
+    <p>Suppose you have a function written as code and you want its derivative. You have three options.</p>
+    <table>
+      <thead><tr><th>Method</th><th>How it works</th><th>Weakness</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Numerical</strong> (finite differences)</td><td>Run the function twice and divide: \((f(x+h) - f(x))/h\)</td><td>Two errors fight. A big \(h\) gives truncation error, a tiny \(h\) gives rounding error. The best you can do in float64 is about 8 correct digits, and it costs one extra run <em>per input</em>. See <a href="math-taylor-series.html#finite-differences">the Taylor page</a>.</td></tr>
+        <tr><td><strong>Symbolic</strong> (a computer algebra system)</td><td>Rewrite the formula into a derivative formula, like a student with a table of rules</td><td>The formula can explode in size ("expression swell"), repeated sub-expressions are recomputed, and it cannot differentiate loops, branches or data structures in real programs.</td></tr>
+        <tr><td><strong>Automatic</strong></td><td>Apply the chain rule to each primitive while the program runs, passing numbers and not formulas</td><td>Reverse mode needs memory for the tape. Some operations need hand-written rules (section 11).</td></tr>
+      </tbody>
+    </table>
+    <p>Automatic differentiation is <em>exact</em> up to normal floating-point rounding, about 16 digits in float64. It costs only a small multiple of running the function once. And it works on any program made of primitives, including loops and <code>if</code> statements, because it differentiates the actual path the program took.</p>
+  </section>
+
+  <section id="trace">
+    <h2>4. A Program Is a List of Primitives</h2>
+    <p>Take this function of two inputs:</p>
+    <div class="equation">\[ f(x_1, x_2) = \ln x_1 + x_1 x_2 - \sin x_2 \]</div>
+    <dl class="math-legend">
+      <div><dt>\(f\)</dt><dd>the output we want derivatives of</dd></div>
+      <div><dt>\(x_1, x_2\)</dt><dd>the two inputs; we will evaluate at \(x_1 = 2\) and \(x_2 = 5\)</dd></div>
+      <div><dt>\(\ln, \sin\)</dt><dd>the natural logarithm and the sine (the sine takes radians)</dd></div>
+    </dl>
+    <p>Computer code cannot do this in one step. It does one primitive at a time, saving each result. Name the inputs \(v_{-1} = x_1\) and \(v_0 = x_2\), and number every later result:</p>
+    <table>
+      <thead><tr><th>Variable</th><th>Operation</th><th>Value at \((2, 5)\)</th></tr></thead>
+      <tbody>
+        <tr><td>\(v_{-1}\)</td><td>\(x_1\)</td><td>2</td></tr>
+        <tr><td>\(v_0\)</td><td>\(x_2\)</td><td>5</td></tr>
+        <tr><td>\(v_1\)</td><td>\(\ln v_{-1}\)</td><td>0.6931</td></tr>
+        <tr><td>\(v_2\)</td><td>\(v_{-1} \cdot v_0\)</td><td>10</td></tr>
+        <tr><td>\(v_3\)</td><td>\(\sin v_0\)</td><td>\(-0.9589\)</td></tr>
+        <tr><td>\(v_4\)</td><td>\(v_1 + v_2\)</td><td>10.6931</td></tr>
+        <tr><td>\(v_5\)</td><td>\(v_4 - v_3\)</td><td>11.6521</td></tr>
+      </tbody>
+    </table>
+    <p>The output is \(f = v_5 = 11.6521\). Every line uses only earlier lines, so the trace is a graph with no loops. Here it is drawn out.</p>
+    <!-- diagram:m-ad-trace:start -->
+<figure class="diagram" id="fig-m-ad-trace">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-m-ad-trace-t dg-m-ad-trace-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-ad-trace-t">The example function as a graph of primitive operations</title>
+<desc id="dg-m-ad-trace-d">Inputs x1 = 2 and x2 = 5 on the left. v1 = ln x1 = 0.6931, v2 = x1 times x2 = 10 and v3 = sin x2 = -0.9589 in the middle. v4 = v1 + v2 = 10.6931. v5 = v4 - v3 = 11.6521, which is the output f. Arrows show which values each operation reads.</desc>
+<defs>
+<marker id="dg-m-ad-trace-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ad-trace-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="20" y="46" width="130" height="60" rx="10"/>
+<text class="dg-t" x="85" y="73" text-anchor="middle">input x₁</text>
+<text class="dg-s" x="85" y="91" text-anchor="middle">= 2</text>
+<rect class="dg-box" x="20" y="206" width="130" height="60" rx="10"/>
+<text class="dg-t" x="85" y="233" text-anchor="middle">input x₂</text>
+<text class="dg-s" x="85" y="251" text-anchor="middle">= 5</text>
+<rect class="dg-box" x="215" y="16" width="160" height="60" rx="10"/>
+<text class="dg-t" x="295" y="43" text-anchor="middle">v₁ = ln x₁</text>
+<text class="dg-s" x="295" y="61" text-anchor="middle">= 0.6931</text>
+<rect class="dg-box" x="215" y="122" width="160" height="60" rx="10"/>
+<text class="dg-t" x="295" y="149" text-anchor="middle">v₂ = x₁ · x₂</text>
+<text class="dg-s" x="295" y="167" text-anchor="middle">= 10</text>
+<rect class="dg-box" x="215" y="228" width="160" height="60" rx="10"/>
+<text class="dg-t" x="295" y="255" text-anchor="middle">v₃ = sin x₂</text>
+<text class="dg-s" x="295" y="273" text-anchor="middle">= −0.9589</text>
+<rect class="dg-box" x="450" y="66" width="160" height="60" rx="10"/>
+<text class="dg-t" x="530" y="93" text-anchor="middle">v₄ = v₁ + v₂</text>
+<text class="dg-s" x="530" y="111" text-anchor="middle">= 10.6931</text>
+<rect class="dg-hl-2" x="450" y="196" width="160" height="60" rx="10"/>
+<text class="dg-t" x="530" y="223" text-anchor="middle">v₅ = v₄ − v₃</text>
+<text class="dg-s" x="530" y="241" text-anchor="middle">= 11.6521 = f</text>
+<path class="dg-a" d="M150,66 L182.5,66 L182.5,46 L215,46" marker-end="url(#dg-m-ad-trace-h)"/>
+<path class="dg-a" d="M150,86 L182.5,86 L182.5,138 L215,138" marker-end="url(#dg-m-ad-trace-h)"/>
+<path class="dg-a" d="M150,226 L182.5,226 L182.5,166 L215,166" marker-end="url(#dg-m-ad-trace-h)"/>
+<path class="dg-a" d="M150,246 L182.5,246 L182.5,258 L215,258" marker-end="url(#dg-m-ad-trace-h)"/>
+<path class="dg-a" d="M375,46 L412.5,46 L412.5,82 L450,82" marker-end="url(#dg-m-ad-trace-h)"/>
+<path class="dg-a" d="M375,152 L412.5,152 L412.5,110 L450,110" marker-end="url(#dg-m-ad-trace-h)"/>
+<path class="dg-a" d="M375,258 L412.5,258 L412.5,226 L450,226" marker-end="url(#dg-m-ad-trace-h)"/>
+<path class="dg-a" d="M530,126 L530,196" marker-end="url(#dg-m-ad-trace-h)"/>
+<text class="dg-s" x="380" y="316" text-anchor="middle">Every value depends only on earlier ones, so the trace has no loops.</text>
+</svg>
+</div>
+<figcaption>The trace of f(x₁, x₂) = ln x₁ + x₁x₂ − sin x₂ at (2, 5). The two inputs are v₋₁ and v₀ in the tables above.</figcaption>
+</figure>
+<!-- diagram:m-ad-trace:end -->
+    <p>To differentiate the whole program, we need only know how to differentiate each box, because the chain rule glues the boxes together. There are two ways to glue them, and they give the two modes.</p>
+  </section>
+
+  <section id="forward">
+    <h2>5. Forward Mode: Carry a Tangent Along</h2>
+    <p><strong>The idea.</strong> Pick one input and nudge it. Run the program as usual, but next to every value \(v_i\), carry its <em>tangent</em> \(\dot v_i\): how fast \(v_i\) moves when that input moves. Each primitive has a simple tangent rule that comes straight from its derivative:</p>
+    <div class="equation">\[ v = a + b \Rightarrow \dot v = \dot a + \dot b \qquad v = a\,b \Rightarrow \dot v = \dot a\,b + a\,\dot b \qquad v = g(a) \Rightarrow \dot v = g'(a)\,\dot a \]</div>
+    <dl class="math-legend">
+      <div><dt>\(a, b\)</dt><dd>the earlier values that the operation reads</dd></div>
+      <div><dt>\(v\)</dt><dd>the value the operation produces</dd></div>
+      <div><dt>\(\dot a, \dot b, \dot v\)</dt><dd>their tangents: how fast each changes as the chosen input moves</dd></div>
+      <div><dt>\(g, g'\)</dt><dd>any one-input primitive (\(\ln\), \(\sin\), \(\exp\), ...) and its derivative</dd></div>
+      <div><dt>\(\Rightarrow\)</dt><dd>"means that"</dd></div>
+    </dl>
+    <p>These are the sum rule, the product rule and the chain rule. Nothing else is needed. We start the tangents with a <em>seed</em>: \(\dot v_{-1} = 1\) for the input we are nudging and \(\dot v_0 = 0\) for the other one. Here is the whole run for the derivative with respect to \(x_1\):</p>
+    <table>
+      <thead><tr><th>Variable</th><th>Value</th><th>Tangent rule</th><th>Tangent \(\dot v\)</th></tr></thead>
+      <tbody>
+        <tr><td>\(v_{-1}\)</td><td>2</td><td>seed</td><td>1</td></tr>
+        <tr><td>\(v_0\)</td><td>5</td><td>seed</td><td>0</td></tr>
+        <tr><td>\(v_1 = \ln v_{-1}\)</td><td>0.6931</td><td>\(\dot v_{-1}/v_{-1}\)</td><td>\(1/2 = 0.5\)</td></tr>
+        <tr><td>\(v_2 = v_{-1} v_0\)</td><td>10</td><td>\(\dot v_{-1} v_0 + v_{-1} \dot v_0\)</td><td>\(1 \cdot 5 + 2 \cdot 0 = 5\)</td></tr>
+        <tr><td>\(v_3 = \sin v_0\)</td><td>\(-0.9589\)</td><td>\(\cos(v_0)\,\dot v_0\)</td><td>\(\cos 5 \cdot 0 = 0\)</td></tr>
+        <tr><td>\(v_4 = v_1 + v_2\)</td><td>10.6931</td><td>\(\dot v_1 + \dot v_2\)</td><td>\(0.5 + 5 = 5.5\)</td></tr>
+        <tr><td>\(v_5 = v_4 - v_3\)</td><td>11.6521</td><td>\(\dot v_4 - \dot v_3\)</td><td>\(5.5 - 0 = 5.5\)</td></tr>
+      </tbody>
+    </table>
+    <p>The last tangent is the answer: \(\partial f/\partial x_1 = 5.5\). That matches the direct calculation \(1/x_1 + x_2 = 0.5 + 5\). To get \(\partial f/\partial x_2\) we must run the whole table again with the seed \((0, 1)\):</p>
+    <table>
+      <thead><tr><th>Variable</th><th>Tangent with seed \((0, 1)\)</th></tr></thead>
+      <tbody>
+        <tr><td>\(v_{-1}, v_0\)</td><td>0 and 1</td></tr>
+        <tr><td>\(v_1\)</td><td>\(0/2 = 0\)</td></tr>
+        <tr><td>\(v_2\)</td><td>\(0 \cdot 5 + 2 \cdot 1 = 2\)</td></tr>
+        <tr><td>\(v_3\)</td><td>\(\cos 5 \cdot 1 = 0.2837\)</td></tr>
+        <tr><td>\(v_4\)</td><td>\(0 + 2 = 2\)</td></tr>
+        <tr><td>\(v_5\)</td><td>\(2 - 0.2837 = 1.7163\)</td></tr>
+      </tbody>
+    </table>
+    <p>So \(\partial f/\partial x_2 = 1.7163\), which equals \(x_1 - \cos x_2 = 2 - 0.2837\). Each forward pass gives <strong>one column of the Jacobian</strong>, one input direction. With \(n\) inputs, the full gradient needs \(n\) passes.</p>
+    <!-- diagram:m-ad-forward:start -->
+<figure class="diagram" id="fig-m-ad-forward">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-m-ad-forward-t dg-m-ad-forward-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-ad-forward-t">Forward mode: a tangent travels with every value</title>
+<desc id="dg-m-ad-forward-d">The same graph with a tangent next to every value, seeded with x1 tangent 1 and x2 tangent 0. Tangents: v1 0.5, v2 5, v3 0, v4 5.5 and v5 5.5. The output tangent 5.5 is the derivative of f with respect to x1. Information flows left to right.</desc>
+<defs>
+<marker id="dg-m-ad-forward-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ad-forward-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="20" y="40" width="130" height="72" rx="10"/>
+<text class="dg-t" x="85" y="65" text-anchor="middle">input x₁</text>
+<text class="dg-s" x="85" y="83" text-anchor="middle">= 2</text>
+<text class="dg-s" x="85" y="99" text-anchor="middle">tangent 1</text>
+<rect class="dg-box" x="20" y="200" width="130" height="72" rx="10"/>
+<text class="dg-t" x="85" y="225" text-anchor="middle">input x₂</text>
+<text class="dg-s" x="85" y="243" text-anchor="middle">= 5</text>
+<text class="dg-s" x="85" y="259" text-anchor="middle">tangent 0</text>
+<rect class="dg-box" x="215" y="10" width="160" height="72" rx="10"/>
+<text class="dg-t" x="295" y="35" text-anchor="middle">v₁ = ln x₁</text>
+<text class="dg-s" x="295" y="53" text-anchor="middle">= 0.6931</text>
+<text class="dg-s" x="295" y="69" text-anchor="middle">tangent 0.5</text>
+<rect class="dg-box" x="215" y="116" width="160" height="72" rx="10"/>
+<text class="dg-t" x="295" y="141" text-anchor="middle">v₂ = x₁ · x₂</text>
+<text class="dg-s" x="295" y="159" text-anchor="middle">= 10</text>
+<text class="dg-s" x="295" y="175" text-anchor="middle">tangent 5</text>
+<rect class="dg-box" x="215" y="222" width="160" height="72" rx="10"/>
+<text class="dg-t" x="295" y="247" text-anchor="middle">v₃ = sin x₂</text>
+<text class="dg-s" x="295" y="265" text-anchor="middle">= −0.9589</text>
+<text class="dg-s" x="295" y="281" text-anchor="middle">tangent 0</text>
+<rect class="dg-box" x="450" y="60" width="160" height="72" rx="10"/>
+<text class="dg-t" x="530" y="85" text-anchor="middle">v₄ = v₁ + v₂</text>
+<text class="dg-s" x="530" y="103" text-anchor="middle">= 10.6931</text>
+<text class="dg-s" x="530" y="119" text-anchor="middle">tangent 5.5</text>
+<rect class="dg-hl-2" x="450" y="190" width="160" height="72" rx="10"/>
+<text class="dg-t" x="530" y="215" text-anchor="middle">v₅ = v₄ − v₃</text>
+<text class="dg-s" x="530" y="233" text-anchor="middle">= 11.6521</text>
+<text class="dg-s" x="530" y="249" text-anchor="middle">tangent 5.5</text>
+<path class="dg-a" d="M150,66 L182.5,66 L182.5,46 L215,46" marker-end="url(#dg-m-ad-forward-h)"/>
+<path class="dg-a" d="M150,86 L182.5,86 L182.5,138 L215,138" marker-end="url(#dg-m-ad-forward-h)"/>
+<path class="dg-a" d="M150,226 L182.5,226 L182.5,166 L215,166" marker-end="url(#dg-m-ad-forward-h)"/>
+<path class="dg-a" d="M150,246 L182.5,246 L182.5,258 L215,258" marker-end="url(#dg-m-ad-forward-h)"/>
+<path class="dg-a" d="M375,46 L412.5,46 L412.5,82 L450,82" marker-end="url(#dg-m-ad-forward-h)"/>
+<path class="dg-a" d="M375,152 L412.5,152 L412.5,110 L450,110" marker-end="url(#dg-m-ad-forward-h)"/>
+<path class="dg-a" d="M375,258 L412.5,258 L412.5,226 L450,226" marker-end="url(#dg-m-ad-forward-h)"/>
+<path class="dg-a" d="M530,132 L530,190" marker-end="url(#dg-m-ad-forward-h)"/>
+<text class="dg-s" x="380" y="316" text-anchor="middle">Left to right. One pass answers one question: how does f change if x₁ moves? (5.5)</text>
+</svg>
+</div>
+<figcaption>Forward mode with the seed (1, 0). A second pass with the seed (0, 1) would give the other partial derivative, 1.7163.</figcaption>
+</figure>
+<!-- diagram:m-ad-forward:end -->
+    <h3>Dual numbers: forward mode as a new kind of number</h3>
+    <p>There is a neat way to see forward mode. Invent a symbol \(\varepsilon\) that is not zero, but whose square is zero. A <strong>dual number</strong> is \(a + b\varepsilon\). Add and multiply them as you would polynomials, and throw away every \(\varepsilon^2\):</p>
+    <div class="equation">\[ (a + b\varepsilon)(c + d\varepsilon) = ac + (ad + bc)\,\varepsilon \qquad f(a + b\varepsilon) = f(a) + f'(a)\,b\,\varepsilon \]</div>
+    <dl class="math-legend">
+      <div><dt>\(a, c\)</dt><dd>the value parts of the two dual numbers</dd></div>
+      <div><dt>\(b, d\)</dt><dd>the tangent parts (the coefficient of \(\varepsilon\))</dd></div>
+      <div><dt>\(\varepsilon\)</dt><dd>a symbol with \(\varepsilon^2 = 0\), standing for "an infinitely small nudge"</dd></div>
+      <div><dt>\(f, f'\)</dt><dd>a smooth function and its derivative</dd></div>
+    </dl>
+    <p>The left formula is the product rule, appearing by itself. The right formula is the <a href="math-taylor-series.html">Taylor series</a> cut off after the linear term: every higher term has \(\varepsilon^2\) or more, so it vanishes. <strong>Worked.</strong> To differentiate \(x^3\) at 2, compute \((2 + \varepsilon)^3 = 8 + 12\varepsilon + 6\varepsilon^2 + \varepsilon^3 = 8 + 12\varepsilon\). The \(\varepsilon\) coefficient, 12, is \(3x^2\) at \(x = 2\). Forward-mode AD is just ordinary arithmetic on dual numbers, which is why a tiny class with overloaded <code>+</code> and <code>*</code> is enough (section 9).</p>
+  </section>
+
+  <section id="reverse">
+    <h2>6. Reverse Mode: Carry an Adjoint Back</h2>
+    <p><strong>The idea.</strong> Forward mode asked "if the input moves, how do all the variables move?". Reverse mode asks the opposite question: "if variable \(v_i\) moves, how does the <em>output</em> move?". The answer is the adjoint \(\bar v_i = \partial f/\partial v_i\). We find it by starting at the output, where \(\bar v_5 = 1\) (the output changes one-for-one with itself), and walking the trace backwards.</p>
+    <p>Each primitive passes its adjoint to the variables it read. This is the rule you saw on the backprop page, "passed down = received from above times local derivative":</p>
+    <div class="equation">\[ v = a + b \Rightarrow \bar a \mathrel{+}= \bar v,\ \bar b \mathrel{+}= \bar v \qquad v = a\,b \Rightarrow \bar a \mathrel{+}= \bar v\,b,\ \bar b \mathrel{+}= \bar v\,a \qquad v = g(a) \Rightarrow \bar a \mathrel{+}= \bar v\,g'(a) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(a, b\)</dt><dd>the earlier variables that the operation read</dd></div>
+      <div><dt>\(v\)</dt><dd>the variable the operation produced</dd></div>
+      <div><dt>\(\bar v\)</dt><dd>the adjoint of \(v\): how fast the final output changes if \(v\) changes, already known when we reach this operation</dd></div>
+      <div><dt>\(\bar a, \bar b\)</dt><dd>the adjoints of the inputs, being built up</dd></div>
+      <div><dt>\(\mathrel{+}=\)</dt><dd>"add to": a variable that is read by several operations collects one contribution from each</dd></div>
+      <div><dt>\(g, g'\)</dt><dd>a one-input primitive and its derivative</dd></div>
+    </dl>
+    <p>The "add to" is important. If a value is used twice, the output depends on it along two paths, and the contributions add up. Here is the run on our example. We go from the bottom of the trace to the top:</p>
+    <table>
+      <thead><tr><th>Step</th><th>Adjoint rule</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>output</td><td>\(\bar v_5 = 1\)</td><td>1</td></tr>
+        <tr><td>\(v_5 = v_4 - v_3\)</td><td>\(\bar v_4 \mathrel{+}= \bar v_5\), \(\bar v_3 \mathrel{-}= \bar v_5\)</td><td>\(\bar v_4 = 1\), \(\bar v_3 = -1\)</td></tr>
+        <tr><td>\(v_4 = v_1 + v_2\)</td><td>\(\bar v_1 \mathrel{+}= \bar v_4\), \(\bar v_2 \mathrel{+}= \bar v_4\)</td><td>\(\bar v_1 = 1\), \(\bar v_2 = 1\)</td></tr>
+        <tr><td>\(v_3 = \sin v_0\)</td><td>\(\bar v_0 \mathrel{+}= \bar v_3 \cos v_0\)</td><td>\(\bar v_0 = -1 \cdot 0.2837 = -0.2837\)</td></tr>
+        <tr><td>\(v_2 = v_{-1} v_0\)</td><td>\(\bar v_{-1} \mathrel{+}= \bar v_2 v_0\), \(\bar v_0 \mathrel{+}= \bar v_2 v_{-1}\)</td><td>\(\bar v_{-1} = 5\), \(\bar v_0 = -0.2837 + 2 = 1.7163\)</td></tr>
+        <tr><td>\(v_1 = \ln v_{-1}\)</td><td>\(\bar v_{-1} \mathrel{+}= \bar v_1 / v_{-1}\)</td><td>\(\bar v_{-1} = 5 + 0.5 = 5.5\)</td></tr>
+      </tbody>
+    </table>
+    <p>One backward pass gave <em>both</em> partial derivatives: \(\bar v_{-1} = \partial f/\partial x_1 = 5.5\) and \(\bar v_0 = \partial f/\partial x_2 = 1.7163\). Forward mode needed two passes for the same numbers. Each reverse pass gives <strong>one row of the Jacobian</strong>, one output. With a single output (a loss), one pass is the whole gradient, no matter how many inputs there are.</p>
+    <!-- diagram:m-ad-reverse:start -->
+<figure class="diagram" id="fig-m-ad-reverse">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-m-ad-reverse-t dg-m-ad-reverse-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-ad-reverse-t">Reverse mode: an adjoint travels back from the output</title>
+<desc id="dg-m-ad-reverse-d">The same graph with an adjoint next to every value, starting with 1 at the output v5. Adjoints: v4 1, v3 -1, v2 1, v1 1, x2 1.7163 and x1 5.5. Arrows point from the output back to the inputs. One backward pass gives both partial derivatives.</desc>
+<defs>
+<marker id="dg-m-ad-reverse-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ad-reverse-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="20" y="40" width="130" height="72" rx="10"/>
+<text class="dg-t" x="85" y="65" text-anchor="middle">input x₁</text>
+<text class="dg-s" x="85" y="83" text-anchor="middle">= 2</text>
+<text class="dg-s" x="85" y="99" text-anchor="middle">adjoint 5.5</text>
+<rect class="dg-box" x="20" y="200" width="130" height="72" rx="10"/>
+<text class="dg-t" x="85" y="225" text-anchor="middle">input x₂</text>
+<text class="dg-s" x="85" y="243" text-anchor="middle">= 5</text>
+<text class="dg-s" x="85" y="259" text-anchor="middle">adjoint 1.7163</text>
+<rect class="dg-box" x="215" y="10" width="160" height="72" rx="10"/>
+<text class="dg-t" x="295" y="35" text-anchor="middle">v₁ = ln x₁</text>
+<text class="dg-s" x="295" y="53" text-anchor="middle">= 0.6931</text>
+<text class="dg-s" x="295" y="69" text-anchor="middle">adjoint 1</text>
+<rect class="dg-box" x="215" y="116" width="160" height="72" rx="10"/>
+<text class="dg-t" x="295" y="141" text-anchor="middle">v₂ = x₁ · x₂</text>
+<text class="dg-s" x="295" y="159" text-anchor="middle">= 10</text>
+<text class="dg-s" x="295" y="175" text-anchor="middle">adjoint 1</text>
+<rect class="dg-box" x="215" y="222" width="160" height="72" rx="10"/>
+<text class="dg-t" x="295" y="247" text-anchor="middle">v₃ = sin x₂</text>
+<text class="dg-s" x="295" y="265" text-anchor="middle">= −0.9589</text>
+<text class="dg-s" x="295" y="281" text-anchor="middle">adjoint −1</text>
+<rect class="dg-box" x="450" y="60" width="160" height="72" rx="10"/>
+<text class="dg-t" x="530" y="85" text-anchor="middle">v₄ = v₁ + v₂</text>
+<text class="dg-s" x="530" y="103" text-anchor="middle">= 10.6931</text>
+<text class="dg-s" x="530" y="119" text-anchor="middle">adjoint 1</text>
+<rect class="dg-hl-2" x="450" y="190" width="160" height="72" rx="10"/>
+<text class="dg-t" x="530" y="215" text-anchor="middle">v₅ = v₄ − v₃</text>
+<text class="dg-s" x="530" y="233" text-anchor="middle">= 11.6521</text>
+<text class="dg-s" x="530" y="249" text-anchor="middle">adjoint 1</text>
+<path class="dg-a-hl" d="M215,46 L182.5,46 L182.5,66 L150,66" marker-end="url(#dg-m-ad-reverse-hh)"/>
+<path class="dg-a-hl" d="M215,138 L182.5,138 L182.5,86 L150,86" marker-end="url(#dg-m-ad-reverse-hh)"/>
+<path class="dg-a-hl" d="M215,166 L182.5,166 L182.5,226 L150,226" marker-end="url(#dg-m-ad-reverse-hh)"/>
+<path class="dg-a-hl" d="M215,258 L182.5,258 L182.5,246 L150,246" marker-end="url(#dg-m-ad-reverse-hh)"/>
+<path class="dg-a-hl" d="M450,82 L412.5,82 L412.5,46 L375,46" marker-end="url(#dg-m-ad-reverse-hh)"/>
+<path class="dg-a-hl" d="M450,110 L412.5,110 L412.5,152 L375,152" marker-end="url(#dg-m-ad-reverse-hh)"/>
+<path class="dg-a-hl" d="M450,226 L412.5,226 L412.5,258 L375,258" marker-end="url(#dg-m-ad-reverse-hh)"/>
+<path class="dg-a-hl" d="M530,190 L530,132" marker-end="url(#dg-m-ad-reverse-hh)"/>
+<text class="dg-s" x="380" y="316" text-anchor="middle">Right to left. One pass gives both partial derivatives: 5.5 and 1.7163.</text>
+</svg>
+</div>
+<figcaption>Reverse mode starts with 1 at the output and walks the trace backwards. Inputs read twice (x₁ and x₂) add two contributions.</figcaption>
+</figure>
+<!-- diagram:m-ad-reverse:end -->
+    <p>Notice the order. \(v_{-1}\) and \(v_0\) were each updated twice, because each is used by two operations. An operation may only run its backward step after <em>every</em> later operation that read its output has run theirs. Walking the trace in reverse guarantees that.</p>
+    <h3>A fan-out example</h3>
+    <p><strong>Worked.</strong> Let \(f(x) = x \sin x\) at \(x = 2\). The input \(x\) is read twice, once by \(\sin\) and once by the product. Trace: \(v_1 = x = 2\), \(v_2 = \sin v_1 = 0.9093\), \(v_3 = v_1 v_2 = 1.8186\). Backward: \(\bar v_3 = 1\); the product gives \(\bar v_1 = \bar v_3 v_2 = 0.9093\) and \(\bar v_2 = \bar v_3 v_1 = 2\); the sine gives \(\bar v_1 \mathrel{+}= \bar v_2 \cos v_1 = 2 \cdot (-0.4161) = -0.8323\). Total: \(\bar v_1 = 0.9093 - 0.8323 = 0.0770\). The calculus answer \(\sin x + x\cos x\) at 2 is the same, 0.0770. The copy rule from the backprop page is this "add to".</p>
+  </section>
+
+  <section id="which-mode">
+    <h2>7. Which Mode? The Jacobian View</h2>
+    <p>Take a function \(\mathbf{f}\) with \(n\) inputs and \(m\) outputs. Its <a href="math-jacobians-hessians.html">Jacobian</a> \(J\) is an \(m \times n\) table of every partial derivative. The two modes read this table in different ways.</p>
+    <!-- diagram:m-ad-modes:start -->
+<figure class="diagram" id="fig-m-ad-modes">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-m-ad-modes-t dg-m-ad-modes-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-ad-modes-t">Forward mode fills in a Jacobian one column at a time, reverse mode one row at a time</title>
+<desc id="dg-m-ad-modes-d">Two grids of a Jacobian with 3 rows (outputs) and 5 columns (inputs). In the left grid one column is highlighted: a forward-mode pass gives one column. In the right grid one row is highlighted: a reverse-mode pass gives one row. The full Jacobian takes 5 forward passes or 3 reverse passes.</desc>
+<defs>
+<marker id="dg-m-ad-modes-h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-0" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ad-modes-h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-1" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ad-modes-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-2" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ad-modes-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-3" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-fill-0" x="40" y="60" width="56" height="42" rx="3"/>
+<rect class="dg-fill-1" x="100" y="60" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="160" y="60" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="220" y="60" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="280" y="60" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="40" y="106" width="56" height="42" rx="3"/>
+<rect class="dg-fill-1" x="100" y="106" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="160" y="106" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="220" y="106" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="280" y="106" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="40" y="152" width="56" height="42" rx="3"/>
+<rect class="dg-fill-1" x="100" y="152" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="160" y="152" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="220" y="152" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="280" y="152" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="410" y="60" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="470" y="60" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="530" y="60" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="590" y="60" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="650" y="60" width="56" height="42" rx="3"/>
+<rect class="dg-fill-2" x="410" y="106" width="56" height="42" rx="3"/>
+<rect class="dg-fill-2" x="470" y="106" width="56" height="42" rx="3"/>
+<rect class="dg-fill-2" x="530" y="106" width="56" height="42" rx="3"/>
+<rect class="dg-fill-2" x="590" y="106" width="56" height="42" rx="3"/>
+<rect class="dg-fill-2" x="650" y="106" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="410" y="152" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="470" y="152" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="530" y="152" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="590" y="152" width="56" height="42" rx="3"/>
+<rect class="dg-fill-0" x="650" y="152" width="56" height="42" rx="3"/>
+<text class="dg-t" x="190" y="36" text-anchor="middle">Forward mode (JVP): one pass = one column</text>
+<text class="dg-s" x="190" y="224" text-anchor="middle">5 inputs (columns)</text>
+<text class="dg-t" x="560" y="36" text-anchor="middle">Reverse mode (VJP): one pass = one row</text>
+<text class="dg-s" x="560" y="224" text-anchor="middle">5 inputs (columns)</text>
+<text class="dg-n" x="380" y="262" text-anchor="middle">A function with n inputs and m outputs has an m × n Jacobian J.</text>
+<text class="dg-s" x="380" y="286" text-anchor="middle">Full J: forward mode needs n = 5 passes, reverse mode needs m = 3 passes.</text>
+<text class="dg-s" x="380" y="310" text-anchor="middle">A loss has m = 1 output, so reverse mode gets the whole gradient in one pass.</text>
+</svg>
+</div>
+<figcaption>Pick the mode with fewer passes. Training has one output (the loss) and billions of inputs, so it uses reverse mode.</figcaption>
+</figure>
+<!-- diagram:m-ad-modes:end -->
+    <div class="equation">\[ \text{forward: } J\,\mathbf{v}\ (\text{one column's worth, cost}\approx 1\text{ run}) \qquad \text{reverse: } \mathbf{u}^\top J\ (\text{one row's worth, cost}\approx 1\text{ run}) \]</div>
+    <dl class="math-legend">
+      <div><dt>\(J\)</dt><dd>the Jacobian, an \(m \times n\) matrix: row \(i\) is the gradient of output \(i\)</dd></div>
+      <div><dt>\(\mathbf{v}\)</dt><dd>a direction in input space (length \(n\)); the seed of a forward pass</dd></div>
+      <div><dt>\(\mathbf{u}\)</dt><dd>a weighting of the outputs (length \(m\)); the seed of a reverse pass</dd></div>
+      <div><dt>\(\approx\)</dt><dd>"about": the exact multiple is a small constant, see section 8</dd></div>
+    </dl>
+    <p>Seeding forward mode with a basis vector \(\mathbf{e}_j\) (a 1 in position \(j\) and 0 elsewhere) returns column \(j\) of \(J\). Seeding reverse mode with \(\mathbf{e}_i\) returns row \(i\). So:</p>
+    <ul>
+      <li>To build the <em>whole</em> Jacobian: forward mode takes \(n\) passes, reverse mode takes \(m\) passes. Choose whichever of \(n\) and \(m\) is smaller.</li>
+      <li>A training loss has \(m = 1\) output and \(n\) = billions of weights. Reverse mode gets the gradient in <strong>one</strong> pass. Forward mode would need billions. This is the whole reason deep learning uses backpropagation.</li>
+      <li>A function with one input and many outputs (for example, a path \(t \mapsto\) a point in a million dimensions) is the other way round. Forward mode gets all outputs' derivatives in one pass.</li>
+      <li>You rarely need the whole Jacobian. A single JVP or VJP often suffices, and each costs about one function run. That is how a model with a billion weights can still have a "gradient" and a "Hessian-vector product" at all.</li>
+    </ul>
+    <p><strong>Worked.</strong> A layer maps \(\mathbf{x} \in \mathbb{R}^3\) to \(W\mathbf{x} \in \mathbb{R}^2\) with \(W = \begin{bmatrix} 1 &amp; 2 &amp; 0 \\ 0 &amp; 1 &amp; -1 \end{bmatrix}\). Here \(J = W\). A JVP with \(\mathbf{v} = (1, 0, 0)\) gives \(W\mathbf{v} = (1, 0)\), the first column. A VJP with \(\mathbf{u} = (0, 1)\) gives \(\mathbf{u}^\top W = (0, 1, -1)\), the second row. Full \(J\) by forward mode: 3 passes. By reverse mode: 2 passes.</p>
+  </section>
+
+  <section id="cost">
+    <h2>8. What It Costs: Time and Memory</h2>
+    <p><strong>Time.</strong> Forward mode does a constant amount of extra work per primitive: one more multiply-add per input to carry the tangent. A forward-mode pass costs about 2 to 3 function runs. Reverse mode does the forward run, then one backward step per primitive. The classic result (Baur and Strassen 1983; Griewank and Walther 2008) is that the whole gradient of a scalar function costs at most a small constant times one function run, about 3 to 5 in the standard operation-count model, <em>whatever the number of inputs</em>. This is called the <strong>cheap gradient principle</strong>. For matrix-heavy networks the backward pass costs about 2 forward passes, which gives the \(6ND\) training-FLOPs rule from the <a href="math-backpropagation-by-hand.html#cost">backprop page</a>.</p>
+    <p><strong>Memory.</strong> This is where the modes differ most.</p>
+    <table>
+      <thead><tr><th></th><th>Forward mode</th><th>Reverse mode</th></tr></thead>
+      <tbody>
+        <tr><td>Extra memory</td><td>About 2 times the live values: one tangent next to each primal, and you can forget old ones as you go</td><td>The whole tape: every value that a backward step needs, kept until the backward pass reaches it</td></tr>
+        <tr><td>Passes for a full gradient of a loss with \(n\) inputs</td><td>\(n\)</td><td>1</td></tr>
+        <tr><td>Passes for a full Jacobian of \(\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m\)</td><td>\(n\)</td><td>\(m\)</td></tr>
+        <tr><td>Best when</td><td>few inputs, or you only need directional derivatives (JVPs)</td><td>many inputs, few outputs, as in training</td></tr>
+      </tbody>
+    </table>
+    <p>The tape is the price of reverse mode. For a network with \(L\) layers it grows with \(L\) and with the batch and sequence length. A 70-billion-parameter model can use hundreds of GB of activations. Two standard fixes:</p>
+    <ul>
+      <li><strong>Checkpointing</strong> (also called <em>rematerialization</em>): keep only some values, and recompute the rest during the backward pass. Chen et al. (2016) showed that keeping about \(\sqrt{L}\) checkpoints needs only about \(2\sqrt{L}\) layers of memory instead of \(L\), for one extra forward pass. Griewank's "revolve" schedule (2000) is the provably best way to place checkpoints. The <a href="math-backpropagation-by-hand.html#cost">backprop page</a> has a worked 64-layer example.</li>
+      <li><strong>Mixing modes.</strong> You can run forward mode through the <em>parts</em> of a program where memory is the problem and reverse mode through the rest. Frameworks do this automatically for Hessian-vector products (section 10).</li>
+    </ul>
+    <p>A third trick is to <em>fuse</em> operations into one kernel with a hand-written backward step that never saves the big intermediate, as FlashAttention does for the attention matrix (see the <a href="math-matrix-calculus.html#attention">matrix calculus page</a>). That is the "custom rule" idea of section 11.</p>
+    <!-- diagram:m-ad-fanout:start -->
+<figure class="diagram" id="fig-m-ad-fanout">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="dg-m-ad-fanout-t dg-m-ad-fanout-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-ad-fanout-t">A value that is read twice collects two adjoint contributions</title>
+<desc id="dg-m-ad-fanout-d">The input x = 2 is read by a sine, giving v2 = 0.9093, and by a product, giving v3 = 1.8186. The product box has adjoint 1 and sends x the contribution 0.9093 and sends the sine the adjoint 2. The sine sends x the contribution minus 0.8323. The two contributions add to the adjoint of x: 0.0770.</desc>
+<defs>
+<marker id="dg-m-ad-fanout-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ad-fanout-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-hl-2" x="14" y="130" width="240" height="72" rx="10"/>
+<text class="dg-t" x="134" y="155" text-anchor="middle">v₁ = x = 2</text>
+<text class="dg-s" x="134" y="173" text-anchor="middle">adjoint = 0.9093 + (−0.8323)</text>
+<text class="dg-s" x="134" y="189" text-anchor="middle">= 0.0770</text>
+<rect class="dg-box" x="310" y="30" width="160" height="72" rx="10"/>
+<text class="dg-t" x="390" y="55" text-anchor="middle">v₂ = sin v₁</text>
+<text class="dg-s" x="390" y="73" text-anchor="middle">= 0.9093</text>
+<text class="dg-s" x="390" y="89" text-anchor="middle">adjoint 2</text>
+<rect class="dg-box" x="310" y="230" width="160" height="72" rx="10"/>
+<text class="dg-t" x="390" y="255" text-anchor="middle">v₃ = v₁ · v₂</text>
+<text class="dg-s" x="390" y="273" text-anchor="middle">= 1.8186</text>
+<text class="dg-s" x="390" y="289" text-anchor="middle">adjoint 1</text>
+<path class="dg-a" d="M254,166 L282,166 L282,66 L310,66" marker-end="url(#dg-m-ad-fanout-h)"/>
+<path class="dg-a" d="M254,166 L282,166 L282,266 L310,266" marker-end="url(#dg-m-ad-fanout-h)"/>
+<path class="dg-a" d="M390,102 L390,230" marker-end="url(#dg-m-ad-fanout-h)"/>
+<text class="dg-n" x="500" y="70" text-anchor="start">Backward, adjoint of x:</text>
+<text class="dg-s" x="500" y="112" text-anchor="start">from the product: 1 · v₂ = 0.9093</text>
+<text class="dg-s" x="500" y="134" text-anchor="start">from the sine: 2 · cos 2 = −0.8323</text>
+<text class="dg-s" x="500" y="170" text-anchor="start">x is read twice, so the</text>
+<text class="dg-s" x="500" y="190" text-anchor="start">contributions add (+=):</text>
+<text class="dg-n" x="500" y="214" text-anchor="start">0.9093 − 0.8323 = 0.0770</text>
+</svg>
+</div>
+<figcaption>This is the copy rule from the backprop page: when a value fans out in the forward pass, its gradients add in the backward pass.</figcaption>
+</figure>
+<!-- diagram:m-ad-fanout:end -->
+  </section>
+
+  <section id="engine">
+    <h2>9. Build Both Engines in Python</h2>
+    <p>Nothing here needs a framework. The two engines below differentiate the example function from section 4. Every number in the comments was produced by running the code.</p>
+    <h3>Forward mode: a dual number class</h3>
+    <pre><code class="language-python">import math
+
+class Dual:                                   # a value and its tangent
+    def __init__(self, v, d=0.0): self.v, self.d = v, d
+    def __add__(s, o): o = o if isinstance(o, Dual) else Dual(o); return Dual(s.v + o.v, s.d + o.d)
+    __radd__ = __add__
+    def __sub__(s, o): o = o if isinstance(o, Dual) else Dual(o); return Dual(s.v - o.v, s.d - o.d)
+    def __mul__(s, o): o = o if isinstance(o, Dual) else Dual(o); return Dual(s.v * o.v, s.d * o.v + s.v * o.d)
+    __rmul__ = __mul__
+
+def dlog(a): return Dual(math.log(a.v), a.d / a.v)
+def dsin(a): return Dual(math.sin(a.v), math.cos(a.v) * a.d)
+
+def f(x, y, log, sin): return log(x) + x * y - sin(y)
+
+r = f(Dual(2., 1.), Dual(5., 0.), dlog, dsin); print(r.v, r.d)   # 11.652071455223084 5.5
+r = f(Dual(2., 0.), Dual(5., 1.), dlog, dsin); print(r.v, r.d)   # 11.652071455223084 1.7163378145367738</code></pre>
+    <p>The value and the tangent travel together. Two runs, one per input, give the two partial derivatives. The product rule sits in one line: <code>s.d * o.v + s.v * o.d</code>.</p>
+    <h3>Reverse mode: a tape built as you compute</h3>
+    <pre><code class="language-python">class Val:                                    # a value, its adjoint, and how to push the adjoint back
+    def __init__(self, v, parents=()): self.v, self.g, self.parents, self.back = v, 0.0, parents, None
+    def __add__(s, o):
+        out = Val(s.v + o.v, (s, o))
+        def back(): s.g += out.g; o.g += out.g
+        out.back = back; return out
+    def __sub__(s, o):
+        out = Val(s.v - o.v, (s, o))
+        def back(): s.g += out.g; o.g -= out.g
+        out.back = back; return out
+    def __mul__(s, o):
+        out = Val(s.v * o.v, (s, o))
+        def back(): s.g += out.g * o.v; o.g += out.g * s.v      # multiply swaps
+        out.back = back; return out
+
+def vlog(a):
+    out = Val(math.log(a.v), (a,))
+    def back(): a.g += out.g / a.v
+    out.back = back; return out
+def vsin(a):
+    out = Val(math.sin(a.v), (a,))
+    def back(): a.g += out.g * math.cos(a.v)
+    out.back = back; return out
+
+def backward(root):
+    order, seen = [], set()
+    def visit(n):                              # depth-first: parents come before children
+        if id(n) in seen: return
+        seen.add(id(n))
+        for p in n.parents: visit(p)
+        order.append(n)
+    visit(root); root.g = 1.0                  # the adjoint of the output is 1
+    for n in reversed(order):                  # walk the tape backwards
+        if n.back: n.back()
+
+x, y = Val(2.), Val(5.)
+out = f(x, y, vlog, vsin); backward(out)
+print(out.v, x.g, y.g)                          # 11.652071455223084 5.5 1.7163378145367738</code></pre>
+    <p>Each operation stores a small <code>back</code> function that remembers what it needs (here, the input values). <code>backward</code> sorts the graph so that every node is processed after all its users, then runs the stored functions in reverse. The <code>+=</code> in each <code>back</code> is the "add to" rule. This is, at tiny scale, what PyTorch's autograd does. Real systems add vector-valued primitives, memory management, and thousands of operations, but the idea is identical.</p>
+    <p>The same function in PyTorch, with the same result:</p>
+    <pre><code class="language-python">import torch
+a = torch.tensor([2., 5.], dtype=torch.float64, requires_grad=True)
+out = torch.log(a[0]) + a[0] * a[1] - torch.sin(a[1]); out.backward()
+print(out.item(), a.grad)                        # 11.652071455223084 tensor([5.5000, 1.7163], dtype=torch.float64)</code></pre>
+  </section>
+
+  <section id="higher-order">
+    <h2>10. Higher Orders: Hessian-Vector Products</h2>
+    <p>The gradient is itself a program made of primitives, so AD can differentiate it again. The most useful case is the <strong>Hessian-vector product</strong> (HVP) \(H\mathbf{v}\), which tells you how the gradient changes along the direction \(\mathbf{v}\). It powers Newton-CG, curvature and sharpness estimates, and influence functions. Building the full \(n \times n\) Hessian is hopeless for a large model: \(10^{9}\) weights would need \(10^{18}\) numbers.</p>
+    <p>The trick is to differentiate the gradient program <em>along one direction</em>:</p>
+    <div class="equation">\[ H\mathbf{v} = \nabla\big(\nabla f(\boldsymbol{\theta}) \cdot \mathbf{v}\big) = \frac{d}{d\varepsilon}\, \nabla f(\boldsymbol{\theta} + \varepsilon\mathbf{v})\Big|_{\varepsilon = 0} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(H\)</dt><dd>the Hessian of \(f\): the matrix of all second derivatives</dd></div>
+      <div><dt>\(\mathbf{v}\)</dt><dd>the chosen direction, a vector with the same length as \(\boldsymbol{\theta}\)</dd></div>
+      <div><dt>\(\boldsymbol{\theta}\)</dt><dd>the parameters, where we evaluate</dd></div>
+      <div><dt>\(\nabla f\)</dt><dd>the gradient of \(f\)</dd></div>
+      <div><dt>\(\cdot\)</dt><dd>the dot product, which turns the gradient into one number</dd></div>
+      <div><dt>\(\varepsilon\)</dt><dd>a small nudge along \(\mathbf{v}\); the derivative with respect to it at 0 is a JVP of the gradient program</dd></div>
+    </dl>
+    <p>The left form says: take the dot product of the gradient with \(\mathbf{v}\) to get one number, then run <em>reverse</em> mode on that. The right form says: run <em>forward</em> mode through the gradient program, seeded with \(\mathbf{v}\). Both cost a small constant (about 2 to 3) times one gradient. The popular combination is <strong>forward-over-reverse</strong>: reverse mode for the inner gradient, forward mode on top. It is what <code>torch.func.hessian</code> uses.</p>
+    <!-- diagram:m-ad-hvp:start -->
+<figure class="diagram" id="fig-m-ad-hvp">
+<div class="dg-scroll">
+<svg viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="dg-m-ad-hvp-t dg-m-ad-hvp-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-m-ad-hvp-t">A Hessian-vector product is forward mode run on top of reverse mode</title>
+<desc id="dg-m-ad-hvp-d">Three boxes left to right: the function f of theta, its gradient, and the Hessian-vector product H v. The first arrow is labelled reverse mode, one backward pass. The second arrow is labelled forward mode seeded with v, one Jacobian-vector product through the gradient program. The Hessian itself is never built.</desc>
+<defs>
+<marker id="dg-m-ad-hvp-h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dg-m-ad-hvp-hh" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="dg-box" x="20" y="50" width="130" height="64" rx="10"/>
+<text class="dg-t" x="85" y="79" text-anchor="middle">f(θ)</text>
+<text class="dg-s" x="85" y="97" text-anchor="middle">a scalar loss</text>
+<rect class="dg-hl" x="320" y="50" width="140" height="64" rx="10"/>
+<text class="dg-t" x="390" y="79" text-anchor="middle">∇f(θ)</text>
+<text class="dg-s" x="390" y="97" text-anchor="middle">the gradient</text>
+<rect class="dg-hl-2" x="640" y="50" width="100" height="64" rx="10"/>
+<text class="dg-t" x="690" y="79" text-anchor="middle">H v</text>
+<text class="dg-s" x="690" y="97" text-anchor="middle">a vector</text>
+<path class="dg-a" d="M150,82 L320,82" marker-end="url(#dg-m-ad-hvp-h)"/>
+<rect class="dg-lbg" x="190.1" y="73" width="89.7" height="18" rx="5"/>
+<text class="dg-l" x="235" y="86" text-anchor="middle">reverse mode</text>
+<path class="dg-a" d="M460,82 L640,82" marker-end="url(#dg-m-ad-hvp-h)"/>
+<rect class="dg-lbg" x="482.1" y="73" width="135.8" height="18" rx="5"/>
+<text class="dg-l" x="550" y="86" text-anchor="middle">forward mode, seed v</text>
+<text class="dg-s" x="380" y="156" text-anchor="middle">Cost: about 2 to 3 gradients. Memory: about one gradient. The n × n matrix H is never built.</text>
+<text class="dg-s" x="380" y="180" text-anchor="middle">Forward-over-reverse is what torch.func.hessian and jax.hessian use.</text>
+</svg>
+</div>
+<figcaption>Differentiate the gradient program along one direction v and you get H v without ever forming H.</figcaption>
+</figure>
+<!-- diagram:m-ad-hvp:end -->
+    <p><strong>Worked.</strong> Let \(f(x, y) = x^2 y + y^3\) at \((1, 2)\) with \(\mathbf{v} = (1, -1)\). The gradient is \((2xy,\ x^2 + 3y^2) = (4, 13)\). The Hessian is \(\begin{bmatrix} 2y &amp; 2x \\ 2x &amp; 6y \end{bmatrix} = \begin{bmatrix} 4 &amp; 2 \\ 2 &amp; 12 \end{bmatrix}\), so \(H\mathbf{v} = (4 - 2,\ 2 - 12) = (2, -10)\). The AD route never builds \(H\): the dot product is \(g = \nabla f \cdot \mathbf{v} = 2xy - x^2 - 3y^2\), and its gradient is \((2y - 2x,\ 2x - 6y) = (2, -10)\). Same answer, and PyTorch confirms it (section 15).</p>
+    <p>Other higher-order tools follow the same pattern. <strong>Taylor mode</strong> carries a whole truncated polynomial \(v_0 + v_1 \varepsilon + v_2 \varepsilon^2 + \cdots\) (a <em>jet</em>) through the program, which gives several derivatives of a one-input function in one pass. It is the engine inside the <a href="../../../Interactive Labs/taylor-newton.html">Taylor and Newton lab</a>, and the cost of a product grows roughly with the square of the order. For a full Hessian of a small function, \(n\) HVPs cost \(n\) times one gradient.</p>
+  </section>
+
+  <section id="custom-rules">
+    <h2>11. When AD Needs Help: Custom Rules</h2>
+    <p>AD is only as good as its primitives. Four situations call for writing the derivative rule yourself (<code>torch.autograd.Function</code> in PyTorch, <code>jax.custom_vjp</code> and <code>jax.custom_jvp</code> in JAX).</p>
+    <ol>
+      <li><strong>Numerical stability.</strong> The naive trace of \(\ln\sum_i e^{x_i}\) overflows when one \(x_i\) is 1,000, even though the answer and its derivative (the softmax) are fine. The stable form subtracts the maximum first. A custom rule says "the derivative of log-sum-exp is softmax" directly, so no huge intermediate appears. JAX's <code>jax.nn.softmax</code> uses such a custom rule, and it became the default in JAX 0.12.1 (see section 13).</li>
+      <li><strong>Memory.</strong> A fused kernel can compute a backward pass without storing the big intermediate, as FlashAttention and Cut Cross-Entropy do. The framework cannot invent this, so the kernel author supplies the backward rule.</li>
+      <li><strong>Non-differentiable steps.</strong> Rounding, argmax and sampling have zero or undefined derivative. A custom rule can pass the gradient through anyway, as in the straight-through estimator from the <a href="math-limits-derivatives.html">limits and derivatives page</a>, or can use a smoothing, as in Gumbel-softmax.</li>
+      <li><strong>Implicit functions.</strong> Sometimes a layer's output is the <em>solution</em> of an equation, such as a fixed point \(\mathbf{z}^* = g(\mathbf{z}^*, \boldsymbol{\theta})\) (deep equilibrium models, optimization layers, bilevel learning). Unrolling 100 solver steps would be slow and memory-hungry. The implicit function theorem gives the derivative at the end without any unrolling:</li>
+    </ol>
+    <div class="equation">\[ \frac{d\mathbf{z}^*}{d\boldsymbol{\theta}} = \Big(I - \frac{\partial g}{\partial \mathbf{z}}\Big)^{-1} \frac{\partial g}{\partial \boldsymbol{\theta}} \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\mathbf{z}^*\)</dt><dd>the fixed point: the vector with \(\mathbf{z}^* = g(\mathbf{z}^*, \boldsymbol{\theta})\)</dd></div>
+      <div><dt>\(g\)</dt><dd>the layer's update function</dd></div>
+      <div><dt>\(\boldsymbol{\theta}\)</dt><dd>the parameters we want gradients for</dd></div>
+      <div><dt>\(\partial g/\partial \mathbf{z}\)</dt><dd>the Jacobian of \(g\) with respect to its state, evaluated at \(\mathbf{z}^*\)</dd></div>
+      <div><dt>\(\partial g/\partial \boldsymbol{\theta}\)</dt><dd>the Jacobian of \(g\) with respect to the parameters</dd></div>
+      <div><dt>\(I\)</dt><dd>the identity matrix</dd></div>
+      <div><dt>\((\cdot)^{-1}\)</dt><dd>the matrix inverse; in practice one linear solve with a VJP, never an explicit inverse</dd></div>
+    </dl>
+    <p><strong>Worked.</strong> For the scalar fixed point \(z = 0.5z + \theta\), solving gives \(z^* = 2\theta\), so \(dz^*/d\theta = 2\). The formula gives \((1 - 0.5)^{-1} \cdot 1 = 2\). The same formula works when \(g\) is a whole neural network, where solving for \(z^*\) is easy and differentiating through the solver is not.</p>
+    <h3>The NaN trap: a correct forward pass with a broken gradient</h3>
+    <p>This bug is common. You want \(\sqrt{x}\) where \(x &gt; 0\) and 0 elsewhere, so you write <code>torch.where(x &gt; 0, torch.sqrt(x), 0)</code>. At \(x = 0\) the forward value is correct (0). The gradient is <code>nan</code>. Why? The <code>where</code> sends an upstream gradient of 0 to the \(\sqrt{\cdot}\) branch, but the local derivative of \(\sqrt{x}\) at 0 is \(1/(2\sqrt{0}) = \infty\), and \(0 \times \infty = \) NaN. Backward mode multiplies <em>both</em> branches, even the one that was not chosen. The fix is the "double where": make the unused branch safe first.</p>
+    <pre><code class="language-python">x = torch.tensor([0., 4.], requires_grad=True)
+bad = torch.where(x &gt; 0, torch.sqrt(x), torch.zeros_like(x)).sum(); bad.backward()
+print(x.grad)                                   # tensor([   nan, 0.2500])
+
+x = torch.tensor([0., 4.], requires_grad=True)
+safe = torch.where(x &gt; 0, x, torch.ones_like(x))             # a harmless input where x is not positive
+good = torch.where(x &gt; 0, torch.sqrt(safe), torch.zeros_like(x)).sum(); good.backward()
+print(x.grad)                                   # tensor([0.0000, 0.2500])</code></pre>
+    <h3>Ties and kinks</h3>
+    <p>At a kink such as ReLU at 0, the derivative does not exist, so frameworks pick a convention. PyTorch uses 0 for ReLU at 0. <strong>PyTorch 2.14 (2 September 2026)</strong> changed the rule for exact ties in <code>clamp</code>, <code>min</code> and <code>max</code>: a scalar clamp bound is a fixed number, so at equality the input's gradient is now 0 (it was 1). When the bound is itself a tensor, a tie splits the gradient evenly, \(\tfrac{1}{2}\) each. Both were checked on PyTorch 2.15. If your code relied on the old tie-break, write the intent explicitly with <code>torch.where</code>. Ties are rare with floating-point data, but they are common after quantization or with integer-valued inputs.</p>
+  </section>
+
+  <section id="forward-gradients">
+    <h2>12. Gradients Without Backprop? Forward Gradients <span class="chip chip-trend">trending</span></h2>
+    <p>Reverse mode needs a tape, and the tape is the big memory cost. Could you train using only forward mode, which has no tape? A single JVP gives only one directional derivative \(\nabla f \cdot \mathbf{v}\), not the whole gradient. But a <em>random</em> direction is enough to build an unbiased guess. This is the <strong>forward gradient</strong> of Baydin et al. (2022, "Gradients without backpropagation"):</p>
+    <div class="equation">\[ \hat{\mathbf{g}} = (\nabla f \cdot \mathbf{v})\,\mathbf{v}, \qquad \mathbf{v} \sim \mathcal{N}(0, I), \qquad \mathbb{E}[\hat{\mathbf{g}}] = \nabla f \]</div>
+    <dl class="math-legend">
+      <div><dt>\(\hat{\mathbf{g}}\)</dt><dd>the forward-gradient estimate</dd></div>
+      <div><dt>\(\nabla f \cdot \mathbf{v}\)</dt><dd>the directional derivative: one number from one forward-mode pass</dd></div>
+      <div><dt>\(\mathbf{v}\)</dt><dd>a random direction, with independent standard normal entries</dd></div>
+      <div><dt>\(\mathcal{N}(0, I)\)</dt><dd>the normal distribution with mean 0 and identity covariance</dd></div>
+      <div><dt>\(\mathbb{E}[\cdot]\)</dt><dd>the average over many random draws of \(\mathbf{v}\)</dd></div>
+    </dl>
+    <p><strong>Why it is unbiased.</strong> Write \((\nabla f \cdot \mathbf{v})\mathbf{v} = \mathbf{v}\mathbf{v}^\top \nabla f\). For a standard normal \(\mathbf{v}\), the average of \(\mathbf{v}\mathbf{v}^\top\) is the identity matrix \(I\). So the average of the estimate is \(I\,\nabla f = \nabla f\). <strong>Worked.</strong> Take \(f = x^2 + 3y\) at \((1, 1)\), where \(\nabla f = (2, 3)\), and use the four sign vectors \(\mathbf{v} = (\pm 1, \pm 1)\) (these also have \(\mathbb{E}[\mathbf{v}\mathbf{v}^\top] = I\)). The estimates are \((5, 5)\), \((-1, 1)\), \((-1, 1)\) and \((5, 5)\). Their average is \((2, 3)\).</p>
+    <p>The catch is variance. The estimate has \(n\) random coordinates, and its variance grows with the number of parameters \(n\), so for large models the training signal is far noisier than a true gradient. Forward gradients save the tape but do not beat backprop on speed to a given loss, which is why backprop remains the default. They are used where memory or a missing backward rule matters, and they mix with the memory tricks of section 8. Read the paper for the details and the experiments.</p>
+  </section>
+
+  <section id="frameworks">
+    <h2>13. AD in the 2026 Frameworks <span class="chip chip-trend">trending</span></h2>
+    <p>Forward mode used to be a niche feature. In 2026 it became a normal part of large-model frameworks, and both main frameworks keep reworking how reverse mode trades memory for compute. These are the dated facts, read from the official release notes.</p>
+    <table>
+      <thead><tr><th>Date</th><th>Release</th><th>What changed for AD</th></tr></thead>
+      <tbody>
+        <tr><td>8 Jul 2026</td><td>PyTorch 2.13</td><td>Forward-mode AD (<code>torch.func.jvp</code>) now works on models wrapped with FSDP2 (<code>fully_shard</code> or <code>replicate</code>), including mixed precision. The functorch JVP operator can be exported with <code>torch.export</code>. So JVP-based training objectives now run on sharded models.</td></tr>
+        <tr><td>16 Jul 2026</td><td>JAX 0.11.0</td><td>An experimental "hijax" API for writing custom derivative rules, with helpers that derive a VJP rule from a JVP or linearization rule. <code>jax.checkpoint_policies</code> became a submodule with name-based policies such as <code>SaveOnlyTheseNames</code>, so you choose <em>which named values to save</em> for the backward pass.</td></tr>
+        <tr><td>2 Sep 2026</td><td>PyTorch 2.14</td><td>The tie rule for <code>clamp</code>, <code>min</code> and <code>max</code> gradients changed (section 11). New <code>torch.autograd.graph.node_creation_hook</code> lets you inspect every autograd node as it is created, also during checkpoint recomputation.</td></tr>
+        <tr><td>19 Oct 2026</td><td>JAX 0.12.0</td><td><code>jax.custom_vjp.defremat</code> customizes how a custom-VJP function is recomputed under <code>jax.remat</code>. The older <code>jax.custom_remat</code> was removed. Under <code>vmap</code>, a custom VJP whose output does not depend on the batch used to give a wrongly scaled gradient; it now raises an error with a <code>generic_batching</code> option to fix it.</td></tr>
+        <tr><td>28 Oct 2026</td><td>PyTorch 2.15</td><td>Forward-mode AD for <code>F.grid_sample</code> and the <code>torch.special</code> Bessel functions. A compile-time memory setting, <code>activation_memory_budget_require_full_coverage</code>, makes the per-region activation memory budget apply to a whole compiled graph. That is automatic checkpointing driven by a budget you set.</td></tr>
+        <tr><td>18 Nov 2026</td><td>JAX 0.12.1</td><td>The custom derivative rule for <code>jax.nn.softmax</code> is on by default, for better memory use and stability. <code>jax.grad</code> and <code>jax.value_and_grad</code> accept <code>with_logs=True</code> to return values logged during the backward pass.</td></tr>
+      </tbody>
+    </table>
+    <p>The pattern: (1) a JVP is now a first-class operation for big models, because objectives like MeanFlow need it (see the <a href="math-jacobians-hessians.html#jvp-vjp">Jacobians page</a>); (2) the saved-values policy of reverse mode is becoming something you configure, by name in JAX and by budget in compiled PyTorch; (3) custom derivative rules are the standard tool for stability and speed, exactly as in section 11.</p>
+  </section>
+
+  <section id="debugging">
+    <h2>14. Checking and Debugging AD</h2>
+    <ol>
+      <li><strong>Gradient check in float64.</strong> Compare the AD result with a central finite difference: <code>torch.autograd.gradcheck(fn, inputs)</code> does this for you. Use double precision and inputs away from kinks.</li>
+      <li><strong>Check JVP against VJP.</strong> For a random \(\mathbf{v}\) and \(\mathbf{u}\), the number \(\mathbf{u}^\top (J\mathbf{v})\) from forward mode must equal \((\mathbf{u}^\top J)\mathbf{v}\) from reverse mode. This catches a wrong backward rule without computing \(J\).</li>
+      <li><strong>Look for NaN at the first step.</strong> <code>torch.autograd.set_detect_anomaly(True)</code> reports the operation whose backward made the first NaN. Common sources are \(\sqrt{0}\), \(\ln 0\) and \(0/0\) (section 11).</li>
+      <li><strong>Check that gradients reach what you expect.</strong> A parameter whose <code>.grad</code> is <code>None</code> was cut off, often by <code>.detach()</code>, <code>.item()</code>, a NumPy round trip or an in-place edit.</li>
+      <li><strong>Mind in-place operations.</strong> Overwriting a value that the backward pass needs gives a "modified by an inplace operation" error. Reverse mode relies on the saved value being unchanged.</li>
+    </ol>
+  </section>
+
+  <section id="code">
+    <h2>15. In PyTorch and JAX</h2>
+    <pre><code class="language-python">import torch
+from torch.func import grad, jvp, vjp, jacfwd, jacrev
+
+f = lambda p: p[0]**2 * p[1] + p[1]**3                 # f(x, y) = x**2 * y + y**3
+p = torch.tensor([1., 2.], dtype=torch.float64); v = torch.tensor([1., -1.], dtype=torch.float64)
+
+print(grad(f)(p))                                      # tensor([ 4., 13.], dtype=torch.float64)
+print(jvp(f, (p,), (v,)))                              # forward mode: (value 10., directional derivative 4*1 + 13*(-1) = -9.)
+out, pullback = vjp(f, p); print(pullback(torch.tensor(1., dtype=torch.float64)))   # reverse mode: (tensor([ 4., 13.]),)
+print(jvp(grad(f), (p,), (v,))[1])                     # forward-over-reverse Hessian-vector product: tensor([  2., -10.])
+
+W = torch.tensor([[1., 2., 0.], [0., 1., -1.]])
+print(jacfwd(lambda x: W @ x)(torch.ones(3)))          # 3 forward passes; equals W
+print(jacrev(lambda x: W @ x)(torch.ones(3)))          # 2 reverse passes; equals W</code></pre>
+    <p>The matching JAX calls are <code>jax.grad</code>, <code>jax.jvp</code>, <code>jax.vjp</code>, <code>jax.jacfwd</code>, <code>jax.jacrev</code> and <code>jax.hessian</code>. The names mean the same things. In both libraries, <code>jacfwd</code> is best when there are few inputs and <code>jacrev</code> when there are few outputs.</p>
+    <p>All outputs above were produced by running this code and the code in section 9 (Python 3.13, PyTorch 2.15 on CPU, float64). The NaN-trap and tie behavior in section 11 was checked on the same build.</p>
+  </section>
+
+  <section id="mistakes">
+    <h2>16. Common Mistakes</h2>
+    <ul>
+      <li><strong>Thinking AD is symbolic or numeric.</strong> It is neither. It applies exact local rules to numbers, so there is no \(h\) to tune and no expression swell.</li>
+      <li><strong>Using reverse mode for a one-input, many-output function.</strong> If \(n = 1\) and \(m\) is large, forward mode wins. Pick the mode by comparing \(n\) with \(m\), not by habit.</li>
+      <li><strong>Forgetting the "add to".</strong> A variable that is used twice must <em>sum</em> its adjoints. Overwriting instead of adding drops one path.</li>
+      <li><strong>Treating the tape as free.</strong> Reverse mode memory grows with the program length. If you run out of memory, add checkpointing before you shrink the model.</li>
+      <li><strong>Building a full Hessian or Jacobian.</strong> You almost never need it. Ask whether one JVP, one VJP or one HVP is enough.</li>
+      <li><strong>Trusting a <code>where</code> to hide a bad branch.</strong> Both branches are differentiated. Make the unused branch safe (section 11).</li>
+      <li><strong>Differentiating through random sampling without a plan.</strong> Sampling is not differentiable. Use the reparameterization trick or a score-function estimator (see the <a href="math-integrals-expectations.html#grad-of-expectation">integrals and expectations page</a>).</li>
+      <li><strong>Mixing float precisions in a gradient check.</strong> Check in float64. A float16 forward pass cannot match a finite difference to 6 digits.</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>17. Practice Problems</h2>
+    <h3>Problem 1: both modes by hand</h3>
+    <p>For \(f(x, y) = xy + x^2\) at \((3, 2)\), write the trace, then find \(\partial f/\partial x\) with forward mode and both partials with reverse mode.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Trace: \(v_1 = xy = 6\), \(v_2 = x^2 = 9\), \(v_3 = v_1 + v_2 = 15\). Forward with seed \((1, 0)\): \(\dot v_1 = \dot x\,y + x\,\dot y = 2\), \(\dot v_2 = 2x\,\dot x = 6\), \(\dot v_3 = 8\). Reverse: \(\bar v_3 = 1\), so \(\bar v_1 = \bar v_2 = 1\). The product gives \(\bar x \mathrel{+}= y = 2\) and \(\bar y = x = 3\). The square gives \(\bar x \mathrel{+}= 2x = 6\). Total \(\bar x = 8\), \(\bar y = 3\). Check: \(\partial f/\partial x = y + 2x = 8\), \(\partial f/\partial y = x = 3\).</p>
+    </details>
+    <h3>Problem 2: dual numbers</h3>
+    <p>Compute \((2 + \varepsilon)^3\) with \(\varepsilon^2 = 0\) and say what the \(\varepsilon\) coefficient means.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\((2 + \varepsilon)^3 = 8 + 3 \cdot 4\,\varepsilon + 3 \cdot 2\,\varepsilon^2 + \varepsilon^3 = 8 + 12\varepsilon\). The value is \(2^3 = 8\). The coefficient 12 is the derivative \(3x^2\) at \(x = 2\).</p>
+    </details>
+    <h3>Problem 3: choose the mode</h3>
+    <p>A function maps 1,000 inputs to 10 outputs. How many passes does the full Jacobian need in each mode? Which would you use?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Forward mode: 1,000 passes (one per input). Reverse mode: 10 passes (one per output). Use reverse mode. If you needed only one directional derivative, a single forward pass would do.</p>
+    </details>
+    <h3>Problem 4: fan-out</h3>
+    <p>Use reverse mode on \(f(x) = x e^x\) at \(x = 1\). Where do two contributions meet?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Trace: \(v_1 = x = 1\), \(v_2 = e^{v_1} = e\), \(v_3 = v_1 v_2 = e\). Backward: \(\bar v_3 = 1\); \(\bar v_1 = \bar v_3 v_2 = e\) and \(\bar v_2 = \bar v_3 v_1 = 1\). The exponential adds \(\bar v_1 \mathrel{+}= \bar v_2 e^{v_1} = e\). Total \(\bar v_1 = 2e = 5.4366\), which equals \((1 + x)e^x\) at 1. The two contributions meet at \(v_1\), which was read by both the exponential and the product.</p>
+    </details>
+    <h3>Problem 5: a Hessian-vector product</h3>
+    <p>For \(f(x, y) = x^3 + xy\) at \((1, 2)\) and \(\mathbf{v} = (1, 1)\), find \(H\mathbf{v}\) without writing the full Hessian, then check with it.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>The gradient is \((3x^2 + y,\ x)\). The dot product with \(\mathbf{v}\) is \(g = 3x^2 + y + x\). Its gradient is \((6x + 1,\ 1) = (7, 1)\). Check: \(H = \begin{bmatrix} 6x &amp; 1 \\ 1 &amp; 0 \end{bmatrix} = \begin{bmatrix} 6 &amp; 1 \\ 1 &amp; 0 \end{bmatrix}\) and \(H\mathbf{v} = (7, 1)\).</p>
+    </details>
+    <h3>Problem 6: a forward-gradient estimate</h3>
+    <p>For \(f = x^2 + 3y\) at \((1, 1)\) and \(\mathbf{v} = (1, -1)\), compute the forward-gradient estimate. Is it close to the true gradient? Why is that fine?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>\(\nabla f = (2, 3)\), so \(\nabla f \cdot \mathbf{v} = -1\) and the estimate is \((-1)(1, -1) = (-1, 1)\). It is far from \((2, 3)\). That is fine, because the estimate is only correct <em>on average</em>: over the four sign vectors the estimates average to exactly \((2, 3)\). The noise is the price of skipping the backward pass.</p>
+    </details>
+    <h3>Problem 7: tape memory</h3>
+    <p>A 48-layer model stores 2 GB of activations per layer. How much memory does the tape need without checkpointing, and with a checkpoint every 8 layers?</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Without: \(48 \times 2 = 96\) GB. With a checkpoint every 8 layers: 6 checkpoints plus one 8-layer segment that is recomputed during the backward pass, about \((6 + 8) \times 2 = 28\) GB. The price is about one extra forward pass. This is near the \(2\sqrt{L}\) rule: \(2\sqrt{48} \approx 14\) layers.</p>
+    </details>
+    <h3>Problem 8: why NaN?</h3>
+    <p>Explain why <code>torch.where(x &gt; 0, torch.sqrt(x), 0.)</code> gives a NaN gradient at \(x = 0\) even though the forward value is 0, and give the fix.</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Backward runs through both branches. The unused \(\sqrt{x}\) branch receives an upstream gradient of 0, but its local derivative at 0 is infinite, and \(0 \times \infty\) is NaN. Fix: feed the square root a safe input where the condition is false, <code>torch.sqrt(torch.where(x &gt; 0, x, torch.ones_like(x)))</code>, then select with the outer <code>where</code>.</p>
+    </details>
+    <h3>Problem 9: implicit differentiation</h3>
+    <p>A layer returns the fixed point of \(z = 0.8z + 2\theta\). Find \(dz^*/d\theta\) with the implicit formula, and check it by solving for \(z^*\).</p>
+    <details>
+      <summary>Solution</summary>
+      <p>Here \(\partial g/\partial z = 0.8\) and \(\partial g/\partial \theta = 2\), so \(dz^*/d\theta = (1 - 0.8)^{-1} \cdot 2 = 10\). Direct: \(z^* = 2\theta/0.2 = 10\theta\), so the slope is 10. The implicit formula needs only the local derivatives at \(z^*\), not the solver's steps.</p>
+    </details>
+  </section>
+
+  <section id="cheat-sheet">
+    <h2>18. Cheat Sheet</h2>
+    <table>
+      <thead><tr><th>Idea</th><th>Formula or fact</th></tr></thead>
+      <tbody>
+        <tr><td>Forward mode (JVP)</td><td>carry \(\dot v\) next to \(v\); output is \(J\mathbf{v}\); one column of \(J\) per pass; about 2 to 3 function runs; little extra memory</td></tr>
+        <tr><td>Reverse mode (VJP)</td><td>walk the trace backwards carrying \(\bar v\); output is \(\mathbf{u}^\top J\); one row of \(J\) per pass; needs the tape</td></tr>
+        <tr><td>Pick the mode</td><td>forward if \(n \le m\), reverse if \(m \ll n\); a loss has \(m = 1\), so reverse</td></tr>
+        <tr><td>Tangent rules</td><td>sum adds, product \(\dot a b + a \dot b\), function \(g'(a)\dot a\)</td></tr>
+        <tr><td>Adjoint rules</td><td>add distributes, multiply swaps, \(g\) multiplies by \(g'\), reads of one variable <em>add</em></td></tr>
+        <tr><td>Dual number</td><td>\(a + b\varepsilon\) with \(\varepsilon^2 = 0\); \(f(a + b\varepsilon) = f(a) + f'(a)b\varepsilon\)</td></tr>
+        <tr><td>Cheap gradient principle</td><td>gradient of a scalar costs a small constant (about 3 to 5) times the function, for any \(n\)</td></tr>
+        <tr><td>Memory</td><td>reverse mode stores a tape; checkpointing gives about \(2\sqrt{L}\) layers for one extra forward pass</td></tr>
+        <tr><td>HVP</td><td>\(H\mathbf{v}\) = forward over reverse, about 2 to 3 gradients; never build \(H\)</td></tr>
+        <tr><td>Implicit layers</td><td>\(d\mathbf{z}^*/d\boldsymbol{\theta} = (I - \partial g/\partial \mathbf{z})^{-1}\partial g/\partial \boldsymbol{\theta}\)</td></tr>
+        <tr><td>Forward gradient</td><td>\((\nabla f \cdot \mathbf{v})\mathbf{v}\) is unbiased, but noisy; variance grows with \(n\)</td></tr>
+        <tr><td>Custom rules</td><td>for stability, memory (fused kernels), non-differentiable steps, implicit layers</td></tr>
+        <tr><td>2026 notes</td><td>forward-mode on FSDP2 (PyTorch 2.13); clamp tie rule (2.14); budgeted activation memory (2.15); JAX <code>defremat</code> (0.12.0), default softmax rule (0.12.1)</td></tr>
+      </tbody>
+    </table>
+    <p>Symbols in the table: \(J\) is the Jacobian (\(m \times n\)), \(\mathbf{v}\) and \(\mathbf{u}\) are the forward and reverse seeds, \(\dot v\) is a tangent, \(\bar v\) an adjoint, \(L\) the number of layers, \(H\) the Hessian, \(\mathbf{z}^*\) a fixed point and \(g\) the layer update.</p>
+    <p class="refer-link"><small>Sources: <a href="https://arxiv.org/abs/1502.05767" rel="noopener noreferrer">Baydin, Pearlmutter, Radul and Siskind, Automatic Differentiation in Machine Learning: a Survey (JMLR 2018)</a> &middot; <a href="https://epubs.siam.org/doi/book/10.1137/1.9780898717761" rel="noopener noreferrer">Griewank and Walther, Evaluating Derivatives (SIAM, 2008)</a> &middot; <a href="https://arxiv.org/abs/2202.08587" rel="noopener noreferrer">Baydin et al., Gradients without Backpropagation (2022)</a> &middot; <a href="https://arxiv.org/abs/1604.06174" rel="noopener noreferrer">Chen et al., Training Deep Nets with Sublinear Memory Cost (2016)</a> &middot; <a href="https://arxiv.org/abs/2505.13447" rel="noopener noreferrer">Geng et al., Mean Flows for One-step Generative Modeling (NeurIPS 2025)</a> &middot; <a href="https://docs.pytorch.org/docs/main/func.api.html" rel="noopener noreferrer">PyTorch torch.func API reference</a> &middot; <a href="https://github.com/pytorch/pytorch/releases/tag/v2.13.0" rel="noopener noreferrer">PyTorch 2.13 release notes (8 Jul 2026)</a> &middot; <a href="https://github.com/pytorch/pytorch/releases/tag/v2.14.0" rel="noopener noreferrer">PyTorch 2.14 release notes (2 Sep 2026)</a> &middot; <a href="https://github.com/pytorch/pytorch/releases/tag/v2.15.0" rel="noopener noreferrer">PyTorch 2.15 release notes (28 Oct 2026)</a> &middot; <a href="https://docs.jax.dev/en/latest/changelog.html" rel="noopener noreferrer">JAX change log (0.11.0 to 0.12.1)</a></small></p>
+  </section>
+
+
+
+  <!-- prev-next:start -->
+  <nav class="prev-next" aria-label="Reading order">
+    <a class="prev-next-prev" href="math-backpropagation-by-hand.html" rel="prev"><span class="prev-next-label">&larr; Previous</span><span class="prev-next-title">Backpropagation by Hand</span></a>
+    <a class="prev-next-next" href="math-integrals-expectations.html" rel="next"><span class="prev-next-label">Next &rarr;</span><span class="prev-next-title">Integrals and Expectations</span></a>
+    <p class="prev-next-step">Page 21 of 22 in the suggested reading order</p>
+  </nav>
+  <!-- prev-next:end -->
+
+  <nav class="page-footer-nav">
+    <p>Related: <a href="math-backpropagation-by-hand.html">Backpropagation by Hand</a> &middot; <a href="math-jacobians-hessians.html">Jacobians &amp; Hessians</a> &middot; <a href="math-matrix-calculus.html">Matrix Calculus</a> &middot; <a href="math-taylor-series.html">Taylor Series</a> &middot; <a href="../../../Interactive Labs/autodiff.html">Autodiff lab</a> &middot; <a href="../../../Interactive Labs/backprop.html">Backprop lab</a> &middot; <a href="../../../AI Engineer/learn/Training-Pipeline/ai-engineering-distributed-training.html">Distributed Training</a></p>
+    <p><a href="../math-for-ml-learn.html">Back to Math for ML &amp; DL Learn</a></p>
+  </nav>
+</main>
+
+<footer>
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="topbar-brand" href="../../../index.html"><img src="../../../assets/logo.svg" alt="" width="30" height="30"><span>Engineering<b>KB</b></span></a>
+      <p>Free, beginner-friendly guides to AI, systems, and infrastructure, with worked examples and interactive labs. Maintained by <a href="https://github.com/saqlain2204" rel="noopener noreferrer">@saqlain2204</a>.</p>
+    </div>
+    <ul class="site-footer-links">
+      <li><a href="../../../AI Engineer/ai-engineering.html">AI Engineering</a></li>
+      <li><a href="../../../CS-Fundamentals/cs-fundamentals.html">CS Fundamentals</a></li>
+      <li><a href="../../../Docker-Kubernetes/docker-kubernetes.html">Docker &amp; K8s</a></li>
+      <li><a href="../../../Graph ML/graph-ml.html">Graph ML</a></li>
+      <li><a href="../../../Math-for-ML/math-for-ml.html">Math for ML</a></li>
+      <li><a href="../../../interview-guide/index.html">Interview Guide</a></li>
+      <li><a href="../../../roadmaps/index.html">Roadmaps</a></li>
+      <li><a href="../../../Interactive Labs/index.html">Labs</a></li>
+      <li><a href="../../../AI Engineer/research/research-hub.html">Research</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/saqlain2204/Engineering-Knowledge-Base/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/search.js" defer></script>
+</body>
+</html>
